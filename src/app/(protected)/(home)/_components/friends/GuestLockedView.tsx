@@ -36,10 +36,10 @@ export function GuestLockedView({
       </div>
 
       <div className="space-y-1.5">
-        <h3 className="font-valorant text-base tracking-wider text-white">
+        <h3 className="font-valorant text-base tracking-wider text-vg-ink">
           FRIENDS LOCKED
         </h3>
-        <p className="text-xs text-white/50 leading-relaxed max-w-[220px] font-sans">
+        <p className="text-xs text-vg-ink-muted leading-relaxed max-w-[220px] font-sans">
           Guest accounts cannot manage friends, send requests, or invite players to custom parties.
         </p>
       </div>
@@ -47,12 +47,12 @@ export function GuestLockedView({
       <div className="w-full pt-1 space-y-2">
         <Link
           href="/login"
-          className="w-full py-2.5 px-4 rounded-sm bg-[#FF4655] hover:bg-[#ff5a67] text-white font-display text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+          className="w-full py-2.5 px-4 rounded-sm bg-[#FF4655] hover:bg-[#ff5a67] text-white font-display text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
         >
           <Link2 className="h-3.5 w-3.5" />
           <span>SIGN IN TO UNLOCK</span>
         </Link>
-        <p className="text-xs text-white/40 leading-normal font-sans">
+        <p className="text-xs text-vg-ink-muted leading-normal font-sans">
           Sign in with Google to unlock full social features and party matchmaking.
         </p>
       </div>

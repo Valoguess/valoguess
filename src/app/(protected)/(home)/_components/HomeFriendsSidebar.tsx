@@ -168,15 +168,15 @@ export function HomeFriendsSidebar({
     <aside
       ref={asideRef}
       className={cn(
-        "flex flex-col h-full w-full bg-[#070a12]/95 border-l border-white/10 backdrop-blur-xl transition-all duration-300 shrink-0 select-none overflow-hidden justify-between",
+        "flex flex-col h-full w-full bg-vg-surface/95 border-l border-vg-line backdrop-blur-xl transition-all duration-300 shrink-0 select-none overflow-hidden justify-between",
       )}
     >
       <div
         onClick={handleHeaderClick}
         className={cn(
-          "border-b border-white/10 shrink-0 bg-black/40 transition-colors",
+          "border-b border-vg-line shrink-0 bg-vg-canvas/70 transition-colors",
           isFriendsCollapsed
-            ? "p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-white/5 group"
+            ? "p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-vg-surface-alt group"
             : "flex items-center justify-between p-3.5",
         )}
         title={isFriendsCollapsed ? "Friends" : undefined}
@@ -194,16 +194,16 @@ export function HomeFriendsSidebar({
                 )}
               </div>
             )}
-            <ChevronLeft className="h-3.5 w-3.5 text-white/40 group-hover:text-[#FF4655] transition-colors" />
+            <ChevronLeft className="h-3.5 w-3.5 text-vg-ink-muted group-hover:text-[#FF4655] transition-colors" />
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider text-white truncate">
+            <div className="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider text-vg-ink truncate">
               {isAnonymous ? (
                 <>
                   <Lock className="h-4 w-4 text-[#FF4655] shrink-0" />
                   <span>FRIENDS</span>
-                  <span className="text-xs font-mono text-[#FF4655] bg-[#FF4655]/10 px-1.5 py-0.5 rounded-sm border border-[#FF4655]/20">
+                  <span className="text-xs font-mono text-[#FF4655] bg-[#FF4655]/10 px-1.5 py-0.5 rounded-sm border border-[#FF4655]/25">
                     LOCKED
                   </span>
                 </>
@@ -218,7 +218,7 @@ export function HomeFriendsSidebar({
             <button
               type="button"
               onClick={handleExplicitClose}
-              className="p-1 hover:bg-white/10 rounded-sm text-white/60 hover:text-white transition cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+              className="p-1 hover:bg-vg-surface-alt rounded-sm text-vg-ink-muted hover:text-vg-ink transition cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
               title="Close Friends Menu"
               aria-label="Close friends menu"
             >
@@ -230,7 +230,7 @@ export function HomeFriendsSidebar({
       </div>
 
       {!isFriendsCollapsed && !isAnonymous && user?.username && (
-        <div className="mx-3 mt-3 p-2.5 rounded-sm bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 flex items-center justify-between gap-2.5 transition group shrink-0">
+        <div className="mx-3 mt-3 p-2.5 rounded-sm bg-vg-canvas/70 hover:bg-vg-surface-alt border border-vg-line flex items-center justify-between gap-2.5 transition group shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="relative h-8 w-8 overflow-hidden shrink-0">
               <Image
@@ -246,7 +246,7 @@ export function HomeFriendsSidebar({
               <span className="text-xs font-display font-bold text-[#FF4655] tracking-wider truncate leading-tight cursor-text select-text">
                 @{user.username.replace(/^@/, "")}
               </span>
-              <span className="text-xs font-normal text-white/60 truncate leading-tight font-sans">
+              <span className="text-xs font-normal text-vg-ink-muted truncate leading-tight font-sans">
                 You
               </span>
             </div>
@@ -255,13 +255,13 @@ export function HomeFriendsSidebar({
           <button
             type="button"
             onClick={handleCopyUsername}
-            className="px-2 py-1 bg-[#FF4655]/10 hover:bg-[#FF4655] text-[#FF4655] hover:text-white border border-[#FF4655]/30 rounded-sm text-xs font-mono font-medium flex items-center gap-1.5 transition shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+            className="px-2 py-1 bg-[#FF4655]/10 hover:bg-[#FF4655] text-[#FF4655] hover:text-white border border-[#FF4655]/30 rounded-sm text-xs font-mono font-medium flex items-center gap-1.5 transition shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
             title="Copy username to share with friends"
           >
             {copiedId ? (
               <>
-                <Check className="h-3 w-3 text-mint" />
-                <span className="text-mint">COPIED</span>
+                <Check className="h-3 w-3 text-vg-mint" />
+                <span className="text-vg-mint">COPIED</span>
               </>
             ) : (
               <>
@@ -274,14 +274,14 @@ export function HomeFriendsSidebar({
       )}
 
       {!isFriendsCollapsed && !isAnonymous && (
-        <div className="flex items-center border-b border-white/10 bg-white/[0.02] p-1.5 gap-1 shrink-0 text-xs font-display font-bold uppercase tracking-wider">
+        <div className="flex items-center border-b border-vg-line bg-vg-canvas/40 p-1.5 gap-1 shrink-0 text-xs font-display font-bold uppercase tracking-wider">
           <button
             onClick={() => setActiveTab("all")}
             className={cn(
-              "flex-1 py-1.5 px-2 rounded-sm transition text-center flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
+              "flex-1 py-1.5 px-2 rounded-sm transition text-center flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong",
               activeTab === "all"
                 ? "bg-[#FF4655] text-white"
-                : "text-white/60 hover:text-white hover:bg-white/5",
+                : "text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt",
             )}
           >
             <span>FRIENDS</span>
@@ -293,10 +293,10 @@ export function HomeFriendsSidebar({
           <button
             onClick={() => setActiveTab("requests")}
             className={cn(
-              "flex-1 py-1.5 px-2 rounded-sm transition text-center flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
+              "flex-1 py-1.5 px-2 rounded-sm transition text-center flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong",
               activeTab === "requests"
                 ? "bg-[#FF4655] text-white"
-                : "text-white/60 hover:text-white hover:bg-white/5",
+                : "text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt",
             )}
           >
             <span>REQUESTS</span>
@@ -327,11 +327,11 @@ export function HomeFriendsSidebar({
             {incomingPartyInvites.length > 0 && (
               <div
                 onClick={() => setIsFriendsCollapsed(false)}
-                className="relative h-8 w-8 rounded-sm bg-mint/20 border border-mint flex items-center justify-center text-mint cursor-pointer hover:scale-105 transition"
+                className="relative h-8 w-8 rounded-sm bg-vg-mint-bg border border-vg-mint flex items-center justify-center text-vg-mint cursor-pointer hover:scale-105 transition"
                 title={`${incomingPartyInvites.length} Pending Party Invite(s)`}
               >
                 <Radio className="h-4 w-4" />
-                <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-sm bg-mint text-black text-xs font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-sm bg-vg-mint text-white dark:text-[#0F1923] text-xs font-bold flex items-center justify-center">
                   {incomingPartyInvites.length}
                 </span>
               </div>
@@ -360,7 +360,7 @@ export function HomeFriendsSidebar({
                 <div
                   key={friend.id}
                   onClick={() => setIsFriendsCollapsed(false)}
-                  className="relative h-8 w-8 rounded-full overflow-hidden border border-white/10 hover:border-[#FF4655] transition cursor-pointer hover:scale-105 shrink-0"
+                  className="relative h-8 w-8 rounded-full overflow-hidden border border-vg-line hover:border-[#FF4655] transition cursor-pointer hover:scale-105 shrink-0"
                   title={`${friend.name} (${friend.status})`}
                 >
                   <Image
@@ -374,7 +374,7 @@ export function HomeFriendsSidebar({
                   />
                   <div
                     className={cn(
-                      "absolute bottom-0 right-0 h-2 w-2 rounded-full border border-black",
+                      "absolute bottom-0 right-0 h-2 w-2 rounded-full border border-vg-surface",
                       friend.status === "online"
                         ? "bg-mint"
                         : friend.status === "ingame"
@@ -390,7 +390,7 @@ export function HomeFriendsSidebar({
             {activeTab === "requests" ? (
               <div className="space-y-4">
                 <div>
-                  <div className="flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-white/50 mb-1.5 px-1">
+                  <div className="flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted mb-1.5 px-1">
                     <span className="flex items-center gap-1.5 text-[#FF4655]">
                       <Clock className="h-3 w-3" /> PENDING REQUESTS (
                       {incomingRequests.length})
@@ -398,7 +398,7 @@ export function HomeFriendsSidebar({
                   </div>
 
                   {incomingRequests.length === 0 ? (
-                    <div className="p-3 text-center rounded-sm bg-white/[0.02] border border-white/5 text-xs text-white/40 font-mono">
+                    <div className="p-3 text-center rounded-sm bg-vg-canvas/60 border border-vg-line text-xs text-vg-ink-muted font-mono">
                       No incoming friend requests
                     </div>
                   ) : (
@@ -416,15 +416,15 @@ export function HomeFriendsSidebar({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-white/50 mb-1.5 px-1">
-                    <span className="flex items-center gap-1.5 text-white/40">
+                  <div className="flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted mb-1.5 px-1">
+                    <span className="flex items-center gap-1.5 text-vg-ink-muted">
                       <Send className="h-3 w-3" /> SENT REQUESTS (
                       {outgoingRequests.length})
                     </span>
                   </div>
 
                   {outgoingRequests.length === 0 ? (
-                    <div className="p-3 text-center rounded-sm bg-white/[0.02] border border-white/5 text-xs text-white/40 font-mono">
+                    <div className="p-3 text-center rounded-sm bg-vg-canvas/60 border border-vg-line text-xs text-vg-ink-muted font-mono">
                       No outgoing sent requests
                     </div>
                   ) : (
@@ -454,19 +454,19 @@ export function HomeFriendsSidebar({
                         {incomingRequests.length > 1 ? "s" : ""}
                       </span>
                     </div>
-                    <span className="text-xs font-bold text-white group-hover:underline">
+                    <span className="text-xs font-bold text-vg-ink group-hover:underline">
                       VIEW →
                     </span>
                   </div>
                 )}
 
                 {friendsList.length === 0 ? (
-                  <div className="p-4 text-center rounded-sm bg-white/[0.02] border border-white/5 space-y-1.5 my-2">
-                    <Users className="h-6 w-6 text-white/20 mx-auto mb-1" />
-                    <div className="text-xs font-display font-bold text-white/70 uppercase tracking-wider">
+                  <div className="p-4 text-center rounded-sm bg-vg-canvas/60 border border-vg-line space-y-1.5 my-2">
+                    <Users className="h-6 w-6 text-vg-ink-muted/60 mx-auto mb-1" />
+                    <div className="text-xs font-display font-bold text-vg-ink uppercase tracking-wider">
                       NO FRIENDS YET
                     </div>
-                    <div className="text-xs text-white/40 leading-normal font-sans">
+                    <div className="text-xs text-vg-ink-muted leading-normal font-sans">
                       Send a friend request using the input below to add
                       players.
                     </div>
@@ -476,10 +476,10 @@ export function HomeFriendsSidebar({
                     <div>
                       <button
                         onClick={() => setShowOnline(!showOnline)}
-                        className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-white/60 mb-1.5 px-1 hover:text-white transition cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                        className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-vg-ink-soft mb-1.5 px-1 hover:text-vg-ink transition cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
                       >
-                        <span className="flex items-center gap-1.5 text-mint">
-                          <Circle className="h-2 w-2 fill-mint text-mint" /> ONLINE (
+                        <span className="flex items-center gap-1.5 text-vg-mint">
+                          <Circle className="h-2 w-2 fill-vg-mint text-vg-mint" /> ONLINE (
                           {onlineFriends.length})
                         </span>
                         <ChevronDown
@@ -493,7 +493,7 @@ export function HomeFriendsSidebar({
                       {showOnline && (
                         <div className="space-y-1.5">
                           {onlineFriends.length === 0 ? (
-                            <div className="p-2.5 text-center rounded-sm bg-white/[0.02] border border-white/5 text-xs text-white/40 font-mono">
+                            <div className="p-2.5 text-center rounded-sm bg-vg-canvas/60 border border-vg-line text-xs text-vg-ink-muted font-mono">
                               No friends currently online
                             </div>
                           ) : (
@@ -570,10 +570,10 @@ export function HomeFriendsSidebar({
                     <div>
                       <button
                         onClick={() => setShowOffline(!showOffline)}
-                        className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-white/50 mb-1.5 px-1 hover:text-white transition cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                        className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted mb-1.5 px-1 hover:text-vg-ink transition cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
                       >
-                        <span className="flex items-center gap-1.5 text-white/40">
-                          <Circle className="h-2 w-2 fill-zinc-600 text-zinc-600" /> OFFLINE ({offlineFriends.length})
+                        <span className="flex items-center gap-1.5 text-vg-ink-muted">
+                          <Circle className="h-2 w-2 fill-zinc-500 text-zinc-500" /> OFFLINE ({offlineFriends.length})
                         </span>
                         <ChevronDown
                           className={cn(
@@ -586,7 +586,7 @@ export function HomeFriendsSidebar({
                       {showOffline && (
                         <div className="space-y-1.5">
                           {offlineFriends.length === 0 ? (
-                            <div className="p-2.5 text-center rounded-sm bg-white/[0.02] border border-white/5 text-xs text-white/40 font-mono">
+                            <div className="p-2.5 text-center rounded-sm bg-vg-canvas/60 border border-vg-line text-xs text-vg-ink-muted font-mono">
                               No offline friends
                             </div>
                           ) : (
