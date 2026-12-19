@@ -16,7 +16,11 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
         ? { ...session.user, username: session.user.username ?? undefined }
         : null;
 
-      if (storeUser?.id !== nextUser?.id) {
+      if (
+        storeUser?.id !== nextUser?.id ||
+        storeUser?.name !== nextUser?.name ||
+        storeUser?.isAnonymous !== nextUser?.isAnonymous
+      ) {
         setUser(nextUser);
       }
     }
