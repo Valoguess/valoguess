@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import React, { useState } from "react";
 import { TopNavbar } from "@/components/navigation/TopNavbar";
 import { HomeFriendsSidebar } from "./HomeFriendsSidebar";
 import { HowToPlayModal } from "./HowToPlayModal";
@@ -21,7 +20,6 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
   const { party } = usePartyStore();
 
   const [isFriendsCollapsed, setIsFriendsCollapsed] = useState(true);
-
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -84,10 +82,13 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
     handleKickGuest: lobbyParty.handleKickGuest,
     handleLeaveParty: lobbyParty.handleLeaveParty,
     handleCopyCode: lobbyParty.handleCopyCode,
+    getPartyInviteUrl: lobbyParty.getPartyInviteUrl,
+    handleCopyInviteLink: lobbyParty.handleCopyInviteLink,
     onInviteFriendToParty: lobbyParty.onInviteFriendToParty,
     handleAcceptPartyInvite: lobbyParty.handleAcceptPartyInvite,
     handleDeclinePartyInvite: lobbyParty.handleDeclinePartyInvite,
     handleStartGame: gameLifecycle.handleStartGame,
+    handleRematch: gameLifecycle.handleRematch,
     isStartingGame: gameLifecycle.isStartingGame,
 
     isFriendsCollapsed,
@@ -97,18 +98,19 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
     openLogoutModal: () => setShowLogoutModal(true),
   };
 
+  const unreadFriendsCount =
+    friends.friendRequests.filter((r) => r.type === "incoming").length +
+    lobbyParty.enrichedIncomingInvites.length;
+
   return (
     <HomeContext.Provider value={contextValue}>
-      <div className="relative h-dvh max-h-dvh w-full flex flex-col bg-[#040609] text-white select-none overflow-hidden font-body">
+      <div className="relative h-dvh max-h-dvh w-full flex flex-col bg-[#ECE8E1] text-[#0F1923] select-none overflow-hidden font-body">
         <TopNavbar
           savedUsername={user?.name || "AGENT"}
           onOpenHowToPlay={() => setShowHowToPlay(true)}
           onOpenLogout={() => setShowLogoutModal(true)}
-          onOpenFriends={() => setIsFriendsCollapsed(false)}
-          friendRequestsCount={
-            friends.friendRequests.filter((r) => r.type === "incoming").length +
-            lobbyParty.enrichedIncomingInvites.length
-          }
+          onOpenFriends={() => setIsFriendsCollapsed((prev) => !prev)}
+          friendRequestsCount={unreadFriendsCount}
         />
 
         <div className="relative w-full flex-1 min-h-0 flex overflow-hidden">
@@ -117,40 +119,34 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
           </main>
 
           {!isFriendsCollapsed && (
-            <div
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden transition-opacity"
-              onClick={() => setIsFriendsCollapsed(true)}
-            />
+            <>
+              <div
+                className="fixed inset-0 z-40 bg-[#0F1923]/55 transition-opacity"
+                onClick={() => setIsFriendsCollapsed(true)}
+              />
+              <div className="fixed inset-y-0 right-0 z-50 w-80 sm:w-84 max-w-[88vw] h-full shadow-2xl">
+                <HomeFriendsSidebar
+                  isFriendsCollapsed={false}
+                  setIsFriendsCollapsed={setIsFriendsCollapsed}
+                  isAnonymous={isAnonymous}
+                  friendsList={friends.friendsList}
+                  friendRequests={friends.friendRequests}
+                  friendInput={friends.friendInput}
+                  setFriendInput={friends.setFriendInput}
+                  handleAddFriend={friends.handleAddFriend}
+                  handleAcceptRequest={friends.handleAcceptRequest}
+                  handleDeclineRequest={friends.handleDeclineRequest}
+                  handleCancelRequest={friends.handleCancelRequest}
+                  handleRemoveFriend={friends.handleRemoveFriend}
+                  handleInviteFriend={lobbyParty.onInviteFriendToParty}
+                  incomingPartyInvites={lobbyParty.enrichedIncomingInvites}
+                  onAcceptPartyInvite={lobbyParty.handleAcceptPartyInvite}
+                  onDeclinePartyInvite={lobbyParty.handleDeclinePartyInvite}
+                  isAddingFriend={friends.isAddingFriend}
+                />
+              </div>
+            </>
           )}
-
-          <div
-            className={cn(
-              "transition-all duration-300 h-full shrink-0 z-30",
-              isFriendsCollapsed
-                ? "hidden lg:block lg:w-16"
-                : "fixed inset-y-0 right-0 w-80 sm:w-84 max-w-[88vw] lg:static lg:w-80"
-            )}
-          >
-            <HomeFriendsSidebar
-              isFriendsCollapsed={isFriendsCollapsed}
-              setIsFriendsCollapsed={setIsFriendsCollapsed}
-              isAnonymous={isAnonymous}
-              friendsList={friends.friendsList}
-              friendRequests={friends.friendRequests}
-              friendInput={friends.friendInput}
-              setFriendInput={friends.setFriendInput}
-              handleAddFriend={friends.handleAddFriend}
-              handleAcceptRequest={friends.handleAcceptRequest}
-              handleDeclineRequest={friends.handleDeclineRequest}
-              handleCancelRequest={friends.handleCancelRequest}
-              handleRemoveFriend={friends.handleRemoveFriend}
-              handleInviteFriend={lobbyParty.onInviteFriendToParty}
-              incomingPartyInvites={lobbyParty.enrichedIncomingInvites}
-              onAcceptPartyInvite={lobbyParty.handleAcceptPartyInvite}
-              onDeclinePartyInvite={lobbyParty.handleDeclinePartyInvite}
-              isAddingFriend={friends.isAddingFriend}
-            />
-          </div>
         </div>
 
         <HowToPlayModal

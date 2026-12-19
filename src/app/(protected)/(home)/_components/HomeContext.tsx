@@ -31,10 +31,13 @@ export interface HomeContextValue {
   handleKickGuest: (guestId?: string) => void;
   handleLeaveParty: () => void;
   handleCopyCode: () => void;
+  getPartyInviteUrl: () => string | null;
+  handleCopyInviteLink: () => void;
   onInviteFriendToParty: (friend: Friend) => void;
   handleAcceptPartyInvite: (inviteId: string, partyId: string) => void;
   handleDeclinePartyInvite: (inviteId: string) => void;
   handleStartGame: () => void;
+  handleRematch: () => void;
   isStartingGame: boolean;
 
   isFriendsCollapsed: boolean;
