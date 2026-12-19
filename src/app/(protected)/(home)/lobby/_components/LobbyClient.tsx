@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
 import { useAuthStore } from "@/store/authStore";
 import { useGameSettingsStore } from "@/store/gameSettingsStore";
 import { LobbySubheader } from "./LobbySubheader";
@@ -45,6 +44,7 @@ export function LobbyClient() {
     handleKickGuest,
     handleLeaveParty,
     handleCopyCode,
+    handleCopyInviteLink,
     copied,
     onInviteFriendToParty,
     handleStartGame,
@@ -64,23 +64,10 @@ export function LobbyClient() {
   }, [user]);
 
   return (
-    <div className="relative h-full w-full flex flex-col justify-between select-none overflow-y-auto lg:overflow-hidden font-body">
-      <div className="absolute inset-0 z-0 select-none pointer-events-none">
-        <Image
-          src="/bg/bg2.webp"
-          alt="Valorant Background"
-          fill
-          priority
-          quality={100}
-          className="object-cover object-center scale-[1.01]"
-        />
-        <div className="absolute inset-0 bg-[#040609]/75 backdrop-blur-[2px]" />
-        <div className="absolute inset-0 bg-radial from-transparent via-[#040609]/40 to-[#040609]/90" />
-      </div>
-
+    <div className="relative h-full w-full flex flex-col justify-between select-none overflow-y-auto lg:overflow-hidden font-body bg-protocol-grid text-[#0F1923]">
       <LobbySubheader party={party} />
 
-      <div className="relative z-10 flex-1 flex flex-col justify-between items-center w-full min-h-0 px-3 sm:px-6 lg:px-8 py-2 sm:py-3 gap-3 overflow-y-auto lg:overflow-hidden">
+      <div className="relative z-10 flex-1 flex flex-col justify-between items-center w-full min-h-0 px-3 sm:px-6 lg:px-8 py-3 gap-4 overflow-y-auto lg:overflow-hidden">
         <div className="w-full flex-1 flex items-center justify-center min-w-0 min-h-0 my-auto py-1 sm:py-2">
           <LobbyCenterSlots
             party={party}
@@ -91,10 +78,12 @@ export function LobbyClient() {
             handleKickGuest={() => handleKickGuest(opponent?.id)}
             onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
             onCopyCode={handleCopyCode}
+            onCopyLink={handleCopyInviteLink}
             copied={copied}
             onOpenJoinDialog={() => setIsJoinDialogOpen(true)}
             showPartyCode={showPartyCode}
             onToggleRevealCode={handleToggleRevealCode}
+            isCreatingOrJoining={isCreatingOrJoining}
           />
         </div>
 

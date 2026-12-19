@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   Drawer,
   DrawerContent,
@@ -13,7 +12,6 @@ import {
   Compass,
   X,
   HelpCircle,
-  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SettingStepper } from "./SettingStepper";
@@ -53,20 +51,20 @@ export function GamemodeDrawer({
 }: GamemodeDrawerProps) {
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange} swipeDirection="left">
-      <DrawerContent className="bg-[#07090e]/98 border-r border-white/10 text-white backdrop-blur-2xl sm:max-w-md w-full sm:w-[440px] [--drawer-bleed-background:#07090e] flex flex-col h-full max-h-screen select-none">
-        <div className="h-1 w-full bg-[#FF4655] shrink-0" />
+      <DrawerContent className="bg-[#ECE8E1] border-r-2 border-[#0F1923] text-[#0F1923] sm:max-w-md w-full sm:w-[440px] [--drawer-bleed-background:#ECE8E1] flex flex-col h-full max-h-screen select-none">
+        <div className="h-1.5 w-full bg-[#FF4655] shrink-0" />
 
-        <div className="p-5 pb-3 border-b border-white/10 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-xs bg-[#FF4655]/15 border border-[#FF4655]/40 flex items-center justify-center text-[#FF4655]">
+        <div className="p-5 pb-3 border-b-2 border-[#0F1923]/12 flex items-center justify-between shrink-0 bg-[#ECE8E1]">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-xs bg-[#0F1923] flex items-center justify-center text-[#FF4655]">
               <Swords className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="font-valorant text-base tracking-[0.1em] text-white">
-                GAME RULES
+              <h2 className="font-valorant text-base font-extrabold tracking-[0.1em] text-[#0F1923] uppercase">
+                Game Rules
               </h2>
-              <p className="text-xs text-white/40 font-sans">
-                Configure your match settings
+              <p className="text-xs text-[#4F6070] font-body">
+                {isHost ? "Configure your match settings" : "Only the host can edit rules"}
               </p>
             </div>
           </div>
@@ -74,42 +72,55 @@ export function GamemodeDrawer({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="p-1 rounded-sm border border-white/10 bg-white/[0.03] hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer"
+            className="p-1.5 rounded-xs border-2 border-[#0F1923]/15 bg-white hover:border-[#0F1923] text-[#0F1923] transition cursor-pointer"
+            aria-label="Close rules drawer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-6 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-sans font-medium text-white/70">
+              <span className="text-xs font-display font-bold uppercase tracking-wider text-[#324150]">
                 Question Mode
               </span>
-              <span className="text-xs font-sans text-[#FF4655] font-semibold">
+              <span className="text-xs font-display font-bold uppercase text-[#FF4655]">
                 {questionMode === "FREEFORM" ? "Freeform" : "Preset"}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => isHost && setQuestionMode("PRESET")}
                 disabled={!isHost}
                 className={cn(
-                  "p-3 rounded-sm border text-left transition-all cursor-pointer relative",
+                  "p-3 rounded-xs border-2 text-left transition-all cursor-pointer",
                   questionMode === "PRESET"
-                    ? "border-[#FF4655] bg-[#FF4655]/15 text-white"
-                    : "border-white/10 bg-white/[0.02] text-white/60 hover:text-white hover:bg-white/[0.05]",
-                  !isHost && "cursor-not-allowed opacity-60"
+                    ? "border-[#0F1923] bg-[#0F1923] text-[#ECE8E1]"
+                    : "border-[#0F1923]/15 bg-white text-[#0F1923] hover:border-[#0F1923]/50",
+                  !isHost && "cursor-not-allowed opacity-60",
                 )}
               >
                 <div className="flex items-center gap-1.5 mb-1">
-                  <HelpCircle className={cn("h-4 w-4", questionMode === "PRESET" ? "text-[#FF4655]" : "text-white/40")} />
-                  <span className="font-valorant text-xs tracking-wider">PRESET</span>
+                  <HelpCircle
+                    className={cn(
+                      "h-4 w-4",
+                      questionMode === "PRESET" ? "text-[#FF4655]" : "text-[#4F6070]",
+                    )}
+                  />
+                  <span className="font-valorant text-xs font-extrabold tracking-wider uppercase">
+                    Preset
+                  </span>
                 </div>
-                <p className="text-xs text-white/50 leading-relaxed font-sans">
-                  Choose from a list of predefined yes/no questions.
+                <p
+                  className={cn(
+                    "text-xs leading-relaxed font-body",
+                    questionMode === "PRESET" ? "text-[#ECE8E1]/75" : "text-[#4F6070]",
+                  )}
+                >
+                  Built-in yes/no deck with turn timers.
                 </p>
               </button>
 
@@ -118,26 +129,38 @@ export function GamemodeDrawer({
                 onClick={() => isHost && setQuestionMode("FREEFORM")}
                 disabled={!isHost}
                 className={cn(
-                  "p-3 rounded-sm border text-left transition-all cursor-pointer relative",
+                  "p-3 rounded-xs border-2 text-left transition-all cursor-pointer",
                   questionMode === "FREEFORM"
-                    ? "border-[#FF4655] bg-[#FF4655]/15 text-white"
-                    : "border-white/10 bg-white/[0.02] text-white/60 hover:text-white hover:bg-white/[0.05]",
-                  !isHost && "cursor-not-allowed opacity-60"
+                    ? "border-[#0F1923] bg-[#0F1923] text-[#ECE8E1]"
+                    : "border-[#0F1923]/15 bg-white text-[#0F1923] hover:border-[#0F1923]/50",
+                  !isHost && "cursor-not-allowed opacity-60",
                 )}
               >
                 <div className="flex items-center gap-1.5 mb-1">
-                  <MessageSquare className={cn("h-4 w-4", questionMode === "FREEFORM" ? "text-[#FF4655]" : "text-white/40")} />
-                  <span className="font-valorant text-xs tracking-wider">FREEFORM</span>
+                  <MessageSquare
+                    className={cn(
+                      "h-4 w-4",
+                      questionMode === "FREEFORM" ? "text-[#3CF2C4]" : "text-[#4F6070]",
+                    )}
+                  />
+                  <span className="font-valorant text-xs font-extrabold tracking-wider uppercase">
+                    Freeform
+                  </span>
                 </div>
-                <p className="text-xs text-white/50 leading-relaxed font-sans">
-                  Type any question freely in chat with no turn limits.
+                <p
+                  className={cn(
+                    "text-xs leading-relaxed font-body",
+                    questionMode === "FREEFORM" ? "text-[#ECE8E1]/75" : "text-[#4F6070]",
+                  )}
+                >
+                  Ask anything on Discord or party chat.
                 </p>
               </button>
             </div>
           </div>
 
-          <div className="space-y-3.5 pt-2 border-t border-white/10">
-            <span className="text-xs font-sans font-semibold text-[#FF4655] block">
+          <div className="space-y-3 pt-3 border-t-2 border-[#0F1923]/12">
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#FF4655] block">
               Match Limits
             </span>
 
@@ -145,8 +168,8 @@ export function GamemodeDrawer({
               <div className="space-y-3">
                 <SettingStepper
                   icon={<MessageSquare className="h-4 w-4" />}
-                  label="MAX NOs"
-                  description="Allowed negative answers before penalty"
+                  label="Max No's"
+                  description="Negative answers allowed before guessing"
                   value={maxNos}
                   options={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, -1]}
                   presets={[3, 5, 10, -1]}
@@ -158,8 +181,8 @@ export function GamemodeDrawer({
 
                 <SettingStepper
                   icon={<Target className="h-4 w-4" />}
-                  label="MAX GUESSES"
-                  description="Number of final agent guesses per duel"
+                  label="Max Guesses"
+                  description="Final agent guesses allowed per match"
                   value={maxGuesses}
                   options={[1, 2, 3, 5, 10, -1]}
                   presets={[1, 3, 5, -1]}
@@ -173,7 +196,7 @@ export function GamemodeDrawer({
               <div className="space-y-3">
                 <SettingStepper
                   icon={<TimerIcon className="h-4 w-4" />}
-                  label="ROUND TIMER"
+                  label="Round Timer"
                   description="Seconds allowed per question turn"
                   value={timer}
                   options={[30, 45, 60, 90, 120, 180, -1]}
@@ -187,8 +210,8 @@ export function GamemodeDrawer({
 
                 <SettingStepper
                   icon={<MessageSquare className="h-4 w-4" />}
-                  label="MAX NOs"
-                  description="Allowed negative answers before penalty"
+                  label="Max No's"
+                  description="Negative answers allowed before guessing"
                   value={maxNos}
                   options={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, -1]}
                   presets={[3, 5, 10, -1]}
@@ -200,8 +223,8 @@ export function GamemodeDrawer({
 
                 <SettingStepper
                   icon={<Target className="h-4 w-4" />}
-                  label="MAX GUESSES"
-                  description="Number of final agent guesses per duel"
+                  label="Max Guesses"
+                  description="Final agent guesses allowed per match"
                   value={maxGuesses}
                   options={[1, 2, 3, 5, 10, -1]}
                   presets={[1, 3, 5, -1]}
@@ -213,8 +236,8 @@ export function GamemodeDrawer({
 
                 <SettingStepper
                   icon={<Compass className="h-4 w-4" />}
-                  label="QUESTION POOL COUNT"
-                  description="Questions sampled into match deck"
+                  label="Question Deck Size"
+                  description="Cards dealt into the shared pool"
                   value={questionCount}
                   options={[10, 15, 20, 25, 30]}
                   presets={[10, 15, 20, 25]}

@@ -91,33 +91,32 @@ export function LobbyLeftPanel({
           <button
             type="button"
             onClick={() => setIsGamemodeDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-sm border border-white/10 bg-[#07090e]/80 hover:bg-white/[0.06] hover:border-white/20 text-white/80 hover:text-white transition cursor-pointer backdrop-blur-md"
-            title="Configure match mode & rules"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:border-[#0F1923] text-[#0F1923] transition cursor-pointer"
+            title="Configure match mode and rules"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-white/40" />
-            <span className="font-valorant tracking-wider text-xs text-white">
-              {questionMode === "FREEFORM" ? "FREEFORM" : "PRESET"}
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF4655]" />
+            <span className="font-valorant font-bold tracking-wider text-xs uppercase">
+              {questionMode === "FREEFORM" ? "Freeform" : "Preset"}
             </span>
-            <span className="text-white/25">•</span>
-            <span className="text-white/50 font-sans text-xs">
+            <span className="text-[#0F1923]/25">/</span>
+            <span className="text-[#324150] font-display font-bold uppercase text-xs">
               {questionMode === "FREEFORM"
-                ? `${maxNos === -1 ? "Unlimited" : maxNos} No's`
-                : `${timer === -1 ? "No timer" : `${timer}s`}`}
+                ? `${maxNos === -1 ? "∞" : maxNos} No's`
+                : `${timer === -1 ? "No timer" : `${timer}s`} · ${questionCount} cards`}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsPartyDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-sm border border-white/10 bg-[#07090e]/80 hover:bg-white/[0.06] hover:border-white/20 text-white/80 hover:text-white transition cursor-pointer backdrop-blur-md"
-            title="Open party management & settings"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:border-[#0F1923] text-[#0F1923] transition cursor-pointer"
+            title="Manage party and code"
           >
-            <Users className="h-3.5 w-3.5 text-mint" />
-            <span className="font-valorant tracking-wider text-xs text-white">
-              PARTY
+            <Users className="h-3.5 w-3.5 text-[#0D947A]" />
+            <span className="font-valorant font-bold tracking-wider text-xs uppercase">
+              Party
             </span>
-            <span className="text-white/25">•</span>
-            <span className="text-mint font-sans text-xs font-medium">
+            <span className="text-[#0D947A] font-mono font-bold text-xs">
               {memberCount}/2
             </span>
           </button>
@@ -129,28 +128,28 @@ export function LobbyLeftPanel({
             onClick={onStartGame}
             disabled={isLaunching || !canStart}
             className={cn(
-              "flex-1 h-12 font-valorant text-sm tracking-widest uppercase text-white flex items-center justify-center gap-2.5 rounded-sm transition-all duration-200 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4655]/80",
+              "flex-1 h-12 font-valorant text-sm font-extrabold tracking-widest uppercase flex items-center justify-center gap-2.5 rounded-xs transition-all duration-150 border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4655]",
               isLaunching
-                ? "bg-[#FF4655]/80 border-[#FF4655] cursor-wait animate-pulse"
+                ? "bg-[#FF4655] border-[#0F1923] text-white cursor-wait"
                 : canStart
-                  ? "bg-[#FF4655] hover:bg-[#ff5a67] border-[#FF4655] shadow-[0_0_20px_rgba(255,70,85,0.35)] hover:shadow-[0_0_30px_rgba(255,70,85,0.55)] cursor-pointer active:scale-98"
-                  : "bg-white/5 border-white/10 text-white/30 cursor-not-allowed"
+                  ? "bg-[#FF4655] hover:bg-[#e03847] border-[#0F1923] text-white cursor-pointer active:translate-y-0.5 shadow-[0_6px_16px_-6px_rgba(255,70,85,0.5)]"
+                  : "bg-[#DFDAD1] border-[#0F1923]/20 text-[#4F6070] cursor-not-allowed",
             )}
           >
             {isLaunching ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin text-white" />
-                <span>STARTING MATCH...</span>
+                <span>Launching...</span>
               </>
             ) : (
               <>
-                <Play className="h-4 w-4 fill-current" />
+                <Play className={cn("h-4 w-4", canStart && "fill-current")} />
                 <span>
                   {hasOpponent
                     ? isHost
-                      ? "START MATCH"
-                      : "WAITING FOR HOST"
-                    : "WAITING FOR OPPONENT"}
+                      ? "Start Match"
+                      : "Waiting for Host"
+                    : "Waiting for Rival"}
                 </span>
               </>
             )}
@@ -161,8 +160,9 @@ export function LobbyLeftPanel({
               type="button"
               disabled={isLaunching}
               onClick={onLeaveParty}
-              className="h-12 px-3.5 rounded-sm border border-white/10 bg-[#07090e]/80 hover:bg-[#FF4655]/10 hover:border-[#FF4655]/40 text-white/50 hover:text-[#FF4655] transition flex items-center justify-center cursor-pointer active:scale-98"
+              className="h-12 px-3.5 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:bg-[#FF4655] hover:border-[#0F1923] hover:text-white text-[#0F1923] transition flex items-center justify-center cursor-pointer active:translate-y-0.5"
               title="Leave Party"
+              aria-label="Leave Party"
             >
               <LogOut className="h-4 w-4" />
             </button>

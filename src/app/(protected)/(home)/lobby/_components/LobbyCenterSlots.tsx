@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Party, PartyMember } from "@/types/party";
 import { useAuthStore } from "@/store/authStore";
 import { getAgentBannerPath } from "@/consts";
@@ -15,10 +14,12 @@ interface LobbyCenterSlotsProps {
   handleKickGuest: () => void;
   onOpenInviteDialog: () => void;
   onCopyCode?: () => void;
+  onCopyLink?: () => void;
   copied?: boolean;
   onOpenJoinDialog?: () => void;
   showPartyCode?: boolean;
   onToggleRevealCode?: () => void;
+  isCreatingOrJoining?: boolean;
 }
 
 export function LobbyCenterSlots({
@@ -30,10 +31,12 @@ export function LobbyCenterSlots({
   handleKickGuest,
   onOpenInviteDialog,
   onCopyCode,
+  onCopyLink,
   copied = false,
   onOpenJoinDialog,
   showPartyCode = false,
   onToggleRevealCode,
+  isCreatingOrJoining = false,
 }: LobbyCenterSlotsProps) {
   const { user } = useAuthStore();
   const myBanner = getAgentBannerPath(user?.banner || "chamber");
@@ -41,14 +44,14 @@ export function LobbyCenterSlots({
 
   const myName = me?.name || savedUsername || user?.name || "AGENT";
   const myRole = isHost ? "HOST" : "PLAYER";
-  const mySubtitle = isHost ? "Party Leader" : "Member";
+  const mySubtitle = isHost ? "Party Leader" : "Challenger";
 
   const oppName = opponent?.name || "PLAYER 2";
   const oppRole = !isHost ? "HOST" : "PLAYER";
   const oppSubtitle = !isHost ? "Party Leader" : "Challenger";
 
   return (
-    <div className="flex-1 w-full flex items-center justify-center gap-3 sm:gap-6 h-[400px] sm:h-full max-h-[540px] max-w-3xl px-2">
+    <div className="flex-1 w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7 h-full max-h-[500px] max-w-3xl px-2">
       <PlayerPodiumCard
         name={myName}
         role={myRole}
@@ -56,8 +59,8 @@ export function LobbyCenterSlots({
         bannerPath={myBanner}
       />
 
-      <div className="flex flex-col items-center justify-center shrink-0 px-2 sm:px-4">
-        <span className="font-valorant text-base sm:text-xl text-white/30 tracking-widest select-none">
+      <div className="flex flex-col items-center justify-center shrink-0">
+        <span className="font-valorant text-lg sm:text-2xl font-black text-[#0F1923] tracking-widest select-none px-3 py-1 border-2 border-[#0F1923] bg-[#ECE8E1] rounded-xs">
           VS
         </span>
       </div>
@@ -79,8 +82,10 @@ export function LobbyCenterSlots({
           onToggleRevealCode={onToggleRevealCode}
           onOpenInvite={onOpenInviteDialog}
           onCopyCode={onCopyCode}
+          onCopyLink={onCopyLink}
           copied={copied}
           onOpenJoinDialog={onOpenJoinDialog}
+          isCreatingOrJoining={isCreatingOrJoining}
         />
       )}
     </div>

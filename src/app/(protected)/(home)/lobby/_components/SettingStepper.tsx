@@ -55,51 +55,51 @@ export function SettingStepper({
   };
 
   const accentBadgeStyles = {
-    red: "text-[#FF4655] border-[#FF4655]/40 bg-[#FF4655]/10",
-    violet: "text-violet border-violet/40 bg-violet/10",
-    mint: "text-mint border-mint/40 bg-mint/10",
+    red: "text-[#FF4655] border-[#FF4655]/30 bg-[#FF4655]/10",
+    violet: "text-[#6D5CE7] border-[#6D5CE7]/30 bg-[#6D5CE7]/10",
+    mint: "text-[#0D947A] border-[#0D947A]/30 bg-[#0D947A]/10",
   }[accent];
 
   const presetActiveStyles = {
-    red: "bg-[#FF4655] text-white border-[#FF4655]",
-    violet: "bg-violet text-white border-violet",
-    mint: "bg-mint text-black border-mint font-bold",
+    red: "bg-[#FF4655] text-white border-[#0F1923]",
+    violet: "bg-[#6D5CE7] text-white border-[#0F1923]",
+    mint: "bg-[#0D947A] text-white border-[#0F1923]",
   }[accent];
 
   return (
-    <div className="flex flex-col bg-[#0b0e14]/70 border border-white/10 rounded-sm p-3.5 gap-2.5">
+    <div className="flex flex-col bg-white border-2 border-[#0F1923]/15 rounded-xs p-3.5 gap-2.5">
       <div className="flex items-start gap-2.5">
-        <div className={cn("p-1.5 rounded-sm border shrink-0 mt-0.5", accentBadgeStyles)}>
+        <div className={cn("p-1.5 rounded-xs border shrink-0 mt-0.5", accentBadgeStyles)}>
           {icon}
         </div>
         <div className="flex flex-col min-w-0">
-          <span className="font-valorant text-xs tracking-wider text-white">
+          <span className="font-valorant text-xs font-bold tracking-wider text-[#0F1923] uppercase">
             {label}
           </span>
-          <span className="text-xs text-white/50 font-sans">
+          <span className="text-xs text-[#4F6070] font-body">
             {description}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between px-3 py-1 bg-black/40 border border-white/5 rounded-sm">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#ECE8E1] border border-[#0F1923]/15 rounded-xs">
         <button
           type="button"
           onClick={handleDecrement}
           disabled={!canDecrement}
-          className="h-8 w-8 rounded-sm border border-white/10 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition disabled:opacity-20 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+          className="h-8 w-8 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:border-[#0F1923] text-[#0F1923] transition disabled:opacity-30 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:scale-95"
           aria-label={`Decrease ${label}`}
         >
           -
         </button>
 
         <div className="flex flex-col items-center">
-          <span className="font-valorant text-2xl text-white leading-none">
+          <span className="font-valorant text-2xl font-extrabold text-[#0F1923] leading-none tabular-nums">
             {formatValue(value)}
           </span>
           {unitLabel && (
-            <span className="text-xs text-white/40 font-mono tracking-widest uppercase mt-0.5">
-              {value === -1 ? "INFINITE" : unitLabel}
+            <span className="text-xs text-[#4F6070] font-mono font-bold tracking-widest uppercase mt-0.5">
+              {value === -1 ? "Unlimited" : unitLabel}
             </span>
           )}
         </div>
@@ -108,7 +108,7 @@ export function SettingStepper({
           type="button"
           onClick={handleIncrement}
           disabled={!canIncrement}
-          className="h-8 w-8 rounded-sm border border-white/10 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition disabled:opacity-20 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+          className="h-8 w-8 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:border-[#0F1923] text-[#0F1923] transition disabled:opacity-30 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:scale-95"
           aria-label={`Increase ${label}`}
         >
           +
@@ -125,10 +125,10 @@ export function SettingStepper({
               onClick={() => !disabled && onChange(preset)}
               disabled={disabled}
               className={cn(
-                "py-1 rounded-sm text-xs font-mono tracking-wider transition border cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
+                "py-1.5 rounded-xs text-xs font-mono font-bold tracking-wider transition border-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 active:scale-95",
                 isActive
                   ? presetActiveStyles
-                  : "bg-white/[0.02] border-white/10 text-white/60 hover:text-white hover:bg-white/5"
+                  : "bg-white border-[#0F1923]/15 text-[#324150] hover:border-[#0F1923] hover:text-[#0F1923]",
               )}
             >
               {formatPreset(preset)}
