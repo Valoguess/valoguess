@@ -50,14 +50,14 @@ export function InviteFriendsDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="bg-[#ECE8E1] border-2 border-[#0F1923] text-[#0F1923] sm:max-w-sm w-[calc(100vw-2rem)] p-0 overflow-hidden select-none rounded-xs shadow-2xl"
+        className="bg-vg-canvas border-2 border-vg-line-strong text-vg-ink sm:max-w-sm w-[calc(100vw-2rem)] p-0 overflow-hidden select-none rounded-xs shadow-2xl"
       >
         <DialogTitle className="sr-only">
           Invite Friends ({friendsList.length})
         </DialogTitle>
 
-        <div className="flex items-center justify-between p-4 border-b-2 border-[#0F1923]/12 bg-white">
-          <div className="flex items-center gap-2 text-xs font-valorant font-extrabold tracking-wider text-[#0F1923] uppercase">
+        <div className="flex items-center justify-between p-4 border-b-2 border-vg-line bg-vg-surface">
+          <div className="flex items-center gap-2 text-xs font-valorant font-extrabold tracking-wider text-vg-ink uppercase">
             <Users className="h-4 w-4 text-[#FF4655] shrink-0" />
             <span>Invite Friends ({friendsList.length})</span>
           </div>
@@ -65,7 +65,7 @@ export function InviteFriendsDialog({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="p-1 hover:bg-[#ECE8E1] rounded-xs text-[#0F1923] transition cursor-pointer"
+            className="p-1 hover:bg-vg-canvas rounded-xs text-vg-ink transition cursor-pointer"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -74,12 +74,12 @@ export function InviteFriendsDialog({
 
         <div className="max-h-[460px] overflow-y-auto p-4 space-y-3">
           {friendsList.length === 0 ? (
-            <div className="p-6 text-center rounded-xs bg-white border-2 border-[#0F1923]/15 space-y-2">
-              <Users className="h-8 w-8 text-[#4F6070] mx-auto" />
-              <div className="text-sm font-valorant font-bold text-[#0F1923] uppercase tracking-wider">
+            <div className="p-6 text-center rounded-xs bg-vg-surface border-2 border-vg-line space-y-2">
+              <Users className="h-8 w-8 text-vg-ink-muted mx-auto" />
+              <div className="text-sm font-valorant font-bold text-vg-ink uppercase tracking-wider">
                 No Friends Yet
               </div>
-              <p className="text-xs text-[#4F6070] font-body leading-relaxed">
+              <p className="text-xs text-vg-ink-muted font-body leading-relaxed">
                 Share your invite link or party code instead — no friend request required.
               </p>
             </div>
@@ -89,10 +89,10 @@ export function InviteFriendsDialog({
                 <button
                   type="button"
                   onClick={() => setShowOnline(!showOnline)}
-                  className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-[#0D947A] mb-1.5 px-1 cursor-pointer"
+                  className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-vg-mint mb-1.5 px-1 cursor-pointer"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Circle className="h-2 w-2 fill-[#0D947A]" /> Online ({onlineFriends.length})
+                    <Circle className="h-2 w-2 fill-vg-mint" /> Online ({onlineFriends.length})
                   </span>
                   <ChevronDown
                     className={cn(
@@ -105,7 +105,7 @@ export function InviteFriendsDialog({
                 {showOnline && (
                   <div className="space-y-1.5">
                     {onlineFriends.length === 0 ? (
-                      <div className="p-2.5 text-center rounded-xs bg-white border border-[#0F1923]/15 text-xs text-[#4F6070] font-body">
+                      <div className="p-2.5 text-center rounded-xs bg-vg-surface border border-vg-line text-xs text-vg-ink-muted font-body">
                         No friends currently online
                       </div>
                     ) : (
@@ -115,24 +115,24 @@ export function InviteFriendsDialog({
                         return (
                           <div
                             key={friend.id}
-                            className="flex items-center justify-between p-2 rounded-xs bg-white border-2 border-[#0F1923]/15"
+                            className="flex items-center justify-between p-2 rounded-xs bg-vg-surface border-2 border-vg-line"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="relative h-8 w-8 rounded-full overflow-hidden border border-[#0F1923]/20 shrink-0">
+                              <div className="relative h-8 w-8 rounded-full overflow-hidden border border-vg-line shrink-0">
                                 <Image
                                   src={friend.avatar || DEFAULT_AVATARS.USER}
                                   alt={friend.name}
                                   fill
                                   className="object-cover object-top"
                                 />
-                                <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border border-white bg-[#0D947A]" />
+                                <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border border-white bg-vg-mint" />
                               </div>
 
                               <div className="flex flex-col text-left min-w-0">
-                                <span className="font-display text-xs font-bold text-[#0F1923] tracking-wide truncate max-w-[140px]">
+                                <span className="font-display text-xs font-bold text-vg-ink tracking-wide truncate max-w-[140px]">
                                   {friend.name}
                                 </span>
-                                <span className="text-xs uppercase font-display font-bold tracking-wider text-[#0D947A]">
+                                <span className="text-xs uppercase font-display font-bold tracking-wider text-vg-mint">
                                   {friend.activity || "Online"}
                                 </span>
                               </div>
@@ -145,7 +145,7 @@ export function InviteFriendsDialog({
                               className={cn(
                                 "px-2.5 py-1.5 rounded-xs text-xs font-display font-bold tracking-wider uppercase transition cursor-pointer flex items-center gap-1 shrink-0",
                                 isInvited
-                                  ? "text-[#0D947A] bg-[#0D947A]/10 border border-[#0D947A]/30"
+                                  ? "text-vg-mint bg-vg-mint-bg border border-[#0D947A]/30"
                                   : "text-white bg-[#FF4655] hover:bg-[#e03847]",
                               )}
                             >
@@ -173,10 +173,10 @@ export function InviteFriendsDialog({
                 <button
                   type="button"
                   onClick={() => setShowOffline(!showOffline)}
-                  className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-[#4F6070] mb-1.5 px-1 cursor-pointer"
+                  className="w-full flex items-center justify-between text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted mb-1.5 px-1 cursor-pointer"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Circle className="h-2 w-2 fill-[#667584] text-[#667584]" /> Offline ({offlineFriends.length})
+                    <Circle className="h-2 w-2 fill-vg-ink-muted text-vg-ink-muted" /> Offline ({offlineFriends.length})
                   </span>
                   <ChevronDown
                     className={cn(
@@ -189,17 +189,17 @@ export function InviteFriendsDialog({
                 {showOffline && (
                   <div className="space-y-1.5">
                     {offlineFriends.length === 0 ? (
-                      <div className="p-2.5 text-center rounded-xs bg-white border border-[#0F1923]/15 text-xs text-[#4F6070] font-body">
+                      <div className="p-2.5 text-center rounded-xs bg-vg-surface border border-vg-line text-xs text-vg-ink-muted font-body">
                         No friends offline
                       </div>
                     ) : (
                       offlineFriends.map((friend) => (
                         <div
                           key={friend.id}
-                          className="flex items-center justify-between p-2 rounded-xs bg-white/60 border border-[#0F1923]/10 opacity-60"
+                          className="flex items-center justify-between p-2 rounded-xs bg-vg-surface/60 border border-vg-line opacity-60"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="relative h-8 w-8 rounded-full overflow-hidden border border-[#0F1923]/15 shrink-0">
+                            <div className="relative h-8 w-8 rounded-full overflow-hidden border border-vg-line shrink-0">
                               <Image
                                 src={friend.avatar || DEFAULT_AVATARS.USER}
                                 alt={friend.name}
@@ -209,10 +209,10 @@ export function InviteFriendsDialog({
                             </div>
 
                             <div className="flex flex-col text-left min-w-0">
-                              <span className="font-display text-xs font-bold text-[#0F1923] tracking-wide truncate max-w-[140px]">
+                              <span className="font-display text-xs font-bold text-vg-ink tracking-wide truncate max-w-[140px]">
                                 {friend.name}
                               </span>
-                              <span className="text-xs uppercase font-body text-[#4F6070]">
+                              <span className="text-xs uppercase font-body text-vg-ink-muted">
                                 Offline
                               </span>
                             </div>

@@ -60,7 +60,7 @@ export function LobbyCenterSlots({
       />
 
       <div className="flex flex-col items-center justify-center shrink-0">
-        <span className="font-valorant text-lg sm:text-2xl font-black text-[#0F1923] tracking-widest select-none px-3 py-1 border-2 border-[#0F1923] bg-[#ECE8E1] rounded-xs">
+        <span className="font-valorant text-lg sm:text-2xl font-black text-vg-ink tracking-widest select-none px-3 py-1 border-2 border-vg-line-strong bg-vg-canvas rounded-xs">
           VS
         </span>
       </div>

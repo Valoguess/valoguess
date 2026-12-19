@@ -73,19 +73,19 @@ export function PartyDrawer({
 
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange} swipeDirection="left">
-      <DrawerContent className="bg-[#ECE8E1] border-r-2 border-[#0F1923] text-[#0F1923] sm:max-w-md w-full sm:w-[440px] [--drawer-bleed-background:#ECE8E1] flex flex-col h-full max-h-screen select-none">
+      <DrawerContent className="bg-vg-canvas border-r-2 border-vg-line-strong text-vg-ink sm:max-w-md w-full sm:w-[440px] [--drawer-bleed-background:var(--vg-canvas)] flex flex-col h-full max-h-screen select-none">
         <div className="h-1.5 w-full bg-[#FF4655] shrink-0" />
 
-        <div className="p-5 pb-3 border-b-2 border-[#0F1923]/12 flex items-center justify-between shrink-0">
+        <div className="p-5 pb-3 border-b-2 border-vg-line flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-xs bg-[#0F1923] flex items-center justify-center text-[#FF4655]">
               <Hash className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="font-valorant text-base font-extrabold tracking-[0.1em] text-[#0F1923] uppercase">
+              <h2 className="font-valorant text-base font-extrabold tracking-[0.1em] text-vg-ink uppercase">
                 Party
               </h2>
-              <p className="text-xs text-[#4F6070] font-body">
+              <p className="text-xs text-vg-ink-muted font-body">
                 Share a code or join your rival
               </p>
             </div>
@@ -94,7 +94,7 @@ export function PartyDrawer({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="p-1.5 rounded-xs border-2 border-[#0F1923]/15 bg-white hover:border-[#0F1923] text-[#0F1923] transition cursor-pointer"
+            className="p-1.5 rounded-xs border-2 border-vg-line bg-vg-surface hover:border-vg-line-strong text-vg-ink transition cursor-pointer"
             aria-label="Close party drawer"
           >
             <X className="h-4 w-4" />
@@ -102,21 +102,21 @@ export function PartyDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          <div className="border-2 border-[#0F1923]/15 bg-white p-4 rounded-xs space-y-2.5">
+          <div className="border-2 border-vg-line bg-vg-surface p-4 rounded-xs space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-[#FF4655]" />
-                <span className="text-xs font-display font-bold uppercase tracking-wider text-[#0F1923]">
+                <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink">
                   Party Code
                 </span>
               </div>
-              <span className="text-xs font-body text-[#4F6070]">
+              <span className="text-xs font-body text-vg-ink-muted">
                 Hidden by default
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 bg-[#ECE8E1] border border-[#0F1923]/20 rounded-xs py-2 px-3">
-              <div className="font-mono font-bold text-sm tracking-[0.18em] text-[#0F1923] truncate flex items-center gap-2">
+            <div className="flex items-center justify-between gap-3 bg-vg-canvas border border-vg-line rounded-xs py-2 px-3">
+              <div className="font-mono font-bold text-sm tracking-[0.18em] text-vg-ink truncate flex items-center gap-2">
                 {showPartyCode && party?.id ? (
                   <span className="text-[#FF4655]">
                     #{party.id.toUpperCase()}
@@ -127,7 +127,7 @@ export function PartyDrawer({
                     CREATING...
                   </span>
                 ) : (
-                  <span className="text-[#4F6070] tracking-[0.25em]">
+                  <span className="text-vg-ink-muted tracking-[0.25em]">
                     ••••••
                   </span>
                 )}
@@ -142,7 +142,7 @@ export function PartyDrawer({
                     "p-2 rounded-xs border-2 transition flex items-center gap-1 cursor-pointer text-xs font-display font-bold",
                     showPartyCode
                       ? "bg-[#0F1923] border-[#0F1923] text-white"
-                      : "bg-white border-[#0F1923]/20 text-[#0F1923] hover:border-[#0F1923]",
+                      : "bg-vg-surface border-vg-line text-vg-ink hover:border-vg-line-strong",
                     isCreatingOrJoining && "opacity-50 cursor-not-allowed",
                   )}
                   title={showPartyCode ? "Hide code" : "Reveal code"}
@@ -161,8 +161,8 @@ export function PartyDrawer({
                   className={cn(
                     "px-2.5 py-2 rounded-xs border-2 font-display font-bold text-xs uppercase transition flex items-center gap-1 cursor-pointer",
                     copied
-                      ? "bg-[#0D947A] border-[#0F1923] text-white"
-                      : "bg-[#FF4655] border-[#0F1923] text-white hover:bg-[#e03847]",
+                      ? "bg-vg-mint border-vg-line-strong text-white dark:text-[#0F1923]"
+                      : "bg-[#FF4655] border-vg-line-strong text-white hover:bg-[#e03847]",
                     isCreatingOrJoining && "opacity-50 cursor-not-allowed",
                   )}
                   title="Copy Party Code"
@@ -186,12 +186,12 @@ export function PartyDrawer({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Users className="h-3.5 w-3.5 text-[#0D947A]" />
-                <span className="text-xs font-display font-bold uppercase tracking-wider text-[#324150]">
+                <Users className="h-3.5 w-3.5 text-vg-mint" />
+                <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink-soft">
                   Players
                 </span>
               </div>
-              <span className="text-xs font-mono font-bold text-[#0D947A] bg-[#0D947A]/10 border border-[#0D947A]/25 px-2 py-0.5 rounded-xs">
+              <span className="text-xs font-mono font-bold text-vg-mint bg-vg-mint-bg border border-vg-mint/30 px-2 py-0.5 rounded-xs">
                 {members.length || 1}/2
               </span>
             </div>
@@ -205,22 +205,22 @@ export function PartyDrawer({
                   return (
                     <div
                       key={member.id}
-                      className="flex items-center justify-between p-3 bg-white border-2 border-[#0F1923]/15 rounded-xs"
+                      className="flex items-center justify-between p-3 bg-vg-surface border-2 border-vg-line rounded-xs"
                     >
                       <div className="flex items-center gap-3">
                         <div className="h-8 w-8 rounded-full bg-[#0F1923] flex items-center justify-center font-valorant font-bold text-xs text-[#ECE8E1]">
                           {member.name?.slice(0, 2).toUpperCase() || "AG"}
                         </div>
                         <div className="flex flex-col">
-                          <span className="font-display font-bold text-sm text-[#0F1923]">
+                          <span className="font-display font-bold text-sm text-vg-ink">
                             {member.name}{" "}
                             {isMe && (
-                              <span className="text-[#4F6070] font-normal text-xs">
+                              <span className="text-vg-ink-muted font-normal text-xs">
                                 (You)
                               </span>
                             )}
                           </span>
-                          <span className="text-xs font-body text-[#4F6070]">
+                          <span className="text-xs font-body text-vg-ink-muted">
                             {isLeader ? "Party Leader" : "Challenger"}
                           </span>
                         </div>
@@ -237,7 +237,7 @@ export function PartyDrawer({
                           <button
                             type="button"
                             onClick={() => onKickPlayer(member.id)}
-                            className="p-1.5 rounded-xs border-2 border-[#0F1923]/15 bg-[#ECE8E1] hover:bg-[#FF4655] hover:border-[#0F1923] hover:text-white text-[#0F1923] transition cursor-pointer"
+                            className="p-1.5 rounded-xs border-2 border-vg-line bg-vg-canvas hover:bg-[#FF4655] hover:border-vg-line-strong hover:text-white text-vg-ink transition cursor-pointer"
                             title="Kick player"
                           >
                             <UserX className="h-3.5 w-3.5" />
@@ -248,19 +248,19 @@ export function PartyDrawer({
                   );
                 })
               ) : (
-                <div className="flex items-center justify-between p-3 bg-white border-2 border-[#0F1923]/15 rounded-xs">
+                <div className="flex items-center justify-between p-3 bg-vg-surface border-2 border-vg-line rounded-xs">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-full bg-[#0F1923] flex items-center justify-center font-valorant font-bold text-xs text-[#ECE8E1]">
                       {userName.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-display font-bold text-sm text-[#0F1923]">
+                      <span className="font-display font-bold text-sm text-vg-ink">
                         {userName}{" "}
-                        <span className="text-[#4F6070] font-normal text-xs">
+                        <span className="text-vg-ink-muted font-normal text-xs">
                           (You)
                         </span>
                       </span>
-                      <span className="text-xs font-body text-[#4F6070]">
+                      <span className="text-xs font-body text-vg-ink-muted">
                         Party Leader
                       </span>
                     </div>
@@ -279,23 +279,23 @@ export function PartyDrawer({
                     onOpenChange(false);
                     onOpenInviteDialog();
                   }}
-                  className="w-full flex items-center justify-between p-3 bg-white/70 border-2 border-dashed border-[#0F1923]/25 hover:border-[#FF4655] rounded-xs transition cursor-pointer group"
+                  className="w-full flex items-center justify-between p-3 bg-vg-surface/75 border-2 border-dashed border-vg-line hover:border-[#FF4655] rounded-xs transition cursor-pointer group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full border-2 border-dashed border-[#0F1923]/25 group-hover:border-[#FF4655] flex items-center justify-center text-[#4F6070] group-hover:text-[#FF4655] transition">
+                    <div className="h-8 w-8 rounded-full border-2 border-dashed border-vg-line group-hover:border-[#FF4655] flex items-center justify-center text-vg-ink-muted group-hover:text-[#FF4655] transition">
                       <UserPlus className="h-4 w-4" />
                     </div>
                     <div className="flex flex-col text-left">
-                      <span className="font-display font-bold text-sm text-[#0F1923]">
+                      <span className="font-display font-bold text-sm text-vg-ink">
                         Open Slot
                       </span>
-                      <span className="text-xs font-body text-[#4F6070]">
+                      <span className="text-xs font-body text-vg-ink-muted">
                         Invite an online friend
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-xs font-display font-bold uppercase px-2.5 py-1 bg-[#ECE8E1] group-hover:bg-[#FF4655] text-[#0F1923] group-hover:text-white rounded-xs transition">
+                  <span className="text-xs font-display font-bold uppercase px-2.5 py-1 bg-vg-canvas group-hover:bg-[#FF4655] text-vg-ink group-hover:text-white rounded-xs transition">
                     Invite
                   </span>
                 </button>
@@ -310,15 +310,15 @@ export function PartyDrawer({
                 onLeaveParty();
                 onOpenChange(false);
               }}
-              className="w-full py-2.5 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:bg-[#FF4655] hover:border-[#0F1923] text-[#0F1923] hover:text-white font-valorant font-bold text-xs tracking-widest uppercase transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-xs border-2 border-vg-line bg-vg-surface hover:bg-[#FF4655] hover:border-vg-line-strong text-vg-ink hover:text-white font-valorant font-bold text-xs tracking-widest uppercase transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Leave Party</span>
             </button>
           )}
 
-          <div className="border-t-2 border-[#0F1923]/12 pt-5 space-y-2.5">
-            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#324150] block">
+          <div className="border-t-2 border-vg-line pt-5 space-y-2.5">
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink-soft block">
               Join With Party Code
             </span>
 
@@ -328,7 +328,7 @@ export function PartyDrawer({
                 value={joinCodeInput}
                 onChange={(e) => setJoinCodeInput(e.target.value)}
                 placeholder="Enter party code..."
-                className="flex-1 h-10 bg-white border-2 border-[#0F1923]/20 px-3 rounded-xs font-mono font-bold text-xs text-[#0F1923] placeholder-[#8794A1] uppercase focus:outline-none focus:border-[#FF4655]"
+                className="flex-1 h-10 bg-vg-surface border-2 border-vg-line px-3 rounded-xs font-mono font-bold text-xs text-vg-ink placeholder-vg-ink-muted uppercase focus:outline-none focus:border-[#FF4655]"
               />
               <button
                 type="submit"

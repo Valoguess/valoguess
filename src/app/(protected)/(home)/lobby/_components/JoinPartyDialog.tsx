@@ -30,18 +30,18 @@ export function JoinPartyDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-[#ECE8E1] border-2 border-[#0F1923] text-[#0F1923] sm:max-w-sm w-[calc(100vw-2rem)] p-6 select-none rounded-xs shadow-2xl">
+      <DialogContent className="bg-vg-canvas border-2 border-vg-line-strong text-vg-ink sm:max-w-sm w-[calc(100vw-2rem)] p-6 select-none rounded-xs shadow-2xl">
         <DialogTitle className="sr-only">Join Party</DialogTitle>
 
         <div className="flex flex-col items-center text-center">
-          <div className="h-12 w-12 rounded-xs border-2 border-[#0F1923] bg-white flex items-center justify-center text-[#FF4655] mb-3.5">
+          <div className="h-12 w-12 rounded-xs border-2 border-vg-line-strong bg-vg-surface flex items-center justify-center text-[#FF4655] mb-3.5">
             <Hash className="h-6 w-6" />
           </div>
 
-          <h3 className="font-valorant text-lg font-extrabold tracking-wider text-[#0F1923] mb-1.5 uppercase">
+          <h3 className="font-valorant text-lg font-extrabold tracking-wider text-vg-ink mb-1.5 uppercase">
             Join With Party Code
           </h3>
-          <p className="text-xs text-[#4F6070] font-body mb-5 leading-relaxed">
+          <p className="text-xs text-vg-ink-muted font-body mb-5 leading-relaxed">
             Paste the 6-character code shared by your opponent to jump straight into their duel.
           </p>
 
@@ -52,14 +52,14 @@ export function JoinPartyDialog({
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
               placeholder="A1B2C3"
-              className="w-full h-11 bg-white border-2 border-[#0F1923]/25 focus:border-[#FF4655] px-3.5 rounded-xs font-mono font-bold text-sm text-[#0F1923] placeholder-[#8794A1] outline-none transition uppercase tracking-[0.2em] text-center"
+              className="w-full h-11 bg-vg-surface border-2 border-vg-line focus:border-[#FF4655] px-3.5 rounded-xs font-mono font-bold text-sm text-vg-ink placeholder-vg-ink-muted outline-none transition uppercase tracking-[0.2em] text-center"
             />
 
             <div className="flex items-center gap-2.5 w-full pt-1">
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="flex-1 h-10 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:bg-[#DFDAD1] text-[#0F1923] font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                className="flex-1 h-10 rounded-xs border-2 border-vg-line bg-vg-surface hover:bg-vg-surface-alt text-vg-ink font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer"
               >
                 Cancel
               </button>

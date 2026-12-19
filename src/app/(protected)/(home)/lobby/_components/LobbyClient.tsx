@@ -64,7 +64,7 @@ export function LobbyClient() {
   }, [user]);
 
   return (
-    <div className="relative h-full w-full flex flex-col justify-between select-none overflow-y-auto lg:overflow-hidden font-body bg-protocol-grid text-[#0F1923]">
+    <div className="relative h-full w-full flex flex-col justify-between select-none overflow-y-auto lg:overflow-hidden font-body bg-protocol-grid text-vg-ink">
       <LobbySubheader party={party} />
 
       <div className="relative z-10 flex-1 flex flex-col justify-between items-center w-full min-h-0 px-3 sm:px-6 lg:px-8 py-3 gap-4 overflow-y-auto lg:overflow-hidden">

@@ -51,19 +51,19 @@ export function GamemodeDrawer({
 }: GamemodeDrawerProps) {
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange} swipeDirection="left">
-      <DrawerContent className="bg-[#ECE8E1] border-r-2 border-[#0F1923] text-[#0F1923] sm:max-w-md w-full sm:w-[440px] [--drawer-bleed-background:#ECE8E1] flex flex-col h-full max-h-screen select-none">
+      <DrawerContent className="bg-vg-canvas border-r-2 border-vg-line-strong text-vg-ink sm:max-w-md w-full sm:w-[440px] [--drawer-bleed-background:var(--vg-canvas)] flex flex-col h-full max-h-screen select-none">
         <div className="h-1.5 w-full bg-[#FF4655] shrink-0" />
 
-        <div className="p-5 pb-3 border-b-2 border-[#0F1923]/12 flex items-center justify-between shrink-0 bg-[#ECE8E1]">
+        <div className="p-5 pb-3 border-b-2 border-vg-line flex items-center justify-between shrink-0 bg-vg-canvas">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-xs bg-[#0F1923] flex items-center justify-center text-[#FF4655]">
               <Swords className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="font-valorant text-base font-extrabold tracking-[0.1em] text-[#0F1923] uppercase">
+              <h2 className="font-valorant text-base font-extrabold tracking-[0.1em] text-vg-ink uppercase">
                 Game Rules
               </h2>
-              <p className="text-xs text-[#4F6070] font-body">
+              <p className="text-xs text-vg-ink-muted font-body">
                 {isHost ? "Configure your match settings" : "Only the host can edit rules"}
               </p>
             </div>
@@ -72,7 +72,7 @@ export function GamemodeDrawer({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="p-1.5 rounded-xs border-2 border-[#0F1923]/15 bg-white hover:border-[#0F1923] text-[#0F1923] transition cursor-pointer"
+            className="p-1.5 rounded-xs border-2 border-vg-line bg-vg-surface hover:border-vg-line-strong text-vg-ink transition cursor-pointer"
             aria-label="Close rules drawer"
           >
             <X className="h-4 w-4" />
@@ -82,7 +82,7 @@ export function GamemodeDrawer({
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-display font-bold uppercase tracking-wider text-[#324150]">
+              <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink-soft">
                 Question Mode
               </span>
               <span className="text-xs font-display font-bold uppercase text-[#FF4655]">
@@ -99,7 +99,7 @@ export function GamemodeDrawer({
                   "p-3 rounded-xs border-2 text-left transition-all cursor-pointer",
                   questionMode === "PRESET"
                     ? "border-[#0F1923] bg-[#0F1923] text-[#ECE8E1]"
-                    : "border-[#0F1923]/15 bg-white text-[#0F1923] hover:border-[#0F1923]/50",
+                    : "border-vg-line bg-vg-surface text-vg-ink hover:border-vg-line-strong",
                   !isHost && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -107,7 +107,7 @@ export function GamemodeDrawer({
                   <HelpCircle
                     className={cn(
                       "h-4 w-4",
-                      questionMode === "PRESET" ? "text-[#FF4655]" : "text-[#4F6070]",
+                      questionMode === "PRESET" ? "text-[#FF4655]" : "text-vg-ink-muted",
                     )}
                   />
                   <span className="font-valorant text-xs font-extrabold tracking-wider uppercase">
@@ -117,7 +117,7 @@ export function GamemodeDrawer({
                 <p
                   className={cn(
                     "text-xs leading-relaxed font-body",
-                    questionMode === "PRESET" ? "text-[#ECE8E1]/75" : "text-[#4F6070]",
+                    questionMode === "PRESET" ? "text-[#ECE8E1]/75" : "text-vg-ink-muted",
                   )}
                 >
                   Built-in yes/no deck with turn timers.
@@ -132,7 +132,7 @@ export function GamemodeDrawer({
                   "p-3 rounded-xs border-2 text-left transition-all cursor-pointer",
                   questionMode === "FREEFORM"
                     ? "border-[#0F1923] bg-[#0F1923] text-[#ECE8E1]"
-                    : "border-[#0F1923]/15 bg-white text-[#0F1923] hover:border-[#0F1923]/50",
+                    : "border-vg-line bg-vg-surface text-vg-ink hover:border-vg-line-strong",
                   !isHost && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -140,7 +140,7 @@ export function GamemodeDrawer({
                   <MessageSquare
                     className={cn(
                       "h-4 w-4",
-                      questionMode === "FREEFORM" ? "text-[#3CF2C4]" : "text-[#4F6070]",
+                      questionMode === "FREEFORM" ? "text-[#3CF2C4]" : "text-vg-ink-muted",
                     )}
                   />
                   <span className="font-valorant text-xs font-extrabold tracking-wider uppercase">
@@ -150,7 +150,7 @@ export function GamemodeDrawer({
                 <p
                   className={cn(
                     "text-xs leading-relaxed font-body",
-                    questionMode === "FREEFORM" ? "text-[#ECE8E1]/75" : "text-[#4F6070]",
+                    questionMode === "FREEFORM" ? "text-[#ECE8E1]/75" : "text-vg-ink-muted",
                   )}
                 >
                   Ask anything on Discord or party chat.
@@ -159,7 +159,7 @@ export function GamemodeDrawer({
             </div>
           </div>
 
-          <div className="space-y-3 pt-3 border-t-2 border-[#0F1923]/12">
+          <div className="space-y-3 pt-3 border-t-2 border-vg-line">
             <span className="text-xs font-display font-bold uppercase tracking-wider text-[#FF4655] block">
               Match Limits
             </span>
