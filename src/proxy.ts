@@ -19,7 +19,12 @@ export async function proxy(request: NextRequest) {
   const isAuthRoute = authRoutes.some((route) => path.startsWith(route));
 
   if (!session && !isAuthRoute) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const loginUrl = new URL("/login", request.url);
+    const fullPath = `${path}${request.nextUrl.search}`;
+    if (fullPath && fullPath !== "/" && fullPath !== "/lobby") {
+      loginUrl.searchParams.set("redirect", fullPath);
+    }
+    return NextResponse.redirect(loginUrl);
   }
 
   if (session && isAuthRoute && !session.user.isAnonymous) {

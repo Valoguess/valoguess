@@ -4,6 +4,7 @@ import { Friend } from "@/types/friends";
 import { usePartyStore } from "@/store/partyStore";
 import { useGameStore } from "@/store/gameStore";
 import { useInviteStore } from "@/store/inviteStore";
+import { socket } from "@/socket";
 import {
   createParty,
   leaveParty,
@@ -29,10 +30,48 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
   const [showPartyCode, setShowPartyCode] = useState(false);
   const [isCreatingOrJoining, setIsCreatingOrJoining] = useState(false);
 
-  // Queued actions when party is lazily created
   const pendingCopyRef = useRef(false);
+  const pendingCopyLinkRef = useRef(false);
   const pendingRevealRef = useRef(false);
   const pendingInviteRef = useRef<string | null>(null);
+  const autoJoinedCodeRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const rawPartyCode = params.get("party");
+    if (!rawPartyCode) return;
+
+    const cleanCode = rawPartyCode.trim().replace(/^#/, "").toLowerCase();
+    if (!cleanCode || autoJoinedCodeRef.current === cleanCode) return;
+    autoJoinedCodeRef.current = cleanCode;
+
+    const clearQueryParam = () => {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.delete("party");
+      window.history.replaceState({}, "", `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+    };
+
+    const attemptJoin = () => {
+      if (party?.id === cleanCode) {
+        clearQueryParam();
+        return;
+      }
+      setIsCreatingOrJoining(true);
+      acceptInviteToParty(cleanCode);
+      clearQueryParam();
+    };
+
+    if (socket.connected) {
+      attemptJoin();
+      return;
+    }
+
+    socket.once("connect", attemptJoin);
+    return () => {
+      socket.off("connect", attemptJoin);
+    };
+  }, [party?.id]);
 
   // When party syncs, clear joining loader and execute queued actions
   useEffect(() => {
@@ -50,6 +89,15 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
         navigator.clipboard.writeText(party.id);
         setCopied(true);
         toast.success("Party created! Code copied to clipboard.");
+        setTimeout(() => setCopied(false), 2000);
+      }
+
+      if (pendingCopyLinkRef.current) {
+        pendingCopyLinkRef.current = false;
+        const link = `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
+        navigator.clipboard.writeText(link);
+        setCopied(true);
+        toast.success("Party created! Invite link copied to clipboard.");
         setTimeout(() => setCopied(false), 2000);
       }
 
@@ -125,6 +173,7 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     setIsCreatingOrJoining(false);
     setShowPartyCode(false);
     pendingCopyRef.current = false;
+    pendingCopyLinkRef.current = false;
     pendingRevealRef.current = false;
     pendingInviteRef.current = null;
   }, [clearParty, clearGame]);
@@ -153,6 +202,25 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     navigator.clipboard.writeText(party.id);
     setCopied(true);
     toast.success("Party code copied to clipboard!");
+    setTimeout(() => setCopied(false), 2000);
+  }, [party?.id]);
+
+  const getPartyInviteUrl = useCallback(() => {
+    if (!party?.id || typeof window === "undefined") return null;
+    return `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
+  }, [party?.id]);
+
+  const handleCopyInviteLink = useCallback(() => {
+    if (!party?.id) {
+      pendingCopyLinkRef.current = true;
+      setIsCreatingOrJoining(true);
+      createParty();
+      return;
+    }
+    const link = `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
+    navigator.clipboard.writeText(link);
+    setCopied(true);
+    toast.success("Invite link copied to clipboard!");
     setTimeout(() => setCopied(false), 2000);
   }, [party?.id]);
 
@@ -197,6 +265,8 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     handleKickGuest,
     handleLeaveParty,
     handleCopyCode,
+    getPartyInviteUrl,
+    handleCopyInviteLink,
     onInviteFriendToParty,
     handleAcceptPartyInvite,
     handleDeclinePartyInvite,
