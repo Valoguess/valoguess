@@ -104,7 +104,7 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
 
   return (
     <HomeContext.Provider value={contextValue}>
-      <div className="relative h-dvh max-h-dvh w-full flex flex-col bg-[#ECE8E1] text-[#0F1923] select-none overflow-hidden font-body">
+      <div className="relative h-dvh max-h-dvh w-full flex flex-col bg-vg-canvas text-vg-ink select-none overflow-hidden font-body">
         <TopNavbar
           savedUsername={user?.name || "AGENT"}
           onOpenHowToPlay={() => setShowHowToPlay(true)}

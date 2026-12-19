@@ -22,6 +22,7 @@ import { socket } from "@/socket";
 import { useAuthStore } from "@/store/authStore";
 import { useNickname } from "@/hooks/useNickname";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 interface TopNavbarProps {
@@ -165,6 +166,8 @@ export function TopNavbar({
             </button>
           )}
 
+          <ThemeToggle />
+
           {onOpenHowToPlay && (
             <button
               type="button"
@@ -202,7 +205,7 @@ export function TopNavbar({
           )}
         </div>
 
-        <div className="flex md:hidden items-center gap-2 shrink-0">
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
           <span
             className={cn(
               "h-2.5 w-2.5 rounded-full",
@@ -210,6 +213,8 @@ export function TopNavbar({
             )}
             title={isConnected ? "Connected" : "Reconnecting"}
           />
+
+          <ThemeToggle className="border border-[#ECE8E1]/15 bg-[#1B2733]" />
 
           <button
             type="button"
@@ -321,7 +326,9 @@ export function TopNavbar({
                   <span>SETTINGS</span>
                 </Link>
 
-                {onOpenHowToPlay && (
+                <ThemeToggle />
+
+          {onOpenHowToPlay && (
                   <button
                     type="button"
                     onClick={() => {
@@ -378,11 +385,11 @@ export function TopNavbar({
       )}
 
       <Dialog open={isNicknameOpen} onOpenChange={setIsNicknameOpen}>
-        <DialogContent className="bg-[#ECE8E1] border-2 border-[#0F1923] text-[#0F1923] sm:max-w-sm w-[calc(100vw-2rem)] p-6 rounded-xs shadow-2xl">
-          <DialogTitle className="font-valorant text-lg font-extrabold tracking-wider uppercase text-[#0F1923]">
+        <DialogContent className="bg-vg-canvas border-2 border-vg-line-strong text-vg-ink sm:max-w-sm w-[calc(100vw-2rem)] p-6 rounded-xs shadow-2xl">
+          <DialogTitle className="font-valorant text-lg font-extrabold tracking-wider uppercase text-vg-ink">
             Change Nickname
           </DialogTitle>
-          <p className="text-sm text-[#324150] font-body mt-1">
+          <p className="text-sm text-vg-ink-soft font-body mt-1">
             Shown to your opponent in the lobby and live match.
           </p>
 
@@ -394,13 +401,13 @@ export function TopNavbar({
               value={nicknameDraft}
               onChange={(e) => setNicknameDraft(e.target.value)}
               placeholder="Enter nickname..."
-              className="w-full h-11 px-3.5 bg-white border-2 border-[#0F1923]/25 focus:border-[#FF4655] rounded-xs text-sm font-semibold text-[#0F1923] placeholder-[#667584] outline-none"
+              className="w-full h-11 px-3.5 bg-vg-surface border-2 border-vg-line focus:border-[#FF4655] rounded-xs text-sm font-semibold text-vg-ink placeholder-vg-ink-muted outline-none"
             />
             <div className="flex items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setIsNicknameOpen(false)}
-                className="flex-1 h-10 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:bg-[#DFDAD1] text-[#0F1923] font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                className="flex-1 h-10 rounded-xs border-2 border-vg-line bg-vg-surface hover:bg-vg-surface-alt text-vg-ink font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer"
               >
                 Cancel
               </button>

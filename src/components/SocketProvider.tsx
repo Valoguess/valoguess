@@ -144,7 +144,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
 
   if (!isInitialSyncDone) {
     return (
-      <main className="min-h-screen w-full bg-[#040609] flex flex-col items-center justify-center text-white select-none font-body">
+      <main className="min-h-screen w-full bg-protocol-grid flex flex-col items-center justify-center text-vg-ink select-none font-body">
         <div className="flex flex-col items-center gap-4">
           <div className="relative flex items-center justify-center w-12 h-12">
             <Image
@@ -157,11 +157,11 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
             />
           </div>
           <div className="flex flex-col items-center text-center space-y-1">
-            <span className="font-valorant text-xs sm:text-sm text-white tracking-[0.25em] uppercase">
-              INITIALIZING VALOGUESS
+            <span className="font-valorant text-xs sm:text-sm font-extrabold text-vg-ink tracking-[0.25em] uppercase">
+              Initializing ValoGuess
             </span>
-            <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
-              CONNECTING TO SERVER...
+            <span className="text-xs font-mono text-vg-ink-muted uppercase tracking-widest">
+              Connecting to server...
             </span>
           </div>
         </div>
