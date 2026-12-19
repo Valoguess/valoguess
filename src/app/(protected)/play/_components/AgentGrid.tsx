@@ -159,13 +159,13 @@ export function AgentGrid({
               <div className="relative aspect-[4/5] tile-well p-[2px]">
                 <div
                   className={cn(
-                    "guess-tile-face relative h-full w-full overflow-hidden rounded-[6px] border flex flex-col bg-[#EFEAE0]",
+                    "guess-tile-face relative h-full w-full overflow-hidden rounded-[6px] border flex flex-col bg-vg-card-frame",
                     isOut
-                      ? "guess-tile-down border-[#1D1E20]/20"
-                      : "border-[#1D1E20]/25",
+                      ? "guess-tile-down border-vg-card-border/50"
+                      : "border-vg-card-border",
                   )}
                 >
-                  <div className="relative flex-1 w-full overflow-hidden bg-[#22252A]">
+                  <div className="relative flex-1 w-full overflow-hidden bg-[#1D1E20]">
                     <AgentPortrait
                       src={a.iconPath}
                       alt={a.name}
@@ -173,10 +173,10 @@ export function AgentGrid({
                       className="select-none object-cover object-top"
                     />
                   </div>
-                  <div className="bg-[#EFEAE0] px-1 py-1 text-center shrink-0 border-t border-[#1D1E20]/10">
+                  <div className="bg-vg-card-frame px-1 py-1 text-center shrink-0 border-t border-vg-card-border/70">
                     <p
                       className={cn(
-                        "truncate font-body text-[11px] font-bold text-[#1D1E20] leading-none",
+                        "truncate font-body text-[11px] font-bold text-vg-card-ink leading-none",
                         isOut && "line-through opacity-70",
                       )}
                     >

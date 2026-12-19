@@ -16,7 +16,7 @@ export function OpponentQuestionPrompt({
   onAnswer,
 }: OpponentQuestionPromptProps) {
   return (
-    <div className="flex flex-col card-standee p-5 sm:p-6 relative min-h-[220px] sm:min-h-[245px] justify-between mb-2 text-[#1D1E20]">
+    <div className="flex flex-col card-standee p-5 sm:p-6 relative min-h-[220px] sm:min-h-[245px] justify-between mb-2 text-vg-card-ink">
       <div className="flex justify-center">
         <span className="px-3 py-1 bg-[#E8454E] text-[#FAF7F0] text-xs font-bold rounded-full">
           Your rival asks
@@ -24,10 +24,10 @@ export function OpponentQuestionPrompt({
       </div>
 
       <div className="text-center my-auto flex flex-col gap-1.5 px-2 py-4">
-        <h2 className="text-[#1D1E20] font-display text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+        <h2 className="text-vg-card-ink font-display text-2xl sm:text-3xl font-black tracking-tight leading-tight">
           {question.label}?
         </h2>
-        <p className="text-[#5F5C55] text-xs sm:text-sm max-w-md mx-auto leading-relaxed font-body">
+        <p className="text-vg-card-muted text-xs sm:text-sm max-w-md mx-auto leading-relaxed font-body">
           {question.description ||
             `Does your secret agent match: "${question.label}"?`}
         </p>
@@ -51,7 +51,7 @@ export function OpponentQuestionPrompt({
           <span>Yes</span>
         </button>
 
-        <span className="text-[#5F5C55] font-semibold text-xs select-none">
+        <span className="text-vg-card-muted font-semibold text-xs select-none">
           or
         </span>
 

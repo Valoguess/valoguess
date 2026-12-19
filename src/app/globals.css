@@ -65,6 +65,10 @@
   --color-vg-brass: var(--vg-brass);
   --color-vg-card-frame: var(--vg-card-frame);
   --color-vg-card-ink: var(--vg-card-ink);
+  --color-vg-card-muted: var(--vg-card-muted);
+  --color-vg-card-chip: var(--vg-card-chip);
+  --color-vg-card-border: var(--vg-card-border);
+  --color-vg-card-edge: var(--vg-card-edge);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -105,6 +109,10 @@
   --vg-brass: #B07712;
   --vg-card-frame: #FAF7F0;
   --vg-card-ink: #1D1E20;
+  --vg-card-muted: #5F5C55;
+  --vg-card-chip: rgba(230, 224, 211, 0.65);
+  --vg-card-border: rgba(29, 30, 32, 0.16);
+  --vg-card-edge: rgba(0, 0, 0, 0.22);
   --vg-scrollbar: rgba(29, 30, 32, 0.25);
   --vg-notepad-line: rgba(29, 30, 32, 0.08);
   --vg-noise-opacity: 0.035;
@@ -129,8 +137,12 @@
   --vg-accent: #E8454E;
   --vg-accent-hover: #F25A62;
   --vg-brass: #E5A93C;
-  --vg-card-frame: #EFEAE0;
-  --vg-card-ink: #1D1E20;
+  --vg-card-frame: #2D3138;
+  --vg-card-ink: #F3EFE6;
+  --vg-card-muted: #A8A194;
+  --vg-card-chip: #212429;
+  --vg-card-border: #434953;
+  --vg-card-edge: #111316;
   --vg-scrollbar: rgba(243, 239, 230, 0.22);
   --vg-notepad-line: rgba(243, 239, 230, 0.06);
   --vg-noise-opacity: 0.04;
@@ -204,10 +216,10 @@ body {
 @utility card-standee {
   background-color: var(--vg-card-frame);
   color: var(--vg-card-ink);
-  border: 1px solid rgba(29, 30, 32, 0.16);
+  border: 1px solid var(--vg-card-border);
   border-radius: 0.875rem;
   box-shadow:
-    0 5px 0 rgba(0, 0, 0, 0.24),
+    0 5px 0 var(--vg-card-edge),
     0 18px 34px -14px rgba(0, 0, 0, 0.52);
 }
 @utility tile-well {

@@ -77,7 +77,7 @@ export function ResultFaceOff({
             isVictory && "ring-2 ring-vg-mint ring-offset-2 ring-offset-vg-canvas",
           )}
         >
-          <span className="text-[11px] text-[#5F5C55] font-bold uppercase tracking-wider mb-1.5 text-center block">
+          <span className="text-[11px] text-vg-card-muted font-bold uppercase tracking-wider mb-1.5 text-center block">
             Your card
           </span>
 
@@ -89,11 +89,11 @@ export function ResultFaceOff({
             />
           </div>
 
-          <div className="text-center mt-2.5 mb-0.5 text-[#1D1E20]">
+          <div className="text-center mt-2.5 mb-0.5 text-vg-card-ink">
             <h3 className="font-display text-base sm:text-xl font-black tracking-tight leading-none truncate">
               {myAgentObj.name}
             </h3>
-            <span className="text-[11px] text-[#5F5C55] font-semibold mt-1 block leading-none">
+            <span className="text-[11px] text-vg-card-muted font-semibold mt-1 block leading-none">
               {myAgentObj.role}
             </span>
           </div>
@@ -109,7 +109,7 @@ export function ResultFaceOff({
             isDefeat && "ring-2 ring-vg-accent ring-offset-2 ring-offset-vg-canvas",
           )}
         >
-          <span className="text-[11px] text-[#D6363F] font-bold uppercase tracking-wider mb-1.5 text-center block">
+          <span className="text-[11px] text-vg-accent font-bold uppercase tracking-wider mb-1.5 text-center block">
             Rival&apos;s card
           </span>
 
@@ -121,11 +121,11 @@ export function ResultFaceOff({
             />
           </div>
 
-          <div className="text-center mt-2.5 mb-0.5 text-[#1D1E20]">
+          <div className="text-center mt-2.5 mb-0.5 text-vg-card-ink">
             <h3 className="font-display text-base sm:text-xl font-black tracking-tight leading-none truncate">
               {oppAgentObj.name}
             </h3>
-            <span className="text-[11px] text-[#5F5C55] font-semibold mt-1 block leading-none">
+            <span className="text-[11px] text-vg-card-muted font-semibold mt-1 block leading-none">
               {oppAgentObj.role}
             </span>
           </div>

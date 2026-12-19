@@ -232,17 +232,17 @@ export function PlayerPodiumCard({
         </div>
       </div>
 
-      <div className="pt-3 pb-1 px-1.5 flex items-end justify-between gap-2 shrink-0 text-[#1D1E20]">
+      <div className="pt-3 pb-1 px-1.5 flex items-end justify-between gap-2 shrink-0 text-vg-card-ink">
         <div className="min-w-0">
-          <span className="text-[11px] font-semibold text-[#5F5C55] block leading-tight">
+          <span className="text-[11px] font-semibold text-vg-card-muted block leading-tight">
             {subtitle}
           </span>
-          <h3 className="font-display text-xl sm:text-2xl font-black tracking-tight text-[#1D1E20] truncate leading-tight">
+          <h3 className="font-display text-xl sm:text-2xl font-black tracking-tight text-vg-card-ink truncate leading-tight">
             {name}
           </h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#147555]/14 text-[#147555] text-[11px] font-bold shrink-0 mb-0.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#147555]" />
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint text-[11px] font-bold shrink-0 mb-0.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-vg-mint" />
           Ready
         </span>
       </div>
