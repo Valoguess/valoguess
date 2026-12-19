@@ -224,7 +224,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="font-body antialiased bg-[#050811] text-white">
+      <body className="font-body antialiased bg-[#ECE8E1] text-[#0F1923]">
         <AuthInitializer>
           {children}
           <Toaster />
