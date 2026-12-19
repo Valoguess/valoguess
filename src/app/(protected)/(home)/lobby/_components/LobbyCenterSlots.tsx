@@ -53,6 +53,8 @@ export function LobbyCenterSlots({
   return (
     <div className="flex-1 w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7 h-full max-h-[500px] max-w-3xl px-2">
       <PlayerPodiumCard
+        isMe
+        isHost={isHost}
         name={myName}
         role={myRole}
         subtitle={mySubtitle}
@@ -67,6 +69,7 @@ export function LobbyCenterSlots({
 
       {opponent ? (
         <PlayerPodiumCard
+          isHost={!isHost}
           name={oppName}
           role={oppRole}
           subtitle={oppSubtitle}

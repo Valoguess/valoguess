@@ -17,6 +17,8 @@ import { AgentPortrait } from "@/components/AgentPortrait";
 
 interface PlayerPodiumCardProps {
   isVacant?: boolean;
+  isMe?: boolean;
+  isHost?: boolean;
   name?: string;
   role?: "LEADER" | "CHALLENGER" | "MEMBER" | "HOST" | "PLAYER";
   subtitle?: string;
@@ -36,6 +38,8 @@ interface PlayerPodiumCardProps {
 
 export function PlayerPodiumCard({
   isVacant = false,
+  isMe = false,
+  isHost = false,
   name = "AGENT",
   role = "PLAYER",
   subtitle = "Player",
@@ -172,13 +176,13 @@ export function PlayerPodiumCard({
     );
   }
 
-  const isLeader = role === "LEADER" || role === "HOST";
+  const isLeader = isHost || role === "LEADER" || role === "HOST";
 
   return (
     <div
       className={cn(
         "group relative flex flex-col justify-between flex-1 h-full min-h-[340px] max-h-[470px] max-w-[300px] w-full border-2 bg-[#0F1923] rounded-xs p-4 overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 clip-notch-tr",
-        isLeader ? "border-[#FF4655]" : "border-[#0F1923]",
+        isMe ? "border-[#FF4655] shadow-[0_12px_28px_-14px_rgba(255,70,85,0.45)]" : "border-vg-line-strong",
       )}
     >
       {bannerPath && (
@@ -191,21 +195,28 @@ export function PlayerPodiumCard({
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/30 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/90 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/92 to-transparent" />
         </div>
       )}
 
-      <div className="w-full flex items-center justify-between z-10 shrink-0">
-        <div
-          className={cn(
-            "flex items-center gap-1.5 px-2.5 py-1 rounded-xs font-display text-xs font-bold uppercase tracking-widest",
-            isLeader
-              ? "bg-[#FF4655] text-white"
-              : "bg-[#3CF2C4] text-vg-ink",
+      <div className="w-full flex items-center justify-between gap-2 z-10 shrink-0">
+        <div className="flex items-center gap-1.5">
+          <div
+            className={cn(
+              "flex items-center gap-1.5 px-2.5 py-1 rounded-xs font-display text-xs font-extrabold uppercase tracking-widest",
+              isMe
+                ? "bg-[#FF4655] text-white"
+                : "bg-[#3CF2C4] text-[#0F1923]",
+            )}
+          >
+            {isLeader && <Crown className="h-3 w-3" />}
+            <span>{isMe ? "You" : "Rival"}</span>
+          </div>
+          {isLeader && (
+            <span className="px-2 py-1 rounded-xs bg-[#0F1923]/90 border border-[#ECE8E1]/25 text-[#ECE8E1] font-display text-xs font-bold uppercase tracking-wider">
+              Host
+            </span>
           )}
-        >
-          {isLeader && <Crown className="h-3 w-3" />}
-          <span>{isLeader ? "Host" : "Rival"}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -232,7 +243,7 @@ export function PlayerPodiumCard({
         <span
           className={cn(
             "text-xs font-display font-bold uppercase tracking-widest block mb-0.5",
-            isLeader ? "text-[#FF4655]" : "text-[#3CF2C4]",
+            isMe ? "text-[#FF4655]" : "text-[#3CF2C4]",
           )}
         >
           {subtitle}

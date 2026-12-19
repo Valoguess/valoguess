@@ -141,7 +141,7 @@ export function PartyDrawer({
                   className={cn(
                     "p-2 rounded-xs border-2 transition flex items-center gap-1 cursor-pointer text-xs font-display font-bold",
                     showPartyCode
-                      ? "bg-[#0F1923] border-[#0F1923] text-white"
+                      ? "bg-[#162230] border-vg-line-strong text-white"
                       : "bg-vg-surface border-vg-line text-vg-ink hover:border-vg-line-strong",
                     isCreatingOrJoining && "opacity-50 cursor-not-allowed",
                   )}

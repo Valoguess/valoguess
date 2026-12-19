@@ -98,7 +98,7 @@ export function GamemodeDrawer({
                 className={cn(
                   "p-3 rounded-xs border-2 text-left transition-all cursor-pointer",
                   questionMode === "PRESET"
-                    ? "border-[#0F1923] bg-[#0F1923] text-[#ECE8E1]"
+                    ? "border-[#FF4655] bg-[#162230] text-[#ECE8E1]"
                     : "border-vg-line bg-vg-surface text-vg-ink hover:border-vg-line-strong",
                   !isHost && "cursor-not-allowed opacity-60",
                 )}
@@ -131,7 +131,7 @@ export function GamemodeDrawer({
                 className={cn(
                   "p-3 rounded-xs border-2 text-left transition-all cursor-pointer",
                   questionMode === "FREEFORM"
-                    ? "border-[#0F1923] bg-[#0F1923] text-[#ECE8E1]"
+                    ? "border-[#3CF2C4] bg-[#162230] text-[#ECE8E1]"
                     : "border-vg-line bg-vg-surface text-vg-ink hover:border-vg-line-strong",
                   !isHost && "cursor-not-allowed opacity-60",
                 )}

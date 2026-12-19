@@ -130,9 +130,9 @@ export function LobbyLeftPanel({
             className={cn(
               "flex-1 h-12 font-valorant text-sm font-extrabold tracking-widest uppercase flex items-center justify-center gap-2.5 rounded-xs transition-all duration-150 border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4655]",
               isLaunching
-                ? "bg-[#FF4655] border-[#0F1923] text-white cursor-wait"
+                ? "bg-[#FF4655] border-[#FF4655] text-white cursor-wait"
                 : canStart
-                  ? "bg-[#FF4655] hover:bg-[#e03847] border-[#0F1923] text-white cursor-pointer active:translate-y-0.5 shadow-[0_6px_16px_-6px_rgba(255,70,85,0.5)]"
+                  ? "bg-[#FF4655] hover:bg-[#e03847] border-vg-line-strong text-white cursor-pointer active:translate-y-0.5 shadow-[0_6px_16px_-6px_rgba(255,70,85,0.5)]"
                   : "bg-vg-surface-alt border-vg-line text-vg-ink-muted cursor-not-allowed",
             )}
           >
