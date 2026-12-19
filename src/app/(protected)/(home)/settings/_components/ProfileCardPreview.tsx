@@ -22,7 +22,7 @@ export function ProfileCardPreview({
   const displayAvatar = avatarUrl || currentBanner.iconPath;
 
   return (
-    <div className="w-full bg-[#080b10]/80 border border-white/10 rounded-sm p-5 sm:p-6 backdrop-blur-xl relative overflow-hidden">
+    <div className="w-full bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 backdrop-blur-xl relative overflow-hidden shadow-xs">
       <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#FF4655] to-transparent" />
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -31,15 +31,15 @@ export function ProfileCardPreview({
             <Sparkles className="h-3 w-3" />
             <span>CARD PREVIEW</span>
           </div>
-          <h2 className="font-valorant text-xl sm:text-2xl tracking-wider text-white">
+          <h2 className="font-valorant text-xl sm:text-2xl tracking-wider text-vg-ink">
             PLAYER CARD
           </h2>
-          <p className="text-xs text-white/50 leading-relaxed font-sans">
+          <p className="text-xs text-vg-ink-muted leading-relaxed font-sans">
             This is how your profile appears to other players in match lobbies and friends lists.
           </p>
         </div>
 
-        <div className="w-full max-w-md sm:w-96 rounded-sm border border-white/15 overflow-hidden relative bg-black/90 group">
+        <div className="w-full max-w-md sm:w-96 rounded-sm border border-vg-line-strong/40 overflow-hidden relative bg-[#0F1923] group shadow-md">
           <div className="relative h-28 w-full overflow-hidden">
             <Image
               src={currentBanner.bannerPath}
@@ -48,16 +48,16 @@ export function ProfileCardPreview({
               sizes="(max-width: 640px) 100vw, 384px"
               className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#080b10] via-[#080b10]/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#080b10]/80 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1923]/80 via-transparent to-transparent" />
 
-            <span className="absolute top-2.5 right-2.5 text-xs font-sans font-medium uppercase tracking-wider text-white/80 bg-black/60 px-2 py-0.5 rounded-xs border border-white/10 backdrop-blur-xs">
+            <span className="absolute top-2.5 right-2.5 text-xs font-sans font-medium uppercase tracking-wider text-white/85 bg-[#0F1923]/70 px-2 py-0.5 rounded-xs border border-white/15 backdrop-blur-xs">
               {currentBanner.name} • {currentBanner.role}
             </span>
           </div>
 
           <div className="p-4 pt-0 relative flex items-start gap-3.5">
-            <div className="relative -mt-8 h-16 w-16 rounded-sm overflow-hidden border-2 border-[#FF4655] shrink-0 bg-black shadow-md">
+            <div className="relative -mt-8 h-16 w-16 rounded-sm overflow-hidden border-2 border-[#FF4655] shrink-0 bg-[#0B1219] shadow-md">
               <Image
                 src={displayAvatar}
                 alt={name || "Agent"}
@@ -65,7 +65,7 @@ export function ProfileCardPreview({
                 sizes="64px"
                 className="object-cover object-center"
               />
-              <div className="absolute bottom-0 right-0 h-3 w-3 bg-mint rounded-tl-sm border-t border-l border-black" />
+              <div className="absolute bottom-0 right-0 h-3 w-3 bg-mint rounded-tl-sm border-t border-l border-[#0F1923]" />
             </div>
 
             <div className="flex flex-col text-left min-w-0 flex-1 pt-1">
@@ -83,7 +83,7 @@ export function ProfileCardPreview({
             </div>
           </div>
 
-          <div className="px-4 py-2 border-t border-white/10 bg-white/[0.02] flex items-center justify-between text-xs font-sans text-white/40">
+          <div className="px-4 py-2 border-t border-white/10 bg-white/[0.03] flex items-center justify-between text-xs font-sans text-white/55">
             <span>Profile Preview</span>
             <span className="text-mint font-medium">Ready</span>
           </div>

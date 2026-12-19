@@ -155,22 +155,22 @@ export function ImageCropModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="bg-[#070a10]/95 border border-white/15 max-w-md p-6 shadow-2xl backdrop-blur-2xl rounded-sm select-none"
+        className="bg-vg-surface border border-vg-line max-w-md p-6 shadow-2xl backdrop-blur-2xl rounded-sm select-none"
       >
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#FF4655]" />
 
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div className="flex items-center justify-between pb-3 border-b border-vg-line">
           <div className="flex flex-col text-left">
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#FF4655] font-bold">
               CROP &amp; POSITION
             </span>
-            <h3 className="font-valorant text-base tracking-wider text-white">
+            <h3 className="font-valorant text-base tracking-wider text-vg-ink">
               CUSTOMIZE AVATAR
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-white/10 rounded-xs text-white/50 hover:text-white transition cursor-pointer"
+            className="p-1 hover:bg-vg-surface-alt rounded-xs text-vg-ink-muted hover:text-vg-ink transition cursor-pointer"
             title="Cancel"
           >
             <X className="h-4 w-4" />
@@ -185,7 +185,7 @@ export function ImageCropModal({
             onPointerUp={handlePointerUp}
             onWheel={handleWheel}
             className={cn(
-              "relative w-72 h-72 sm:w-80 sm:h-80 bg-black rounded-sm overflow-hidden border border-white/15 touch-none",
+              "relative w-72 h-72 sm:w-80 sm:h-80 bg-black rounded-sm overflow-hidden border border-vg-line touch-none",
               isDragging ? "cursor-grabbing" : "cursor-grab"
             )}
           >
@@ -249,7 +249,7 @@ export function ImageCropModal({
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.2).toFixed(2)))}
-                className="p-1 hover:bg-white/10 text-white/60 hover:text-white rounded-xs transition cursor-pointer"
+                className="p-1 hover:bg-vg-surface-alt text-vg-ink-soft hover:text-vg-ink rounded-xs transition cursor-pointer"
                 title="Zoom Out"
               >
                 <ZoomOut className="h-4 w-4" />
@@ -262,28 +262,28 @@ export function ImageCropModal({
                 step="0.05"
                 value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
-                className="flex-1 accent-[#FF4655] h-1.5 bg-white/10 rounded-lg cursor-pointer"
+                className="flex-1 accent-[#FF4655] h-1.5 bg-vg-surface-alt rounded-lg cursor-pointer"
               />
 
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.min(4, +(z + 0.2).toFixed(2)))}
-                className="p-1 hover:bg-white/10 text-white/60 hover:text-white rounded-xs transition cursor-pointer"
+                className="p-1 hover:bg-vg-surface-alt text-vg-ink-soft hover:text-vg-ink rounded-xs transition cursor-pointer"
                 title="Zoom In"
               >
                 <ZoomIn className="h-4 w-4" />
               </button>
 
-              <span className="text-[10px] font-mono text-white/50 w-10 text-right">
+              <span className="text-[10px] font-mono text-vg-ink-muted w-10 text-right">
                 {zoom.toFixed(1)}x
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-white/50 pt-1">
+            <div className="flex items-center justify-between text-xs text-vg-ink-muted pt-1">
               <button
                 type="button"
                 onClick={handleRotate}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-white/5 hover:bg-white/10 hover:text-white border border-white/10 transition cursor-pointer text-[10px] font-display font-bold uppercase tracking-wider"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-vg-surface-alt hover:bg-vg-canvas hover:text-vg-ink border border-vg-line transition cursor-pointer text-[10px] font-display font-bold uppercase tracking-wider"
               >
                 <RotateCw className="h-3.5 w-3.5 text-[#FF4655]" />
                 <span>ROTATE 90°</span>
@@ -292,20 +292,20 @@ export function ImageCropModal({
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-white/5 hover:bg-white/10 hover:text-white border border-white/10 transition cursor-pointer text-[10px] font-display font-bold uppercase tracking-wider"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-vg-surface-alt hover:bg-vg-canvas hover:text-vg-ink border border-vg-line transition cursor-pointer text-[10px] font-display font-bold uppercase tracking-wider"
               >
-                <RefreshCw className="h-3.5 w-3.5 text-white/50" />
+                <RefreshCw className="h-3.5 w-3.5 text-vg-ink-muted" />
                 <span>RESET</span>
               </button>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 pt-3 border-t border-white/10">
+        <div className="flex items-center gap-3 pt-3 border-t border-vg-line">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 px-4 bg-white/5 hover:bg-white/10 border border-white/15 text-white/80 hover:text-white font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer"
+            className="flex-1 py-2.5 px-4 bg-vg-surface-alt hover:bg-vg-canvas border border-vg-line text-vg-ink-soft hover:text-vg-ink font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer"
           >
             CANCEL
           </button>

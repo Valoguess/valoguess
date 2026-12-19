@@ -120,13 +120,13 @@ export function ProfileAvatarUploadCard({
   };
 
   return (
-    <div className="bg-[#080b10]/75 border border-white/10 rounded-sm p-5 sm:p-6 text-left space-y-5 relative overflow-hidden">
+    <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 text-left space-y-5 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <span className="font-valorant text-xs sm:text-sm tracking-wider text-white flex items-center gap-2">
+          <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
             <Camera className="h-4 w-4 text-[#FF4655]" /> PROFILE AVATAR
           </span>
-          <p className="text-xs text-white/50 leading-relaxed font-sans">
+          <p className="text-xs text-vg-ink-muted leading-relaxed font-sans">
             Upload a custom avatar shown across match lobbies, podiums, and friend lists.
           </p>
         </div>
@@ -140,7 +140,7 @@ export function ProfileAvatarUploadCard({
 
       <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 pt-1">
         <div className="relative group shrink-0">
-          <div className="relative h-24 w-24 rounded-full bg-black border border-white/20 overflow-hidden shadow-md">
+          <div className="relative h-24 w-24 rounded-full bg-vg-surface-alt border border-vg-line-strong/40 overflow-hidden shadow-md">
             <Image
               src={currentAvatar}
               alt="Avatar Preview"
@@ -151,20 +151,20 @@ export function ProfileAvatarUploadCard({
             />
 
             {isUploading && (
-              <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white space-y-1">
+              <div className="absolute inset-0 bg-[#0F1923]/80 flex flex-col items-center justify-center text-white space-y-1">
                 <Loader2 className="h-6 w-6 animate-spin text-[#FF4655]" />
                 <span className="text-xs font-sans text-white/80">Saving...</span>
               </div>
             )}
 
-            <div className="absolute bottom-1 right-1 h-3.5 w-3.5 bg-mint rounded-full border border-black" />
+            <div className="absolute bottom-1 right-1 h-3.5 w-3.5 bg-mint rounded-full border border-vg-surface" />
           </div>
 
           {!isAnonymous && !isUploading && (
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-full flex flex-col items-center justify-center text-white gap-1 cursor-pointer"
+              className="absolute inset-0 bg-[#0F1923]/65 opacity-0 group-hover:opacity-100 transition-opacity rounded-full flex flex-col items-center justify-center text-white gap-1 cursor-pointer"
               title="Click to change avatar"
             >
               <Camera className="h-5 w-5 text-[#FF4655]" />
@@ -187,10 +187,10 @@ export function ProfileAvatarUploadCard({
             className={cn(
               "border border-dashed rounded-sm p-4 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1.5",
               isAnonymous
-                ? "border-white/10 bg-white/[0.01] opacity-50 cursor-not-allowed"
+                ? "border-vg-line bg-vg-canvas/40 opacity-55 cursor-not-allowed"
                 : isDragOver
                 ? "border-[#FF4655] bg-[#FF4655]/10"
-                : "border-white/15 bg-white/[0.02] hover:border-white/30 hover:bg-white/[0.04]"
+                : "border-vg-line-strong/30 bg-vg-canvas/60 hover:border-vg-line-strong/60 hover:bg-vg-surface-alt/60"
             )}
           >
             <input
@@ -205,13 +205,13 @@ export function ProfileAvatarUploadCard({
               }}
             />
 
-            <Upload className={cn("h-5 w-5", isDragOver ? "text-[#FF4655]" : "text-white/40")} />
+            <Upload className={cn("h-5 w-5", isDragOver ? "text-[#FF4655]" : "text-vg-ink-muted")} />
 
             <div>
-              <span className="text-xs font-sans font-medium text-white block">
+              <span className="text-xs font-sans font-medium text-vg-ink block">
                 {isUploading ? "Uploading..." : "Click to select or drag and drop an image"}
               </span>
-              <span className="text-xs text-white/40 font-sans block mt-0.5">
+              <span className="text-xs text-vg-ink-muted font-sans block mt-0.5">
                 PNG, JPG, WEBP, or GIF up to 5 MB
               </span>
             </div>
@@ -222,7 +222,7 @@ export function ProfileAvatarUploadCard({
               type="button"
               disabled={isAnonymous || isUploading}
               onClick={() => fileInputRef.current?.click()}
-              className="py-2 px-4 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/30 text-white font-valorant text-xs uppercase tracking-wider rounded-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="py-2 px-4 bg-vg-surface-alt hover:bg-vg-canvas border border-vg-line hover:border-vg-line-strong/40 text-vg-ink font-valorant text-xs uppercase tracking-wider rounded-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isUploading ? (
                 <>
@@ -242,7 +242,7 @@ export function ProfileAvatarUploadCard({
                 type="button"
                 disabled={isRemoving || isUploading}
                 onClick={handleRemove}
-                className="py-2 px-3.5 bg-transparent hover:bg-[#FF4655]/15 border border-white/10 hover:border-[#FF4655]/40 text-white/50 hover:text-[#FF4655] font-valorant text-xs uppercase tracking-wider rounded-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                className="py-2 px-3.5 bg-transparent hover:bg-[#FF4655]/15 border border-vg-line hover:border-[#FF4655]/40 text-vg-ink-muted hover:text-[#FF4655] font-valorant text-xs uppercase tracking-wider rounded-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
                 title="Reset to default agent icon"
               >
                 {isRemoving ? (

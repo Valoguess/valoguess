@@ -24,8 +24,8 @@ export function PrivacyAccountTab({
 }: PrivacyAccountTabProps) {
   return (
     <div className="space-y-6 text-left">
-      <div className="bg-[#080b10]/75 border border-white/10 rounded-sm p-5 sm:p-6 space-y-4">
-        <span className="font-valorant text-xs sm:text-sm tracking-wider text-white flex items-center gap-2">
+      <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 space-y-4">
+        <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
           <Link2 className="h-4 w-4 text-[#FF4655]" /> ACCOUNT STATUS
         </span>
 
@@ -35,7 +35,7 @@ export function PrivacyAccountTab({
               <div className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#FF4655]">
                 <AlertTriangle className="h-3.5 w-3.5" /> Guest Account
               </div>
-              <p className="text-xs text-white/70 font-sans leading-relaxed">
+              <p className="text-xs text-vg-ink-soft font-sans leading-relaxed">
                 You are on a guest account. Sign in with Google to save your match history and customize your username.
               </p>
             </div>
@@ -45,7 +45,7 @@ export function PrivacyAccountTab({
                 <button
                   type="button"
                   onClick={onRequestLogout}
-                  className="py-2.5 px-4 bg-white/5 hover:bg-[#FF4655]/20 border border-white/15 hover:border-[#FF4655]/40 text-white/80 hover:text-[#FF4655] font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer flex items-center gap-1.5"
+                  className="py-2.5 px-4 bg-vg-surface hover:bg-[#FF4655]/15 border border-vg-line hover:border-[#FF4655]/40 text-vg-ink-soft hover:text-[#FF4655] font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer flex items-center gap-1.5"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>LOG OUT</span>
@@ -61,18 +61,18 @@ export function PrivacyAccountTab({
             </div>
           </div>
         ) : (
-          <div className="p-4 rounded-sm bg-mint/10 border border-mint/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-sm bg-vg-mint-bg border border-vg-mint/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <span className="text-xs font-sans font-medium text-mint block">
+              <span className="text-xs font-sans font-medium text-vg-mint block">
                 Signed In
               </span>
-              <span className="text-xs text-white/60 font-sans">
+              <span className="text-xs text-vg-ink-soft font-sans">
                 {userEmail || "Google Account"}
               </span>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-sans text-mint border border-mint/40 bg-mint/10 px-2.5 py-0.5 rounded-xs font-medium">
+              <span className="text-xs font-sans text-vg-mint border border-vg-mint/40 bg-vg-surface/60 px-2.5 py-0.5 rounded-xs font-medium">
                 Active
               </span>
 
@@ -80,7 +80,7 @@ export function PrivacyAccountTab({
                 <button
                   type="button"
                   onClick={onRequestLogout}
-                  className="py-1.5 px-3 bg-white/5 hover:bg-[#FF4655]/20 border border-white/15 hover:border-[#FF4655]/40 text-white/70 hover:text-[#FF4655] font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer flex items-center gap-1.5"
+                  className="py-1.5 px-3 bg-vg-surface hover:bg-[#FF4655]/15 border border-vg-line hover:border-[#FF4655]/40 text-vg-ink-soft hover:text-[#FF4655] font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer flex items-center gap-1.5"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>LOG OUT</span>
@@ -91,13 +91,13 @@ export function PrivacyAccountTab({
         )}
       </div>
 
-      <div className="bg-[#080b10]/75 border border-white/10 rounded-sm p-5 sm:p-6 space-y-4">
+      <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="font-valorant text-xs sm:text-sm tracking-wider text-white flex items-center gap-2">
+            <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
               <LogOut className="h-4 w-4 text-[#FF4655]" /> SIGN OUT
             </span>
-            <p className="text-xs text-white/50 max-w-xl leading-relaxed font-sans">
+            <p className="text-xs text-vg-ink-muted max-w-xl leading-relaxed font-sans">
               Sign out of your account on this device.
             </p>
           </div>

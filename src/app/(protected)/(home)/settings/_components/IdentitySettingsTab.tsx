@@ -37,10 +37,10 @@ export function IdentitySettingsTab({
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-[#080b10]/75 border border-white/10 rounded-sm p-5 sm:p-6 flex flex-col justify-between text-left space-y-4">
+        <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 flex flex-col justify-between text-left space-y-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-valorant text-xs sm:text-sm tracking-wider text-white flex items-center gap-2">
+              <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
                 <AtSign className="h-4 w-4 text-[#FF4655]" /> USERNAME
               </span>
 
@@ -49,24 +49,24 @@ export function IdentitySettingsTab({
                   Guest
                 </span>
               ) : usernameCooldownDays > 0 ? (
-                <span className="text-xs font-sans text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-xs border border-amber-400/30 flex items-center gap-1">
+                <span className="text-xs font-sans text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-xs border border-amber-500/30 flex items-center gap-1">
                   <Clock className="h-3 w-3" /> {usernameCooldownDays}d cooldown
                 </span>
               ) : (
-                <span className="text-xs font-sans text-mint bg-mint/10 px-2 py-0.5 rounded-xs border border-mint/30 flex items-center gap-1">
+                <span className="text-xs font-sans text-vg-mint bg-vg-mint-bg px-2 py-0.5 rounded-xs border border-vg-mint/30 flex items-center gap-1">
                   <Check className="h-3 w-3" /> Available
                 </span>
               )}
             </div>
 
-            <p className="text-xs text-white/50 leading-relaxed font-sans">
-              Your unique handle used for party invites and friend requests. Can be changed <span className="text-white font-semibold">once every 30 days</span>.
+            <p className="text-xs text-vg-ink-muted leading-relaxed font-sans">
+              Your unique handle used for party invites and friend requests. Can be changed <span className="text-vg-ink font-semibold">once every 30 days</span>.
             </p>
           </div>
 
           <div className="space-y-2">
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 font-mono text-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-vg-ink-muted font-mono text-sm">
                 @
               </span>
               <Input
@@ -75,53 +75,53 @@ export function IdentitySettingsTab({
                 onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
                 disabled={isAnonymous || usernameCooldownDays > 0}
                 placeholder="username"
-                className="pl-8 bg-black/60 border-white/15 text-white font-mono text-sm h-11 focus:border-[#FF4655] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="pl-8 bg-vg-canvas border-vg-line text-vg-ink placeholder:text-vg-ink-muted font-mono text-sm h-11 focus:border-[#FF4655] disabled:opacity-45 disabled:cursor-not-allowed"
               />
               {usernameCooldownDays > 0 && (
-                <Lock className="h-4 w-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2" />
+                <Lock className="h-4 w-4 text-vg-ink-muted absolute right-3 top-1/2 -translate-y-1/2" />
               )}
             </div>
 
             {usernameCooldownDays > 0 ? (
-              <div className="p-2.5 bg-amber-400/5 border border-amber-400/20 rounded-xs text-xs text-amber-300 flex items-start gap-2">
-                <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-400" />
+              <div className="p-2.5 bg-amber-500/10 border border-amber-500/25 rounded-xs text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <span>
                   Username modified recently. You can update it again in <strong>{usernameCooldownDays} days</strong>.
                 </span>
               </div>
             ) : isAnonymous ? (
-              <div className="p-2.5 bg-[#FF4655]/10 border border-[#FF4655]/20 rounded-xs text-xs text-[#FF4655] flex items-start gap-2">
+              <div className="p-2.5 bg-[#FF4655]/10 border border-[#FF4655]/25 rounded-xs text-xs text-[#FF4655] flex items-start gap-2">
                 <Lock className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>Guest accounts cannot modify usernames. Link a Google account to unlock.</span>
               </div>
             ) : (
-              <span className="text-xs text-white/40 font-mono block">
+              <span className="text-xs text-vg-ink-muted font-mono block">
                 Allowed: lowercase letters, numbers, and underscores (3-20 chars).
               </span>
             )}
           </div>
         </div>
 
-        <div className="bg-[#080b10]/75 border border-white/10 rounded-sm p-5 sm:p-6 flex flex-col justify-between text-left space-y-4">
+        <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 flex flex-col justify-between text-left space-y-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-valorant text-xs sm:text-sm tracking-wider text-white flex items-center gap-2">
+              <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
                 <User className="h-4 w-4 text-[#FF4655]" /> DISPLAY NAME
               </span>
 
               {nameCooldownDays > 0 ? (
-                <span className="text-xs font-sans text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-xs border border-amber-400/30 flex items-center gap-1">
+                <span className="text-xs font-sans text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-xs border border-amber-500/30 flex items-center gap-1">
                   <Clock className="h-3 w-3" /> {nameCooldownDays}d cooldown
                 </span>
               ) : (
-                <span className="text-xs font-sans text-mint bg-mint/10 px-2 py-0.5 rounded-xs border border-mint/30 flex items-center gap-1">
+                <span className="text-xs font-sans text-vg-mint bg-vg-mint-bg px-2 py-0.5 rounded-xs border border-vg-mint/30 flex items-center gap-1">
                   <Check className="h-3 w-3" /> Available
                 </span>
               )}
             </div>
 
-            <p className="text-xs text-white/50 leading-relaxed font-sans">
-              The primary display name shown in match podiums and leaderboards. Can be changed <span className="text-white font-semibold">once every 30 days</span>.
+            <p className="text-xs text-vg-ink-muted leading-relaxed font-sans">
+              The primary display name shown in match podiums and leaderboards. Can be changed <span className="text-vg-ink font-semibold">once every 30 days</span>.
             </p>
           </div>
 
@@ -133,22 +133,22 @@ export function IdentitySettingsTab({
                 onChange={(e) => setName(e.target.value.slice(0, 24))}
                 disabled={nameCooldownDays > 0}
                 placeholder="Enter display name"
-                className="bg-black/60 border-white/15 text-white font-sans text-sm h-11 focus:border-[#FF4655] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="bg-vg-canvas border-vg-line text-vg-ink placeholder:text-vg-ink-muted font-sans text-sm h-11 focus:border-[#FF4655] disabled:opacity-45 disabled:cursor-not-allowed"
               />
               {nameCooldownDays > 0 && (
-                <Lock className="h-4 w-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2" />
+                <Lock className="h-4 w-4 text-vg-ink-muted absolute right-3 top-1/2 -translate-y-1/2" />
               )}
             </div>
 
             {nameCooldownDays > 0 ? (
-              <div className="p-2.5 bg-amber-400/5 border border-amber-400/20 rounded-xs text-xs text-amber-300 flex items-start gap-2">
-                <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-400" />
+              <div className="p-2.5 bg-amber-500/10 border border-amber-500/25 rounded-xs text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <span>
                   Display name updated recently. You can change it again in <strong>{nameCooldownDays} days</strong>.
                 </span>
               </div>
             ) : (
-              <span className="text-xs text-white/40 font-sans block">
+              <span className="text-xs text-vg-ink-muted font-sans block">
                 Up to 24 characters.
               </span>
             )}
@@ -157,8 +157,8 @@ export function IdentitySettingsTab({
       </div>
 
       {onSave && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#080b10]/60 border border-white/10 rounded-sm p-4">
-          <span className="text-xs text-white/40 font-sans">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-vg-surface/90 border border-vg-line rounded-sm p-4">
+          <span className="text-xs text-vg-ink-muted font-sans">
             Unsaved changes will apply immediately to your card.
           </span>
 
