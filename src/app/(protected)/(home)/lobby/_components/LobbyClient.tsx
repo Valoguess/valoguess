@@ -20,6 +20,8 @@ export function LobbyClient() {
   const {
     questionMode,
     setQuestionMode,
+    difficulty,
+    setDifficulty,
     timer,
     setTimer,
     maxNos,
@@ -91,6 +93,8 @@ export function LobbyClient() {
           <LobbyLeftPanel
             questionMode={questionMode}
             setQuestionMode={setQuestionMode}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
             isHost={isHost}
             party={party}
             opponent={opponent}

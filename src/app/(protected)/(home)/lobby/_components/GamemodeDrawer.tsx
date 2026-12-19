@@ -14,6 +14,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GuessAgentDifficulty } from "@/types/game";
 import { SettingStepper } from "./SettingStepper";
 
 interface GamemodeDrawerProps {
@@ -22,6 +23,8 @@ interface GamemodeDrawerProps {
   isHost: boolean;
   questionMode: "PRESET" | "FREEFORM";
   setQuestionMode: (mode: "PRESET" | "FREEFORM") => void;
+  difficulty: GuessAgentDifficulty;
+  setDifficulty: (difficulty: GuessAgentDifficulty) => void;
   timer: number;
   setTimer: (val: number | ((prev: number) => number)) => void;
   maxNos: number;
@@ -40,6 +43,8 @@ export function GamemodeDrawer({
   isHost,
   questionMode,
   setQuestionMode,
+  difficulty,
+  setDifficulty,
   timer,
   setTimer,
   maxNos,
@@ -194,6 +199,53 @@ export function GamemodeDrawer({
               </div>
             ) : (
               <div className="space-y-3">
+                <div className="flex flex-col bg-vg-surface border border-vg-line rounded-xl p-3.5 gap-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-xs font-extrabold tracking-wider text-vg-ink uppercase">
+                      Question Difficulty
+                    </span>
+                    <span className="text-[11px] font-semibold text-vg-ink-muted">
+                      {difficulty === "HARD"
+                        ? "Veteran / Sweaty"
+                        : difficulty === "EASY"
+                          ? "Casual traits"
+                          : "Standard mix"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(
+                      [
+                        { id: "EASY", label: "Easy" },
+                        { id: "BALANCED", label: "Balanced" },
+                        { id: "HARD", label: "Hard" },
+                      ] as const
+                    ).map((opt) => {
+                      const active = difficulty === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => isHost && setDifficulty(opt.id)}
+                          className={cn(
+                            "py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+                            active
+                              ? opt.id === "HARD"
+                                ? "bg-vg-accent border-vg-accent text-[#FAF7F0]"
+                                : opt.id === "EASY"
+                                  ? "bg-[#147555] border-[#147555] text-[#FAF7F0]"
+                                  : "bg-vg-ink border-vg-ink text-vg-canvas"
+                              : "bg-vg-canvas border-vg-line text-vg-ink-soft hover:border-vg-line-strong hover:text-vg-ink",
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <SettingStepper
                   icon={<TimerIcon className="h-4 w-4" />}
                   label="Round Timer"

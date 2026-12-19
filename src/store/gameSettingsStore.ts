@@ -1,9 +1,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { GuessAgentQuestionMode } from "@/types/game";
+import { GuessAgentDifficulty, GuessAgentQuestionMode } from "@/types/game";
 
 export interface GameSettingsState {
   questionMode: GuessAgentQuestionMode;
+  difficulty: GuessAgentDifficulty;
   timer: number;
   maxNos: number;
   maxGuesses: number;
@@ -11,6 +12,7 @@ export interface GameSettingsState {
   showMoreOptions: boolean;
 
   setQuestionMode: (mode: GuessAgentQuestionMode) => void;
+  setDifficulty: (difficulty: GuessAgentDifficulty) => void;
   setTimer: (timer: number | ((prev: number) => number)) => void;
   setMaxNos: (maxNos: number | ((prev: number) => number)) => void;
   setMaxGuesses: (maxGuesses: number | ((prev: number) => number)) => void;
@@ -22,6 +24,7 @@ export const useGameSettingsStore = create<GameSettingsState>()(
   persist(
     (set, get) => ({
       questionMode: "PRESET",
+      difficulty: "BALANCED",
       timer: -1,
       maxNos: 5,
       maxGuesses: 1,
@@ -29,6 +32,7 @@ export const useGameSettingsStore = create<GameSettingsState>()(
       showMoreOptions: false,
 
       setQuestionMode: (questionMode) => set({ questionMode }),
+      setDifficulty: (difficulty) => set({ difficulty }),
       setTimer: (val) =>
         set({
           timer: typeof val === "function" ? val(get().timer) : val,

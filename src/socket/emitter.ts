@@ -97,6 +97,7 @@ export function createGame(
 
   const cleanSettings = {
     questionMode,
+    difficulty: settings.difficulty ?? "BALANCED",
     maxNos,
     maxGuesses,
     questionCount,

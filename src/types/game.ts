@@ -1,7 +1,9 @@
 export type GuessAgentQuestionMode = "PRESET" | "FREEFORM";
+export type GuessAgentDifficulty = "EASY" | "BALANCED" | "HARD";
 
 export interface GuessAgentSettings {
   questionMode: GuessAgentQuestionMode;
+  difficulty?: GuessAgentDifficulty;
   maxNos: number;
   maxGuesses: number;
   questionCount: number;
@@ -11,6 +13,7 @@ export interface GuessAgentSettings {
 
 export const DefaultGuessAgentSettings: GuessAgentSettings = {
   questionMode: "PRESET",
+  difficulty: "BALANCED",
   maxNos: 5,
   maxGuesses: 1,
   questionCount: 15,

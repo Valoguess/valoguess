@@ -126,6 +126,7 @@ export function useGameLifecycle({
     const settings = useGameSettingsStore.getState();
     createGame({
       questionMode: settings.questionMode ?? "PRESET",
+      difficulty: settings.difficulty ?? "BALANCED",
       timePerRound: settings.timer,
       maxNos: settings.maxNos,
       maxGuesses: settings.maxGuesses,

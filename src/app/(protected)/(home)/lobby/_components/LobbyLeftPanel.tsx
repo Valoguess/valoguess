@@ -10,12 +10,15 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Party } from "@/types/party";
+import { GuessAgentDifficulty } from "@/types/game";
 import { GamemodeDrawer } from "./GamemodeDrawer";
 import { PartyDrawer } from "./PartyDrawer";
 
 interface LobbyLeftPanelProps {
   questionMode: "PRESET" | "FREEFORM";
   setQuestionMode: (mode: "PRESET" | "FREEFORM") => void;
+  difficulty: GuessAgentDifficulty;
+  setDifficulty: (difficulty: GuessAgentDifficulty) => void;
   isHost: boolean;
   party: Party | null;
   opponent: any;
@@ -48,6 +51,8 @@ interface LobbyLeftPanelProps {
 export function LobbyLeftPanel({
   questionMode,
   setQuestionMode,
+  difficulty,
+  setDifficulty,
   isHost,
   party,
   opponent,
@@ -102,7 +107,7 @@ export function LobbyLeftPanel({
             <span className="text-vg-ink-muted font-medium">
               {questionMode === "FREEFORM"
                 ? `${maxNos === -1 ? "∞" : maxNos} No's`
-                : `${timer === -1 ? "No timer" : `${timer}s`} · ${questionCount} cards`}
+                : `${difficulty === "HARD" ? "Hard" : difficulty === "EASY" ? "Easy" : "Balanced"} · ${timer === -1 ? "No timer" : `${timer}s`} · ${questionCount} cards`}
             </span>
           </button>
 
@@ -174,6 +179,8 @@ export function LobbyLeftPanel({
         isHost={isHost}
         questionMode={questionMode}
         setQuestionMode={setQuestionMode}
+        difficulty={difficulty}
+        setDifficulty={setDifficulty}
         timer={timer}
         setTimer={setTimer}
         maxNos={maxNos}
