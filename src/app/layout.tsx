@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Rajdhani, Inter, Oxanium } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 import { cn } from "@/lib/utils";
@@ -7,9 +7,9 @@ import { Toaster } from "@/components/ui/sonner"
 import { AuthInitializer } from "@/components/AuthInitializer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
-const rajdhani = Rajdhani({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700", "800", "900"],
   variable: "--font-display",
 });
 
@@ -18,12 +18,11 @@ const inter = Inter({
   variable: "--font-body",
 });
 
-const oxanium = Oxanium({
-  weight: ["600", "700", "800"],
+const jetbrainsMono = JetBrains_Mono({
+  weight: ["500", "600", "700"],
   display: "swap",
-  style: ["normal"],
   subsets: ["latin"],
-  variable: "--font-valorant",
+  variable: "--font-mono-code",
 });
 
 export const viewport: Viewport = {
@@ -218,7 +217,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn(rajdhani.variable, inter.variable, oxanium.variable, "font-sans")}
+      className={cn(archivo.variable, inter.variable, jetbrainsMono.variable, "font-sans")}
     >
       <head>
         <script
