@@ -46,7 +46,10 @@ function GameResultContent() {
   } = useResultData();
 
   const isHost = Boolean(party && user?.id && party.leaderId === user.id);
-  const hasOpponent = Boolean(party && party.members.length >= 2);
+  const opponentMember = party?.members.find((m) => m.id !== user?.id);
+  const hasOpponent = Boolean(opponentMember);
+  const mySeriesWins = user?.id ? party?.seriesScore?.[user.id] ?? 0 : 0;
+  const oppSeriesWins = opponentMember?.id ? party?.seriesScore?.[opponentMember.id] ?? 0 : 0;
 
   useEffect(() => {
     if (game && (game.status === "WAITING" || game.status === "STARTING" || game.status === "PLAYING")) {
@@ -119,6 +122,8 @@ function GameResultContent() {
             opponentNosUsed={opponentNosUsed}
             guessesMade={guessesMade}
             accuracy={accuracy}
+            mySeriesWins={mySeriesWins}
+            oppSeriesWins={oppSeriesWins}
           />
         </div>
 

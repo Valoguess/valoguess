@@ -8,6 +8,7 @@ export interface Party {
   id: string;
   leaderId: string;
   members: PartyMember[];
+  seriesScore?: Record<string, number>;
 }
 
 export type SentPartyInvite = {

@@ -50,6 +50,10 @@ export function LobbyCenterSlots({
   const oppRole = !isHost ? "HOST" : "PLAYER";
   const oppSubtitle = !isHost ? "Party Leader" : "Challenger";
 
+  const myWins = me?.id ? party?.seriesScore?.[me.id] ?? 0 : 0;
+  const oppWins = opponent?.id ? party?.seriesScore?.[opponent.id] ?? 0 : 0;
+  const hasSeriesScore = Boolean(opponent && (myWins > 0 || oppWins > 0));
+
   return (
     <div className="flex-1 w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7 h-full max-h-[500px] max-w-3xl px-2">
       <PlayerPodiumCard
@@ -61,10 +65,18 @@ export function LobbyCenterSlots({
         bannerPath={myBanner}
       />
 
-      <div className="flex flex-col items-center justify-center shrink-0">
+      <div className="flex flex-col items-center justify-center gap-2 shrink-0">
         <span className="h-11 w-11 rounded-full border-2 border-vg-line-strong bg-vg-surface flex items-center justify-center font-display text-sm font-black text-vg-ink-soft shadow-[0_3px_0_var(--vg-edge)] select-none">
           vs
         </span>
+        {hasSeriesScore && (
+          <span
+            className="px-2.5 py-0.5 rounded-full bg-vg-surface border border-vg-line-strong text-[11px] font-mono font-bold text-vg-ink tabular-nums shadow-[0_1px_0_var(--vg-edge)]"
+            title="Session series score"
+          >
+            {myWins} – {oppWins}
+          </span>
+        )}
       </div>
 
       {opponent ? (

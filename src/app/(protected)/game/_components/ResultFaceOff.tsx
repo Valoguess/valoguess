@@ -29,6 +29,8 @@ interface ResultFaceOffProps {
   opponentNosUsed: number;
   guessesMade: number;
   accuracy: string;
+  mySeriesWins?: number;
+  oppSeriesWins?: number;
 }
 
 export function ResultFaceOff({
@@ -45,7 +47,10 @@ export function ResultFaceOff({
   opponentNosUsed,
   guessesMade,
   accuracy,
+  mySeriesWins = 0,
+  oppSeriesWins = 0,
 }: ResultFaceOffProps) {
+  const hasSeriesScore = mySeriesWins > 0 || oppSeriesWins > 0;
   return (
     <div className="flex flex-col justify-between h-full py-1 gap-4">
       <div className="flex flex-col items-center text-center">
@@ -68,6 +73,14 @@ export function ResultFaceOff({
               ? `${userName} guessed ${oppAgentObj.name}!`
               : `${oppName} guessed your agent first.`}
         </p>
+        {hasSeriesScore && (
+          <span className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-vg-surface border border-vg-line-strong text-xs font-semibold text-vg-ink shadow-[0_1px_0_var(--vg-edge)]">
+            <span className="text-vg-ink-muted">Series</span>
+            <span className="font-mono font-bold tabular-nums">
+              {mySeriesWins} – {oppSeriesWins}
+            </span>
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6 px-1 sm:px-2 my-auto max-h-[460px]">
