@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 function EntryIcon({ kind }: { kind: ActivityEntry["kind"] }) {
   if (kind === "answered-yes")
     return (
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xs bg-[#0D947A] text-white">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xs bg-vg-mint text-white dark:text-[#0F1923]">
         <Check className="h-3.5 w-3.5" strokeWidth={3} />
       </span>
     );
@@ -84,8 +84,8 @@ export function ActivityFeed({
   }, [entries.length]);
 
   return (
-    <div className="flex h-full flex-col rounded-xs border-2 border-[#0F1923] bg-white text-[#0F1923]">
-      <div className="flex items-center justify-between border-b-2 border-[#0F1923] bg-[#0F1923] text-white px-4 py-3">
+    <div className="flex h-full flex-col rounded-xs border-2 border-vg-line-strong bg-vg-surface text-vg-ink">
+      <div className="flex items-center justify-between border-b-2 border-vg-line-strong bg-[#0F1923] text-white px-4 py-3">
         <span className="font-valorant text-xs font-extrabold uppercase tracking-widest">
           Match Log
         </span>
@@ -96,7 +96,7 @@ export function ActivityFeed({
 
       <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto p-3">
         {entries.length === 0 ? (
-          <div className="h-full min-h-[140px] flex flex-col items-center justify-center text-center px-4 text-[#4F6070]">
+          <div className="h-full min-h-[140px] flex flex-col items-center justify-center text-center px-4 text-vg-ink-muted">
             <HelpCircle className="h-6 w-6 mb-2 opacity-35" />
             <p className="text-xs font-body">
               Questions and answers appear here live as the duel unfolds.
@@ -108,31 +108,31 @@ export function ActivityFeed({
               key={e.id}
               className={cn(
                 "flex items-start gap-2.5 rounded-xs p-2.5 border",
-                e.kind === "answered-yes" && "border-[#0D947A]/30 bg-[#0D947A]/5",
+                e.kind === "answered-yes" && "border-vg-mint/30 bg-vg-mint-bg",
                 e.kind === "answered-no" && "border-[#FF4655]/30 bg-[#FF4655]/5",
                 e.kind !== "answered-yes" &&
                   e.kind !== "answered-no" &&
-                  "border-[#0F1923]/12 bg-[#ECE8E1]/45",
+                  "border-vg-line bg-vg-surface-alt/45",
               )}
             >
               <EntryIcon kind={e.kind} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#4F6070] truncate">
+                  <span className="text-[11px] font-display font-bold uppercase tracking-wider text-vg-ink-muted truncate">
                     {actorLabel(e, userName, opponentName)}
                   </span>
-                  <span className="text-[11px] font-mono tabular-nums text-[#667584] shrink-0">
+                  <span className="text-[11px] font-mono tabular-nums text-vg-ink-muted shrink-0">
                     {e.time}
                   </span>
                 </div>
                 <span
                   className={cn(
                     "text-xs font-semibold leading-relaxed block mt-0.5",
-                    e.kind === "answered-yes" && "text-[#0D947A] font-bold",
+                    e.kind === "answered-yes" && "text-vg-mint font-bold",
                     e.kind === "answered-no" && "text-[#FF4655] font-bold",
                     e.kind !== "answered-yes" &&
                       e.kind !== "answered-no" &&
-                      "text-[#0F1923]",
+                      "text-vg-ink",
                   )}
                 >
                   {e.text}
@@ -143,16 +143,16 @@ export function ActivityFeed({
         )}
       </div>
 
-      <div className="border-t-2 border-[#0F1923]/10 px-4 py-2.5 bg-[#ECE8E1]/60 flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider">
+      <div className="border-t-2 border-vg-line px-4 py-2.5 bg-vg-surface-alt/60 flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider">
         {isConnected ? (
           <>
-            <Wifi className="h-3.5 w-3.5 text-[#0D947A]" />
-            <span className="text-[#0D947A]">Live Sync Active</span>
+            <Wifi className="h-3.5 w-3.5 text-vg-mint" />
+            <span className="text-vg-mint">Live Sync Active</span>
           </>
         ) : (
           <>
-            <WifiOff className="h-3.5 w-3.5 text-amber-600" />
-            <span className="text-amber-700">Reconnecting...</span>
+            <WifiOff className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+            <span className="text-amber-600 dark:text-amber-400 dark:text-amber-400">Reconnecting...</span>
           </>
         )}
       </div>

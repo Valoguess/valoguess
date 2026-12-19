@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useGameStore } from "@/store/gameStore";
 import { useRoomTimer } from "@/hooks/useRoomTimer";
 import { DEFAULT_AVATARS } from "@/consts";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type GameHeaderProps = {
   turnOwner: "you" | "opponent" | "opponent-thinking" | "freeform";
@@ -64,7 +65,7 @@ export function GameHeader({
 
         <DuelScoreboard round={round} maxRounds={maxRounds} turnOwner={turnOwner} />
 
-        <div className="flex items-center justify-end gap-2.5 sm:gap-4 min-w-0">
+        <div className="flex items-center justify-end gap-2 sm:gap-3 min-w-0">
           <PlayerDuelSide
             align="right"
             name={opponentName}
@@ -75,6 +76,7 @@ export function GameHeader({
             nosMax={nosMax}
             isTurn={isOpponentTurn}
           />
+          <ThemeToggle className="hidden sm:flex shrink-0" />
         </div>
       </div>
     </header>

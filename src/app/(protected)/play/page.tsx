@@ -233,7 +233,7 @@ function PlayContent() {
   }
 
   return (
-    <main className="min-h-screen bg-protocol-grid text-[#0F1923]">
+    <main className="min-h-screen bg-protocol-grid text-vg-ink">
       <GameHeader
         turnOwner={turnOwner}
         userNosUsed={userNosUsed}
@@ -269,7 +269,7 @@ function PlayContent() {
           <button
             type="button"
             onClick={() => setShowLeaveModal(true)}
-            className="flex items-center justify-center gap-2 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:bg-[#FF4655] hover:border-[#0F1923] hover:text-white py-3 text-xs font-display font-bold uppercase tracking-wider text-[#0F1923] transition cursor-pointer"
+            className="flex items-center justify-center gap-2 rounded-xs border-2 border-vg-line bg-vg-surface hover:bg-[#FF4655] hover:border-vg-line-strong hover:text-white py-3 text-xs font-display font-bold uppercase tracking-wider text-vg-ink transition cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             Leave Game
@@ -293,7 +293,7 @@ function PlayContent() {
               {!isOpponentAskingMe && (
                 <>
                   {!isMyTurn && (
-                    <div className="md:hidden flex items-center justify-between p-3 rounded-xs border-2 border-[#0F1923] bg-[#0F1923] text-white mb-3">
+                    <div className="md:hidden flex items-center justify-between p-3 rounded-xs border-2 border-vg-line-strong bg-[#0F1923] text-white mb-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
                         <span className="text-xs font-display font-bold uppercase tracking-wide truncate">
@@ -304,7 +304,7 @@ function PlayContent() {
                               : `${opponentPlayer?.name || "Rival"} is thinking...`}
                         </span>
                       </div>
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F1923] bg-amber-400 px-2 py-0.5 rounded-xs shrink-0">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-vg-ink bg-amber-400 px-2 py-0.5 rounded-xs shrink-0">
                         Wait
                       </span>
                     </div>
@@ -362,7 +362,7 @@ function PlayContent() {
         <button
           type="button"
           onClick={() => setShowMobileActivity(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xs bg-[#0F1923] border-2 border-[#0F1923] hover:bg-[#1B2733] text-white shadow-lg transition active:scale-95 cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xs bg-[#0F1923] border-2 border-vg-line-strong hover:bg-[#1B2733] text-white shadow-lg transition active:scale-95 cursor-pointer"
         >
           <Activity className="h-4 w-4 text-[#FF4655]" />
           <span className="font-valorant text-xs font-extrabold uppercase tracking-wider">Log</span>
@@ -380,15 +380,15 @@ function PlayContent() {
             className="fixed inset-0 bg-[#0F1923]/60 transition-opacity"
             onClick={() => setShowMobileActivity(false)}
           />
-          <div className="fixed inset-y-0 right-0 w-full sm:w-96 max-w-[90vw] z-50 bg-[#ECE8E1] border-l-2 border-[#0F1923] flex flex-col shadow-2xl p-3 sm:p-4">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-[#0F1923]/12 mb-2">
-              <span className="font-valorant text-sm font-extrabold uppercase tracking-widest text-[#0F1923]">
+          <div className="fixed inset-y-0 right-0 w-full sm:w-96 max-w-[90vw] z-50 bg-vg-canvas border-l-2 border-vg-line-strong flex flex-col shadow-2xl p-3 sm:p-4">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-vg-line mb-2">
+              <span className="font-valorant text-sm font-extrabold uppercase tracking-widest text-vg-ink">
                 Match Log
               </span>
               <button
                 type="button"
                 onClick={() => setShowMobileActivity(false)}
-                className="p-1.5 rounded-xs text-[#0F1923] hover:bg-[#DFDAD1] cursor-pointer"
+                className="p-1.5 rounded-xs text-vg-ink hover:bg-vg-surface-alt cursor-pointer"
                 aria-label="Close match log"
               >
                 <X className="h-5 w-5" />

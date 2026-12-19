@@ -71,11 +71,11 @@ export function AgentGrid({
   const remainingCount = AGENTS.length - eliminated.size;
 
   return (
-    <div className="mt-3 sm:mt-4 flex flex-col border-2 border-[#0F1923] bg-white p-3.5 sm:p-5 rounded-xs select-none">
+    <div className="mt-3 sm:mt-4 flex flex-col border-2 border-vg-line-strong bg-vg-surface p-3.5 sm:p-5 rounded-xs select-none">
       <div className="mb-3.5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <span className="font-valorant text-sm font-extrabold uppercase tracking-wider text-[#0F1923]">
+            <span className="font-valorant text-sm font-extrabold uppercase tracking-wider text-vg-ink">
               Suspect Board
             </span>
             <span className="text-xs font-mono font-bold text-white bg-[#0F1923] px-2.5 py-0.5 rounded-xs tabular-nums">
@@ -88,7 +88,7 @@ export function AgentGrid({
               type="button"
               onClick={handleResetEliminated}
               disabled={eliminated.size === 0}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs border-2 border-[#0F1923]/20 bg-[#ECE8E1] hover:border-[#0F1923] text-[#0F1923] text-xs font-display font-bold uppercase tracking-wider transition disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs border-2 border-vg-line bg-vg-canvas hover:border-vg-line-strong text-vg-ink text-xs font-display font-bold uppercase tracking-wider transition disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
               title="Restore all eliminated agents"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -99,7 +99,7 @@ export function AgentGrid({
               <button
                 type="button"
                 onClick={onOpenGuessModal}
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF4655] hover:bg-[#e03847] border-2 border-[#0F1923] text-white text-xs font-valorant font-extrabold uppercase tracking-wider rounded-xs transition active:translate-y-0.5 cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF4655] hover:bg-[#e03847] border-2 border-vg-line-strong text-white text-xs font-valorant font-extrabold uppercase tracking-wider rounded-xs transition active:translate-y-0.5 cursor-pointer"
                 title="Lock in your final guess"
               >
                 <Crosshair className="h-3.5 w-3.5" />
@@ -125,14 +125,14 @@ export function AgentGrid({
                   "px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider rounded-xs border-2 transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5",
                   isSelected
                     ? "bg-[#0F1923] border-[#0F1923] text-white"
-                    : "text-[#324150] hover:text-[#0F1923] bg-[#ECE8E1]/60 hover:bg-[#ECE8E1] border-[#0F1923]/15",
+                    : "text-vg-ink-soft hover:text-vg-ink bg-vg-surface-alt/60 hover:bg-vg-canvas border-vg-line",
                 )}
               >
                 <span>{r}</span>
                 <span
                   className={cn(
                     "text-xs font-mono tabular-nums",
-                    isSelected ? "text-[#3CF2C4]" : "text-[#4F6070]",
+                    isSelected ? "text-[#3CF2C4]" : "text-vg-ink-muted",
                   )}
                 >
                   {count}
@@ -159,7 +159,7 @@ export function AgentGrid({
                 className={cn(
                   "relative aspect-[4/5] overflow-hidden rounded-xs border-2 transition-all duration-150 bg-[#0F1923]",
                   isOut
-                    ? "border-[#0F1923]/25 scale-[0.97]"
+                    ? "border-vg-line scale-[0.97]"
                     : "border-[#0F1923] hover:border-[#FF4655] hover:-translate-y-0.5 active:scale-95",
                 )}
               >
@@ -191,8 +191,8 @@ export function AgentGrid({
                 </p>
 
                 {isOut && (
-                  <div className="absolute inset-0 bg-[#ECE8E1]/55 flex items-center justify-center pointer-events-none">
-                    <span className="animate-stamp-in px-2 py-0.5 border-2 border-[#FF4655] bg-[#ECE8E1]/95 text-[#FF4655] font-valorant text-xs font-black tracking-widest uppercase rounded-xs">
+                  <div className="absolute inset-0 bg-vg-surface-alt/55 flex items-center justify-center pointer-events-none">
+                    <span className="animate-stamp-in px-2 py-0.5 border-2 border-[#FF4655] bg-vg-canvas/95 text-[#FF4655] font-valorant text-xs font-black tracking-widest uppercase rounded-xs">
                       OUT
                     </span>
                   </div>
