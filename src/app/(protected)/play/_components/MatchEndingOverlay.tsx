@@ -69,41 +69,30 @@ export function MatchEndingOverlay({
     ? {
         title: "DRAW",
         subtitle: "OUT OF GUESSES",
-        textColor: "text-amber-400",
-        borderColor: "border-amber-400/50",
+        textColor: "text-amber-600 dark:text-amber-400",
+        borderColor: "border-amber-500",
         icon: Swords,
       }
     : isVictory
       ? {
           title: "VICTORY",
           subtitle: "OPPONENT'S AGENT DEDUCED",
-          textColor: "text-mint",
-          borderColor: "border-mint/50",
+          textColor: "text-vg-mint",
+          borderColor: "border-vg-mint",
           icon: Trophy,
         }
       : {
           title: "DEFEAT",
           subtitle: "YOUR AGENT WAS DEDUCED",
           textColor: "text-[#FF4655]",
-          borderColor: "border-[#FF4655]/50",
+          borderColor: "border-[#FF4655]",
           icon: Skull,
         };
 
   const OutcomeIcon = theme.icon;
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-[#040609] select-none overflow-hidden font-body">
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <Image
-          src="/bg/bg2.webp"
-          alt="Valorant Background"
-          fill
-          priority
-          quality={90}
-          className="object-cover opacity-20 scale-105"
-        />
-        <div className="absolute inset-0 bg-radial from-transparent via-[#040609]/80 to-[#040609]" />
-      </div>
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-protocol-grid text-vg-ink select-none overflow-hidden font-body">
 
       <div className="relative z-10 w-full pt-8 pb-3 flex flex-col items-center text-center">
         <div className="flex items-center gap-2 mb-1.5">
@@ -122,7 +111,7 @@ export function MatchEndingOverlay({
           {theme.title}
         </h1>
 
-        <p className="text-xs font-mono text-white/50 tracking-wider uppercase mt-2">
+        <p className="text-xs font-display font-bold text-vg-ink-muted tracking-wider uppercase mt-2">
           {theme.subtitle} • {roundsPlayed} {roundsPlayed === 1 ? "ROUND" : "ROUNDS"}
         </p>
       </div>
@@ -130,10 +119,10 @@ export function MatchEndingOverlay({
       <div className="relative z-10 w-full max-w-5xl px-4 sm:px-6 flex items-center justify-center gap-4 sm:gap-8 md:gap-14 my-auto">
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-display font-bold uppercase tracking-wider text-mint">
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-mint">
               [YOU]
             </span>
-            <span className="font-display font-bold text-sm sm:text-base text-white tracking-wider max-w-[140px] truncate uppercase">
+            <span className="font-display font-bold text-sm sm:text-base text-vg-ink tracking-wider max-w-[140px] truncate uppercase">
               {userName}
             </span>
           </div>
@@ -187,10 +176,10 @@ export function MatchEndingOverlay({
 
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#8C7BFF]">
-              [OPPONENT]
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#FF4655]">
+              [RIVAL]
             </span>
-            <span className="font-display font-bold text-sm sm:text-base text-white tracking-wider max-w-[140px] truncate uppercase">
+            <span className="font-display font-bold text-sm sm:text-base text-vg-ink tracking-wider max-w-[140px] truncate uppercase">
               {opponentName}
             </span>
           </div>
@@ -237,7 +226,7 @@ export function MatchEndingOverlay({
           <ArrowRight className="h-4 w-4" />
         </button>
 
-        <span className="text-xs font-mono text-white/40 tracking-wider">
+        <span className="text-xs font-mono font-bold text-vg-ink-muted tracking-wider">
           Auto-continuing in {secondsRemaining}s...
         </span>
       </div>

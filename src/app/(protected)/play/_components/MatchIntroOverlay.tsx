@@ -59,18 +59,7 @@ export function MatchIntroOverlay({
   }, [gameStatus, onComplete]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-[#040609] select-none overflow-hidden font-body">
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <Image
-          src="/bg/bg2.webp"
-          alt="Valorant Background"
-          fill
-          priority
-          quality={90}
-          className="object-cover opacity-25 scale-105"
-        />
-        <div className="absolute inset-0 bg-radial from-transparent via-[#040609]/80 to-[#040609]" />
-      </div>
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-protocol-grid text-vg-ink select-none overflow-hidden font-body">
 
       <div className="relative z-10 w-full pt-8 pb-4 flex flex-col items-center text-center">
         <div className="flex items-center gap-2 mb-1.5">
@@ -79,21 +68,21 @@ export function MatchIntroOverlay({
             1V1 TACTICAL DUEL
           </span>
         </div>
-        <h1 className="font-valorant text-3xl sm:text-4xl tracking-wider text-white uppercase">
+        <h1 className="font-valorant text-3xl sm:text-4xl font-black tracking-wider text-vg-ink uppercase">
           AGENT ASSIGNMENT
         </h1>
-        <p className="text-xs font-mono text-white/50 tracking-wider mt-1 uppercase">
-          DEDUCE YOUR OPPONENT&apos;S AGENT BEFORE THEY GUESS YOURS
+        <p className="text-xs font-display font-bold text-vg-ink-muted tracking-wider mt-1 uppercase">
+          Deduce your rival&apos;s agent before they guess yours
         </p>
       </div>
 
       <div className="relative z-10 w-full max-w-5xl px-4 sm:px-6 flex items-center justify-center gap-4 sm:gap-8 md:gap-14 my-auto">
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-display font-bold uppercase tracking-wider text-mint">
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-mint">
               [YOU]
             </span>
-            <span className="font-display font-bold text-sm sm:text-base text-white tracking-wider max-w-[140px] truncate uppercase">
+            <span className="font-display font-bold text-sm sm:text-base text-vg-ink tracking-wider max-w-[140px] truncate uppercase">
               {userName}
             </span>
           </div>
@@ -145,24 +134,24 @@ export function MatchIntroOverlay({
           <div className="h-8 w-px bg-white/10 mt-3" />
 
           <div className="mt-3 flex flex-col items-center">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-white/5 border border-white/10">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-vg-surface border-2 border-vg-line-strong">
               <Clock className="h-3.5 w-3.5 text-[#FF4655]" />
-              <span className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums tracking-wider">
+              <span className="font-mono text-xs sm:text-sm font-bold text-vg-ink tabular-nums tracking-wider">
                 {formattedMinutes}:{formattedSeconds}
               </span>
             </div>
-            <span className="text-xs font-mono uppercase tracking-widest text-white/40 mt-1">
-              ROUND 1 IN
+            <span className="text-xs font-display font-bold uppercase tracking-widest text-vg-ink-muted mt-1">
+              Round 1 in
             </span>
           </div>
         </div>
 
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#8C7BFF]">
-              [OPPONENT]
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#FF4655]">
+              [RIVAL]
             </span>
-            <span className="font-display font-bold text-sm sm:text-base text-white tracking-wider max-w-[140px] truncate uppercase">
+            <span className="font-display font-bold text-sm sm:text-base text-vg-ink tracking-wider max-w-[140px] truncate uppercase">
               {opponentName}
             </span>
           </div>
@@ -202,7 +191,7 @@ export function MatchIntroOverlay({
       <div className="relative z-10 pb-8 flex flex-col items-center">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#FF4655] animate-ping" />
-          <span className="font-mono text-xs text-white/70 tracking-widest uppercase">
+          <span className="font-mono text-xs font-bold text-vg-ink-soft tracking-widest uppercase">
             {gameStatus === "PLAYING"
               ? "MATCH STARTING..."
               : `MATCH STARTS IN 00:0${secondsRemaining}`}
