@@ -8,6 +8,10 @@ export function sendPlayerHeartbeat() {
   socket.emit(ClientEvents.PLAYER_HEARTBEAT);
 }
 
+export function updatePlayerName(name: string) {
+  socket.emit(ClientEvents.PLAYER_UPDATE_NAME, { name: name.trim() });
+}
+
 // ==== FRIEND EVENTS ====
 
 export function sendFriendRequestSocket(receiverId: string) {
@@ -60,19 +64,43 @@ export function createGame(
   settings: GuessAgentSettings,
   mode: "GUESS_AGENT" = "GUESS_AGENT",
 ) {
+  const questionMode = settings.questionMode ?? "PRESET";
+  const rawMaxNos = Number(settings.maxNos);
+  const rawMaxGuesses = Number(settings.maxGuesses);
+  const rawQuestionCount = Number(settings.questionCount);
+  const rawTimer = Number(settings.timePerRound);
+
   const isInfiniteTimer =
-    settings.timePerRound === -1 ||
-    settings.timePerRound === 0 ||
-    Number(settings.timePerRound) <= 0 ||
-    Number(settings.timePerRound) >= 999999 ||
-    isNaN(Number(settings.timePerRound));
+    questionMode === "FREEFORM" ||
+    !Number.isFinite(rawTimer) ||
+    rawTimer <= 0 ||
+    rawTimer >= 999999;
+
+  const maxNos = !Number.isFinite(rawMaxNos)
+    ? 5
+    : rawMaxNos === -1
+      ? -1
+      : Math.max(0, Math.floor(rawMaxNos));
+
+  const maxGuesses = !Number.isFinite(rawMaxGuesses)
+    ? 1
+    : rawMaxGuesses === -1
+      ? -1
+      : Math.max(1, Math.floor(rawMaxGuesses));
+
+  const questionCount =
+    questionMode === "FREEFORM"
+      ? 0
+      : !Number.isFinite(rawQuestionCount)
+        ? 15
+        : Math.max(1, Math.floor(rawQuestionCount));
 
   const cleanSettings = {
-    questionMode: settings.questionMode ?? "PRESET",
-    maxNos: Math.max(1, Math.floor(Number(settings.maxNos) || 5)),
-    maxGuesses: Math.max(1, Math.floor(Number(settings.maxGuesses) || 1)),
-    questionCount: Math.max(1, Math.floor(Number(settings.questionCount) || 15)),
-    timePerRound: isInfiniteTimer ? -1 : Math.floor(Number(settings.timePerRound)),
+    questionMode,
+    maxNos,
+    maxGuesses,
+    questionCount,
+    timePerRound: isInfiniteTimer ? -1 : Math.floor(rawTimer),
   };
   socket.emit(ClientEvents.GAME_CREATE, { mode, settings: cleanSettings });
 }
@@ -83,6 +111,10 @@ export function startGame() {
 
 export function leaveGame() {
   socket.emit(ClientEvents.GAME_LEAVE);
+}
+
+export function requestRematch() {
+  socket.emit(ClientEvents.GAME_REMATCH);
 }
 
 // ==== GUESS AGENT SPECIFIC GAME EVENTS ====

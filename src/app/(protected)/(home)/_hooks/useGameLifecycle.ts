@@ -6,7 +6,7 @@ import { socket } from "@/socket";
 import { ServerEvents } from "@/socket/events";
 import { useGameStore } from "@/store/gameStore";
 import { useTempResultStore } from "@/store/tempResultStore";
-import { createGame, startGame, leaveGame } from "@/socket/emitter";
+import { createGame, startGame, leaveGame, requestRematch } from "@/socket/emitter";
 import { Party } from "@/types/party";
 import { useGameSettingsStore } from "@/store/gameSettingsStore";
 import { toast } from "sonner";
@@ -133,8 +133,18 @@ export function useGameLifecycle({
     });
   }, [party?.id, isHost, opponent?.id, game?.id, game?.status]);
 
+  const handleRematch = useCallback(() => {
+    if (!party?.id || !isHost || !opponent?.id) return;
+
+    useTempResultStore.getState().clearTempResultGame();
+    startedGameRef.current = null;
+    setIsStartingGame(true);
+    requestRematch();
+  }, [party?.id, isHost, opponent?.id]);
+
   return {
     handleStartGame,
+    handleRematch,
     isStartingGame,
   };
 }

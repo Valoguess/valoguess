@@ -1,7 +1,7 @@
 import { createAuthClient } from "better-auth/react";
 import { anonymousClient, jwtClient, magicLinkClient, usernameClient } from "better-auth/client/plugins"
 
-export const { signIn, signUp, signOut, useSession, token } = createAuthClient({
+export const { signIn, signUp, signOut, useSession, token, updateUser } = createAuthClient({
   plugins: [
     magicLinkClient(),
     anonymousClient(),
