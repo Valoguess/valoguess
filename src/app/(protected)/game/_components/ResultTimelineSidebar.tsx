@@ -16,12 +16,12 @@ export function ResultTimelineSidebar({
   oppName,
 }: ResultTimelineSidebarProps) {
   return (
-    <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col h-full overflow-hidden">
-      <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-vg-ink mb-3 shrink-0">
-        Match Timeline
+    <div className="board-tray p-4 flex flex-col h-full overflow-hidden">
+      <h4 className="font-display text-xs font-extrabold uppercase tracking-wider text-vg-ink-muted mb-3 shrink-0">
+        Match scorepad
       </h4>
 
-      <div className="flex-1 overflow-y-auto pr-1 relative pl-1.5 min-h-0">
+      <div className="flex-1 overflow-y-auto pr-1 relative pl-1.5 min-h-0 bg-notepad rounded-lg p-2">
         <div className="absolute left-[15px] top-2 bottom-2 w-[2px] bg-vg-line" />
 
         <div className="space-y-2.5 relative">
@@ -29,13 +29,13 @@ export function ResultTimelineSidebar({
             <div key={event.id} className="flex items-start gap-2.5 text-xs">
               <div
                 className={cn(
-                  "h-6 w-6 rounded-xs flex items-center justify-center shrink-0 mt-0.5 border border-vg-line-strong z-10",
-                  event.kind === "asked" && "bg-[#6D5CE7] text-white",
-                  event.kind === "answered-yes" && "bg-vg-mint text-white dark:text-[#0F1923]",
-                  event.kind === "answered-no" && "bg-[#FF4655] text-white",
-                  event.kind === "guessed" && "bg-amber-400 text-[#0F1923]",
-                  event.kind === "system-win" && "bg-vg-mint text-white dark:text-[#0F1923]",
-                  event.kind === "system-lose" && "bg-[#FF4655] text-white",
+                  "h-6 w-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 z-10",
+                  event.kind === "asked" && "bg-[#7D6FD6] text-[#FAF7F0]",
+                  event.kind === "answered-yes" && "bg-[#147555] text-[#FAF7F0]",
+                  event.kind === "answered-no" && "bg-[#D6363F] text-[#FAF7F0]",
+                  event.kind === "guessed" && "bg-[#E5A93C] text-[#1D1E20]",
+                  event.kind === "system-win" && "bg-[#147555] text-[#FAF7F0]",
+                  event.kind === "system-lose" && "bg-[#D6363F] text-[#FAF7F0]",
                 )}
               >
                 {event.kind === "asked" && <HelpCircle className="h-3.5 w-3.5" />}

@@ -50,7 +50,7 @@ export function AgentGuessModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-lg max-h-[90vh] flex flex-col bg-vg-canvas border-2 border-vg-line-strong text-vg-ink shadow-2xl p-4 sm:p-6 rounded-xs select-none">
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-lg max-h-[90vh] flex flex-col board-tray text-vg-ink shadow-2xl p-4 sm:p-6 select-none">
         <DialogHeader className="border-b-2 border-vg-line pb-3 text-left shrink-0">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-xs bg-[#FF4655] border-2 border-vg-line-strong flex items-center justify-center text-white shrink-0">

@@ -48,7 +48,7 @@ export function ResultProfileSidebar({
 }: ResultProfileSidebarProps) {
   return (
     <div className="flex flex-col gap-4 h-full overflow-y-auto pr-1">
-      <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col items-center shrink-0">
+      <div className="board-tray p-4 flex flex-col items-center shrink-0">
         <div className="relative">
           <div className="relative flex h-20 w-20 items-center justify-center rounded-full border-2 border-vg-line-strong overflow-hidden bg-[#0F1923]">
             <AgentPortrait
@@ -73,10 +73,10 @@ export function ResultProfileSidebar({
           className={cn(
             "rounded-xs w-full flex items-center justify-center gap-2 py-2 mt-4 font-valorant font-extrabold text-xs uppercase tracking-widest",
             isTie
-              ? "bg-amber-400 text-[#0F1923]"
+              ? "bg-[#E5A93C] text-[#1D1E20]"
               : isVictory
-                ? "bg-vg-mint text-white dark:text-[#0F1923]"
-                : "bg-[#FF4655] text-white",
+                ? "bg-[#147555] text-[#FAF7F0]"
+                : "bg-[#D6363F] text-[#FAF7F0]",
           )}
         >
           {isTie ? (
@@ -88,9 +88,9 @@ export function ResultProfileSidebar({
         </div>
       </div>
 
-      <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col shrink-0">
-        <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-vg-ink mb-3">
-          Game Summary
+      <div className="board-tray p-4 flex flex-col shrink-0">
+        <h4 className="font-display text-xs font-extrabold uppercase tracking-wider text-vg-ink-muted mb-3">
+          Game summary
         </h4>
 
         <div className="space-y-0.5">
@@ -131,8 +131,8 @@ export function ResultProfileSidebar({
         </div>
       </div>
 
-      <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col shrink-0">
-        <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-vg-ink mb-3">
+      <div className="board-tray p-4 flex flex-col shrink-0">
+        <h4 className="font-display text-xs font-extrabold uppercase tracking-wider text-vg-ink-muted mb-3">
           Overview
         </h4>
 

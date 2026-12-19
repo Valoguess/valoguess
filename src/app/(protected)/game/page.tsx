@@ -73,7 +73,7 @@ function GameResultContent() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-protocol-grid flex flex-col items-center justify-center text-vg-ink">
+      <div className="min-h-screen bg-tabletop flex flex-col items-center justify-center text-vg-ink">
         <Loader2 className="h-10 w-10 text-[#FF4655] animate-spin" />
         <span className="text-xs text-vg-ink-muted font-valorant font-bold uppercase tracking-widest mt-4">
           Loading Match Report...
@@ -83,7 +83,7 @@ function GameResultContent() {
   }
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden overflow-y-auto bg-protocol-grid text-vg-ink select-none flex flex-col font-body">
+    <main className="min-h-screen w-full overflow-x-hidden overflow-y-auto bg-tabletop text-vg-ink select-none flex flex-col font-body">
       <ResultHeader onBackToLobby={() => clearGame()} />
 
       <div className="flex-1 p-3 sm:p-5 flex flex-col xl:grid xl:grid-cols-[280px_1fr_320px] gap-5 max-w-[1600px] mx-auto w-full">
@@ -149,7 +149,7 @@ export default function GameResultPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-protocol-grid flex flex-col items-center justify-center text-vg-ink">
+        <div className="min-h-screen bg-tabletop flex flex-col items-center justify-center text-vg-ink">
           <Loader2 className="h-10 w-10 text-[#FF4655] animate-spin" />
           <span className="text-xs text-vg-ink-muted font-valorant font-bold uppercase tracking-widest mt-4">
             Loading Match Report...

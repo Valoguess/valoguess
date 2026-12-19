@@ -11,21 +11,23 @@ interface ResultHeaderProps {
 
 export function ResultHeader({ onBackToLobby }: ResultHeaderProps) {
   return (
-    <header className="flex h-14 sm:h-16 shrink-0 items-center justify-between border-b-2 border-[#0F1923] bg-[#0F1923] text-[#ECE8E1] px-3 sm:px-6 z-10">
+    <header className="flex h-14 sm:h-16 shrink-0 items-center justify-between border-b border-vg-line bg-vg-rail text-vg-ink px-3 sm:px-6 z-10">
       <Link
         href="/lobby"
         onClick={onBackToLobby}
-        className="flex items-center gap-1.5 sm:gap-2 rounded-xs border border-[#ECE8E1]/20 bg-[#1B2733] hover:bg-[#223140] px-3 sm:px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-white transition"
+        className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 token-btn-surface hover:bg-vg-surface text-xs font-semibold text-vg-ink transition"
       >
         <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-        <span className="hidden sm:inline">Back to Lobby</span>
+        <span className="hidden sm:inline">Back to lobby</span>
         <span className="sm:hidden">Lobby</span>
       </Link>
 
       <div className="flex items-center gap-2 sm:gap-2.5">
-        <Image src="/logo.svg" width={22} height={22} alt="ValoGuess" />
-        <span className="font-valorant text-xs sm:text-sm font-extrabold tracking-[0.2em] uppercase text-white">
-          Match Report
+        <div className="relative w-6 h-6 rounded-md bg-vg-card-frame p-0.5 shadow-[0_1px_0_rgba(0,0,0,0.25)]">
+          <Image src="/logo.svg" width={20} height={20} alt="ValoGuess" />
+        </div>
+        <span className="font-display text-sm font-black tracking-tight text-vg-ink">
+          Match report
         </span>
       </div>
 
@@ -34,7 +36,7 @@ export function ResultHeader({ onBackToLobby }: ResultHeaderProps) {
         <Link
           href="/history"
           onClick={onBackToLobby}
-          className="flex items-center gap-2 rounded-xs border border-[#ECE8E1]/20 bg-[#1B2733] hover:bg-[#223140] px-3 sm:px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-white transition"
+          className="flex items-center gap-2 px-3 sm:px-4 py-2 token-btn-surface hover:bg-vg-surface text-xs font-semibold text-vg-ink transition"
         >
           <span className="hidden sm:inline">Career</span>
           <span className="sm:hidden">Log</span>
