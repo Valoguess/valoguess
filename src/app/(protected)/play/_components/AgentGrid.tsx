@@ -79,7 +79,7 @@ export function AgentGrid({
               Agent Board
             </h2>
             <span className="text-xs font-mono font-bold text-vg-ink-soft bg-vg-surface-alt border border-vg-line px-2 py-0.5 rounded-md tabular-nums">
-              {remainingCount} up
+              {remainingCount} left
             </span>
           </div>
 
@@ -89,10 +89,10 @@ export function AgentGrid({
               onClick={handleResetEliminated}
               disabled={eliminated.size === 0}
               className="flex items-center gap-1.5 px-3 py-1.5 token-btn-surface hover:bg-vg-canvas text-xs font-semibold transition disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-              title="Flip all tiles back up"
+              title="Restore all eliminated agents"
             >
               <RotateCcw className="h-3.5 w-3.5 text-vg-ink-muted" />
-              <span>Flip all up</span>
+              <span>Reset board</span>
             </button>
 
             {canGuess && onOpenGuessModal && (
@@ -154,7 +154,7 @@ export function AgentGrid({
               onClick={() => toggleEliminated(a.id)}
               aria-pressed={isOut}
               className="group guess-tile-stage cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent rounded-lg"
-              title={`${a.name} (${a.role}, ${a.origin}) — Click to flip ${isOut ? "up" : "down"}`}
+              title={`${a.name} (${a.role}, ${a.origin}) — Click to ${isOut ? "restore" : "eliminate"}`}
             >
               <div className="relative aspect-[4/5] tile-well p-[2px]">
                 <div
@@ -170,21 +170,31 @@ export function AgentGrid({
                       src={a.iconPath}
                       alt={a.name}
                       draggable={false}
-                      className="select-none object-cover object-top"
+                      className={cn(
+                        "select-none object-cover object-top transition-all duration-200",
+                        isOut && "grayscale opacity-35",
+                      )}
+                      fallbackClassName={cn(isOut && "opacity-40")}
                     />
+                    {isOut && (
+                      <div className="absolute inset-0 bg-[#1D1E20]/35 flex items-center justify-center pointer-events-none">
+                        <span className="animate-stamp-in px-2 py-0.5 border-2 border-[#E8454E] bg-vg-card-frame/95 text-[#E8454E] font-display text-xs font-black tracking-widest uppercase rounded-sm shadow-sm">
+                          OUT
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div className="bg-vg-card-frame px-1 py-1 text-center shrink-0 border-t border-vg-card-border/70">
                     <p
                       className={cn(
                         "truncate font-body text-[11px] font-bold text-vg-card-ink leading-none",
-                        isOut && "line-through opacity-70",
+                        isOut && "line-through opacity-60",
                       )}
                     >
                       {a.name}
                     </p>
                   </div>
                 </div>
-                <div className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-black/35 pointer-events-none" />
               </div>
             </button>
           );
