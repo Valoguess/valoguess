@@ -88,7 +88,11 @@ export function useGameLifecycle({
       ) {
         return;
       }
-      if (err?.code === "GAME_ALREADY_STARTED" && game?.id) {
+      if (
+        (err?.errorCode === "GAME_ALREADY_STARTED" ||
+          err?.code === "GAME_ALREADY_STARTED") &&
+        game?.id
+      ) {
         router.push("/play");
         return;
       }

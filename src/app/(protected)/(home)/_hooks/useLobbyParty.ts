@@ -49,7 +49,7 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
         pendingCopyRef.current = false;
         navigator.clipboard.writeText(party.id);
         setCopied(true);
-        toast.success(`Party created! Code #${party.id} copied.`);
+        toast.success("Party created! Code copied to clipboard.");
         setTimeout(() => setCopied(false), 2000);
       }
 
@@ -99,15 +99,17 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
 
   const handleJoinParty = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    if (!partyInput.trim()) return;
+    const clean = partyInput.trim().replace(/^#/, "").toLowerCase();
+    if (!clean) return;
     setIsCreatingOrJoining(true);
-    acceptInviteToParty(partyInput.trim());
+    acceptInviteToParty(clean);
   }, [partyInput]);
 
   const handleJoinPartyWithCode = useCallback((code: string) => {
-    if (!code.trim()) return;
+    const clean = code.trim().replace(/^#/, "").toLowerCase();
+    if (!clean) return;
     setIsCreatingOrJoining(true);
-    acceptInviteToParty(code.trim());
+    acceptInviteToParty(clean);
   }, []);
 
   const handleKickGuest = useCallback((opponentId?: string) => {

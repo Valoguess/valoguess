@@ -174,7 +174,7 @@ export function handleSocketError(
     socket.connect();
   }
   if (
-    err?.message === "Party not found" ||
+    err?.errorCode === "USER_NOT_IN_PARTY" ||
     err?.message === "User not in party"
   ) {
     usePartyStore.getState().clearParty();

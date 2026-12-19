@@ -123,7 +123,8 @@ export function usePlaySocket({
   );
 
   const handleConsumeNo = useCallback(() => {
-    if (!isConsumingNo && (myPlayer?.state?.nosRemaining ?? 0) > 0) {
+    const remaining = myPlayer?.state?.nosRemaining ?? 0;
+    if (!isConsumingNo && (remaining === -1 || remaining > 0)) {
       setIsConsumingNo(true);
       consumeNo();
       setTimeout(() => setIsConsumingNo(false), 600);
@@ -133,10 +134,11 @@ export function usePlaySocket({
   const handleGuessConfirm = useCallback(
     (agentId: string) => {
       if (!game) return;
+      const remaining = myPlayer?.state?.guessesRemaining ?? 0;
       if (isFreeform) {
-        if ((myPlayer?.state?.guessesRemaining ?? 0) <= 0) return;
+        if (remaining !== -1 && remaining <= 0) return;
       } else {
-        if (!isMyTurn) return;
+        if (!isMyTurn || (remaining !== -1 && remaining <= 0)) return;
       }
       submitGuess(agentId);
     },

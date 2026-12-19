@@ -169,14 +169,14 @@ export function usePlayState({ game, user }: UsePlayStateProps) {
   const currentRound = Math.max(1, Math.ceil(turnNumber / 2));
 
   const nosMax = game?.settings?.maxNos ?? 5;
-  const userNosUsed = Math.max(
-    0,
-    nosMax - (myPlayer?.state?.nosRemaining ?? nosMax)
-  );
-  const opponentNosUsed = Math.max(
-    0,
-    nosMax - (opponentPlayer?.state?.nosRemaining ?? nosMax)
-  );
+  const userNosUsed =
+    nosMax === -1
+      ? 0
+      : Math.max(0, nosMax - (myPlayer?.state?.nosRemaining ?? nosMax));
+  const opponentNosUsed =
+    nosMax === -1
+      ? 0
+      : Math.max(0, nosMax - (opponentPlayer?.state?.nosRemaining ?? nosMax));
 
   return {
     myPlayer,

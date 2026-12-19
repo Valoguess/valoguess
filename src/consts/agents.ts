@@ -68,6 +68,13 @@ export const AGENTS: Agent[] = [
     bannerPath: "/agents/banner/waylay.webp",
     iconPath: "/agents/icon/waylay.webp",
   },
+  {
+    id: "hush",
+    name: "Hush",
+    role: "Duelist",
+    bannerPath: "/agents/banner/hush.webp",
+    iconPath: "/agents/icon/hush.webp",
+  },
 
   // Initiators
   {
@@ -164,14 +171,13 @@ export const AGENTS: Agent[] = [
     iconPath: "/agents/icon/clove.webp",
   },
   {
-    id: "veto",
-    name: "Veto",
+    id: "miks",
+    name: "Miks",
     role: "Controller",
-    bannerPath: "/agents/banner/veto.webp",
-    iconPath: "/agents/icon/veto.webp",
+    bannerPath: "/agents/banner/miks.webp",
+    iconPath: "/agents/icon/miks.webp",
   },
 
-  // Sentinels
   {
     id: "killjoy",
     name: "Killjoy",
@@ -215,11 +221,11 @@ export const AGENTS: Agent[] = [
     iconPath: "/agents/icon/vyse.webp",
   },
   {
-    id: "miks",
-    name: "Miks",
+    id: "veto",
+    name: "Veto",
     role: "Sentinel",
-    bannerPath: "/agents/banner/miks.webp",
-    iconPath: "/agents/icon/miks.webp",
+    bannerPath: "/agents/banner/veto.webp",
+    iconPath: "/agents/icon/veto.webp",
   },
 ];
 
