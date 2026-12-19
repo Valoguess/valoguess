@@ -30,14 +30,14 @@ export function MobileSecretAgentBar({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 p-3 rounded-xs border-2 border-[#0F1923] bg-[#0F1923] text-[#ECE8E1] mb-3">
+      <div className="flex items-center justify-between gap-3 p-2.5 card-standee text-[#1D1E20] mb-3">
         <button
           type="button"
           onClick={() => setShowFullCard(true)}
           className="flex items-center gap-3 cursor-pointer group min-w-0 text-left"
-          title="Tap to view full agent dossier"
+          title="Tap to view full agent card"
         >
-          <div className="relative h-12 w-12 rounded-xs overflow-hidden border border-[#ECE8E1]/25 bg-[#15212E] shrink-0">
+          <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-[#1D1E20]/20 bg-[#1D1E20] shrink-0">
             <AgentPortrait
               src={agent.iconPath || `/agents/icon/${agent.id}.webp`}
               alt={agent.name}
@@ -47,16 +47,16 @@ export function MobileSecretAgentBar({
 
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5">
-              <Shield className="h-3.5 w-3.5 text-[#FF4655] shrink-0" />
-              <span className="font-display text-xs font-bold uppercase tracking-wider text-[#FF4655] truncate">
-                Secret Agent
+              <Shield className="h-3.5 w-3.5 text-[#D6363F] shrink-0" />
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[#5F5C55] truncate">
+                Your secret card
               </span>
             </div>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="font-valorant font-extrabold text-base text-white tracking-wider truncate uppercase">
+              <span className="font-display font-black text-base text-[#1D1E20] tracking-tight truncate">
                 {agent.name}
               </span>
-              <span className="text-xs font-display font-bold text-[#0F1923] uppercase bg-[#3CF2C4] px-1.5 py-0.5 rounded-xs shrink-0">
+              <span className="text-[11px] font-bold text-[#FAF7F0] bg-[#147555] px-1.5 py-0.5 rounded-md shrink-0">
                 {agent.role}
               </span>
             </div>
@@ -67,7 +67,7 @@ export function MobileSecretAgentBar({
           <button
             type="button"
             onClick={() => setShowFullCard(true)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xs border border-[#ECE8E1]/20 bg-[#1B2733] hover:bg-[#223140] text-white text-xs font-display font-bold uppercase tracking-wider transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#1D1E20]/20 bg-[#E6E0D3] hover:bg-[#DBD3C2] text-[#1D1E20] text-xs font-semibold transition cursor-pointer"
           >
             <Eye className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">View</span>
@@ -76,7 +76,7 @@ export function MobileSecretAgentBar({
           <button
             type="button"
             onClick={onLeaveGame}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xs bg-[#FF4655] hover:bg-[#e03847] text-white text-xs font-display font-bold uppercase tracking-wider transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#D6363F] hover:bg-[#BF2C35] text-[#FAF7F0] text-xs font-bold transition cursor-pointer"
             title="Leave Match"
           >
             <LogOut className="h-3.5 w-3.5" />

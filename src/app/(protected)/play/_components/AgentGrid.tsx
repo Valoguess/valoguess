@@ -71,15 +71,15 @@ export function AgentGrid({
   const remainingCount = AGENTS.length - eliminated.size;
 
   return (
-    <div className="mt-3 sm:mt-4 flex flex-col border-2 border-vg-line-strong bg-vg-surface p-3.5 sm:p-5 rounded-xs select-none">
+    <div className="mt-3 sm:mt-4 flex flex-col board-tray p-3.5 sm:p-5 select-none">
       <div className="mb-3.5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <span className="font-valorant text-sm font-extrabold uppercase tracking-wider text-vg-ink">
-              Suspect Board
-            </span>
-            <span className="text-xs font-mono font-bold text-white bg-[#0F1923] px-2.5 py-0.5 rounded-xs tabular-nums">
-              {remainingCount} / {AGENTS.length}
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="font-display text-base font-black tracking-tight text-vg-ink">
+              Agent Board
+            </h2>
+            <span className="text-xs font-mono font-bold text-vg-ink-soft bg-vg-surface-alt border border-vg-line px-2 py-0.5 rounded-md tabular-nums">
+              {remainingCount} up
             </span>
           </div>
 
@@ -88,22 +88,22 @@ export function AgentGrid({
               type="button"
               onClick={handleResetEliminated}
               disabled={eliminated.size === 0}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs border-2 border-vg-line bg-vg-canvas hover:border-vg-line-strong text-vg-ink text-xs font-display font-bold uppercase tracking-wider transition disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-              title="Restore all eliminated agents"
+              className="flex items-center gap-1.5 px-3 py-1.5 token-btn-surface hover:bg-vg-canvas text-xs font-semibold transition disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              title="Flip all tiles back up"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset</span>
+              <RotateCcw className="h-3.5 w-3.5 text-vg-ink-muted" />
+              <span>Flip all up</span>
             </button>
 
             {canGuess && onOpenGuessModal && (
               <button
                 type="button"
                 onClick={onOpenGuessModal}
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF4655] hover:bg-[#e03847] border-2 border-vg-line-strong text-white text-xs font-valorant font-extrabold uppercase tracking-wider rounded-xs transition active:translate-y-0.5 cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-1.5 token-btn-red hover:bg-vg-accent-hover text-xs font-bold transition active:translate-y-0.5 cursor-pointer"
                 title="Lock in your final guess"
               >
                 <Crosshair className="h-3.5 w-3.5" />
-                <span>Lock In Guess</span>
+                <span>Guess agent</span>
               </button>
             )}
           </div>
@@ -122,17 +122,17 @@ export function AgentGrid({
                 type="button"
                 onClick={() => setSelectedRole(r)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider rounded-xs border-2 transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5",
+                  "px-3 py-1.5 text-xs font-semibold rounded-lg border transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5",
                   isSelected
-                    ? "bg-[#162230] border-[#3CF2C4] text-white"
-                    : "text-vg-ink-soft hover:text-vg-ink bg-vg-surface-alt/60 hover:bg-vg-canvas border-vg-line",
+                    ? "bg-vg-ink text-vg-canvas border-vg-ink"
+                    : "text-vg-ink-soft hover:text-vg-ink bg-vg-canvas/70 hover:bg-vg-surface-alt border-vg-line",
                 )}
               >
-                <span>{r}</span>
+                <span>{r === "ALL" ? "All" : r}</span>
                 <span
                   className={cn(
-                    "text-xs font-mono tabular-nums",
-                    isSelected ? "text-[#3CF2C4]" : "text-vg-ink-muted",
+                    "text-[11px] font-mono tabular-nums",
+                    isSelected ? "opacity-75" : "text-vg-ink-muted",
                   )}
                 >
                   {count}
@@ -152,51 +152,39 @@ export function AgentGrid({
               key={a.id}
               type="button"
               onClick={() => toggleEliminated(a.id)}
-              className="group cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4655] rounded-xs"
-              title={`${a.name} (${a.role}, ${a.origin}) — Click to ${isOut ? "restore" : "eliminate"}`}
+              aria-pressed={isOut}
+              className="group guess-tile-stage cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent rounded-lg"
+              title={`${a.name} (${a.role}, ${a.origin}) — Click to flip ${isOut ? "up" : "down"}`}
             >
-              <div
-                className={cn(
-                  "relative aspect-[4/5] overflow-hidden rounded-xs border-2 transition-all duration-150 bg-[#0F1923]",
-                  isOut
-                    ? "border-vg-line scale-[0.97]"
-                    : "border-vg-line-strong/60 hover:border-[#FF4655] hover:-translate-y-0.5 active:scale-95",
-                )}
-              >
-                <AgentPortrait
-                  src={a.iconPath}
-                  alt={a.name}
-                  draggable={false}
-                  className={cn(
-                    "select-none object-cover transition-all duration-200",
-                    isOut && "grayscale opacity-30 scale-95",
-                  )}
-                  fallbackClassName={cn(isOut && "opacity-40")}
-                />
-
+              <div className="relative aspect-[4/5] tile-well p-[2px]">
                 <div
                   className={cn(
-                    "absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/80 to-transparent",
-                    isOut && "opacity-60",
-                  )}
-                />
-
-                <p
-                  className={cn(
-                    "absolute bottom-1 left-0 right-0 z-20 truncate px-1 text-center font-body text-xs font-bold tracking-tight text-white",
-                    isOut && "line-through opacity-55",
+                    "guess-tile-face relative h-full w-full overflow-hidden rounded-[6px] border flex flex-col bg-[#EFEAE0]",
+                    isOut
+                      ? "guess-tile-down border-[#1D1E20]/20"
+                      : "border-[#1D1E20]/25",
                   )}
                 >
-                  {a.name}
-                </p>
-
-                {isOut && (
-                  <div className="absolute inset-0 bg-vg-surface-alt/55 flex items-center justify-center pointer-events-none">
-                    <span className="animate-stamp-in px-2 py-0.5 border-2 border-[#FF4655] bg-vg-canvas/95 text-[#FF4655] font-valorant text-xs font-black tracking-widest uppercase rounded-xs">
-                      OUT
-                    </span>
+                  <div className="relative flex-1 w-full overflow-hidden bg-[#22252A]">
+                    <AgentPortrait
+                      src={a.iconPath}
+                      alt={a.name}
+                      draggable={false}
+                      className="select-none object-cover object-top"
+                    />
                   </div>
-                )}
+                  <div className="bg-[#EFEAE0] px-1 py-1 text-center shrink-0 border-t border-[#1D1E20]/10">
+                    <p
+                      className={cn(
+                        "truncate font-body text-[11px] font-bold text-[#1D1E20] leading-none",
+                        isOut && "line-through opacity-70",
+                      )}
+                    >
+                      {a.name}
+                    </p>
+                  </div>
+                </div>
+                <div className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-black/35 pointer-events-none" />
               </div>
             </button>
           );

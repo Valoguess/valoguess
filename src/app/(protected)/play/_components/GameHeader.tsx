@@ -35,14 +35,14 @@ export function GameHeader({
   const isOpponentTurn = turnOwner === "opponent" || turnOwner === "opponent-thinking";
 
   return (
-    <header className="border-b-2 border-[#0F1923] bg-[#0F1923] text-[#ECE8E1] relative select-none">
+    <header className="border-b border-vg-line bg-vg-rail text-vg-ink relative select-none">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6 md:gap-8 px-3 sm:px-6 py-2.5 sm:py-3 max-w-[1800px] mx-auto">
         <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
           {onLeave && (
             <button
               type="button"
               onClick={onLeave}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xs border border-[#ECE8E1]/20 bg-[#1B2733] hover:bg-[#FF4655] hover:border-[#FF4655] text-[#ECE8E1]/85 hover:text-white transition text-xs font-display font-bold uppercase tracking-wider cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 token-btn-surface hover:bg-vg-accent hover:border-vg-accent hover:text-[#FAF7F0] transition text-xs font-semibold cursor-pointer shrink-0"
               title="Leave Match"
               aria-label="Leave Match"
             >
@@ -54,8 +54,8 @@ export function GameHeader({
           <PlayerDuelSide
             align="left"
             name={userName}
-            badge="YOU"
-            badgeClass="bg-[#3CF2C4] text-[#0F1923]"
+            badge="You"
+            badgeClass="bg-[#E8454E] text-[#FAF7F0]"
             avatar={DEFAULT_AVATARS.USER}
             nosUsed={userNosUsed}
             nosMax={nosMax}
@@ -69,8 +69,8 @@ export function GameHeader({
           <PlayerDuelSide
             align="right"
             name={opponentName}
-            badge="RIVAL"
-            badgeClass="bg-[#FF4655] text-white"
+            badge="Rival"
+            badgeClass="bg-[#147555] text-[#FAF7F0]"
             avatar={DEFAULT_AVATARS.OPPONENT}
             nosUsed={opponentNosUsed}
             nosMax={nosMax}
@@ -105,33 +105,29 @@ function DuelScoreboard({
 
   return (
     <div className="flex flex-col items-center shrink-0">
-      <div className="flex items-center gap-1.5">
-        <span className="font-valorant text-xs font-extrabold uppercase tracking-[0.18em] text-[#FF4655]">
-          Round {round}
-        </span>
-        <span className="text-[#ECE8E1]/30 text-xs">/</span>
-        <span className="text-xs font-mono text-[#ECE8E1]/60 uppercase">
-          {maxRoundsDisplay}
-        </span>
+      <div className="flex items-center gap-1.5 text-xs font-medium text-vg-ink-muted">
+        <span className="font-semibold text-vg-ink-soft">Round {round}</span>
+        <span>/</span>
+        <span className="font-mono">{maxRoundsDisplay}</span>
       </div>
 
-      <div className="font-mono text-xl sm:text-2xl md:text-3xl font-bold tabular-nums text-white leading-none tracking-tight mt-0.5">
+      <div className="font-mono text-xl sm:text-2xl md:text-3xl font-bold tabular-nums text-vg-ink leading-none tracking-tight mt-0.5">
         {timerText}
       </div>
 
-      <div className="mt-1">
+      <div className="mt-1.5">
         {turnOwner === "you" ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs bg-[#3CF2C4] text-[#0F1923] text-xs font-display font-extrabold tracking-wider uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0F1923]" />
-            Your Turn
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#147555] text-[#FAF7F0] text-[11px] font-bold">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FAF7F0]" />
+            Your turn
           </span>
         ) : turnOwner === "opponent-thinking" || turnOwner === "opponent" ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs bg-amber-400 text-[#0F1923] text-xs font-display font-extrabold tracking-wider uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0F1923] animate-pulse" />
-            Rival Turn
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-[11px] font-bold">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#1D1E20] animate-pulse" />
+            Rival&apos;s turn
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs bg-[#FF4655] text-white text-xs font-display font-extrabold tracking-wider uppercase">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8454E] text-[#FAF7F0] text-[11px] font-bold">
             Freeform
           </span>
         )}
@@ -173,12 +169,12 @@ function PlayerDuelSide({
           "relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full p-[2px] transition-all shrink-0",
           isTurn
             ? isRight
-              ? "ring-2 ring-[#FF4655]"
-              : "ring-2 ring-[#3CF2C4]"
-            : "ring-1 ring-[#ECE8E1]/20",
+              ? "ring-2 ring-[#E5A93C] ring-offset-2 ring-offset-vg-rail"
+              : "ring-2 ring-vg-accent ring-offset-2 ring-offset-vg-rail"
+            : "ring-1 ring-vg-line-strong",
         )}
       >
-        <div className="h-full w-full overflow-hidden rounded-full bg-[#1B2733] relative">
+        <div className="h-full w-full overflow-hidden rounded-full bg-vg-surface-alt relative">
           <Image src={avatar} alt={name} fill className="object-cover" />
         </div>
       </div>
@@ -195,13 +191,13 @@ function PlayerDuelSide({
             isRight && "flex-row-reverse",
           )}
         >
-          <span className="font-display text-sm sm:text-base font-bold uppercase tracking-wider text-white truncate max-w-[90px] sm:max-w-[150px] md:max-w-none">
+          <span className="font-display text-sm sm:text-base font-extrabold tracking-tight text-vg-ink truncate max-w-[90px] sm:max-w-[150px] md:max-w-none">
             {name}
           </span>
 
           <span
             className={cn(
-              "hidden sm:inline-flex px-1.5 py-0.5 rounded-xs text-xs font-display font-extrabold uppercase tracking-wider",
+              "hidden sm:inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide",
               badgeClass,
             )}
           >
@@ -215,11 +211,11 @@ function PlayerDuelSide({
             isRight && "flex-row-reverse",
           )}
         >
-          <span className="text-xs font-mono uppercase text-[#ECE8E1]/60">
+          <span className="text-xs font-medium text-vg-ink-muted">
             No&apos;s
           </span>
-          <span className="font-mono text-xs font-bold text-white tabular-nums">
-            {nosUsed} / {nosMax === -1 ? "∞" : nosMax}
+          <span className="font-mono text-xs font-bold text-vg-ink tabular-nums">
+            {nosUsed}/{nosMax === -1 ? "∞" : nosMax}
           </span>
 
           {nosMax > 0 && nosMax <= 10 && (
@@ -233,8 +229,10 @@ function PlayerDuelSide({
                 <span
                   key={i}
                   className={cn(
-                    "h-2 w-2 rounded-xs transition-colors",
-                    i < nosUsed ? "bg-[#FF4655]" : "bg-[#ECE8E1]/20",
+                    "h-2.5 w-2.5 rounded-full border transition-colors",
+                    i < nosUsed
+                      ? "bg-[#E8454E] border-[#9E262D] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+                      : "bg-vg-well border-vg-line",
                   )}
                 />
               ))}

@@ -16,18 +16,18 @@ export function OpponentQuestionPrompt({
   onAnswer,
 }: OpponentQuestionPromptProps) {
   return (
-    <div className="flex flex-col border-2 border-[#0F1923] bg-[#0F1923] text-[#ECE8E1] p-5 sm:p-6 rounded-xs relative min-h-[220px] sm:min-h-[250px] justify-between mb-4">
+    <div className="flex flex-col card-standee p-5 sm:p-6 relative min-h-[220px] sm:min-h-[245px] justify-between mb-2 text-[#1D1E20]">
       <div className="flex justify-center">
-        <span className="px-3 py-1 bg-[#FF4655] text-white font-display text-xs font-extrabold uppercase tracking-widest rounded-xs">
-          Rival Asked
+        <span className="px-3 py-1 bg-[#E8454E] text-[#FAF7F0] text-xs font-bold rounded-full">
+          Your rival asks
         </span>
       </div>
 
-      <div className="text-center my-auto flex flex-col gap-2 px-2 py-4">
-        <h2 className="text-white font-valorant text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-wider leading-tight">
-          {question.label.toUpperCase()}?
+      <div className="text-center my-auto flex flex-col gap-1.5 px-2 py-4">
+        <h2 className="text-[#1D1E20] font-display text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+          {question.label}?
         </h2>
-        <p className="text-[#ECE8E1]/75 text-xs sm:text-sm max-w-md mx-auto leading-relaxed font-body">
+        <p className="text-[#5F5C55] text-xs sm:text-sm max-w-md mx-auto leading-relaxed font-body">
           {question.description ||
             `Does your secret agent match: "${question.label}"?`}
         </p>
@@ -39,7 +39,7 @@ export function OpponentQuestionPrompt({
           onClick={() => onAnswer("yes")}
           disabled={isAnswering}
           className={cn(
-            "flex items-center justify-center gap-2 rounded-xs bg-[#3CF2C4] hover:bg-[#2ee3b5] py-3.5 px-4 text-[#0F1923] transition font-valorant text-sm sm:text-base font-black uppercase tracking-wider cursor-pointer active:translate-y-0.5",
+            "flex items-center justify-center gap-2 rounded-xl bg-[#147555] hover:bg-[#106247] py-3.5 px-4 text-[#FAF7F0] shadow-[0_3px_0_#0B4432] transition font-display text-base font-extrabold cursor-pointer active:translate-y-0.5",
             isAnswering && "opacity-50 cursor-not-allowed",
           )}
         >
@@ -51,7 +51,7 @@ export function OpponentQuestionPrompt({
           <span>Yes</span>
         </button>
 
-        <span className="text-[#ECE8E1]/40 font-display font-bold text-xs tracking-widest uppercase select-none">
+        <span className="text-[#5F5C55] font-semibold text-xs select-none">
           or
         </span>
 
@@ -60,7 +60,7 @@ export function OpponentQuestionPrompt({
           onClick={() => onAnswer("no")}
           disabled={isAnswering}
           className={cn(
-            "flex items-center justify-center gap-2 rounded-xs bg-[#FF4655] hover:bg-[#e03847] py-3.5 px-4 text-white transition font-valorant text-sm sm:text-base font-black uppercase tracking-wider cursor-pointer active:translate-y-0.5",
+            "flex items-center justify-center gap-2 rounded-xl bg-[#D6363F] hover:bg-[#BF2C35] py-3.5 px-4 text-[#FAF7F0] shadow-[0_3px_0_#8F2229] transition font-display text-base font-extrabold cursor-pointer active:translate-y-0.5",
             isAnswering && "opacity-50 cursor-not-allowed",
           )}
         >

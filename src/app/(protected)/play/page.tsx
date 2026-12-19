@@ -233,7 +233,7 @@ function PlayContent() {
   }
 
   return (
-    <main className="min-h-screen bg-protocol-grid text-vg-ink">
+    <main className="min-h-screen bg-tabletop text-vg-ink">
       <GameHeader
         turnOwner={turnOwner}
         userNosUsed={userNosUsed}
@@ -269,10 +269,10 @@ function PlayContent() {
           <button
             type="button"
             onClick={() => setShowLeaveModal(true)}
-            className="flex items-center justify-center gap-2 rounded-xs border-2 border-vg-line bg-vg-surface hover:bg-[#FF4655] hover:border-vg-line-strong hover:text-white py-3 text-xs font-display font-bold uppercase tracking-wider text-vg-ink transition cursor-pointer"
+            className="flex items-center justify-center gap-2 token-btn-surface hover:bg-vg-accent hover:border-vg-accent hover:text-[#FAF7F0] py-2.5 text-xs font-semibold text-vg-ink transition cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
-            Leave Game
+            Leave game
           </button>
         </div>
 
@@ -293,18 +293,18 @@ function PlayContent() {
               {!isOpponentAskingMe && (
                 <>
                   {!isMyTurn && (
-                    <div className="md:hidden flex items-center justify-between p-3 rounded-xs border-2 border-vg-line-strong bg-[#0F1923] text-white mb-3">
+                    <div className="md:hidden flex items-center justify-between p-3 board-tray text-vg-ink mb-3">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-                        <span className="text-xs font-display font-bold uppercase tracking-wide truncate">
+                        <span className="h-2.5 w-2.5 rounded-full bg-vg-brass animate-pulse shrink-0" />
+                        <span className="text-xs font-semibold truncate">
                           {isAsking
-                            ? "Sending question..."
+                            ? "Sending question…"
                             : isIWaitingForAnswer
-                              ? `${opponentPlayer?.name || "Rival"} is answering...`
-                              : `${opponentPlayer?.name || "Rival"} is thinking...`}
+                              ? `${opponentPlayer?.name || "Rival"} is answering…`
+                              : `${opponentPlayer?.name || "Rival"} is thinking…`}
                         </span>
                       </div>
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F1923] bg-amber-400 px-2 py-0.5 rounded-xs shrink-0">
+                      <span className="text-[11px] font-bold text-[#1D1E20] bg-[#E5A93C] px-2 py-0.5 rounded-full shrink-0">
                         Wait
                       </span>
                     </div>
@@ -362,12 +362,12 @@ function PlayContent() {
         <button
           type="button"
           onClick={() => setShowMobileActivity(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xs bg-[#0F1923] border-2 border-vg-line-strong hover:bg-[#1B2733] text-white shadow-lg transition active:scale-95 cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2.5 token-btn-surface bg-vg-surface hover:bg-vg-surface-alt text-vg-ink shadow-lg transition active:scale-95 cursor-pointer"
         >
-          <Activity className="h-4 w-4 text-[#FF4655]" />
-          <span className="font-valorant text-xs font-extrabold uppercase tracking-wider">Log</span>
+          <Activity className="h-4 w-4 text-vg-accent" />
+          <span className="font-display text-xs font-extrabold">Scorepad</span>
           {activity.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-xs bg-[#FF4655] text-xs font-mono font-bold text-white leading-none">
+            <span className="px-1.5 py-0.5 rounded-full bg-vg-accent text-[11px] font-mono font-bold text-[#FAF7F0] leading-none">
               {activity.length}
             </span>
           )}
