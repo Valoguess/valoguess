@@ -2,6 +2,7 @@ import { socket } from "@/socket";
 import { ClientEvents } from "@/socket/events";
 import { usePartyStore } from "@/store/partyStore";
 import { useGameStore } from "@/store/gameStore";
+import { useCalloutsStore } from "@/store/calloutsStore";
 import { useInviteStore } from "@/store/inviteStore";
 import { useAuthStore } from "@/store/authStore";
 import { usePresenceStore, normalizePresenceStatus } from "@/store/presenceStore";
@@ -9,6 +10,7 @@ import { useFriendStore } from "@/store/friendStore";
 import { useTempResultStore } from "@/store/tempResultStore";
 import { Party } from "@/types/party";
 import { GuessAgentGameDTO } from "@/types/game";
+import { CalloutsGameDTO } from "@/types/callouts";
 import { DEFAULT_AVATARS } from "@/consts";
 import { toast } from "sonner";
 
@@ -96,10 +98,22 @@ export function handlePartyInviteSync(data: {
 }
 
 export function handleGameSync(
-  syncedGame: GuessAgentGameDTO | null,
+  syncedGame: GuessAgentGameDTO | CalloutsGameDTO | null,
   context: { pathname: string; router: { push: (path: string) => void } }
 ) {
+  if (
+    syncedGame &&
+    typeof syncedGame === "object" &&
+    "mode" in syncedGame &&
+    syncedGame.mode === "CODENAMES"
+  ) {
+    useGameStore.getState().clearGame();
+    useCalloutsStore.getState().setGame(syncedGame);
+    return;
+  }
+
   if (!syncedGame || (typeof syncedGame === "object" && !syncedGame.id)) {
+    useCalloutsStore.getState().clearGame();
     const currentGame = useGameStore.getState().game;
     const currentFinishedGame = useTempResultStore.getState().tempResultGame;
     const isFinished =
@@ -116,43 +130,45 @@ export function handleGameSync(
     return;
   }
 
-  if (syncedGame.status === "FINISHED") {
-    useTempResultStore.getState().setTempResultGame(syncedGame);
+  const guessGame = syncedGame as GuessAgentGameDTO;
+
+  if (guessGame.status === "FINISHED") {
+    useTempResultStore.getState().setTempResultGame(guessGame);
   } else if (
-    syncedGame.status === "STARTING" ||
-    syncedGame.status === "PLAYING" ||
-    syncedGame.status === "WAITING"
+    guessGame.status === "STARTING" ||
+    guessGame.status === "PLAYING" ||
+    guessGame.status === "WAITING"
   ) {
     useTempResultStore.getState().clearTempResultGame();
   }
 
   const currentUserId = useAuthStore.getState().user?.id;
-  if (typeof window !== "undefined" && syncedGame?.id) {
+  if (typeof window !== "undefined" && guessGame?.id) {
     const me =
       (currentUserId
-        ? syncedGame.players?.find((p) => p.id === currentUserId)
+        ? guessGame.players?.find((p) => p.id === currentUserId)
         : undefined) ||
-      (syncedGame.status !== "FINISHED"
-        ? syncedGame.players?.find(
+      (guessGame.status !== "FINISHED"
+        ? guessGame.players?.find(
             (p) => p.state && p.state.secretAgent !== null
           )
         : undefined);
 
     if (me) {
-      sessionStorage.setItem(`my_player_id_${syncedGame.id}`, me.id);
+      sessionStorage.setItem(`my_player_id_${guessGame.id}`, me.id);
       if (me.state?.secretAgent) {
         sessionStorage.setItem(
-          `secret_agent_${syncedGame.id}`,
+          `secret_agent_${guessGame.id}`,
           me.state.secretAgent
         );
       }
     }
   }
 
-  useGameStore.getState().setGame(syncedGame);
+  useGameStore.getState().setGame(guessGame);
 
   if (
-    (syncedGame.status === "STARTING" || syncedGame.status === "PLAYING") &&
+    (guessGame.status === "STARTING" || guessGame.status === "PLAYING") &&
     context.pathname !== "/play"
   ) {
     context.router.push("/play");

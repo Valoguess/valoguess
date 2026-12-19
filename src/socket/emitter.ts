@@ -1,6 +1,11 @@
 import { socket } from "@/socket";
 import { ClientEvents } from "@/socket/events";
 import { GuessAgentSettings } from "@/types/game";
+import {
+  CalloutsRole,
+  CalloutsSettings,
+  CalloutsTeam,
+} from "@/types/callouts";
 
 // ==== PLAYER EVENTS ====
 
@@ -135,6 +140,49 @@ export function answerQuestion(answer: "YES" | "NO" | "yes" | "no") {
 
 export function submitGuess(guess: string) {
   socket.emit(ClientEvents.GUESS_SUBMIT, { guess });
+}
+
+// ==== CALLOUTS (CODENAMES) SPECIFIC GAME EVENTS ====
+
+export function createCalloutsGame(settings: CalloutsSettings) {
+  socket.emit(ClientEvents.GAME_CREATE, {
+    mode: "CODENAMES",
+    settings: {
+      categories: settings.categories,
+      turnTimeSec: settings.turnTimeSec,
+    },
+  });
+}
+
+export function setCalloutsTeam(
+  team: CalloutsTeam,
+  role: CalloutsRole,
+  targetPlayerId?: string,
+) {
+  socket.emit(ClientEvents.CALLOUTS_SET_TEAM, {
+    team,
+    role,
+    ...(targetPlayerId && { targetPlayerId }),
+  });
+}
+
+export function randomizeCalloutsTeams() {
+  socket.emit(ClientEvents.CALLOUTS_RANDOMIZE_TEAMS);
+}
+
+export function giveCalloutsClue(word: string, count: number) {
+  socket.emit(ClientEvents.CALLOUTS_GIVE_CLUE, {
+    word: word.trim(),
+    count,
+  });
+}
+
+export function revealCalloutsCard(cardIndex: number) {
+  socket.emit(ClientEvents.CALLOUTS_REVEAL_CARD, { cardIndex });
+}
+
+export function endCalloutsTurn() {
+  socket.emit(ClientEvents.CALLOUTS_END_TURN);
 }
 
 // ==== AUTH EVENTS ====
