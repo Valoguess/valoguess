@@ -1,8 +1,18 @@
 "use client";
 
-import Image from "next/image";
+import {
+  Swords,
+  Target,
+  HelpCircle,
+  X,
+  Search,
+  TrendingUp,
+  Trophy,
+  Scale,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Agent } from "@/lib/data";
+import { AgentPortrait } from "@/components/AgentPortrait";
 import { StatCol } from "./StatCol";
 
 interface ResultFaceOffProps {
@@ -41,89 +51,81 @@ export function ResultFaceOff({
       <div className="flex flex-col items-center text-center">
         <h1
           className={cn(
-            "font-valorant text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-[0.1em] leading-none select-none",
+            "font-valorant text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-[0.08em] leading-none select-none",
             isTie
-              ? "text-amber-400"
+              ? "text-amber-600"
               : isVictory
-                ? "text-mint"
-                : "text-zinc-500",
+                ? "text-[#0D947A]"
+                : "text-[#FF4655]",
           )}
         >
-          {isTie ? "DRAW" : isVictory ? "VICTORY" : "DEFEAT"}
+          {isTie ? "Draw" : isVictory ? "Victory" : "Defeat"}
         </h1>
-        <p className="text-white/50 text-xs tracking-wide mt-2 font-medium">
+        <p className="text-[#324150] text-xs sm:text-sm font-medium mt-2">
           {isTie
-            ? "All guesses consumed without a winner. Match ended in a draw."
+            ? "All guesses exhausted without a winner."
             : isVictory
-              ? `${userName} guessed ${oppAgentObj.name.toUpperCase()} correctly!`
-              : `${oppName} guessed your agent first!`}
+              ? `${userName} nailed ${oppAgentObj.name.toUpperCase()}!`
+              : `${oppName} cracked your agent first!`}
         </p>
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 px-1 sm:px-2 my-auto max-h-[460px]">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-5 px-1 sm:px-2 my-auto max-h-[460px]">
         <div
           className={cn(
-            "rounded-sm border p-3 sm:p-4 bg-[#07090e] flex flex-col transition-all duration-300 relative",
-            isVictory
-              ? "border-mint/50 shadow-[0_0_20px_rgba(60,242,196,0.15)]"
-              : isTie
-                ? "border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.08)]"
-                : "border-white/10",
+            "rounded-xs border-2 p-3 sm:p-4 bg-[#0F1923] text-white flex flex-col clip-notch-tr",
+            isVictory ? "border-[#0D947A]" : "border-[#0F1923]",
           )}
         >
-          <span className="text-xs text-white/50 font-bold uppercase tracking-wider mb-2 text-center block">
-            YOUR AGENT
+          <span className="text-xs text-[#3CF2C4] font-display font-bold uppercase tracking-widest mb-2 text-center block">
+            Your Agent
           </span>
 
-          <div className="relative aspect-[4/5] w-full max-w-[140px] sm:max-w-[210px] mx-auto overflow-hidden border border-white/10 rounded-sm">
-            <Image
+          <div className="relative aspect-[4/5] w-full max-w-[140px] sm:max-w-[210px] mx-auto overflow-hidden border border-[#ECE8E1]/15 rounded-xs bg-[#15212E]">
+            <AgentPortrait
               src={myAgentObj.bannerPath || `/agents/banner/${myAgentObj.id}.webp`}
               alt={myAgentObj.name}
-              fill
               className="object-cover object-top"
             />
           </div>
 
           <div className="text-center mt-2.5">
-            <h3 className="font-display text-sm sm:text-xl font-black uppercase text-white tracking-widest leading-none truncate">
+            <h3 className="font-valorant text-sm sm:text-xl font-black uppercase text-white tracking-wider leading-none truncate">
               {myAgentObj.name}
             </h3>
-            <span className="text-xs text-white/50 uppercase tracking-wider font-semibold mt-1.5 block leading-none">
+            <span className="text-xs text-[#ECE8E1]/65 uppercase tracking-wider font-display font-bold mt-1.5 block leading-none">
               {myAgentObj.role}
             </span>
           </div>
         </div>
 
-        <div className="text-zinc-700 text-lg sm:text-2xl font-light">⚔️</div>
+        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xs bg-[#ECE8E1] border-2 border-[#0F1923] flex items-center justify-center text-[#0F1923] shrink-0">
+          <Swords className="h-5 w-5 sm:h-6 sm:w-6" />
+        </div>
 
         <div
           className={cn(
-            "rounded-sm border p-3 sm:p-4 bg-[#07090e] flex flex-col transition-all duration-300 relative",
-            isDefeat
-              ? "border-accent/40 shadow-[0_0_20px_rgba(255,70,85,0.08)]"
-              : isTie
-                ? "border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.08)]"
-                : "border-white/10",
+            "rounded-xs border-2 p-3 sm:p-4 bg-[#0F1923] text-white flex flex-col clip-notch-tr",
+            isDefeat ? "border-[#FF4655]" : "border-[#0F1923]",
           )}
         >
-          <span className="text-xs text-white/50 font-bold uppercase tracking-wider mb-2 text-center block">
-            OPPONENT&apos;S AGENT
+          <span className="text-xs text-[#FF4655] font-display font-bold uppercase tracking-widest mb-2 text-center block">
+            Rival&apos;s Agent
           </span>
 
-          <div className="relative aspect-[4/5] w-full max-w-[140px] sm:max-w-[210px] mx-auto overflow-hidden border border-white/10 rounded-sm">
-            <Image
+          <div className="relative aspect-[4/5] w-full max-w-[140px] sm:max-w-[210px] mx-auto overflow-hidden border border-[#ECE8E1]/15 rounded-xs bg-[#15212E]">
+            <AgentPortrait
               src={oppAgentObj.bannerPath || `/agents/banner/${oppAgentObj.id}.webp`}
               alt={oppAgentObj.name}
-              fill
               className="object-cover object-top"
             />
           </div>
 
           <div className="text-center mt-2.5">
-            <h3 className="font-display text-sm sm:text-xl font-black uppercase text-white tracking-widest leading-none truncate">
+            <h3 className="font-valorant text-sm sm:text-xl font-black uppercase text-white tracking-wider leading-none truncate">
               {oppAgentObj.name}
             </h3>
-            <span className="text-xs text-white/50 uppercase tracking-wider font-semibold mt-1.5 block leading-none">
+            <span className="text-xs text-[#ECE8E1]/65 uppercase tracking-wider font-display font-bold mt-1.5 block leading-none">
               {oppAgentObj.role}
             </span>
           </div>
@@ -132,52 +134,64 @@ export function ResultFaceOff({
 
       <div
         className={cn(
-          "rounded-sm border p-2.5 text-center flex items-center justify-center gap-2 font-semibold text-xs my-2 sm:my-3",
+          "rounded-xs border-2 p-3 text-center flex items-center justify-center gap-2 font-display font-bold uppercase tracking-wider text-xs sm:text-sm",
           isTie
-            ? "border-amber-500/40 bg-amber-500/10 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.1)]"
+            ? "border-amber-600 bg-amber-100 text-amber-800"
             : isVictory
-              ? "border-mint bg-mint/5 text-mint shadow-[0_0_15px_rgba(60,242,196,0.05)]"
-              : "border-accent bg-accent/5 text-accent shadow-[0_0_15px_rgba(255,70,85,0.05)]",
+              ? "border-[#0D947A] bg-[#0D947A]/12 text-[#0D947A]"
+              : "border-[#FF4655] bg-[#FF4655]/12 text-[#FF4655]",
         )}
       >
-        <span>{isTie ? "⚖️" : "★"}</span>
+        {isTie ? <Scale className="h-4 w-4 shrink-0" /> : <Trophy className="h-4 w-4 shrink-0" />}
         <span>
           {isTie
-            ? "Stalemate! All guesses exhausted without a winning identification."
+            ? "Stalemate — all guesses spent without a match."
             : isVictory
-              ? `Correct Guess! ${userName} guessed ${oppAgentObj.name.toUpperCase()}!`
-              : `${oppName} guessed your agent ${myAgentObj.name.toUpperCase()} correctly!`}
+              ? `Match won — ${userName} identified ${oppAgentObj.name.toUpperCase()}.`
+              : `${oppName} identified ${myAgentObj.name.toUpperCase()} first.`}
         </span>
       </div>
 
-      <div className="rounded-sm border border-white/10 bg-[#07090e] p-3 sm:p-4 flex flex-col shrink-0">
-        <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/60 mb-3 block leading-none">
-          MATCH STATS
+      <div className="rounded-xs border-2 border-[#0F1923] bg-white p-3.5 sm:p-4 flex flex-col shrink-0">
+        <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-[#0F1923] mb-3 block leading-none">
+          Match Stats
         </h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-center">
-          <StatCol icon="🎯" label="Rounds Played" val={String(roundsPlayed)} />
           <StatCol
-            icon="❓"
-            label="Total Questions"
+            icon={<Target className="h-4 w-4 text-[#0F1923]" />}
+            label="Rounds"
+            val={String(roundsPlayed)}
+          />
+          <StatCol
+            icon={<HelpCircle className="h-4 w-4 text-[#6D5CE7]" />}
+            label="Questions"
             val={String(totalQuestions)}
           />
           <StatCol
-            icon="❌"
-            label="No Answers (You)"
+            icon={<X className="h-4 w-4 text-[#FF4655]" />}
+            label="Your No's"
             val={String(userNosUsed)}
           />
           <StatCol
-            icon="❌"
-            label="No Answers (Opponent)"
+            icon={<X className="h-4 w-4 text-[#4F6070]" />}
+            label="Rival No's"
             val={String(opponentNosUsed)}
           />
-          <StatCol icon="🔍" label="Guesses Made" val={String(guessesMade)} />
           <StatCol
-            icon="📈"
+            icon={<Search className="h-4 w-4 text-[#0F1923]" />}
+            label="Guesses"
+            val={String(guessesMade)}
+          />
+          <StatCol
+            icon={<TrendingUp className="h-4 w-4 text-[#0D947A]" />}
             label="Accuracy"
             val={isTie ? "0%" : accuracy}
             valClass={
-              isTie ? "text-amber-400" : isVictory ? "text-mint" : "text-accent"
+              isTie
+                ? "text-amber-600"
+                : isVictory
+                  ? "text-[#0D947A]"
+                  : "text-[#FF4655]"
             }
           />
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, X, HelpCircle, Target, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimelineEvent } from "../_hooks/useResultData";
 
@@ -16,71 +16,73 @@ export function ResultTimelineSidebar({
   oppName,
 }: ResultTimelineSidebarProps) {
   return (
-    <div className="rounded-sm border border-white/10 bg-[#07090e] p-4 flex flex-col h-full overflow-hidden">
-      <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/70 mb-3 shrink-0">
-        MATCH TIMELINE
+    <div className="rounded-xs border-2 border-[#0F1923] bg-white p-4 flex flex-col h-full overflow-hidden">
+      <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-[#0F1923] mb-3 shrink-0">
+        Match Timeline
       </h4>
 
-      <div className="flex-1 overflow-y-auto pr-1 relative pl-1.5 min-h-0 scrollbar-thin">
-        <div className="absolute left-[13px] top-2 bottom-2 w-[1px] bg-white/10" />
+      <div className="flex-1 overflow-y-auto pr-1 relative pl-1.5 min-h-0">
+        <div className="absolute left-[15px] top-2 bottom-2 w-[2px] bg-[#0F1923]/12" />
 
-        <div className="space-y-3 relative">
-          {timeline.map((event) => {
-            return (
-              <div key={event.id} className="flex items-start gap-2.5 text-xs group">
-                <div
+        <div className="space-y-2.5 relative">
+          {timeline.map((event) => (
+            <div key={event.id} className="flex items-start gap-2.5 text-xs">
+              <div
+                className={cn(
+                  "h-6 w-6 rounded-xs flex items-center justify-center shrink-0 mt-0.5 border border-[#0F1923] z-10",
+                  event.kind === "asked" && "bg-[#6D5CE7] text-white",
+                  event.kind === "answered-yes" && "bg-[#0D947A] text-white",
+                  event.kind === "answered-no" && "bg-[#FF4655] text-white",
+                  event.kind === "guessed" && "bg-amber-400 text-[#0F1923]",
+                  event.kind === "system-win" && "bg-[#0D947A] text-white",
+                  event.kind === "system-lose" && "bg-[#FF4655] text-white",
+                )}
+              >
+                {event.kind === "asked" && <HelpCircle className="h-3.5 w-3.5" />}
+                {event.kind === "answered-yes" && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                {event.kind === "answered-no" && <X className="h-3.5 w-3.5 stroke-[3]" />}
+                {event.kind === "guessed" && <Target className="h-3.5 w-3.5" />}
+                {(event.kind === "system-win" || event.kind === "system-lose") && (
+                  <Trophy className="h-3.5 w-3.5" />
+                )}
+              </div>
+
+              <div className="flex-1 min-w-0 bg-[#ECE8E1]/55 border border-[#0F1923]/12 p-2.5 rounded-xs">
+                <div className="flex items-center justify-between text-[11px] text-[#4F6070] font-display font-bold mb-0.5">
+                  <span className="uppercase tracking-wider truncate">
+                    {event.actor === "you"
+                      ? userName
+                      : event.actor === "opponent"
+                        ? oppName
+                        : "System"}
+                    {event.kind === "asked" && " asked"}
+                    {event.kind === "answered-yes" && " answered"}
+                    {event.kind === "answered-no" && " answered"}
+                    {event.kind === "guessed" && " guessed"}
+                  </span>
+                  <span className="tabular-nums font-mono text-[#667584] shrink-0">
+                    {event.time}
+                  </span>
+                </div>
+                <p
                   className={cn(
-                    "h-5 w-5 rounded-full flex items-center justify-center shrink-0 text-xs mt-0.5 border z-10 transition",
-                    event.kind === "asked" && "bg-[#040609] border-white/20 text-white/50",
-                    event.kind === "answered-yes" && "bg-mint/20 border-mint text-mint",
-                    event.kind === "answered-no" && "bg-accent/20 border-accent text-accent",
-                    event.kind === "guessed" && "bg-amber-500/20 border-amber-500 text-amber-400",
-                    event.kind === "system-win" && "bg-mint/30 border-mint text-mint",
-                    event.kind === "system-lose" && "bg-accent/30 border-accent text-accent"
+                    "text-xs font-semibold leading-normal",
+                    event.kind === "answered-yes" && "text-[#0D947A] font-bold",
+                    event.kind === "answered-no" && "text-[#FF4655] font-bold",
+                    event.kind === "system-win" && "text-[#0D947A] font-bold",
+                    event.kind === "system-lose" && "text-[#FF4655] font-bold",
+                    event.kind !== "answered-yes" &&
+                      event.kind !== "answered-no" &&
+                      event.kind !== "system-win" &&
+                      event.kind !== "system-lose" &&
+                      "text-[#0F1923]",
                   )}
                 >
-                  {event.kind === "asked" && "?"}
-                  {event.kind === "answered-yes" && <Check className="h-3 w-3" />}
-                  {event.kind === "answered-no" && <X className="h-3 w-3" />}
-                  {event.kind === "guessed" && "🎯"}
-                  {(event.kind === "system-win" || event.kind === "system-lose") && "🏆"}
-                </div>
-
-                <div className="flex-1 min-w-0 bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 p-2.5 rounded-sm transition">
-                  <div className="flex items-center justify-between text-xs text-zinc-400 font-semibold mb-1">
-                    <span className="uppercase tracking-wider">
-                      {event.actor === "you"
-                        ? userName
-                        : event.actor === "opponent"
-                          ? oppName
-                          : "SYSTEM"}
-                      {event.kind === "asked" && " ASKED"}
-                      {event.kind === "answered-yes" && " ANSWERED"}
-                      {event.kind === "answered-no" && " ANSWERED"}
-                      {event.kind === "guessed" && " GUESSED"}
-                    </span>
-                    <span className="tabular-nums font-mono text-zinc-500">{event.time}</span>
-                  </div>
-                  <p
-                    className={cn(
-                      "text-xs font-medium leading-normal",
-                      event.kind === "answered-yes" && "text-mint",
-                      event.kind === "answered-no" && "text-accent",
-                      event.kind === "system-win" && "text-mint font-bold",
-                      event.kind === "system-lose" && "text-accent font-bold",
-                      event.kind !== "answered-yes" &&
-                        event.kind !== "answered-no" &&
-                        event.kind !== "system-win" &&
-                        event.kind !== "system-lose" &&
-                        "text-white/90"
-                    )}
-                  >
-                    {event.text}
-                  </p>
-                </div>
+                  {event.text}
+                </p>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </div>
     </div>

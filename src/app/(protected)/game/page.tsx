@@ -1,8 +1,15 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
+import { usePartyStore } from "@/store/partyStore";
+import { useAuthStore } from "@/store/authStore";
+import { useGameStore } from "@/store/gameStore";
+import { requestRematch } from "@/socket/emitter";
+import { socket } from "@/socket";
+import { ServerEvents } from "@/socket/events";
 import { useResultData } from "./_hooks/useResultData";
 import { ResultHeader } from "./_components/ResultHeader";
 import { ResultProfileSidebar } from "./_components/ResultProfileSidebar";
@@ -11,6 +18,12 @@ import { ResultTimelineSidebar } from "./_components/ResultTimelineSidebar";
 import { ResultFooter } from "./_components/ResultFooter";
 
 function GameResultContent() {
+  const router = useRouter();
+  const { party } = usePartyStore();
+  const { user } = useAuthStore();
+  const { game } = useGameStore();
+  const [isRematching, setIsRematching] = useState(false);
+
   const {
     isLoading,
     clearGame,
@@ -32,19 +45,45 @@ function GameResultContent() {
     timeline,
   } = useResultData();
 
+  const isHost = Boolean(party && user?.id && party.leaderId === user.id);
+  const hasOpponent = Boolean(party && party.members.length >= 2);
+
+  useEffect(() => {
+    if (game && (game.status === "WAITING" || game.status === "STARTING" || game.status === "PLAYING")) {
+      setIsRematching(false);
+      router.replace("/play");
+    }
+  }, [game, router]);
+
+  useEffect(() => {
+    const onError = () => {
+      setIsRematching(false);
+    };
+    socket.on(ServerEvents.ERROR, onError);
+    return () => {
+      socket.off(ServerEvents.ERROR, onError);
+    };
+  }, []);
+
+  const handleRematch = () => {
+    if (!isHost || !hasOpponent || isRematching) return;
+    setIsRematching(true);
+    requestRematch();
+  };
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#040609] flex flex-col items-center justify-center text-white">
-        <Loader2 className="h-10 w-10 text-accent animate-spin" />
-        <span className="text-xs text-white/50 uppercase tracking-widest mt-4 font-display">
-          Loading Match Results...
+      <div className="min-h-screen bg-protocol-grid flex flex-col items-center justify-center text-[#0F1923]">
+        <Loader2 className="h-10 w-10 text-[#FF4655] animate-spin" />
+        <span className="text-xs text-[#4F6070] font-valorant font-bold uppercase tracking-widest mt-4">
+          Loading Match Report...
         </span>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden overflow-y-auto bg-[#040609] text-white select-none flex flex-col font-body">
+    <main className="min-h-screen w-full overflow-x-hidden overflow-y-auto bg-protocol-grid text-[#0F1923] select-none flex flex-col font-body">
       <ResultHeader onBackToLobby={() => clearGame()} />
 
       <div className="flex-1 p-3 sm:p-5 flex flex-col xl:grid xl:grid-cols-[280px_1fr_320px] gap-5 max-w-[1600px] mx-auto w-full">
@@ -92,7 +131,14 @@ function GameResultContent() {
         </div>
       </div>
 
-      <ResultFooter onBackToLobby={() => clearGame()} />
+      <ResultFooter
+        onBackToLobby={() => clearGame()}
+        onRematch={handleRematch}
+        canRematch={isHost && hasOpponent}
+        isRematching={isRematching}
+        isHost={isHost}
+        hasOpponent={hasOpponent}
+      />
 
       <PartyChatOverlay className="bottom-20 left-4 sm:left-6" />
     </main>
@@ -103,10 +149,10 @@ export default function GameResultPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#040609] flex flex-col items-center justify-center text-white">
-          <Loader2 className="h-10 w-10 text-accent animate-spin" />
-          <span className="text-xs text-white/50 uppercase tracking-widest mt-4 font-display">
-            Loading Match Results...
+        <div className="min-h-screen bg-protocol-grid flex flex-col items-center justify-center text-[#0F1923]">
+          <Loader2 className="h-10 w-10 text-[#FF4655] animate-spin" />
+          <span className="text-xs text-[#4F6070] font-valorant font-bold uppercase tracking-widest mt-4">
+            Loading Match Report...
           </span>
         </div>
       }
