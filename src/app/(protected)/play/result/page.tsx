@@ -12,9 +12,9 @@ export default function ResultPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-base-950 flex flex-col items-center justify-center text-white">
+    <div className="min-h-screen bg-vg-canvas flex flex-col items-center justify-center text-vg-ink">
       <Loader2 className="h-10 w-10 text-accent animate-spin" />
-      <span className="text-xs text-ink-500 uppercase tracking-widest mt-4 font-display">
+      <span className="text-xs text-vg-ink-muted uppercase tracking-widest mt-4 font-display">
         Redirecting to Match Result...
       </span>
     </div>

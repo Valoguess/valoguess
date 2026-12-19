@@ -221,7 +221,7 @@ export default function WelcomePage() {
       usernameStatus === "available";
 
   return (
-    <main className="relative min-h-screen w-screen flex flex-col items-center justify-between bg-[#040609] text-white py-8 px-4 font-sans overflow-x-hidden">
+    <main className="relative min-h-screen w-screen flex flex-col items-center justify-between bg-vg-canvas text-vg-ink py-8 px-4 font-sans overflow-x-hidden">
       <div className="absolute inset-0 z-0 pointer-events-none select-none">
         <Image
           src="/bg/bg2.webp"
@@ -229,10 +229,10 @@ export default function WelcomePage() {
           fill
           priority
           quality={100}
-          className="object-cover opacity-20 object-center scale-[1.01]"
+          className="object-cover opacity-10 dark:opacity-20 object-center scale-[1.01]"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-[#040609] via-[#040609]/85 to-[#040609]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#040609_90%)]" />
+        <div className="absolute inset-0 bg-linear-to-t from-vg-canvas via-vg-canvas/85 to-vg-canvas dark:from-[#040609] dark:via-[#040609]/85 dark:to-[#040609]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,var(--vg-canvas)_90%)] dark:bg-[radial-gradient(circle_at_center,transparent_0%,#040609_90%)]" />
       </div>
 
       <WelcomeHeader />
@@ -243,17 +243,17 @@ export default function WelcomePage() {
         transition={{ duration: 0.35 }}
         className="relative z-10 w-full max-w-lg my-auto py-4"
       >
-        <div className="rounded-2xl border border-white/10 bg-[#090d16]/90 backdrop-blur-2xl p-7 sm:p-9 shadow-2xl relative overflow-hidden">
+        <div className="rounded-2xl border border-vg-line bg-vg-surface/95 backdrop-blur-2xl p-7 sm:p-9 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-linear-to-r from-transparent via-[#FF4655] to-transparent opacity-90" />
 
           <div className="text-center mb-6">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-[#FF4655]/15 border border-[#FF4655]/30 text-[#FF4655] mb-3">
               <Flame className="h-3 w-3" /> Identity Initialization
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2 font-sans">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-vg-ink mb-2 font-sans">
               Set Up Your Profile
             </h1>
-            <p className="text-sm text-zinc-400 leading-relaxed font-normal">
+            <p className="text-sm text-vg-ink-muted leading-relaxed font-normal">
               {isAnonymous
                 ? "As an anonymous guest, your username is fixed. You can customize your display name after the Guest prefix."
                 : "Enter your in-game display name and choose a unique tactical handle."}
@@ -307,7 +307,7 @@ export default function WelcomePage() {
         </div>
       </motion.div>
 
-      <div className="relative z-10 w-full text-center text-xs text-zinc-600 font-normal select-none shrink-0">
+      <div className="relative z-10 w-full text-center text-xs text-vg-ink-muted font-normal select-none shrink-0">
         © 2026 ValoGuess • Identity Initialization
       </div>
     </main>

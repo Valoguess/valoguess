@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function WelcomeHeader() {
   return (
@@ -17,7 +18,7 @@ export function WelcomeHeader() {
           />
         </div>
         <div className="flex flex-col text-left leading-tight">
-          <span className="font-bold text-base tracking-wider text-white">VALOGUESS</span>
+          <span className="font-bold text-base tracking-wider text-vg-ink">VALOGUESS</span>
           <span className="text-[10px] font-medium uppercase tracking-widest text-[#FF4655]">
             ONBOARDING
           </span>
@@ -25,12 +26,13 @@ export function WelcomeHeader() {
       </Link>
 
       <div className="flex items-center gap-2">
-        <span className="text-xs text-zinc-500 font-medium hidden sm:inline">
+        <ThemeToggle />
+        <span className="text-xs text-vg-ink-muted font-medium hidden sm:inline">
           Step 2: Profile Setup
         </span>
         <Link
           href="/lobby"
-          className="text-xs font-semibold text-zinc-400 hover:text-white transition px-3.5 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+          className="text-xs font-semibold text-vg-ink-soft hover:text-vg-ink transition px-3.5 py-1.5 rounded-lg border border-vg-line bg-vg-surface/80 hover:bg-vg-surface-alt"
         >
           Skip to Lobby
         </Link>
