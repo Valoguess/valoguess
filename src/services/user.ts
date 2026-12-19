@@ -59,13 +59,13 @@ export async function migrateAnonUser(guestId: string, userId: string) {
         summary: sql`
           jsonb_set(
             ${game.summary},
-            '{winnerID}',
+            '{winnerId}',
             to_jsonb(${userId}::text),
             false
           )
         `,
       })
-      .where(sql`${game.summary}->>'winnerID' = ${guestId}`);
+      .where(sql`${game.summary}->>'winnerId' = ${guestId}`);
 
     await tx.delete(user).where(eq(user.id, guestId));
   });
