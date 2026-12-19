@@ -58,42 +58,42 @@ export function PlayerPodiumCard({
 }: PlayerPodiumCardProps) {
   if (isVacant) {
     return (
-      <div className="flex flex-col justify-between flex-1 h-full min-h-[340px] max-h-[470px] max-w-[300px] w-full border-2 border-dashed border-vg-line-strong bg-vg-surface/90 rounded-xs p-4 sm:p-5 transition-all">
+      <div className="flex flex-col justify-between flex-1 h-full min-h-[340px] max-h-[460px] max-w-[290px] w-full border-2 border-dashed border-vg-line-strong bg-vg-surface/45 rounded-2xl p-4 sm:p-5 transition-all sm:rotate-[1.2deg] hover:rotate-0">
         <div className="w-full flex items-center justify-between shrink-0">
-          <span className="text-xs font-display font-bold text-vg-ink-muted uppercase tracking-widest">
-            Player 2 Slot
+          <span className="text-xs font-semibold text-vg-ink-muted">
+            Player 2 seat
           </span>
-          <span className="text-xs font-mono font-bold text-vg-ink bg-vg-canvas border border-vg-line px-2 py-0.5 rounded-xs">
+          <span className="text-[11px] font-mono font-semibold text-vg-ink-soft bg-vg-canvas border border-vg-line px-2 py-0.5 rounded-md">
             OPEN
           </span>
         </div>
 
         <div className="flex flex-col items-center text-center my-auto py-3">
-          <div className="h-12 w-12 rounded-xs border-2 border-vg-line bg-vg-canvas flex items-center justify-center text-[#FF4655] mb-3">
+          <div className="h-12 w-12 rounded-xl border border-vg-line-strong bg-vg-surface flex items-center justify-center text-vg-accent mb-3 shadow-[0_2px_0_var(--vg-edge)]">
             <Link2 className="h-5 w-5" />
           </div>
-          <span className="font-valorant text-base font-extrabold tracking-wider text-vg-ink uppercase">
-            Invite Your Rival
+          <span className="font-display text-lg font-extrabold tracking-tight text-vg-ink">
+            Invite your rival
           </span>
-          <p className="text-xs text-vg-ink-muted font-body mt-1.5 max-w-[220px] leading-relaxed">
-            Copy a private link or code and drop it in Discord. No friend request needed.
+          <p className="text-xs text-vg-ink-muted font-body mt-1 max-w-[210px] leading-relaxed">
+            Share a private link or code on Discord. No sign-up or friend request needed.
           </p>
         </div>
 
         <div className="w-full flex flex-col gap-2 pt-2 shrink-0">
-          <div className="flex items-center justify-between px-3 py-2 bg-vg-canvas border border-vg-line rounded-xs text-xs">
-            <span className="text-vg-ink-muted font-display font-bold uppercase tracking-wider">
-              Code
+          <div className="flex items-center justify-between px-3 py-2 bg-vg-well/70 border border-vg-line rounded-lg text-xs">
+            <span className="text-vg-ink-muted font-semibold">
+              Room code
             </span>
             <div className="flex items-center gap-2 font-mono font-bold text-vg-ink">
               {isCreatingOrJoining && !partyCode ? (
-                <span className="flex items-center gap-1.5 text-[#FF4655]">
+                <span className="flex items-center gap-1.5 text-vg-accent">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Creating...</span>
+                  <span>Wait…</span>
                 </span>
               ) : (
                 <span className="tracking-widest">
-                  {showPartyCode && partyCode ? `#${partyCode.toUpperCase()}` : "••••••"}
+                  {showPartyCode && partyCode ? partyCode.toUpperCase() : "••••••"}
                 </span>
               )}
               {onToggleRevealCode && (
@@ -101,7 +101,7 @@ export function PlayerPodiumCard({
                   type="button"
                   onClick={onToggleRevealCode}
                   disabled={isCreatingOrJoining}
-                  className="text-vg-ink-soft hover:text-[#FF4655] p-0.5 transition cursor-pointer disabled:opacity-40"
+                  className="text-vg-ink-soft hover:text-vg-accent p-0.5 transition cursor-pointer disabled:opacity-40"
                   title={showPartyCode ? "Hide party code" : "Show party code"}
                   aria-label={showPartyCode ? "Hide party code" : "Show party code"}
                 >
@@ -120,17 +120,17 @@ export function PlayerPodiumCard({
               type="button"
               onClick={onCopyLink}
               disabled={isCreatingOrJoining}
-              className="w-full py-2.5 px-3 bg-[#FF4655] hover:bg-[#e03847] text-white font-display font-bold text-xs tracking-widest uppercase rounded-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+              className="w-full py-2.5 px-3 token-btn-red hover:bg-vg-accent-hover font-body font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:translate-y-0.5 disabled:opacity-50"
             >
               {copied ? (
                 <>
                   <Check className="h-3.5 w-3.5" />
-                  <span>Link Copied</span>
+                  <span>Invite link copied</span>
                 </>
               ) : (
                 <>
                   <Link2 className="h-3.5 w-3.5" />
-                  <span>Copy Invite Link</span>
+                  <span>Copy invite link</span>
                 </>
               )}
             </button>
@@ -142,10 +142,10 @@ export function PlayerPodiumCard({
                 type="button"
                 onClick={onCopyCode}
                 disabled={isCreatingOrJoining}
-                className="w-full py-2 px-2 bg-[#0F1923] hover:bg-[#1B2733] text-white font-display font-bold text-xs uppercase tracking-wider rounded-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-50"
+                className="w-full py-2 px-2 token-btn-surface hover:bg-vg-surface font-body font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:translate-y-0.5 disabled:opacity-50"
               >
-                <Copy className="h-3.5 w-3.5" />
-                <span className="truncate">Copy Code</span>
+                <Copy className="h-3.5 w-3.5 text-vg-ink-muted" />
+                <span className="truncate">Copy code</span>
               </button>
             )}
 
@@ -153,10 +153,10 @@ export function PlayerPodiumCard({
               <button
                 type="button"
                 onClick={onOpenJoinDialog}
-                className="w-full py-2 px-2 bg-vg-surface hover:bg-vg-canvas border-2 border-vg-line-strong text-vg-ink font-display font-bold text-xs uppercase tracking-wider rounded-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                className="w-full py-2 px-2 token-btn-surface hover:bg-vg-surface font-body font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:translate-y-0.5"
               >
-                <Hash className="h-3.5 w-3.5 text-[#FF4655]" />
-                <span className="truncate">Join Code</span>
+                <Hash className="h-3.5 w-3.5 text-vg-accent" />
+                <span className="truncate">Join code</span>
               </button>
             )}
           </div>
@@ -165,7 +165,7 @@ export function PlayerPodiumCard({
             <button
               type="button"
               onClick={onOpenInvite}
-              className="w-full py-1.5 text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted hover:text-vg-ink transition cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full py-1.5 text-xs font-medium text-vg-ink-muted hover:text-vg-ink transition cursor-pointer flex items-center justify-center gap-1.5"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>Or invite a friend</span>
@@ -181,55 +181,48 @@ export function PlayerPodiumCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col justify-between flex-1 h-full min-h-[340px] max-h-[470px] max-w-[300px] w-full border-2 bg-[#0F1923] rounded-xs p-4 overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 clip-notch-tr",
-        isMe ? "border-[#FF4655] shadow-[0_12px_28px_-14px_rgba(255,70,85,0.45)]" : "border-vg-line-strong",
+        "group relative flex flex-col flex-1 h-full min-h-[340px] max-h-[460px] max-w-[290px] w-full card-standee p-2.5 transition-all duration-200 hover:-translate-y-1 hover:rotate-0",
+        isMe
+          ? "sm:-rotate-[1.4deg] ring-2 ring-vg-accent ring-offset-2 ring-offset-vg-canvas"
+          : "sm:rotate-[1.4deg]",
       )}
     >
-      {bannerPath && (
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <div className="relative flex-1 w-full rounded-[10px] overflow-hidden bg-[#1D1E20]">
+        {bannerPath && (
           <AgentPortrait
             src={bannerPath}
             alt={name}
-            sizes="(max-width: 640px) 180px, 300px"
+            sizes="(max-width: 640px) 180px, 290px"
             className="object-cover object-top scale-[1.02] group-hover:scale-105 transition-transform duration-500 ease-out"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/30 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/92 to-transparent" />
-        </div>
-      )}
+        )}
 
-      <div className="w-full flex items-center justify-between gap-2 z-10 shrink-0">
-        <div className="flex items-center gap-1.5">
-          <div
-            className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-xs font-display text-xs font-extrabold uppercase tracking-widest",
-              isMe
-                ? "bg-[#FF4655] text-white"
-                : "bg-[#3CF2C4] text-[#0F1923]",
-            )}
-          >
-            {isLeader && <Crown className="h-3 w-3" />}
-            <span>{isMe ? "You" : "Rival"}</span>
-          </div>
-          {isLeader && (
-            <span className="px-2 py-1 rounded-xs bg-[#0F1923]/90 border border-[#ECE8E1]/25 text-[#ECE8E1] font-display text-xs font-bold uppercase tracking-wider">
-              Host
+        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
+          <div className="flex items-center gap-1.5">
+            <span
+              className={cn(
+                "px-2.5 py-1 rounded-md text-[11px] font-display font-black uppercase tracking-wider shadow-sm",
+                isMe
+                  ? "bg-[#E8454E] text-[#FAF7F0]"
+                  : "bg-[#147555] text-[#FAF7F0]",
+              )}
+            >
+              {isMe ? "You" : "Rival"}
             </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-xs bg-[#0F1923]/90 border border-[#ECE8E1]/20 text-xs font-display font-bold uppercase text-[#3CF2C4]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3CF2C4]" />
-            <span>Ready</span>
+            {isLeader && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#E5A93C] text-[#1D1E20] text-[11px] font-display font-black uppercase tracking-wide shadow-sm">
+                <Crown className="h-3 w-3" />
+                Host
+              </span>
+            )}
           </div>
 
           {canKick && onKick && (
             <button
               type="button"
               onClick={onKick}
-              className="p-1.5 rounded-xs bg-[#0F1923]/90 text-[#ECE8E1]/75 hover:text-white hover:bg-[#FF4655] border border-[#ECE8E1]/20 transition cursor-pointer"
+              className="p-1.5 rounded-md bg-[#1D1E20]/85 text-[#F3EFE6] hover:bg-[#E8454E] hover:text-white transition cursor-pointer"
               title="Kick player"
               aria-label="Kick player"
             >
@@ -239,18 +232,19 @@ export function PlayerPodiumCard({
         </div>
       </div>
 
-      <div className="w-full z-10 pt-4 shrink-0 text-left">
-        <span
-          className={cn(
-            "text-xs font-display font-bold uppercase tracking-widest block mb-0.5",
-            isMe ? "text-[#FF4655]" : "text-[#3CF2C4]",
-          )}
-        >
-          {subtitle}
+      <div className="pt-3 pb-1 px-1.5 flex items-end justify-between gap-2 shrink-0 text-[#1D1E20]">
+        <div className="min-w-0">
+          <span className="text-[11px] font-semibold text-[#5F5C55] block leading-tight">
+            {subtitle}
+          </span>
+          <h3 className="font-display text-xl sm:text-2xl font-black tracking-tight text-[#1D1E20] truncate leading-tight">
+            {name}
+          </h3>
+        </div>
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#147555]/14 text-[#147555] text-[11px] font-bold shrink-0 mb-0.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#147555]" />
+          Ready
         </span>
-        <h3 className="font-valorant text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-[#ECE8E1] truncate">
-          {name}
-        </h3>
       </div>
     </div>
   );

@@ -11,31 +11,25 @@ export function LobbySubheader({ party }: LobbySubheaderProps) {
   const ready = memberCount >= 2;
 
   return (
-    <div className="relative z-20 px-4 sm:px-8 py-2.5 flex items-center justify-between shrink-0 select-none border-b border-vg-line bg-vg-canvas/90">
-      <div className="flex items-center gap-2.5 text-xs">
-        <span className="h-2 w-2 rounded-full bg-[#FF4655]" />
-        <span className="font-valorant text-xs font-extrabold tracking-[0.14em] text-vg-ink uppercase">
+    <div className="relative z-20 px-4 sm:px-8 pt-4 pb-1 flex items-center justify-between max-w-4xl mx-auto w-full shrink-0 select-none">
+      <div className="flex items-baseline gap-2.5">
+        <h1 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
           Guess the Agent
-        </span>
-        <span className="text-vg-line-strong">/</span>
-        <span className="text-vg-ink-soft font-display font-bold uppercase tracking-wider">
-          1v1 Duel ({memberCount}/2)
+        </h1>
+        <span className="text-xs font-medium text-vg-ink-muted">
+          1v1 Duel · {memberCount}/2 seated
         </span>
       </div>
 
-      <div className="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider">
-        {ready ? (
-          <span className="text-vg-mint flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-vg-mint" />
-            Ready to Launch
-          </span>
-        ) : (
-          <span className="text-vg-ink-muted flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            Waiting for Player 2
-          </span>
-        )}
-      </div>
+      <span
+        className={
+          ready
+            ? "text-xs font-semibold text-vg-mint bg-vg-mint-bg px-2.5 py-1 rounded-full"
+            : "text-xs font-semibold text-vg-ink-muted bg-vg-surface px-2.5 py-1 rounded-full border border-vg-line"
+        }
+      >
+        {ready ? "Table ready" : "Waiting for rival"}
+      </span>
     </div>
   );
 }

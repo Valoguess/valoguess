@@ -24,7 +24,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "h-9 w-9 flex items-center justify-center rounded-xs text-[#ECE8E1]/75 hover:text-white hover:bg-[#1B2733] border border-transparent hover:border-[#ECE8E1]/15 transition cursor-pointer",
+        "h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt border border-transparent hover:border-vg-line transition cursor-pointer",
         className,
       )}
       title={mounted ? (isDark ? "Switch to light mode" : "Switch to dark mode") : "Toggle theme"}

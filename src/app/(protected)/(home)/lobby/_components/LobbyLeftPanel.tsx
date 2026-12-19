@@ -86,20 +86,20 @@ export function LobbyLeftPanel({
 
   return (
     <>
-      <div className="w-full max-w-xl mx-auto flex flex-col items-center gap-2.5 select-none">
+      <div className="w-full max-w-xl mx-auto flex flex-col items-center gap-3 select-none">
         <div className="flex items-center justify-center flex-wrap gap-2 text-xs">
           <button
             type="button"
             onClick={() => setIsGamemodeDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xs border-2 border-vg-line bg-vg-surface hover:border-vg-line-strong text-vg-ink transition cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 token-btn-surface hover:bg-vg-surface transition cursor-pointer"
             title="Configure match mode and rules"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF4655]" />
-            <span className="font-valorant font-bold tracking-wider text-xs uppercase">
-              {questionMode === "FREEFORM" ? "Freeform" : "Preset"}
+            <SlidersHorizontal className="h-3.5 w-3.5 text-vg-accent" />
+            <span className="font-semibold text-vg-ink">
+              {questionMode === "FREEFORM" ? "Freeform" : "Preset deck"}
             </span>
-            <span className="text-vg-line-strong">/</span>
-            <span className="text-vg-ink-soft font-display font-bold uppercase text-xs">
+            <span className="text-vg-line-strong">·</span>
+            <span className="text-vg-ink-muted font-medium">
               {questionMode === "FREEFORM"
                 ? `${maxNos === -1 ? "∞" : maxNos} No's`
                 : `${timer === -1 ? "No timer" : `${timer}s`} · ${questionCount} cards`}
@@ -109,14 +109,12 @@ export function LobbyLeftPanel({
           <button
             type="button"
             onClick={() => setIsPartyDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xs border-2 border-vg-line bg-vg-surface hover:border-vg-line-strong text-vg-ink transition cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 token-btn-surface hover:bg-vg-surface transition cursor-pointer"
             title="Manage party and code"
           >
             <Users className="h-3.5 w-3.5 text-vg-mint" />
-            <span className="font-valorant font-bold tracking-wider text-xs uppercase">
-              Party
-            </span>
-            <span className="text-vg-mint font-mono font-bold text-xs">
+            <span className="font-semibold text-vg-ink">Room</span>
+            <span className="text-vg-mint font-mono font-bold">
               {memberCount}/2
             </span>
           </button>
@@ -128,18 +126,18 @@ export function LobbyLeftPanel({
             onClick={onStartGame}
             disabled={isLaunching || !canStart}
             className={cn(
-              "flex-1 h-12 font-valorant text-sm font-extrabold tracking-widest uppercase flex items-center justify-center gap-2.5 rounded-xs transition-all duration-150 border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4655]",
+              "flex-1 h-12 font-display text-base font-extrabold tracking-tight flex items-center justify-center gap-2.5 rounded-xl transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
               isLaunching
-                ? "bg-[#FF4655] border-[#FF4655] text-white cursor-wait"
+                ? "token-btn-red cursor-wait"
                 : canStart
-                  ? "bg-[#FF4655] hover:bg-[#e03847] border-vg-line-strong text-white cursor-pointer active:translate-y-0.5 shadow-[0_6px_16px_-6px_rgba(255,70,85,0.5)]"
-                  : "bg-vg-surface-alt border-vg-line text-vg-ink-muted cursor-not-allowed",
+                  ? "token-btn-red hover:bg-vg-accent-hover cursor-pointer active:translate-y-0.5"
+                  : "bg-vg-surface-alt border border-vg-line text-vg-ink-muted cursor-not-allowed",
             )}
           >
             {isLaunching ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin text-white" />
-                <span>Launching...</span>
+                <Loader2 className="h-4 w-4 animate-spin text-[#FAF7F0]" />
+                <span>Dealing cards…</span>
               </>
             ) : (
               <>
@@ -147,9 +145,9 @@ export function LobbyLeftPanel({
                 <span>
                   {hasOpponent
                     ? isHost
-                      ? "Start Match"
-                      : "Waiting for Host"
-                    : "Waiting for Rival"}
+                      ? "Deal & Start"
+                      : "Waiting for host"
+                    : "Waiting for rival"}
                 </span>
               </>
             )}
@@ -160,7 +158,7 @@ export function LobbyLeftPanel({
               type="button"
               disabled={isLaunching}
               onClick={onLeaveParty}
-              className="h-12 px-3.5 rounded-xs border-2 border-vg-line bg-vg-surface hover:bg-[#FF4655] hover:border-vg-line-strong hover:text-white text-vg-ink transition flex items-center justify-center cursor-pointer active:translate-y-0.5"
+              className="h-12 px-3.5 token-btn-surface hover:bg-vg-accent hover:border-vg-accent hover:text-[#FAF7F0] text-vg-ink transition flex items-center justify-center cursor-pointer active:translate-y-0.5"
               title="Leave Party"
               aria-label="Leave Party"
             >
