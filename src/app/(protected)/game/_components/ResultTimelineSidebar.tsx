@@ -16,13 +16,13 @@ export function ResultTimelineSidebar({
   oppName,
 }: ResultTimelineSidebarProps) {
   return (
-    <div className="rounded-xs border-2 border-[#0F1923] bg-white p-4 flex flex-col h-full overflow-hidden">
-      <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-[#0F1923] mb-3 shrink-0">
+    <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col h-full overflow-hidden">
+      <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-vg-ink mb-3 shrink-0">
         Match Timeline
       </h4>
 
       <div className="flex-1 overflow-y-auto pr-1 relative pl-1.5 min-h-0">
-        <div className="absolute left-[15px] top-2 bottom-2 w-[2px] bg-[#0F1923]/12" />
+        <div className="absolute left-[15px] top-2 bottom-2 w-[2px] bg-vg-line" />
 
         <div className="space-y-2.5 relative">
           {timeline.map((event) => (
@@ -31,10 +31,10 @@ export function ResultTimelineSidebar({
                 className={cn(
                   "h-6 w-6 rounded-xs flex items-center justify-center shrink-0 mt-0.5 border border-[#0F1923] z-10",
                   event.kind === "asked" && "bg-[#6D5CE7] text-white",
-                  event.kind === "answered-yes" && "bg-[#0D947A] text-white",
+                  event.kind === "answered-yes" && "bg-vg-mint text-white dark:text-[#0F1923]",
                   event.kind === "answered-no" && "bg-[#FF4655] text-white",
-                  event.kind === "guessed" && "bg-amber-400 text-[#0F1923]",
-                  event.kind === "system-win" && "bg-[#0D947A] text-white",
+                  event.kind === "guessed" && "bg-amber-400 text-vg-ink",
+                  event.kind === "system-win" && "bg-vg-mint text-white dark:text-[#0F1923]",
                   event.kind === "system-lose" && "bg-[#FF4655] text-white",
                 )}
               >
@@ -47,8 +47,8 @@ export function ResultTimelineSidebar({
                 )}
               </div>
 
-              <div className="flex-1 min-w-0 bg-[#ECE8E1]/55 border border-[#0F1923]/12 p-2.5 rounded-xs">
-                <div className="flex items-center justify-between text-[11px] text-[#4F6070] font-display font-bold mb-0.5">
+              <div className="flex-1 min-w-0 bg-vg-surface-alt/55 border border-vg-line p-2.5 rounded-xs">
+                <div className="flex items-center justify-between text-[11px] text-vg-ink-muted font-display font-bold mb-0.5">
                   <span className="uppercase tracking-wider truncate">
                     {event.actor === "you"
                       ? userName
@@ -60,22 +60,22 @@ export function ResultTimelineSidebar({
                     {event.kind === "answered-no" && " answered"}
                     {event.kind === "guessed" && " guessed"}
                   </span>
-                  <span className="tabular-nums font-mono text-[#667584] shrink-0">
+                  <span className="tabular-nums font-mono text-vg-ink-muted shrink-0">
                     {event.time}
                   </span>
                 </div>
                 <p
                   className={cn(
                     "text-xs font-semibold leading-normal",
-                    event.kind === "answered-yes" && "text-[#0D947A] font-bold",
+                    event.kind === "answered-yes" && "text-vg-mint font-bold",
                     event.kind === "answered-no" && "text-[#FF4655] font-bold",
-                    event.kind === "system-win" && "text-[#0D947A] font-bold",
+                    event.kind === "system-win" && "text-vg-mint font-bold",
                     event.kind === "system-lose" && "text-[#FF4655] font-bold",
                     event.kind !== "answered-yes" &&
                       event.kind !== "answered-no" &&
                       event.kind !== "system-win" &&
                       event.kind !== "system-lose" &&
-                      "text-[#0F1923]",
+                      "text-vg-ink",
                   )}
                 >
                   {event.text}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface ResultHeaderProps {
   onBackToLobby: () => void;
@@ -28,14 +29,17 @@ export function ResultHeader({ onBackToLobby }: ResultHeaderProps) {
         </span>
       </div>
 
-      <Link
-        href="/history"
-        onClick={onBackToLobby}
-        className="flex items-center gap-2 rounded-xs border border-[#ECE8E1]/20 bg-[#1B2733] hover:bg-[#223140] px-3 sm:px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-white transition"
-      >
-        <span className="hidden sm:inline">Career</span>
-        <span className="sm:hidden">Log</span>
-      </Link>
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <Link
+          href="/history"
+          onClick={onBackToLobby}
+          className="flex items-center gap-2 rounded-xs border border-[#ECE8E1]/20 bg-[#1B2733] hover:bg-[#223140] px-3 sm:px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-white transition"
+        >
+          <span className="hidden sm:inline">Career</span>
+          <span className="sm:hidden">Log</span>
+        </Link>
+      </div>
     </header>
   );
 }

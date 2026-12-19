@@ -48,24 +48,24 @@ export function ResultProfileSidebar({
 }: ResultProfileSidebarProps) {
   return (
     <div className="flex flex-col gap-4 h-full overflow-y-auto pr-1">
-      <div className="rounded-xs border-2 border-[#0F1923] bg-white p-4 flex flex-col items-center shrink-0">
+      <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col items-center shrink-0">
         <div className="relative">
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#0F1923] overflow-hidden bg-[#0F1923]">
+          <div className="relative flex h-20 w-20 items-center justify-center rounded-full border-2 border-vg-line-strong overflow-hidden bg-[#0F1923]">
             <AgentPortrait
               src={myAgentObj.iconPath || `/agents/icon/${myAgentObj.id}.webp`}
               alt={userName}
               className="object-cover"
             />
           </div>
-          <div className="absolute -bottom-1 -right-1 bg-[#0F1923] p-1 rounded-full border-2 border-white">
+          <div className="absolute -bottom-1 -right-1 bg-[#0F1923] p-1 rounded-full border-2 border-vg-surface">
             <Shield className="h-3.5 w-3.5 text-[#3CF2C4]" />
           </div>
         </div>
 
-        <h3 className="font-valorant text-xl font-extrabold uppercase tracking-wide text-[#0F1923] mt-3 truncate max-w-full">
+        <h3 className="font-valorant text-xl font-extrabold uppercase tracking-wide text-vg-ink mt-3 truncate max-w-full">
           {userName}
         </h3>
-        <span className="text-xs font-display font-bold text-[#4F6070] uppercase tracking-wider mt-0.5">
+        <span className="text-xs font-display font-bold text-vg-ink-muted uppercase tracking-wider mt-0.5">
           {myAgentObj.role}
         </span>
 
@@ -73,9 +73,9 @@ export function ResultProfileSidebar({
           className={cn(
             "rounded-xs w-full flex items-center justify-center gap-2 py-2 mt-4 font-valorant font-extrabold text-xs uppercase tracking-widest",
             isTie
-              ? "bg-amber-400 text-[#0F1923]"
+              ? "bg-amber-400 text-vg-ink"
               : isVictory
-                ? "bg-[#0D947A] text-white"
+                ? "bg-vg-mint text-white dark:text-[#0F1923]"
                 : "bg-[#FF4655] text-white",
           )}
         >
@@ -88,8 +88,8 @@ export function ResultProfileSidebar({
         </div>
       </div>
 
-      <div className="rounded-xs border-2 border-[#0F1923] bg-white p-4 flex flex-col shrink-0">
-        <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-[#0F1923] mb-3">
+      <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col shrink-0">
+        <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-vg-ink mb-3">
           Game Summary
         </h4>
 
@@ -106,19 +106,19 @@ export function ResultProfileSidebar({
             valueClass="text-[#FF4655]"
           />
           <SummaryRow
-            icon={<Target className="h-3.5 w-3.5 text-[#0D947A]" />}
+            icon={<Target className="h-3.5 w-3.5 text-vg-mint" />}
             label="Guesses Made"
             value={String(guessesMade)}
           />
           <SummaryRow
-            icon={<Check className="h-3.5 w-3.5 text-[#0D947A]" />}
+            icon={<Check className="h-3.5 w-3.5 text-vg-mint" />}
             label="Correct Guess"
             value={isTie ? "Draw" : isVictory ? "Yes" : "No"}
             valueClass={
               isTie
-                ? "text-amber-600"
+                ? "text-amber-600 dark:text-amber-400"
                 : isVictory
-                  ? "text-[#0D947A]"
+                  ? "text-vg-mint"
                   : "text-[#FF4655]"
             }
           />
@@ -131,32 +131,32 @@ export function ResultProfileSidebar({
         </div>
       </div>
 
-      <div className="rounded-xs border-2 border-[#0F1923] bg-white p-4 flex flex-col shrink-0">
-        <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-[#0F1923] mb-3">
+      <div className="rounded-xs border-2 border-vg-line-strong bg-vg-surface p-4 flex flex-col shrink-0">
+        <h4 className="font-valorant text-xs font-extrabold uppercase tracking-wider text-vg-ink mb-3">
           Overview
         </h4>
 
         <div className="space-y-2 text-xs">
-          <div className="flex justify-between items-center py-1 border-b border-[#0F1923]/10">
-            <span className="text-[#4F6070] font-display font-bold uppercase tracking-wider">
+          <div className="flex justify-between items-center py-1 border-b border-vg-line">
+            <span className="text-vg-ink-muted font-display font-bold uppercase tracking-wider">
               Victor
             </span>
-            <span className="font-display font-bold text-[#0F1923] uppercase">
+            <span className="font-display font-bold text-vg-ink uppercase">
               {isTie ? "None (Draw)" : isVictory ? userName : oppName}
             </span>
           </div>
 
-          <div className="flex justify-between items-center py-1 border-b border-[#0F1923]/10">
-            <span className="text-[#4F6070] font-display font-bold uppercase tracking-wider">
+          <div className="flex justify-between items-center py-1 border-b border-vg-line">
+            <span className="text-vg-ink-muted font-display font-bold uppercase tracking-wider">
               Rounds
             </span>
-            <span className="font-mono font-bold text-[#0F1923] tabular-nums">
+            <span className="font-mono font-bold text-vg-ink tabular-nums">
               {roundsPlayed} / {maxRounds === -1 ? "∞" : maxRounds}
             </span>
           </div>
 
           <div className="flex justify-between items-center py-1">
-            <span className="text-[#4F6070] font-display font-bold uppercase tracking-wider">
+            <span className="text-vg-ink-muted font-display font-bold uppercase tracking-wider">
               Rival Agent
             </span>
             <span className="font-valorant font-extrabold text-[#FF4655] uppercase">

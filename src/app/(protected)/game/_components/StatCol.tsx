@@ -13,14 +13,14 @@ export function StatCol({
   valClass?: string;
 }) {
   return (
-    <div className="flex flex-col items-center bg-[#ECE8E1]/70 border border-[#0F1923]/15 p-3 rounded-xs">
-      <div className="mb-1.5 text-[#0F1923]/70">{icon}</div>
-      <span className="text-[11px] text-[#4F6070] uppercase tracking-wider font-display font-bold text-center min-h-[1.6rem] flex items-center justify-center leading-tight">
+    <div className="flex flex-col items-center bg-vg-surface-alt/70 border border-vg-line p-3 rounded-xs">
+      <div className="mb-1.5 text-vg-ink-muted">{icon}</div>
+      <span className="text-[11px] text-vg-ink-muted uppercase tracking-wider font-display font-bold text-center min-h-[1.6rem] flex items-center justify-center leading-tight">
         {label}
       </span>
       <span
         className={cn(
-          "text-base font-extrabold text-[#0F1923] mt-1 leading-none font-valorant tabular-nums",
+          "text-base font-extrabold text-vg-ink mt-1 leading-none font-valorant tabular-nums",
           valClass,
         )}
       >
