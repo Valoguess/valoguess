@@ -90,18 +90,18 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
   return (
     <div
       className={cn(
-        "relative rounded-sm border transition-all duration-150 overflow-hidden bg-[#080b10]/90 backdrop-blur-md",
+        "relative rounded-sm border transition-all duration-150 overflow-hidden bg-vg-surface/95 backdrop-blur-md shadow-xs",
         isVictory
-          ? "border-mint/30 hover:border-mint/50"
+          ? "border-vg-mint/40 hover:border-vg-mint/70"
           : isDefeat
-          ? "border-[#FF4655]/30 hover:border-[#FF4655]/50"
-          : "border-white/10 hover:border-white/20"
+          ? "border-[#FF4655]/35 hover:border-[#FF4655]/60"
+          : "border-vg-line hover:border-vg-line-strong/40"
       )}
     >
       <div
         className={cn(
           "absolute top-0 left-0 bottom-0 w-1",
-          isVictory ? "bg-mint" : isDefeat ? "bg-[#FF4655]" : "bg-white/20"
+          isVictory ? "bg-vg-mint" : isDefeat ? "bg-[#FF4655]" : "bg-vg-line-strong"
         )}
       />
 
@@ -116,32 +116,32 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
             setIsExpanded((prev) => !prev);
           }
         }}
-        className="p-3.5 sm:p-4 pl-4.5 sm:pl-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+        className="p-3.5 sm:p-4 pl-4.5 sm:pl-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
       >
         <div className="flex items-center gap-3 sm:gap-4 w-full md:w-auto justify-between md:justify-start">
           <div className="flex flex-col min-w-[80px] sm:min-w-[90px]">
             <span
               className={cn(
                 "font-valorant text-lg sm:text-xl tracking-wider leading-none",
-                isVictory ? "text-mint" : isDefeat ? "text-[#FF4655]" : "text-white/60"
+                isVictory ? "text-vg-mint" : isDefeat ? "text-[#FF4655]" : "text-vg-ink-soft"
               )}
             >
               {isVictory ? "VICTORY" : isDefeat ? "DEFEAT" : "DRAW"}
             </span>
-            <span className="text-xs font-mono text-white/40 uppercase tracking-widest mt-1">
+            <span className="text-xs font-mono text-vg-ink-muted uppercase tracking-widest mt-1">
               {game.mode.replace(/_/g, " ")}
             </span>
           </div>
 
-          <div className="h-8 w-px bg-white/10 hidden sm:block" />
+          <div className="h-8 w-px bg-vg-line hidden sm:block" />
 
           <div className="flex flex-col text-right sm:text-left text-xs">
-            <span className="text-white/80 font-mono text-xs flex items-center justify-end sm:justify-start gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-white/40" />
+            <span className="text-vg-ink font-mono text-xs flex items-center justify-end sm:justify-start gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-vg-ink-muted" />
               {durationStr}
             </span>
-            <span className="text-xs text-white/40 font-mono mt-0.5 flex items-center justify-end sm:justify-start gap-1.5">
-              <Calendar className="h-3 w-3 text-white/30" />
+            <span className="text-xs text-vg-ink-muted font-mono mt-0.5 flex items-center justify-end sm:justify-start gap-1.5">
+              <Calendar className="h-3 w-3 text-vg-ink-muted" />
               {relativeTime}
             </span>
           </div>
@@ -149,7 +149,7 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
 
         <div className="flex items-center justify-center gap-3 sm:gap-6 md:gap-8 self-center md:self-auto w-full md:w-auto">
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-sm overflow-hidden border border-white/15 bg-black shrink-0">
+            <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-sm overflow-hidden border border-vg-line bg-vg-surface-alt shrink-0">
               <Image
                 src={myAgent.iconPath}
                 alt={myAgent.name}
@@ -158,10 +158,10 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
               />
             </div>
             <div className="flex flex-col text-left">
-              <span className="text-xs font-mono uppercase tracking-wider text-white/40">
+              <span className="text-xs font-mono uppercase tracking-wider text-vg-ink-muted">
                 YOU
               </span>
-              <span className="font-display font-black text-xs sm:text-sm text-white uppercase tracking-wider">
+              <span className="font-display font-black text-xs sm:text-sm text-vg-ink uppercase tracking-wider">
                 {myAgent.name}
               </span>
               <span className="text-xs font-mono text-[#FF4655] uppercase">
@@ -170,25 +170,25 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
             </div>
           </div>
 
-          <div className="w-6 h-6 rotate-45 border border-white/15 bg-white/5 flex items-center justify-center shrink-0">
-            <span className="-rotate-45 font-valorant text-[10px] text-white/50 tracking-tighter">
+          <div className="w-6 h-6 rotate-45 border border-vg-line bg-vg-surface-alt flex items-center justify-center shrink-0">
+            <span className="-rotate-45 font-valorant text-[10px] text-vg-ink-soft tracking-tighter">
               VS
             </span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex flex-col text-right">
-              <span className="text-xs font-display font-bold uppercase tracking-wider text-white/60 truncate max-w-[90px] sm:max-w-none">
+              <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink-soft truncate max-w-[90px] sm:max-w-none">
                 {oppPlayer?.name || "OPPONENT"}
               </span>
-              <span className="font-display font-black text-xs sm:text-sm text-white uppercase tracking-wider">
+              <span className="font-display font-black text-xs sm:text-sm text-vg-ink uppercase tracking-wider">
                 {oppAgent.name}
               </span>
-              <span className="text-xs font-mono text-white/40 uppercase">
+              <span className="text-xs font-mono text-vg-ink-muted uppercase">
                 {oppAgent.role}
               </span>
             </div>
-            <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-sm overflow-hidden border border-white/15 bg-black shrink-0">
+            <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-sm overflow-hidden border border-vg-line bg-vg-surface-alt shrink-0">
               <Image
                 src={oppAgent.iconPath}
                 alt={oppAgent.name}
@@ -201,20 +201,20 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
 
         <div className="flex items-center justify-between md:justify-end w-full md:w-auto gap-3">
           <div className="flex items-center gap-2 text-xs font-mono">
-            <div className="px-2.5 py-1 rounded-sm bg-white/[0.03] border border-white/10 text-white/70">
-              <span className="text-white/40 mr-1.5 text-xs font-mono uppercase tracking-wider">&quot;NO&quot; CARDS</span>
-              <span className="text-white font-bold">{myPlayer?.details?.nosUsed ?? 0}</span>
+            <div className="px-2.5 py-1 rounded-sm bg-vg-surface-alt border border-vg-line text-vg-ink-soft">
+              <span className="text-vg-ink-muted mr-1.5 text-xs font-mono uppercase tracking-wider">&quot;NO&quot; CARDS</span>
+              <span className="text-vg-ink font-bold">{myPlayer?.details?.nosUsed ?? 0}</span>
             </div>
-            <div className="px-2.5 py-1 rounded-sm bg-white/[0.03] border border-white/10 text-white/70">
-              <span className="text-white/40 mr-1.5 text-xs font-mono uppercase tracking-wider">GUESSES</span>
-              <span className="text-white font-bold">{myPlayer?.details?.guessesUsed ?? 0}</span>
+            <div className="px-2.5 py-1 rounded-sm bg-vg-surface-alt border border-vg-line text-vg-ink-soft">
+              <span className="text-vg-ink-muted mr-1.5 text-xs font-mono uppercase tracking-wider">GUESSES</span>
+              <span className="text-vg-ink font-bold">{myPlayer?.details?.guessesUsed ?? 0}</span>
             </div>
           </div>
 
           <div
             className={cn(
-              "p-1.5 rounded-sm bg-white/5 border border-white/10 text-white/50 transition-transform duration-150",
-              isExpanded && "rotate-180 text-white"
+              "p-1.5 rounded-sm bg-vg-surface-alt border border-vg-line text-vg-ink-soft transition-transform duration-150",
+              isExpanded && "rotate-180 text-vg-ink"
             )}
           >
             <ChevronDown className="h-4 w-4" />
@@ -223,54 +223,54 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
       </div>
 
       {isExpanded && (
-        <div className="border-t border-white/10 bg-black/50 p-4 sm:p-5 pl-5 sm:pl-6">
+        <div className="border-t border-vg-line bg-vg-canvas/70 p-4 sm:p-5 pl-5 sm:pl-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
             <div className="space-y-2.5">
               <div className="flex items-center gap-2">
                 <Swords className="h-3.5 w-3.5 text-[#FF4655]" />
-                <span className="font-valorant text-xs tracking-wider text-white">YOUR MATCH</span>
+                <span className="font-valorant text-xs tracking-wider text-vg-ink">YOUR MATCH</span>
               </div>
-              <div className="p-3 rounded-sm border border-white/10 bg-white/[0.02] space-y-2 text-xs font-sans">
+              <div className="p-3 rounded-sm border border-vg-line bg-vg-surface space-y-2 text-xs font-sans">
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">Player:</span>
-                  <span className="text-white font-display font-bold uppercase">{myPlayer?.name || "You"}</span>
+                  <span className="text-vg-ink-muted font-sans">Player:</span>
+                  <span className="text-vg-ink font-display font-bold uppercase">{myPlayer?.name || "You"}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">Secret Agent:</span>
-                  <span className="text-mint font-display font-bold uppercase">{myAgent.name} ({myAgent.role})</span>
+                  <span className="text-vg-ink-muted font-sans">Secret Agent:</span>
+                  <span className="text-vg-mint font-display font-bold uppercase">{myAgent.name} ({myAgent.role})</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">Final Guess:</span>
-                  <span className="text-white font-display font-bold uppercase">{myPlayer?.details?.guess || "None"}</span>
+                  <span className="text-vg-ink-muted font-sans">Final Guess:</span>
+                  <span className="text-vg-ink font-display font-bold uppercase">{myPlayer?.details?.guess || "None"}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">&quot;No&quot; Cards Used:</span>
-                  <span className="text-white font-mono font-bold">{myPlayer?.details?.nosUsed ?? 0}</span>
+                  <span className="text-vg-ink-muted font-sans">&quot;No&quot; Cards Used:</span>
+                  <span className="text-vg-ink font-mono font-bold">{myPlayer?.details?.nosUsed ?? 0}</span>
                 </div>
               </div>
             </div>
 
             <div className="space-y-2.5">
               <div className="flex items-center gap-2">
-                <Trophy className="h-3.5 w-3.5 text-amber-400" />
-                <span className="font-valorant text-xs tracking-wider text-white">OPPONENT</span>
+                <Trophy className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                <span className="font-valorant text-xs tracking-wider text-vg-ink">OPPONENT</span>
               </div>
-              <div className="p-3 rounded-sm border border-white/10 bg-white/[0.02] space-y-2 text-xs font-sans">
+              <div className="p-3 rounded-sm border border-vg-line bg-vg-surface space-y-2 text-xs font-sans">
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">Player:</span>
-                  <span className="text-white font-display font-bold uppercase">{oppPlayer?.name || "Opponent"}</span>
+                  <span className="text-vg-ink-muted font-sans">Player:</span>
+                  <span className="text-vg-ink font-display font-bold uppercase">{oppPlayer?.name || "Opponent"}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">Secret Agent:</span>
+                  <span className="text-vg-ink-muted font-sans">Secret Agent:</span>
                   <span className="text-[#FF4655] font-display font-bold uppercase">{oppAgent.name} ({oppAgent.role})</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">Final Guess:</span>
-                  <span className="text-white font-display font-bold uppercase">{oppPlayer?.details?.guess || "None"}</span>
+                  <span className="text-vg-ink-muted font-sans">Final Guess:</span>
+                  <span className="text-vg-ink font-display font-bold uppercase">{oppPlayer?.details?.guess || "None"}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-white/50 font-sans">&quot;No&quot; Cards Used:</span>
-                  <span className="text-white font-mono font-bold">{oppPlayer?.details?.nosUsed ?? 0}</span>
+                  <span className="text-vg-ink-muted font-sans">&quot;No&quot; Cards Used:</span>
+                  <span className="text-vg-ink font-mono font-bold">{oppPlayer?.details?.nosUsed ?? 0}</span>
                 </div>
               </div>
             </div>
