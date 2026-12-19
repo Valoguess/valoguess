@@ -5,6 +5,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner"
 import { AuthInitializer } from "@/components/AuthInitializer";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 const rajdhani = Rajdhani({
   subsets: ["latin"],
@@ -216,7 +217,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(rajdhani.variable, inter.variable, oxanium.variable, "font-sans", "dark")}
+      suppressHydrationWarning
+      className={cn(rajdhani.variable, inter.variable, oxanium.variable, "font-sans")}
     >
       <head>
         <script
@@ -224,11 +226,13 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="font-body antialiased bg-[#ECE8E1] text-[#0F1923]">
-        <AuthInitializer>
-          {children}
-          <Toaster />
-        </AuthInitializer>
+      <body className="font-body antialiased bg-vg-canvas text-vg-ink">
+        <ThemeProvider>
+          <AuthInitializer>
+            {children}
+            <Toaster />
+          </AuthInitializer>
+        </ThemeProvider>
       </body>
     </html>
   );
