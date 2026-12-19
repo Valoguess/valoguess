@@ -74,7 +74,7 @@ export function ResultFaceOff({
         <div
           className={cn(
             "rounded-xs border-2 p-3 sm:p-4 bg-[#0F1923] text-white flex flex-col clip-notch-tr",
-            isVictory ? "border-vg-mint" : "border-[#0F1923]",
+            isVictory ? "border-vg-mint" : "border-vg-line-strong",
           )}
         >
           <span className="text-xs text-[#3CF2C4] font-display font-bold uppercase tracking-widest mb-2 text-center block">
@@ -106,7 +106,7 @@ export function ResultFaceOff({
         <div
           className={cn(
             "rounded-xs border-2 p-3 sm:p-4 bg-[#0F1923] text-white flex flex-col clip-notch-tr",
-            isDefeat ? "border-[#FF4655]" : "border-[#0F1923]",
+            isDefeat ? "border-[#FF4655]" : "border-vg-line-strong",
           )}
         >
           <span className="text-xs text-[#FF4655] font-display font-bold uppercase tracking-widest mb-2 text-center block">

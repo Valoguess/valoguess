@@ -123,15 +123,15 @@ export function MatchIntroOverlay({
         </div>
 
         <div className="flex flex-col items-center justify-center shrink-0">
-          <div className="h-8 w-px bg-white/10 mb-3" />
+          <div className="h-8 w-px bg-vg-line mb-3" />
 
-          <div className="relative h-12 w-12 sm:h-16 sm:w-16 rounded-full border border-white/20 bg-[#080c14] flex items-center justify-center shadow-lg">
+          <div className="relative h-12 w-12 sm:h-16 sm:w-16 rounded-full border-2 border-vg-line-strong bg-[#0F1923] flex items-center justify-center shadow-lg">
             <span className="font-valorant text-base sm:text-xl font-black text-white leading-none">
               VS
             </span>
           </div>
 
-          <div className="h-8 w-px bg-white/10 mt-3" />
+          <div className="h-8 w-px bg-vg-line mt-3" />
 
           <div className="mt-3 flex flex-col items-center">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-vg-surface border-2 border-vg-line-strong">
@@ -156,7 +156,7 @@ export function MatchIntroOverlay({
             </span>
           </div>
 
-          <div className="relative w-40 sm:w-56 md:w-64 aspect-[4/6] rounded-sm border-2 border-white/15 bg-[#080a12] overflow-hidden flex flex-col justify-between shadow-2xl">
+          <div className="relative w-40 sm:w-56 md:w-64 aspect-[4/6] rounded-sm border-2 border-vg-line-strong bg-[#080a12] overflow-hidden flex flex-col justify-between shadow-2xl">
             <div className="relative z-10 flex items-center justify-between p-3 bg-gradient-to-b from-black/80 to-transparent">
               <div className="flex items-center gap-1.5">
                 <HelpCircle className="h-3.5 w-3.5 text-white/50" />

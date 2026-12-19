@@ -152,7 +152,7 @@ export function ActivityFeed({
         ) : (
           <>
             <WifiOff className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-            <span className="text-amber-600 dark:text-amber-400 dark:text-amber-400">Reconnecting...</span>
+            <span className="text-amber-600 dark:text-amber-400">Reconnecting...</span>
           </>
         )}
       </div>

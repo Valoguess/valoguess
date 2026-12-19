@@ -100,7 +100,7 @@ export function FreeformTurnPanel({
             className={cn(
               "flex items-center justify-center gap-2 px-4 py-2 rounded-xs border-2 font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer",
               hasNosLeft
-                ? "border-[#0F1923] bg-vg-canvas hover:bg-amber-300 text-vg-ink"
+                ? "border-vg-line-strong bg-vg-canvas hover:bg-amber-400 hover:text-[#0F1923] hover:border-amber-400 text-vg-ink"
                 : "border-vg-line bg-vg-surface-alt/50 text-vg-ink-muted cursor-not-allowed",
             )}
           >
@@ -115,7 +115,7 @@ export function FreeformTurnPanel({
             className={cn(
               "flex items-center justify-center gap-2 px-5 py-2 rounded-xs border-2 font-valorant text-xs font-extrabold uppercase tracking-widest transition cursor-pointer",
               hasGuessesLeft
-                ? "border-[#0F1923] bg-[#FF4655] hover:bg-[#e03847] text-white"
+                ? "border-vg-line-strong bg-[#FF4655] hover:bg-[#e03847] text-white"
                 : "border-vg-line bg-vg-surface-alt/50 text-vg-ink-muted cursor-not-allowed",
             )}
           >

@@ -138,11 +138,11 @@ export function QuestionPanel({
                         : "border-vg-line bg-vg-surface-alt/60 text-vg-ink hover:bg-vg-surface"),
                   )}
                 >
-                  <span className="text-[11px] uppercase tracking-wider font-display font-bold text-vg-ink-muted">
+                  <span className="text-[11px] uppercase tracking-wider font-body font-semibold text-vg-ink-muted">
                     {q.category}
                   </span>
 
-                  <span className="text-xs font-display font-bold leading-snug line-clamp-2 my-1">
+                  <span className="text-[13px] font-body font-semibold leading-snug line-clamp-2 my-1">
                     {q.label}
                   </span>
 

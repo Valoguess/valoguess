@@ -304,7 +304,7 @@ function PlayContent() {
                               : `${opponentPlayer?.name || "Rival"} is thinking...`}
                         </span>
                       </div>
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-vg-ink bg-amber-400 px-2 py-0.5 rounded-xs shrink-0">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F1923] bg-amber-400 px-2 py-0.5 rounded-xs shrink-0">
                         Wait
                       </span>
                     </div>

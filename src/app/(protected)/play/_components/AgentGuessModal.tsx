@@ -82,7 +82,7 @@ export function AgentGuessModal({
                 className={cn(
                   "px-2.5 py-1 text-xs font-display font-bold uppercase tracking-wider rounded-xs border-2 transition cursor-pointer whitespace-nowrap shrink-0",
                   roleFilter === r
-                    ? "bg-[#0F1923] border-[#0F1923] text-white"
+                    ? "bg-[#162230] border-[#FF4655] text-white"
                     : "bg-vg-surface border-vg-line text-vg-ink-soft hover:border-vg-line-strong",
                 )}
               >

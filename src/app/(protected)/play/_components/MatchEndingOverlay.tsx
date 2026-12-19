@@ -69,6 +69,7 @@ export function MatchEndingOverlay({
     ? {
         title: "DRAW",
         subtitle: "OUT OF GUESSES",
+        dotColor: "bg-amber-500",
         textColor: "text-amber-600 dark:text-amber-400",
         borderColor: "border-amber-500",
         icon: Swords,
@@ -77,6 +78,7 @@ export function MatchEndingOverlay({
       ? {
           title: "VICTORY",
           subtitle: "OPPONENT'S AGENT DEDUCED",
+          dotColor: "bg-vg-mint",
           textColor: "text-vg-mint",
           borderColor: "border-vg-mint",
           icon: Trophy,
@@ -84,6 +86,7 @@ export function MatchEndingOverlay({
       : {
           title: "DEFEAT",
           subtitle: "YOUR AGENT WAS DEDUCED",
+          dotColor: "bg-[#FF4655]",
           textColor: "text-[#FF4655]",
           borderColor: "border-[#FF4655]",
           icon: Skull,
@@ -96,7 +99,7 @@ export function MatchEndingOverlay({
 
       <div className="relative z-10 w-full pt-8 pb-3 flex flex-col items-center text-center">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className={cn("h-2 w-2 rounded-full animate-ping", theme.textColor)} />
+          <span className={cn("h-2 w-2 rounded-full animate-ping", theme.dotColor)} />
           <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#FF4655]">
             MATCH CONCLUDED
           </span>
@@ -160,18 +163,18 @@ export function MatchEndingOverlay({
         </div>
 
         <div className="flex flex-col items-center justify-center shrink-0">
-          <div className="h-8 w-px bg-white/10 mb-3" />
+          <div className="h-8 w-px bg-vg-line mb-3" />
 
           <div
             className={cn(
-              "relative h-14 w-14 sm:h-18 sm:w-18 rounded-full border-2 bg-[#080c14] flex items-center justify-center shadow-lg transition-all",
+              "relative h-14 w-14 sm:h-18 sm:w-18 rounded-full border-2 bg-[#0F1923] flex items-center justify-center shadow-lg transition-all",
               theme.borderColor,
             )}
           >
             <OutcomeIcon className={cn("h-7 w-7 sm:h-9 sm:w-9", theme.textColor)} />
           </div>
 
-          <div className="h-8 w-px bg-white/10 mt-3" />
+          <div className="h-8 w-px bg-vg-line mt-3" />
         </div>
 
         <div className="flex flex-col items-center">

@@ -29,11 +29,11 @@ export function ResultTimelineSidebar({
             <div key={event.id} className="flex items-start gap-2.5 text-xs">
               <div
                 className={cn(
-                  "h-6 w-6 rounded-xs flex items-center justify-center shrink-0 mt-0.5 border border-[#0F1923] z-10",
+                  "h-6 w-6 rounded-xs flex items-center justify-center shrink-0 mt-0.5 border border-vg-line-strong z-10",
                   event.kind === "asked" && "bg-[#6D5CE7] text-white",
                   event.kind === "answered-yes" && "bg-vg-mint text-white dark:text-[#0F1923]",
                   event.kind === "answered-no" && "bg-[#FF4655] text-white",
-                  event.kind === "guessed" && "bg-amber-400 text-vg-ink",
+                  event.kind === "guessed" && "bg-amber-400 text-[#0F1923]",
                   event.kind === "system-win" && "bg-vg-mint text-white dark:text-[#0F1923]",
                   event.kind === "system-lose" && "bg-[#FF4655] text-white",
                 )}

@@ -124,7 +124,7 @@ export function AgentGrid({
                 className={cn(
                   "px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider rounded-xs border-2 transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5",
                   isSelected
-                    ? "bg-[#0F1923] border-[#0F1923] text-white"
+                    ? "bg-[#162230] border-[#3CF2C4] text-white"
                     : "text-vg-ink-soft hover:text-vg-ink bg-vg-surface-alt/60 hover:bg-vg-canvas border-vg-line",
                 )}
               >
@@ -160,7 +160,7 @@ export function AgentGrid({
                   "relative aspect-[4/5] overflow-hidden rounded-xs border-2 transition-all duration-150 bg-[#0F1923]",
                   isOut
                     ? "border-vg-line scale-[0.97]"
-                    : "border-[#0F1923] hover:border-[#FF4655] hover:-translate-y-0.5 active:scale-95",
+                    : "border-vg-line-strong/60 hover:border-[#FF4655] hover:-translate-y-0.5 active:scale-95",
                 )}
               >
                 <AgentPortrait
@@ -183,7 +183,7 @@ export function AgentGrid({
 
                 <p
                   className={cn(
-                    "absolute bottom-1 left-0 right-0 z-20 truncate px-1 text-center font-display text-xs font-bold uppercase tracking-wide text-white",
+                    "absolute bottom-1 left-0 right-0 z-20 truncate px-1 text-center font-body text-xs font-bold tracking-tight text-white",
                     isOut && "line-through opacity-55",
                   )}
                 >

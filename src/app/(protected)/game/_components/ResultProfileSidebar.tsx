@@ -73,7 +73,7 @@ export function ResultProfileSidebar({
           className={cn(
             "rounded-xs w-full flex items-center justify-center gap-2 py-2 mt-4 font-valorant font-extrabold text-xs uppercase tracking-widest",
             isTie
-              ? "bg-amber-400 text-vg-ink"
+              ? "bg-amber-400 text-[#0F1923]"
               : isVictory
                 ? "bg-vg-mint text-white dark:text-[#0F1923]"
                 : "bg-[#FF4655] text-white",
