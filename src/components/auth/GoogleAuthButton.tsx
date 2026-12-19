@@ -22,11 +22,11 @@ export function GoogleAuthButton({
       type="button"
       onClick={onClick}
       disabled={disabled || isLoading}
-      className="w-full h-12 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-semibold text-sm flex items-center justify-center gap-3 transition-all duration-200 shadow-md hover:shadow-lg cursor-pointer disabled:opacity-50 active:scale-[0.99]"
+      className="w-full h-12 rounded-xl border border-vg-line bg-vg-canvas/80 hover:bg-vg-surface-alt text-vg-ink dark:border-transparent dark:bg-white dark:hover:bg-zinc-100 dark:text-zinc-900 font-semibold text-sm flex items-center justify-center gap-3 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer disabled:opacity-50 active:scale-[0.99]"
     >
       {isLoading ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin text-zinc-900" />
+          <Loader2 className="h-4 w-4 animate-spin text-vg-ink dark:text-zinc-900" />
           <span>{loadingLabel}</span>
         </>
       ) : (

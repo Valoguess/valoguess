@@ -95,12 +95,12 @@ export function MagicLinkForm({
             <div className="relative">
               <label
                 htmlFor="magic-email"
-                className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5"
+                className="block text-[11px] font-semibold text-vg-ink-soft uppercase tracking-wider mb-1.5"
               >
                 Agent Email Address
               </label>
               <div className="relative flex items-center">
-                <Mail className="absolute left-3.5 h-4 w-4 text-zinc-500 pointer-events-none" />
+                <Mail className="absolute left-3.5 h-4 w-4 text-vg-ink-muted pointer-events-none" />
                 <input
                   id="magic-email"
                   type="email"
@@ -112,7 +112,7 @@ export function MagicLinkForm({
                   disabled={isLoading || disabled}
                   placeholder="agent@domain.com"
                   autoComplete="email"
-                  className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-white/10 bg-black/40 hover:border-white/20 focus:border-[#FF4655] focus:ring-1 focus:ring-[#FF4655] text-sm text-white placeholder:text-zinc-600 outline-none transition-all disabled:opacity-50"
+                  className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-vg-line bg-vg-canvas hover:border-vg-line-strong/40 focus:border-[#FF4655] focus:ring-1 focus:ring-[#FF4655] text-sm text-vg-ink placeholder:text-vg-ink-muted outline-none transition-all disabled:opacity-50"
                 />
               </div>
             </div>
@@ -149,27 +149,27 @@ export function MagicLinkForm({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            className="p-4 rounded-xl border border-mint/30 bg-mint/5 flex flex-col items-center text-center space-y-3"
+            className="p-4 rounded-xl border border-vg-mint/35 bg-vg-mint-bg flex flex-col items-center text-center space-y-3"
           >
             <div className="relative flex items-center justify-center">
-              <div className="h-10 w-10 rounded-full bg-mint/20 border border-mint/40 flex items-center justify-center text-mint">
+              <div className="h-10 w-10 rounded-full bg-vg-mint/15 border border-vg-mint/40 flex items-center justify-center text-vg-mint">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
-              <span className="absolute -inset-1 rounded-full border border-mint/30 animate-ping opacity-40 pointer-events-none" />
+              <span className="absolute -inset-1 rounded-full border border-vg-mint/30 animate-ping opacity-40 pointer-events-none" />
             </div>
 
             <div>
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-vg-ink uppercase tracking-wider">
                 Magic Link Dispatched
               </h3>
-              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              <p className="text-xs text-vg-ink-soft mt-1 leading-relaxed">
                 We sent a tactical access link to{" "}
-                <span className="text-mint font-semibold underline decoration-mint/40">
+                <span className="text-vg-mint font-semibold underline decoration-vg-mint/40">
                   {email}
                 </span>
                 . Click it in your inbox to sign in instantly.
               </p>
-              <span className="text-[10px] text-zinc-500 block mt-1.5">
+              <span className="text-[10px] text-vg-ink-muted block mt-1.5">
                 Link expires in 5 minutes • Check spam if not found
               </span>
             </div>
@@ -179,7 +179,7 @@ export function MagicLinkForm({
                 type="button"
                 onClick={() => handleSendMagicLink()}
                 disabled={cooldown > 0 || isLoading}
-                className="flex-1 h-9 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                className="flex-1 h-9 rounded-lg border border-vg-line bg-vg-surface hover:bg-vg-surface-alt text-vg-ink font-medium text-xs flex items-center justify-center gap-1.5 transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
                 <RotateCcw className={`h-3 w-3 ${isLoading ? "animate-spin" : ""}`} />
                 <span>{cooldown > 0 ? `Resend (${cooldown}s)` : "Resend Link"}</span>
@@ -188,7 +188,7 @@ export function MagicLinkForm({
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex-1 h-9 rounded-lg border border-white/10 bg-transparent hover:bg-white/5 text-zinc-400 hover:text-white font-medium text-xs transition cursor-pointer"
+                className="flex-1 h-9 rounded-lg border border-vg-line bg-transparent hover:bg-vg-surface-alt text-vg-ink-soft hover:text-vg-ink font-medium text-xs transition cursor-pointer"
               >
                 Change Email
               </button>

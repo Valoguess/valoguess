@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface AuthHeaderProps {
   mode: "login" | "signup";
@@ -23,7 +24,7 @@ export function AuthHeader({ mode }: AuthHeaderProps) {
           />
         </div>
         <div className="flex flex-col text-left leading-tight">
-          <span className="font-bold text-base tracking-wider text-white">
+          <span className="font-bold text-base tracking-wider text-vg-ink">
             VALOGUESS
           </span>
           <span className="text-[10px] font-medium uppercase tracking-widest text-[#FF4655]">
@@ -33,12 +34,13 @@ export function AuthHeader({ mode }: AuthHeaderProps) {
       </Link>
 
       <div className="flex items-center gap-2">
-        <span className="text-xs text-zinc-500 font-medium hidden sm:inline">
+        <ThemeToggle />
+        <span className="text-xs text-vg-ink-muted font-medium hidden sm:inline">
           {isLogin ? "New User?" : "Already registered?"}
         </span>
         <Link
           href={isLogin ? "/signup" : "/login"}
-          className="text-xs font-semibold text-zinc-300 hover:text-white transition px-3.5 py-1.5 rounded-lg border border-white/10 bg-white/3 hover:bg-white/8"
+          className="text-xs font-semibold text-vg-ink-soft hover:text-vg-ink transition px-3.5 py-1.5 rounded-lg border border-vg-line bg-vg-surface/80 hover:bg-vg-surface-alt"
         >
           {isLogin ? "Create Account" : "Sign In"}
         </Link>

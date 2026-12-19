@@ -58,7 +58,7 @@ function LoginContent() {
   };
 
   return (
-    <main className="relative min-h-screen w-screen flex flex-col items-center justify-between bg-[#040609] text-white py-8 px-4 font-sans overflow-x-hidden">
+    <main className="relative min-h-screen w-screen flex flex-col items-center justify-between bg-vg-canvas text-vg-ink py-8 px-4 font-sans overflow-x-hidden">
       <AuthBackground />
       <AuthHeader mode="login" />
 
@@ -70,7 +70,7 @@ function LoginContent() {
         footer={
           <>
             <div className="pt-4 flex items-center justify-between text-xs">
-              <span className="text-zinc-400">Don't have an account?</span>
+              <span className="text-vg-ink-muted">Don't have an account?</span>
               <Link
                 href="/signup"
                 className="text-[#FF4655] hover:text-[#ff6b77] font-semibold flex items-center gap-1 transition"
@@ -90,13 +90,13 @@ function LoginContent() {
         />
 
         <div className="flex items-center gap-3 py-1">
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-px flex-1 bg-vg-line" />
 
-          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-vg-ink-muted">
             or sign in with email
           </span>
 
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-px flex-1 bg-vg-line" />
         </div>
 
         <MagicLinkForm
@@ -105,24 +105,24 @@ function LoginContent() {
         />
 
         <div className="flex items-center gap-3 py-1">
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-px flex-1 bg-vg-line" />
 
-          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-vg-ink-muted">
             or play as guest
           </span>
 
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-px flex-1 bg-vg-line" />
         </div>
 
         <button
           type="button"
           onClick={handleGuestLogin}
           disabled={isLoadingGoogle || isLoadingGuest}
-          className="w-full h-11 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-white/30 text-white font-semibold text-xs tracking-wider uppercase flex items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
+          className="w-full h-11 rounded-xl border border-vg-line bg-vg-surface-alt hover:bg-vg-canvas hover:border-vg-line-strong/40 text-vg-ink font-semibold text-xs tracking-wider uppercase flex items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
         >
           {isLoadingGuest ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin text-white" />
+              <Loader2 className="h-4 w-4 animate-spin text-vg-ink" />
               <span>Creating Guest Profile...</span>
             </>
           ) : (
@@ -131,7 +131,7 @@ function LoginContent() {
         </button>
       </AuthCard>
 
-      <div className="relative z-10 w-full text-center text-xs text-zinc-600 font-normal select-none shrink-0">
+      <div className="relative z-10 w-full text-center text-xs text-vg-ink-muted font-normal select-none shrink-0">
         © 2026 ValoGuess • Made with ❤️ by{" "}
         <a
           href="https://github.com/heyneerav"
@@ -150,14 +150,14 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#040609] flex flex-col items-center justify-center text-white select-none">
+        <main className="min-h-screen bg-vg-canvas flex flex-col items-center justify-center text-vg-ink select-none">
           <div className="flex flex-col items-center gap-3">
             <svg viewBox="0 0 100 100" className="w-10 h-10 animate-pulse">
-              <path d="M15 15 L45 15 L25 85 Z" fill="#FFFFFF" />
+              <path d="M15 15 L45 15 L25 85 Z" className="fill-vg-ink" />
               <path d="M32 15 L52 15 L37 75 Z" fill="#FF4655" />
               <path d="M58 15 L88 15 L78 85 Z" fill="#FF4655" />
             </svg>
-            <span className="text-xs text-zinc-400 tracking-wider">
+            <span className="text-xs text-vg-ink-muted tracking-wider">
               Loading Authentication...
             </span>
           </div>
