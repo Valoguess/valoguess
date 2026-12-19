@@ -233,7 +233,7 @@ function PlayContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#040609]">
+    <main className="min-h-screen bg-protocol-grid text-[#0F1923]">
       <GameHeader
         turnOwner={turnOwner}
         userNosUsed={userNosUsed}
@@ -254,23 +254,22 @@ function PlayContent() {
             round={currentRound}
             maxRounds={-1}
             yourTurn={isMyTurn}
-            map="Ascent"
             onLeaveGame={() => setShowLeaveModal(true)}
           />
         </div>
 
-        <div className="hidden xl:flex flex-col gap-4">
+        <div className="hidden xl:flex flex-col gap-3">
           <SecretAgentCard
             agent={activeSecretAgent}
             time={isInfinite || timeLeft === -1 ? "∞" : formattedTime}
             round={currentRound}
             maxRounds={-1}
             yourTurn={isMyTurn}
-            map="Ascent"
           />
           <button
+            type="button"
             onClick={() => setShowLeaveModal(true)}
-            className="flex items-center justify-center gap-2 rounded-sm border border-[#FF4655]/40 bg-[#FF4655]/10 hover:bg-[#FF4655]/20 hover:border-[#FF4655] py-3 text-xs font-display font-bold uppercase tracking-wider text-[#FF4655] transition-all cursor-pointer shadow-[0_0_12px_rgba(255,70,85,0.15)]"
+            className="flex items-center justify-center gap-2 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:bg-[#FF4655] hover:border-[#0F1923] hover:text-white py-3 text-xs font-display font-bold uppercase tracking-wider text-[#0F1923] transition cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             Leave Game
@@ -294,22 +293,19 @@ function PlayContent() {
               {!isOpponentAskingMe && (
                 <>
                   {!isMyTurn && (
-                    <div className="md:hidden flex items-center justify-between p-3 rounded-sm border border-white/10 bg-[#07090e]/95 backdrop-blur-md mb-3 shadow-md">
+                    <div className="md:hidden flex items-center justify-between p-3 rounded-xs border-2 border-[#0F1923] bg-[#0F1923] text-white mb-3">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="relative flex h-2 w-2 shrink-0">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
-                        </span>
-                        <span className="text-xs font-mono text-white/80 truncate">
+                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+                        <span className="text-xs font-display font-bold uppercase tracking-wide truncate">
                           {isAsking
-                            ? "Sending question to opponent..."
+                            ? "Sending question..."
                             : isIWaitingForAnswer
-                              ? `${opponentPlayer?.name || "Opponent"} is answering...`
-                              : `${opponentPlayer?.name || "Opponent"} is thinking...`}
+                              ? `${opponentPlayer?.name || "Rival"} is answering...`
+                              : `${opponentPlayer?.name || "Rival"} is thinking...`}
                         </span>
                       </div>
-                      <span className="text-xs font-mono uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20 shrink-0">
-                        WAITING
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F1923] bg-amber-400 px-2 py-0.5 rounded-xs shrink-0">
+                        Wait
                       </span>
                     </div>
                   )}
@@ -364,13 +360,14 @@ function PlayContent() {
 
       <div className="xl:hidden fixed bottom-6 right-6 z-40">
         <button
+          type="button"
           onClick={() => setShowMobileActivity(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#07090e]/95 border border-white/20 hover:border-accent text-white shadow-[0_4px_20px_rgba(0,0,0,0.6)] backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xs bg-[#0F1923] border-2 border-[#0F1923] hover:bg-[#1B2733] text-white shadow-lg transition active:scale-95 cursor-pointer"
         >
-          <Activity className="h-4 w-4 text-accent" />
-          <span className="font-valorant text-xs uppercase tracking-wider">Log</span>
+          <Activity className="h-4 w-4 text-[#FF4655]" />
+          <span className="font-valorant text-xs font-extrabold uppercase tracking-wider">Log</span>
           {activity.length > 0 && (
-            <span className="h-5 w-5 rounded-full bg-accent text-xs font-mono font-bold flex items-center justify-center text-white">
+            <span className="px-1.5 py-0.5 rounded-xs bg-[#FF4655] text-xs font-mono font-bold text-white leading-none">
               {activity.length}
             </span>
           )}
@@ -380,17 +377,19 @@ function PlayContent() {
       {showMobileActivity && (
         <div className="fixed inset-0 z-50 xl:hidden">
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-[#0F1923]/60 transition-opacity"
             onClick={() => setShowMobileActivity(false)}
           />
-          <div className="fixed inset-y-0 right-0 w-full sm:w-96 max-w-[90vw] z-50 bg-[#040609] border-l border-white/10 flex flex-col shadow-2xl p-3 sm:p-4">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-2">
-              <span className="font-valorant text-sm uppercase tracking-widest text-white">
-                MATCH LOG
+          <div className="fixed inset-y-0 right-0 w-full sm:w-96 max-w-[90vw] z-50 bg-[#ECE8E1] border-l-2 border-[#0F1923] flex flex-col shadow-2xl p-3 sm:p-4">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-[#0F1923]/12 mb-2">
+              <span className="font-valorant text-sm font-extrabold uppercase tracking-widest text-[#0F1923]">
+                Match Log
               </span>
               <button
+                type="button"
                 onClick={() => setShowMobileActivity(false)}
-                className="p-1 rounded-sm text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="p-1.5 rounded-xs text-[#0F1923] hover:bg-[#DFDAD1] cursor-pointer"
+                aria-label="Close match log"
               >
                 <X className="h-5 w-5" />
               </button>

@@ -45,69 +45,70 @@ export function QuestionPanel({
       : questions.filter((q) => q.category === category);
 
   return (
-    <div className="flex flex-col border border-white/10 bg-[#080b10]/90 backdrop-blur-md p-3.5 sm:p-5 rounded-sm min-h-[280px] relative overflow-hidden select-none">
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0 border-b border-white/10 pb-3">
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+    <div className="flex flex-col border-2 border-[#0F1923] bg-white p-3.5 sm:p-5 rounded-xs min-h-[260px] relative overflow-hidden select-none">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0 border-b-2 border-[#0F1923]/10 pb-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#FF4655]" />
-            <span className="font-valorant text-xs sm:text-sm tracking-wider text-white">
-              INTERROGATION DECK
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FF4655]" />
+            <span className="font-valorant text-sm font-extrabold tracking-wider text-[#0F1923] uppercase">
+              Question Deck
             </span>
           </div>
 
-          <span className="text-xs text-white/50 font-mono">
-            ({visible.length} questions)
+          <span className="text-xs text-[#4F6070] font-mono font-bold tabular-nums">
+            {visible.length} cards
           </span>
 
           {disabled && (
-            <div className="flex items-center gap-2 text-xs text-white/60 bg-white/5 px-2.5 py-1 rounded-sm border border-white/10">
+            <div className="flex items-center gap-2 text-xs text-[#0F1923] bg-[#ECE8E1] px-2.5 py-1 rounded-xs border border-[#0F1923]/15">
               <Loader2 className="h-3 w-3 animate-spin text-[#FF4655]" />
-              <span className="truncate max-w-[160px] sm:max-w-none text-xs font-mono">
+              <span className="truncate max-w-[180px] sm:max-w-none font-display font-bold uppercase tracking-wide">
                 {disabledReason || "Waiting..."}
               </span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Select
-            value={category}
-            onValueChange={(val) => {
-              if (val) setCategory(val as QuestionCategory | "all");
-            }}
-            disabled={disabled}
-          >
-            <SelectTrigger className="w-full sm:w-44 bg-black/60 border-white/15 text-white hover:border-white/30 text-xs h-8.5 rounded-sm font-display font-medium">
-              <SelectValue placeholder="Category" />
-            </SelectTrigger>
-            <SelectContent className="bg-[#090d14] border-white/15 text-white">
-              {(
-                [
-                  "all",
-                  "offense",
-                  "defense",
-                  "information",
-                  "mobility",
-                  "control",
-                  "support",
-                  "utility",
-                  "unique",
-                ] as const
-              ).map((c) => (
-                <SelectItem key={c} value={c} className="hover:bg-white/10 focus:bg-white/10 text-xs font-display">
-                  {CATEGORY_LABEL[c]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Select
+          value={category}
+          onValueChange={(val) => {
+            if (val) setCategory(val as QuestionCategory | "all");
+          }}
+        >
+          <SelectTrigger className="w-full sm:w-44 bg-[#ECE8E1] border-2 border-[#0F1923]/20 text-[#0F1923] hover:border-[#0F1923] text-xs h-8.5 rounded-xs font-display font-bold">
+            <SelectValue placeholder="Category" />
+          </SelectTrigger>
+          <SelectContent className="bg-white border-2 border-[#0F1923] text-[#0F1923]">
+            {(
+              [
+                "all",
+                "offense",
+                "defense",
+                "information",
+                "mobility",
+                "control",
+                "support",
+                "utility",
+                "unique",
+              ] as const
+            ).map((c) => (
+              <SelectItem
+                key={c}
+                value={c}
+                className="hover:bg-[#ECE8E1] focus:bg-[#ECE8E1] text-xs font-display font-bold"
+              >
+                {CATEGORY_LABEL[c]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <div className="flex-1 overflow-y-auto pr-1 scrollbar-thin max-h-[340px]">
+      <div className="flex-1 overflow-y-auto pr-1 max-h-[300px]">
         {visible.length === 0 ? (
-          <div className="flex h-full min-h-[160px] flex-col items-center justify-center text-white/40 text-xs font-sans">
-            <Filter className="h-5 w-5 mb-2 text-white/20" />
-            <span>No questions found in this category.</span>
+          <div className="flex h-full min-h-[140px] flex-col items-center justify-center text-[#4F6070] text-xs font-body">
+            <Filter className="h-5 w-5 mb-2 opacity-40" />
+            <span>No questions in this category.</span>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
@@ -120,40 +121,47 @@ export function QuestionPanel({
               return (
                 <button
                   key={q.id}
+                  type="button"
                   onClick={() => !disabled && !isAsked && onAsk(q)}
                   disabled={disabled || isAsked}
                   title={q.description || q.label}
                   className={cn(
-                    "flex flex-col justify-between rounded-sm border p-3 text-left transition-all relative group overflow-hidden min-h-[76px]",
+                    "flex flex-col justify-between rounded-xs border-2 p-3 text-left transition-all relative min-h-[82px]",
                     disabled || isAsked
-                      ? "cursor-not-allowed opacity-60"
-                      : "cursor-pointer hover:border-[#FF4655]/60 hover:bg-white/[0.04] active:scale-[0.98]",
-                    isYes && "border-mint/50 bg-mint/5 text-mint",
-                    isNo && "border-[#FF4655]/50 bg-[#FF4655]/5 text-[#FF4655]",
-                    !isAsked && "border-white/10 bg-black/40 text-white/90",
+                      ? "cursor-not-allowed"
+                      : "cursor-pointer hover:border-[#FF4655] hover:-translate-y-0.5 active:scale-[0.98]",
+                    isYes && "border-[#0D947A] bg-[#0D947A]/10 text-[#0F1923]",
+                    isNo && "border-[#FF4655] bg-[#FF4655]/10 text-[#0F1923]",
+                    !isAsked &&
+                      (disabled
+                        ? "border-[#0F1923]/12 bg-[#ECE8E1]/50 text-[#4F6070]"
+                        : "border-[#0F1923]/20 bg-[#ECE8E1]/60 text-[#0F1923] hover:bg-white"),
                   )}
                 >
-                  <div className="flex items-center justify-between w-full mb-1 text-xs uppercase tracking-wider font-mono text-white/40">
-                    <span>{q.category}</span>
-                  </div>
+                  <span className="text-[11px] uppercase tracking-wider font-display font-bold text-[#4F6070]">
+                    {q.category}
+                  </span>
 
-                  <div className="flex items-center gap-1.5 my-auto">
-                    <span className="text-xs font-display font-bold leading-snug line-clamp-2">
-                      {q.label}
-                    </span>
-                  </div>
+                  <span className="text-xs font-display font-bold leading-snug line-clamp-2 my-1">
+                    {q.label}
+                  </span>
 
                   {isAsked && (
-                    <div className="mt-1.5 flex items-center gap-1 text-xs font-mono font-bold uppercase tracking-wider">
+                    <div
+                      className={cn(
+                        "flex items-center gap-1 text-xs font-valorant font-extrabold uppercase tracking-wider",
+                        isYes ? "text-[#0D947A]" : "text-[#FF4655]",
+                      )}
+                    >
                       {isYes ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-mint" />
-                          <span>YES</span>
+                          <Check className="h-3.5 w-3.5 stroke-[3]" />
+                          <span>Yes</span>
                         </>
                       ) : (
                         <>
-                          <X className="h-3.5 w-3.5 text-[#FF4655]" />
-                          <span>NO</span>
+                          <X className="h-3.5 w-3.5 stroke-[3]" />
+                          <span>No</span>
                         </>
                       )}
                     </div>

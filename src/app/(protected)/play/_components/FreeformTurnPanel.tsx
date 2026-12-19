@@ -1,6 +1,6 @@
 "use client";
 
-import { Crosshair, MessageSquare, Sparkles, MinusCircle } from "lucide-react";
+import { Crosshair, MessageSquare, MinusCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface FreeformTurnPanelProps {
@@ -24,89 +24,88 @@ export function FreeformTurnPanel({
   opponentGuessesRemaining,
   isConsumingNo = false,
 }: FreeformTurnPanelProps) {
-  const hasNosLeft = nosRemaining > 0;
-  const hasGuessesLeft = guessesRemaining > 0;
+  const hasNosLeft = nosRemaining === -1 || nosRemaining > 0;
+  const hasGuessesLeft = guessesRemaining === -1 || guessesRemaining > 0;
+  const formatCount = (n?: number) => (n === -1 ? "∞" : String(n ?? 0));
 
   return (
-    <div className="flex flex-col border border-white/10 bg-[#080b10]/90 backdrop-blur-md p-4 sm:p-5 rounded-sm relative overflow-hidden min-h-[200px] justify-between mb-4 select-none">
-      <div className="flex items-center justify-between border-b border-white/10 pb-3">
+    <div className="flex flex-col border-2 border-[#0F1923] bg-white text-[#0F1923] p-4 sm:p-5 rounded-xs relative min-h-[190px] justify-between mb-1 select-none">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0F1923]/10 pb-3">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-mint" />
-          <span className="font-valorant text-xs sm:text-sm tracking-wider uppercase text-white">
-            FREEFORM DUEL
+          <span className="h-2.5 w-2.5 rounded-full bg-[#0D947A]" />
+          <span className="font-valorant text-sm font-extrabold tracking-wider uppercase">
+            Freeform Duel
           </span>
-          <span className="text-xs font-mono bg-mint/10 border border-mint/30 px-2 py-0.5 rounded-xs text-mint font-bold">
-            UNRESTRICTED
+          <span className="text-xs font-display font-bold bg-[#0F1923] text-[#3CF2C4] px-2 py-0.5 rounded-xs uppercase">
+            Voice / Chat
           </span>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-mono">
-          <div className="text-white/60">
-            YOUR NOs: <span className={cn("font-bold", hasNosLeft ? "text-mint" : "text-[#FF4655]")}>{nosRemaining}</span>
-          </div>
-          <div className="h-3 w-px bg-white/10" />
-          <div className="text-white/60">
-            YOUR GUESSES: <span className={cn("font-bold", hasGuessesLeft ? "text-white" : "text-[#FF4655]")}>{guessesRemaining}</span>
-          </div>
+        <div className="flex items-center gap-3 text-xs font-mono font-bold tabular-nums">
+          <span className="text-[#4F6070]">
+            No&apos;s:{" "}
+            <span className={cn(hasNosLeft ? "text-[#0D947A]" : "text-[#FF4655]")}>
+              {formatCount(nosRemaining)}
+            </span>
+          </span>
+          <span className="text-[#0F1923]/20">|</span>
+          <span className="text-[#4F6070]">
+            Guesses:{" "}
+            <span className={cn(hasGuessesLeft ? "text-[#0F1923]" : "text-[#FF4655]")}>
+              {formatCount(guessesRemaining)}
+            </span>
+          </span>
         </div>
       </div>
 
       <div className="my-auto py-4 text-center flex flex-col items-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xs bg-white/5 border border-white/10 text-white/80 text-xs font-display font-bold uppercase tracking-wider mb-2">
-          <Sparkles className="h-3.5 w-3.5 text-mint" />
-          <span>VOICE &amp; CHAT INTERROGATION</span>
-        </div>
-
-        <h2 className="font-valorant text-xl sm:text-2xl text-white tracking-wider mb-2">
-          ASK QUESTIONS FREELY
+        <h2 className="font-valorant text-xl sm:text-2xl font-black text-[#0F1923] tracking-wider uppercase">
+          Ask Questions Freely
         </h2>
-
-        <p className="text-xs text-white/60 max-w-lg mx-auto font-sans leading-relaxed mb-4">
-          Ask <span className="text-white font-semibold">{opponentName}</span> questions freely in Party Chat or voice.
-          Whenever they answer <span className="text-[#FF4655] font-bold">&quot;NO&quot;</span>, consume a No.
-          When you know their secret agent, lock in your guess!
+        <p className="text-xs sm:text-sm text-[#4F6070] max-w-lg mx-auto font-body leading-relaxed mt-1.5 mb-3">
+          Interrogate <span className="text-[#0F1923] font-bold">{opponentName}</span> over voice or party chat.
+          Tap &ldquo;Opponent Said No&rdquo; whenever they rule out a question, then lock in your guess!
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-mono">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xs bg-black/40 border border-white/10">
-            <span className="text-white/40">YOU:</span>
-            <span className="text-mint font-bold">{nosRemaining} NOs</span>
-            <span className="text-white/20">/</span>
-            <span className="text-white font-bold">{guessesRemaining} GUESSES</span>
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono font-bold">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xs bg-[#ECE8E1] border border-[#0F1923]/15 tabular-nums">
+            <span className="text-[#4F6070]">YOU:</span>
+            <span className="text-[#0D947A]">{formatCount(nosRemaining)} NOs</span>
+            <span className="text-[#0F1923]/25">/</span>
+            <span className="text-[#0F1923]">{formatCount(guessesRemaining)} GUESSES</span>
           </div>
 
           {(opponentNosRemaining != null || opponentGuessesRemaining != null) && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xs bg-black/40 border border-white/10">
-              <span className="text-white/40">{opponentName.toUpperCase()}:</span>
-              <span className="text-mint font-bold">{opponentNosRemaining ?? 0} NOs</span>
-              <span className="text-white/20">/</span>
-              <span className="text-white font-bold">{opponentGuessesRemaining ?? 0} GUESSES</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xs bg-[#ECE8E1] border border-[#0F1923]/15 tabular-nums">
+              <span className="text-[#4F6070]">{opponentName.toUpperCase()}:</span>
+              <span className="text-[#FF4655]">{formatCount(opponentNosRemaining)} NOs</span>
+              <span className="text-[#0F1923]/25">/</span>
+              <span className="text-[#0F1923]">{formatCount(opponentGuessesRemaining)} GUESSES</span>
             </div>
           )}
         </div>
       </div>
 
-      <div className="border-t border-white/10 pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="text-xs font-mono text-white/40 flex items-center justify-center sm:justify-start gap-1.5">
+      <div className="border-t-2 border-[#0F1923]/10 pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="text-xs font-display font-bold uppercase tracking-wider text-[#4F6070] flex items-center justify-center sm:justify-start gap-1.5">
           <MessageSquare className="h-3.5 w-3.5 text-[#FF4655]" />
-          <span>Type in Party Chat to converse</span>
+          <span>Press Enter for Party Chat</span>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <button
             type="button"
             onClick={onConsumeNo}
             disabled={!hasNosLeft || isConsumingNo}
             className={cn(
-              "flex items-center justify-center gap-2 px-4 py-2 rounded-sm border font-display text-xs font-bold uppercase tracking-wider transition-all cursor-pointer",
+              "flex items-center justify-center gap-2 px-4 py-2 rounded-xs border-2 font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer",
               hasNosLeft
-                ? "border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300"
-                : "border-white/10 bg-white/5 text-white/30 cursor-not-allowed",
+                ? "border-[#0F1923] bg-[#ECE8E1] hover:bg-amber-300 text-[#0F1923]"
+                : "border-[#0F1923]/15 bg-[#ECE8E1]/50 text-[#667584] cursor-not-allowed",
             )}
-            title="Opponent answered NO"
           >
             <MinusCircle className="h-3.5 w-3.5" />
-            <span>OPPONENT SAID NO ({nosRemaining} LEFT)</span>
+            <span>Opponent Said No ({formatCount(nosRemaining)})</span>
           </button>
 
           <button
@@ -114,14 +113,14 @@ export function FreeformTurnPanel({
             onClick={onOpenGuessModal}
             disabled={!hasGuessesLeft}
             className={cn(
-              "flex items-center justify-center gap-2 px-5 py-2 rounded-sm font-valorant text-xs uppercase tracking-widest text-white transition-all cursor-pointer shadow-[0_0_12px_rgba(255,70,85,0.3)]",
+              "flex items-center justify-center gap-2 px-5 py-2 rounded-xs border-2 font-valorant text-xs font-extrabold uppercase tracking-widest transition cursor-pointer",
               hasGuessesLeft
-                ? "bg-[#FF4655] hover:bg-[#ff5a67]"
-                : "bg-white/10 text-white/30 cursor-not-allowed",
+                ? "border-[#0F1923] bg-[#FF4655] hover:bg-[#e03847] text-white"
+                : "border-[#0F1923]/15 bg-[#ECE8E1]/50 text-[#667584] cursor-not-allowed",
             )}
           >
             <Crosshair className="h-3.5 w-3.5" />
-            <span>FINAL GUESS</span>
+            <span>Final Guess</span>
           </button>
         </div>
       </div>

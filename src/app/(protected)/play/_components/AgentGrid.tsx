@@ -1,13 +1,12 @@
 "use client";
 
-import { X, Crosshair, RotateCcw } from "lucide-react";
+import { Crosshair, RotateCcw } from "lucide-react";
 import { AGENTS, Role } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 import { useState } from "react";
 import { useGameStore } from "@/store/gameStore";
 import { useAuthStore } from "@/store/authStore";
-import { submitGuess } from "@/socket/emitter";
+import { AgentPortrait } from "@/components/AgentPortrait";
 
 interface AgentGridProps {
   externalEliminated?: Set<string>;
@@ -58,9 +57,11 @@ export function AgentGrid({
     game?.players.find(
       (p) => p.id === user?.id || (p.state && p.state.secretAgent !== null),
     ) || game?.players[0];
+  const isFreeform = game?.settings?.questionMode === "FREEFORM";
   const isMyTurn = Boolean(myPlayer?.state?.isMyTurn);
   const guessesRemaining = myPlayer?.state?.guessesRemaining ?? 0;
-  const yourTurn = isMyTurn && guessesRemaining > 0;
+  const hasGuesses = guessesRemaining === -1 || guessesRemaining > 0;
+  const canGuess = (isFreeform || isMyTurn) && hasGuesses;
 
   const filteredAgents =
     selectedRole === "ALL"
@@ -70,43 +71,45 @@ export function AgentGrid({
   const remainingCount = AGENTS.length - eliminated.size;
 
   return (
-    <div className="mt-3 sm:mt-4 flex flex-col border border-white/10 bg-[#080b10]/90 backdrop-blur-md p-3 sm:p-5 rounded-sm select-none">
+    <div className="mt-3 sm:mt-4 flex flex-col border-2 border-[#0F1923] bg-white p-3.5 sm:p-5 rounded-xs select-none">
       <div className="mb-3.5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <span className="font-valorant text-xs sm:text-sm uppercase tracking-wider text-white">
-              ELIMINATE CANDIDATES
+            <span className="font-valorant text-sm font-extrabold uppercase tracking-wider text-[#0F1923]">
+              Suspect Board
             </span>
-            <span className="text-xs font-mono text-white/60 bg-white/5 px-2.5 py-0.5 rounded-xs border border-white/10">
-              <strong className="text-white">{remainingCount}</strong> REMAINING
+            <span className="text-xs font-mono font-bold text-white bg-[#0F1923] px-2.5 py-0.5 rounded-xs tabular-nums">
+              {remainingCount} / {AGENTS.length}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleResetEliminated}
               disabled={eliminated.size === 0}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-white/10 bg-white/[0.03] hover:bg-white/10 text-white/60 hover:text-white text-xs font-display font-bold uppercase tracking-wider transition disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-              title="Reset all eliminations"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs border-2 border-[#0F1923]/20 bg-[#ECE8E1] hover:border-[#0F1923] text-[#0F1923] text-xs font-display font-bold uppercase tracking-wider transition disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              title="Restore all eliminated agents"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>RESET BOARD</span>
+              <span>Reset</span>
             </button>
 
-            {yourTurn && onOpenGuessModal && (
+            {canGuess && onOpenGuessModal && (
               <button
+                type="button"
                 onClick={onOpenGuessModal}
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF4655] hover:bg-[#ff5a67] text-white text-xs font-display font-bold uppercase tracking-wider rounded-sm transition active:scale-95 cursor-pointer shadow-[0_0_12px_rgba(255,70,85,0.3)]"
-                title="Make Final Guess"
+                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF4655] hover:bg-[#e03847] border-2 border-[#0F1923] text-white text-xs font-valorant font-extrabold uppercase tracking-wider rounded-xs transition active:translate-y-0.5 cursor-pointer"
+                title="Lock in your final guess"
               >
                 <Crosshair className="h-3.5 w-3.5" />
-                <span>LOCK IN GUESS</span>
+                <span>Lock In Guess</span>
               </button>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {(["ALL", "Duelist", "Initiator", "Controller", "Sentinel"] as const).map((r) => {
             const count =
               r === "ALL"
@@ -116,22 +119,23 @@ export function AgentGrid({
             return (
               <button
                 key={r}
+                type="button"
                 onClick={() => setSelectedRole(r)}
                 className={cn(
-                  "px-3 py-1 text-xs font-display font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5",
+                  "px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider rounded-xs border-2 transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5",
                   isSelected
-                    ? "bg-[#FF4655] text-white"
-                    : "text-white/60 hover:text-white bg-white/[0.02] hover:bg-white/5 border border-white/5",
+                    ? "bg-[#0F1923] border-[#0F1923] text-white"
+                    : "text-[#324150] hover:text-[#0F1923] bg-[#ECE8E1]/60 hover:bg-[#ECE8E1] border-[#0F1923]/15",
                 )}
               >
                 <span>{r}</span>
                 <span
                   className={cn(
-                    "text-xs font-mono",
-                    isSelected ? "text-white/90" : "text-white/40",
+                    "text-xs font-mono tabular-nums",
+                    isSelected ? "text-[#3CF2C4]" : "text-[#4F6070]",
                   )}
                 >
-                  ({count})
+                  {count}
                 </span>
               </button>
             );
@@ -146,43 +150,51 @@ export function AgentGrid({
           return (
             <button
               key={a.id}
+              type="button"
               onClick={() => toggleEliminated(a.id)}
-              className="group cursor-pointer text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 rounded-xs"
-              title={`${a.name} (${a.role}) - Click to ${isOut ? "restore" : "eliminate"}`}
+              className="group cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4655] rounded-xs"
+              title={`${a.name} (${a.role}, ${a.origin}) — Click to ${isOut ? "restore" : "eliminate"}`}
             >
               <div
                 className={cn(
-                  "relative aspect-[4/5] overflow-hidden rounded-xs border transition-all duration-150 bg-black",
+                  "relative aspect-[4/5] overflow-hidden rounded-xs border-2 transition-all duration-150 bg-[#0F1923]",
                   isOut
-                    ? "border-white/5 opacity-35 grayscale"
-                    : "border-white/10 hover:border-[#FF4655]/60 hover:scale-[1.02]",
+                    ? "border-[#0F1923]/25 scale-[0.97]"
+                    : "border-[#0F1923] hover:border-[#FF4655] hover:-translate-y-0.5 active:scale-95",
                 )}
               >
-                <Image
+                <AgentPortrait
                   src={a.iconPath}
                   alt={a.name}
-                  fill
                   draggable={false}
-                  className="select-none object-cover"
+                  className={cn(
+                    "select-none object-cover transition-all duration-200",
+                    isOut && "grayscale opacity-30 scale-95",
+                  )}
+                  fallbackClassName={cn(isOut && "opacity-40")}
                 />
 
-                <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black via-black/80 to-transparent" />
+                <div
+                  className={cn(
+                    "absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-[#0F1923] via-[#0F1923]/80 to-transparent",
+                    isOut && "opacity-60",
+                  )}
+                />
 
                 <p
                   className={cn(
                     "absolute bottom-1 left-0 right-0 z-20 truncate px-1 text-center font-display text-xs font-bold uppercase tracking-wide text-white",
-                    isOut && "opacity-40 line-through",
+                    isOut && "line-through opacity-55",
                   )}
                 >
                   {a.name}
                 </p>
 
                 {isOut && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center pointer-events-none">
-                    <X
-                      className="h-8 w-8 text-[#FF4655] opacity-90 drop-shadow"
-                      strokeWidth={3}
-                    />
+                  <div className="absolute inset-0 bg-[#ECE8E1]/55 flex items-center justify-center pointer-events-none">
+                    <span className="animate-stamp-in px-2 py-0.5 border-2 border-[#FF4655] bg-[#ECE8E1]/95 text-[#FF4655] font-valorant text-xs font-black tracking-widest uppercase rounded-xs">
+                      OUT
+                    </span>
                   </div>
                 )}
               </div>

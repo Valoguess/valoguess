@@ -1,7 +1,7 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 interface LeaveGameDialogProps {
   isOpen: boolean;
@@ -16,29 +16,32 @@ export function LeaveGameDialog({
 }: LeaveGameDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-[#090d14]/95 border border-[#FF4655]/40 w-[calc(100vw-2rem)] max-w-sm p-6 text-center text-white backdrop-blur-xl shadow-[0_0_35px_rgba(255,70,85,0.25)] rounded-sm">
+      <DialogContent className="bg-[#ECE8E1] border-2 border-[#0F1923] w-[calc(100vw-2rem)] max-w-sm p-6 text-center text-[#0F1923] shadow-2xl rounded-xs">
+        <DialogTitle className="sr-only">Leave Match</DialogTitle>
         <div className="flex flex-col items-center">
-          <div className="h-12 w-12 rounded-full border border-[#FF4655]/60 bg-[#FF4655]/15 flex items-center justify-center mb-4 text-[#FF4655] shadow-[0_0_15px_rgba(255,70,85,0.3)]">
+          <div className="h-12 w-12 rounded-xs border-2 border-[#0F1923] bg-[#FF4655] flex items-center justify-center mb-4 text-white">
             <LogOut className="h-6 w-6" />
           </div>
-          <h3 className="font-valorant text-xl tracking-wider text-white mb-2">
-            LEAVE MATCH?
+          <h3 className="font-valorant text-xl font-extrabold tracking-wider text-[#0F1923] mb-2 uppercase">
+            Leave Match?
           </h3>
-          <p className="text-xs text-white/60 mb-6 font-medium">
-            Are you sure you want to exit the match? Leaving will forfeit your current duel and return you to the lobby.
+          <p className="text-xs text-[#4F6070] mb-6 font-body leading-relaxed">
+            Exiting now forfeits this duel and sends you back to the lobby.
           </p>
           <div className="flex items-center justify-center gap-3 w-full">
             <button
+              type="button"
               onClick={() => onOpenChange(false)}
-              className="flex-1 py-2.5 rounded-sm border border-white/10 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+              className="flex-1 py-2.5 rounded-xs border-2 border-[#0F1923]/20 bg-white hover:border-[#0F1923] text-[#0F1923] font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer"
             >
-              Cancel
+              Stay
             </button>
             <button
+              type="button"
               onClick={onConfirmLeave}
-              className="flex-1 py-2.5 rounded-sm border border-[#FF4655] bg-[#FF4655] hover:bg-[#e03847] text-white font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer shadow-[0_0_12px_rgba(255,70,85,0.4)]"
+              className="flex-1 py-2.5 rounded-xs border-2 border-[#0F1923] bg-[#FF4655] hover:bg-[#e03847] text-white font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer"
             >
-              Leave Match
+              Forfeit
             </button>
           </div>
         </div>
