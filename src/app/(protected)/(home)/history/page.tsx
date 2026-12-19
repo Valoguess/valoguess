@@ -85,66 +85,54 @@ export default function HistoryPage() {
   const winRate = totalMatches > 0 ? Math.round((wins / totalMatches) * 100) : 0;
 
   return (
-    <div className="relative min-h-full w-full text-white flex flex-col font-body selection:bg-accent selection:text-white">
-      <div className="fixed inset-0 z-0 select-none pointer-events-none">
-        <Image
-          src="/bg/bg3.webp"
-          alt="Background"
-          fill
-          priority
-          quality={90}
-          className="object-cover object-center scale-[1.01]"
-        />
-        <div className="absolute inset-0 bg-linear-to-b from-[#040609]/90 via-[#040609]/80 to-[#040609]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,transparent_20%,#040609_90%)]" />
-      </div>
-
+    <div className="relative min-h-full w-full bg-protocol-grid text-vg-ink flex flex-col font-body">
       <div className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-vg-line pb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="font-valorant text-xs uppercase tracking-[0.2em] text-[#FF4655] flex items-center gap-1.5">
-                <Swords className="h-3.5 w-3.5" /> CAREER
+              <span className="font-valorant text-xs font-extrabold uppercase tracking-[0.2em] text-[#FF4655] flex items-center gap-1.5">
+                <Swords className="h-3.5 w-3.5" /> Career
               </span>
             </div>
-            <h1 className="font-valorant text-2xl sm:text-3xl tracking-wider text-white">
-              MATCH <span className="text-[#FF4655]">HISTORY</span>
+            <h1 className="font-valorant text-2xl sm:text-3xl font-black tracking-wider text-vg-ink uppercase">
+              Match <span className="text-[#FF4655]">History</span>
             </h1>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="px-3.5 py-2 rounded-sm border border-white/10 bg-[#080b10]/80 backdrop-blur-md flex items-center gap-2.5">
+            <div className="px-3.5 py-2 rounded-xs border-2 border-vg-line bg-vg-surface flex items-center gap-2.5">
               <Flame className="h-4 w-4 text-[#FF4655]" />
               <div className="flex flex-col text-left">
-                <span className="text-xs font-mono uppercase tracking-wider text-white/50">
-                  WIN RATE
+                <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+                  Win Rate
                 </span>
-                <span className="font-display font-bold text-sm text-white">
+                <span className="font-valorant font-extrabold text-sm text-vg-ink tabular-nums">
                   {winRate}%
                 </span>
               </div>
             </div>
 
-            <div className="px-3.5 py-2 rounded-sm border border-white/10 bg-[#080b10]/80 backdrop-blur-md flex items-center gap-2.5">
-              <Trophy className="h-4 w-4 text-mint" />
+            <div className="px-3.5 py-2 rounded-xs border-2 border-vg-line bg-vg-surface flex items-center gap-2.5">
+              <Trophy className="h-4 w-4 text-vg-mint" />
               <div className="flex flex-col text-left">
-                <span className="text-xs font-mono uppercase tracking-wider text-white/50">
-                  VICTORIES
+                <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+                  Victories
                 </span>
-                <span className="font-display font-bold text-sm text-mint">
-                  {wins} <span className="text-xs text-white/40 font-mono">/ {totalMatches}</span>
+                <span className="font-valorant font-extrabold text-sm text-vg-mint tabular-nums">
+                  {wins} <span className="text-xs text-vg-ink-muted font-mono">/ {totalMatches}</span>
                 </span>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={async () => {
                 await revalidateMatchHistoryAction();
                 fetchInitialGames();
               }}
               disabled={isLoadingInitial}
               aria-label="Refresh match history"
-              className="p-2.5 rounded-sm border border-white/10 bg-[#080b10]/80 hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer disabled:opacity-50 active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+              className="p-2.5 rounded-xs border-2 border-vg-line bg-vg-surface hover:border-vg-line-strong text-vg-ink transition cursor-pointer disabled:opacity-50"
               title="Refresh match history"
             >
               <RefreshCw className={cn("h-4 w-4", isLoadingInitial && "animate-spin text-[#FF4655]")} />
@@ -155,38 +143,39 @@ export default function HistoryPage() {
         {isLoadingInitial ? (
           <MatchHistorySkeleton />
         ) : error ? (
-          <div className="p-8 rounded-sm border border-[#FF4655]/30 bg-[#FF4655]/5 text-center space-y-3">
+          <div className="p-8 rounded-xs border-2 border-[#FF4655] bg-vg-surface text-center space-y-3">
             <Shield className="h-8 w-8 text-[#FF4655] mx-auto" />
-            <h3 className="font-valorant text-lg text-white tracking-wider">
-              FAILED TO LOAD MATCH HISTORY
+            <h3 className="font-valorant text-lg font-extrabold text-vg-ink tracking-wider uppercase">
+              Failed to Load Match History
             </h3>
-            <p className="text-xs text-white/50 font-mono max-w-md mx-auto">
+            <p className="text-xs text-vg-ink-muted font-mono max-w-md mx-auto">
               {error}
             </p>
             <button
+              type="button"
               onClick={() => fetchInitialGames()}
-              className="px-5 py-2 rounded-sm bg-[#FF4655] text-white font-display text-xs font-bold uppercase tracking-wider hover:bg-[#ff5a67] transition cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+              className="px-5 py-2 rounded-xs bg-[#FF4655] text-white font-display text-xs font-bold uppercase tracking-wider hover:bg-[#e03847] transition cursor-pointer"
             >
-              RETRY
+              Retry
             </button>
           </div>
         ) : games.length === 0 ? (
-          <div className="p-12 sm:p-16 rounded-sm border border-white/10 bg-[#080b10]/70 backdrop-blur-md text-center flex flex-col items-center justify-center">
-            <div className="w-14 h-14 rounded-sm border border-white/15 bg-white/[0.02] flex items-center justify-center text-white/40 mb-4">
+          <div className="p-12 sm:p-16 rounded-xs border-2 border-vg-line bg-vg-surface text-center flex flex-col items-center justify-center">
+            <div className="w-14 h-14 rounded-xs border-2 border-vg-line bg-vg-surface-alt flex items-center justify-center text-vg-ink-muted mb-4">
               <Target className="h-7 w-7" />
             </div>
-            <h2 className="font-valorant text-xl sm:text-2xl tracking-wider text-white mb-2">
-              NO MATCHES PLAYED YET
+            <h2 className="font-valorant text-xl sm:text-2xl font-extrabold tracking-wider text-vg-ink mb-2 uppercase">
+              No Matches Played Yet
             </h2>
-            <p className="text-xs text-white/50 max-w-md leading-relaxed mb-6 font-sans">
-              No matches played yet. Head to the lobby and start a game to build your match history.
+            <p className="text-xs text-vg-ink-muted max-w-md leading-relaxed mb-6 font-body">
+              Head to the lobby and start a duel to build your match history.
             </p>
             <Link
               href="/lobby"
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF4655] hover:bg-[#ff5a67] text-white font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF4655] hover:bg-[#e03847] text-white font-display text-xs font-bold uppercase tracking-wider rounded-xs transition cursor-pointer"
             >
               <Swords className="h-4 w-4" />
-              <span>RETURN TO LOBBY</span>
+              <span>Return to Lobby</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -203,15 +192,15 @@ export default function HistoryPage() {
             <div ref={sentinelRef} className="h-4" />
 
             {isLoadingMore && (
-              <div className="py-6 flex items-center justify-center gap-2 text-white/50 font-mono text-xs tracking-widest uppercase">
+              <div className="py-6 flex items-center justify-center gap-2 text-vg-ink-muted font-mono text-xs tracking-widest uppercase">
                 <Loader2 className="h-4 w-4 animate-spin text-[#FF4655]" />
-                <span>LOADING MORE MATCHES...</span>
+                <span>Loading more matches...</span>
               </div>
             )}
 
             {!hasMore && games.length > 0 && (
-              <div className="py-8 text-center text-white/30 font-mono text-xs uppercase tracking-[0.2em]">
-                ALL RECENT MATCHES LOADED
+              <div className="py-8 text-center text-vg-ink-muted font-display font-bold text-xs uppercase tracking-[0.2em]">
+                All recent matches loaded
               </div>
             )}
           </div>

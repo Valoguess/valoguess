@@ -186,20 +186,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="relative min-h-full w-full text-white flex flex-col font-body selection:bg-accent selection:text-white">
-      <div className="fixed inset-0 z-0 select-none pointer-events-none">
-        <Image
-          src="/bg/bg2.webp"
-          alt="Background"
-          fill
-          priority
-          quality={90}
-          className="object-cover opacity-20 object-center scale-[1.01]"
-        />
-        <div className="absolute inset-0 bg-linear-to-b from-[#040609]/90 via-[#040609]/80 to-[#040609]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,transparent_20%,#040609_90%)]" />
-      </div>
-
+    <div className="relative min-h-full w-full bg-protocol-grid text-vg-ink flex flex-col font-body">
       <div className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-8 flex flex-col gap-8 pb-16">
         <ProfileCardPreview
           currentBanner={currentBanner}
@@ -209,44 +196,47 @@ export default function SettingsPage() {
           avatarUrl={user?.image}
         />
 
-        <div className="flex items-center border-b border-white/10 gap-1.5 sm:gap-2 pb-1 overflow-x-auto scrollbar-none">
+        <div className="flex items-center border-b-2 border-vg-line gap-1.5 sm:gap-2 pb-1 overflow-x-auto">
           <button
+            type="button"
             onClick={() => setActiveTab("identity")}
             className={cn(
-              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant text-xs uppercase tracking-wider transition-all rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
+              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant font-bold text-xs uppercase tracking-wider transition rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
               activeTab === "identity"
-                ? "border-[#FF4655] text-white bg-white/5"
-                : "border-transparent text-white/50 hover:text-white hover:bg-white/2",
+                ? "border-[#FF4655] text-vg-ink bg-vg-surface"
+                : "border-transparent text-vg-ink-muted hover:text-vg-ink",
             )}
           >
             <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#FF4655]" />
-            <span>PROFILE</span>
+            <span>Profile</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("banner")}
             className={cn(
-              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant text-xs uppercase tracking-wider transition-all rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
+              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant font-bold text-xs uppercase tracking-wider transition rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
               activeTab === "banner"
-                ? "border-[#FF4655] text-white bg-white/5"
-                : "border-transparent text-white/50 hover:text-white hover:bg-white/2",
+                ? "border-[#FF4655] text-vg-ink bg-vg-surface"
+                : "border-transparent text-vg-ink-muted hover:text-vg-ink",
             )}
           >
-            <ImageIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
-            <span>BANNER &amp; TITLE</span>
+            <ImageIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500" />
+            <span>Banner &amp; Title</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("privacy")}
             className={cn(
-              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant text-xs uppercase tracking-wider transition-all rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
+              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant font-bold text-xs uppercase tracking-wider transition rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
               activeTab === "privacy"
-                ? "border-[#FF4655] text-white bg-white/5"
-                : "border-transparent text-white/50 hover:text-white hover:bg-white/2",
+                ? "border-[#FF4655] text-vg-ink bg-vg-surface"
+                : "border-transparent text-vg-ink-muted hover:text-vg-ink",
             )}
           >
-            <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-mint" />
-            <span>ACCOUNT</span>
+            <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-vg-mint" />
+            <span>Account</span>
           </button>
         </div>
 
