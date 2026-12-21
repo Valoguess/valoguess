@@ -22,6 +22,28 @@ const getSocketServerURL = () => {
   return "http://localhost:5000";
 };
 
+let cachedToken: string | null = null;
+let cachedTokenExpMs = 0;
+const TOKEN_REFRESH_BUFFER_MS = 60_000;
+
+function decodeJwtExpMs(jwt: string): number {
+  try {
+    const parts = jwt.split(".");
+    if (parts.length !== 3) return 0;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = atob(base64);
+    const payload = JSON.parse(json) as { exp?: number };
+    return typeof payload.exp === "number" ? payload.exp * 1000 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function clearCachedSocketToken() {
+  cachedToken = null;
+  cachedTokenExpMs = 0;
+}
+
 const socketServerURL = getSocketServerURL();
 
 export const socket = io(socketServerURL, {
@@ -30,14 +52,21 @@ export const socket = io(socketServerURL, {
 
   auth: async (cb) => {
     try {
+      if (cachedToken && Date.now() < cachedTokenExpMs - TOKEN_REFRESH_BUFFER_MS) {
+        cb({ token: cachedToken });
+        return;
+      }
+
       const { data, error } = await token();
-      if (error || !data) {
+      if (error || !data?.token) {
+        clearCachedSocketToken();
         cb({});
         return;
       }
-      cb({
-        token: data.token,
-      });
+
+      cachedToken = data.token;
+      cachedTokenExpMs = decodeJwtExpMs(data.token) || Date.now() + 5 * 60_000;
+      cb({ token: data.token });
     } catch {
       cb({});
     }

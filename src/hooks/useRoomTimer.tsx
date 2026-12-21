@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { GuessAgentGameDTO } from "@/types/game";
+import { serverNow } from "@/socket/clock";
 
 interface UseRoomTimerProps {
   game?: GuessAgentGameDTO | null;
@@ -34,7 +35,7 @@ export const useRoomTimer = ({ game }: UseRoomTimerProps) => {
       return timePerRound ?? 0;
     }
 
-    const difference = turnEndTime - Date.now();
+    const difference = turnEndTime - serverNow();
     return Math.max(0, Math.floor(difference / 1000));
   };
 

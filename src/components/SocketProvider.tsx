@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { socket, connectSocket, disconnectSocket } from "@/socket";
+import { syncServerClock } from "@/socket/clock";
 import { ServerEvents } from "@/socket/events";
 import {
   handlePartySync,
@@ -77,12 +78,14 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     socket.on(ServerEvents.OPPONENT_DISCONNECTED, handleOpponentDisconnected);
 
     const onConnect = () => {
+      syncServerClock(socket);
       sendHeartbeat();
     };
     socket.on("connect", onConnect);
 
     connectSocket();
     if (socket.connected) {
+      syncServerClock(socket);
       sendHeartbeat();
     }
 
@@ -90,9 +93,14 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
       sendHeartbeat();
     }, 30000);
 
+    const clockSyncInterval = setInterval(() => {
+      syncServerClock(socket);
+    }, 5 * 60 * 1000);
+
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === "visible") {
         connectSocket();
+        syncServerClock(socket);
         sendHeartbeat();
       }
     };
@@ -133,6 +141,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
       socket.off("connect", onConnect);
 
       clearInterval(heartbeatInterval);
+      clearInterval(clockSyncInterval);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       window.removeEventListener("focus", handleWindowFocus);
       window.removeEventListener("online", handleOnline);

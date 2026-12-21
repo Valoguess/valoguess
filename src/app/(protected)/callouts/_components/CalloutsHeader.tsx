@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LogOut, Clock } from "lucide-react";
 import { CalloutsGameDTO } from "@/types/callouts";
+import { serverNow } from "@/socket/clock";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +22,11 @@ function formatSeconds(msLeft: number): string {
 
 export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
   const state = game.state;
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => serverNow());
 
   useEffect(() => {
     if (!state?.turnEndTime || game.status !== "PLAYING") return;
-    const id = setInterval(() => setNow(Date.now()), 250);
+    const id = setInterval(() => setNow(serverNow()), 250);
     return () => clearInterval(id);
   }, [state?.turnEndTime, game.status]);
 

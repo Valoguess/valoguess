@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Shield, Lock, Clock, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Agent, getAgentById } from "@/lib/data";
+import { serverNow } from "@/socket/clock";
 
 interface MatchIntroOverlayProps {
   secretAgentId?: string | null;
@@ -28,8 +29,8 @@ export function MatchIntroOverlay({
 }: MatchIntroOverlayProps) {
   const targetAgent: Agent = getAgentById(secretAgentId);
 
-  const [now, setNow] = useState(Date.now());
-  const initialEndsAtRef = useRef(Date.now() + 6000);
+  const [now, setNow] = useState(() => serverNow());
+  const initialEndsAtRef = useRef(serverNow() + 6000);
   const targetEndsAt =
     startingEndsAt ||
     (startingAt ? startingAt + 6000 : initialEndsAtRef.current);
@@ -40,7 +41,7 @@ export function MatchIntroOverlay({
   const formattedSeconds = String(seconds).padStart(2, "0");
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 250);
+    const timer = setInterval(() => setNow(serverNow()), 250);
     return () => clearInterval(timer);
   }, []);
 
