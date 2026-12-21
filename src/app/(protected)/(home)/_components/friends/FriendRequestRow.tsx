@@ -18,7 +18,7 @@ export function IncomingRequestRow({
   const cleanUsername = request.username ? request.username.replace(/^@/, "") : "";
 
   return (
-    <div className="flex items-center justify-between p-2 rounded-sm bg-vg-canvas/60 hover:bg-vg-surface-alt border border-vg-line transition">
+    <div className="flex items-center justify-between p-2 rounded-lg bg-vg-well/60 hover:bg-vg-surface-alt border border-vg-line transition">
       <div className="flex items-center gap-2 min-w-0">
         <div className="relative h-7 w-7 rounded-full overflow-hidden border border-vg-line shrink-0">
           <Image
@@ -29,11 +29,11 @@ export function IncomingRequestRow({
           />
         </div>
         <div className="flex flex-col text-left min-w-0">
-          <span className="font-display text-xs font-bold text-vg-ink tracking-wide truncate max-w-[100px] uppercase">
+          <span className="font-display text-xs font-bold text-vg-ink truncate max-w-[110px]">
             {request.name}
           </span>
           {cleanUsername && (
-            <span className="text-xs text-[#FF4655] font-mono truncate">
+            <span className="text-[11px] text-vg-accent font-mono truncate">
               @{cleanUsername}
             </span>
           )}
@@ -43,7 +43,7 @@ export function IncomingRequestRow({
       <div className="flex items-center gap-1 shrink-0">
         <button
           onClick={() => onAccept(request.id)}
-          className="h-6 w-6 rounded-sm bg-vg-mint-bg hover:bg-vg-mint/25 border border-vg-mint/40 text-vg-mint flex items-center justify-center transition cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
+          className="h-6.5 w-6.5 rounded-md bg-vg-mint-bg hover:bg-vg-mint/25 border border-vg-mint/40 text-vg-mint flex items-center justify-center transition cursor-pointer"
           title="Accept Friend Request"
           aria-label="Accept friend request"
         >
@@ -51,7 +51,7 @@ export function IncomingRequestRow({
         </button>
         <button
           onClick={() => onDecline(request.id)}
-          className="h-6 w-6 rounded-sm bg-[#FF4655]/15 hover:bg-[#FF4655]/25 border border-[#FF4655]/40 text-[#FF4655] flex items-center justify-center transition cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
+          className="h-6.5 w-6.5 rounded-md bg-vg-accent/15 hover:bg-vg-accent/25 border border-vg-accent/40 text-vg-accent flex items-center justify-center transition cursor-pointer"
           title="Decline Friend Request"
           aria-label="Decline friend request"
         >
@@ -72,7 +72,7 @@ export function OutgoingRequestRow({
   onCancel,
 }: OutgoingRequestRowProps) {
   return (
-    <div className="flex items-center justify-between p-2 rounded-sm bg-vg-canvas/60 border border-vg-line transition">
+    <div className="flex items-center justify-between p-2 rounded-lg bg-vg-well/60 border border-vg-line transition">
       <div className="flex items-center gap-2 min-w-0">
         <div className="relative h-7 w-7 rounded-full overflow-hidden border border-vg-line shrink-0 opacity-85">
           <Image
@@ -83,10 +83,10 @@ export function OutgoingRequestRow({
           />
         </div>
         <div className="flex flex-col text-left min-w-0">
-          <span className="font-display text-xs font-bold text-vg-ink tracking-wide truncate max-w-[110px] uppercase">
+          <span className="font-display text-xs font-bold text-vg-ink truncate max-w-[115px]">
             {request.name}
           </span>
-          <span className="text-xs text-amber-700 dark:text-amber-400 font-mono">
+          <span className="text-[11px] text-vg-brass font-display font-semibold">
             Pending...
           </span>
         </div>
@@ -94,7 +94,7 @@ export function OutgoingRequestRow({
 
       <button
         onClick={() => onCancel(request.id)}
-        className="text-vg-ink-muted hover:text-[#FF4655] p-1 rounded-sm transition cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vg-line-strong"
+        className="text-vg-ink-muted hover:text-vg-accent p-1 rounded-md transition cursor-pointer"
         title="Cancel Request"
         aria-label="Cancel outgoing friend request"
       >
