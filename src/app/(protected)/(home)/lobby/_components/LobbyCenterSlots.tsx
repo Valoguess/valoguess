@@ -40,15 +40,15 @@ export function LobbyCenterSlots({
 }: LobbyCenterSlotsProps) {
   const { user } = useAuthStore();
   const myBanner = getAgentBannerPath(user?.banner || "chamber");
-  const oppBanner = getAgentBannerPath((opponent as any)?.banner || "jett");
+  const oppBanner = getAgentBannerPath(opponent?.banner || "jett");
 
   const myName = me?.name || savedUsername || user?.name || "AGENT";
   const myRole = isHost ? "HOST" : "PLAYER";
-  const mySubtitle = isHost ? "Party Leader" : "Challenger";
+  const mySubtitle = user?.tagline?.trim() || (isHost ? "Party Leader" : "Challenger");
 
   const oppName = opponent?.name || "PLAYER 2";
   const oppRole = !isHost ? "HOST" : "PLAYER";
-  const oppSubtitle = !isHost ? "Party Leader" : "Challenger";
+  const oppSubtitle = opponent?.tagline?.trim() || (!isHost ? "Party Leader" : "Challenger");
 
   const myWins = me?.id ? party?.seriesScore?.[me.id] ?? 0 : 0;
   const oppWins = opponent?.id ? party?.seriesScore?.[opponent.id] ?? 0 : 0;

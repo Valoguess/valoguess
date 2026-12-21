@@ -2,6 +2,8 @@ export interface PartyMember {
   id: string;
   name: string;
   socketId?: string;
+  banner?: string;
+  tagline?: string;
 }
 
 export interface Party {
