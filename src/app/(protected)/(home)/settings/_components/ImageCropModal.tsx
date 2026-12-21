@@ -157,11 +157,11 @@ export function ImageCropModal({
         showCloseButton={false}
         className="bg-vg-surface border border-vg-line max-w-md p-6 shadow-2xl backdrop-blur-2xl rounded-sm select-none"
       >
-        <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#FF4655]" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-vg-accent" />
 
         <div className="flex items-center justify-between pb-3 border-b border-vg-line">
           <div className="flex flex-col text-left">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#FF4655] font-bold">
+            <span className="text-[10px] font-display uppercase tracking-widest text-vg-accent font-extrabold">
               CROP &amp; POSITION
             </span>
             <h3 className="font-valorant text-base tracking-wider text-vg-ink">
@@ -225,7 +225,7 @@ export function ImageCropModal({
                   cy="50"
                   r="46"
                   fill="none"
-                  stroke="#FF4655"
+                  stroke="#E8454E"
                   strokeWidth="0.8"
                   strokeDasharray="3 3"
                 />
@@ -262,7 +262,7 @@ export function ImageCropModal({
                 step="0.05"
                 value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
-                className="flex-1 accent-[#FF4655] h-1.5 bg-vg-surface-alt rounded-lg cursor-pointer"
+                className="flex-1 accent-vg-accent h-1.5 bg-vg-surface-alt rounded-lg cursor-pointer"
               />
 
               <button
@@ -285,7 +285,7 @@ export function ImageCropModal({
                 onClick={handleRotate}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-vg-surface-alt hover:bg-vg-canvas hover:text-vg-ink border border-vg-line transition cursor-pointer text-[10px] font-display font-bold uppercase tracking-wider"
               >
-                <RotateCw className="h-3.5 w-3.5 text-[#FF4655]" />
+                <RotateCw className="h-3.5 w-3.5 text-vg-accent" />
                 <span>ROTATE 90°</span>
               </button>
 
@@ -313,7 +313,7 @@ export function ImageCropModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex-1 py-2.5 px-4 bg-[#FF4655] hover:bg-[#ff5a67] text-white font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-98"
+            className="token-btn-red flex-1 py-2.5 px-4 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 cursor-pointer flex items-center justify-center gap-1.5 active:translate-y-0.5"
           >
             <Check className="h-4 w-4" />
             <span>APPLY &amp; SAVE</span>

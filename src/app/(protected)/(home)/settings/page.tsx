@@ -186,8 +186,8 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="relative min-h-full w-full bg-protocol-grid text-vg-ink flex flex-col font-body">
-      <div className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-8 flex flex-col gap-8 pb-16">
+    <div className="relative min-h-full w-full bg-tabletop text-vg-ink flex flex-col font-body">
+      <div className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-8 flex flex-col gap-6 pb-16">
         <ProfileCardPreview
           currentBanner={currentBanner}
           name={name}
@@ -196,18 +196,18 @@ export default function SettingsPage() {
           avatarUrl={user?.image}
         />
 
-        <div className="flex items-center border-b-2 border-vg-line gap-1.5 sm:gap-2 pb-1 overflow-x-auto">
+        <div className="tile-well p-1.5 border border-vg-line inline-flex items-center gap-1.5 overflow-x-auto self-start max-w-full">
           <button
             type="button"
             onClick={() => setActiveTab("identity")}
             className={cn(
-              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant font-bold text-xs uppercase tracking-wider transition rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
+              "py-2 px-4 font-display font-extrabold text-xs uppercase tracking-wider transition rounded-md cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
               activeTab === "identity"
-                ? "border-[#FF4655] text-vg-ink bg-vg-surface"
-                : "border-transparent text-vg-ink-muted hover:text-vg-ink",
+                ? "token-btn-red"
+                : "text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface/60",
             )}
           >
-            <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#FF4655]" />
+            <User className="h-3.5 w-3.5" />
             <span>Profile</span>
           </button>
 
@@ -215,13 +215,13 @@ export default function SettingsPage() {
             type="button"
             onClick={() => setActiveTab("banner")}
             className={cn(
-              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant font-bold text-xs uppercase tracking-wider transition rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
+              "py-2 px-4 font-display font-extrabold text-xs uppercase tracking-wider transition rounded-md cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
               activeTab === "banner"
-                ? "border-[#FF4655] text-vg-ink bg-vg-surface"
-                : "border-transparent text-vg-ink-muted hover:text-vg-ink",
+                ? "token-btn-red"
+                : "text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface/60",
             )}
           >
-            <ImageIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500" />
+            <ImageIcon className="h-3.5 w-3.5" />
             <span>Banner &amp; Title</span>
           </button>
 
@@ -229,13 +229,13 @@ export default function SettingsPage() {
             type="button"
             onClick={() => setActiveTab("privacy")}
             className={cn(
-              "py-2 sm:py-2.5 px-3 sm:px-5 font-valorant font-bold text-xs uppercase tracking-wider transition rounded-xs border-b-2 cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
+              "py-2 px-4 font-display font-extrabold text-xs uppercase tracking-wider transition rounded-md cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap",
               activeTab === "privacy"
-                ? "border-[#FF4655] text-vg-ink bg-vg-surface"
-                : "border-transparent text-vg-ink-muted hover:text-vg-ink",
+                ? "token-btn-red"
+                : "text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface/60",
             )}
           >
-            <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-vg-mint" />
+            <Shield className="h-3.5 w-3.5" />
             <span>Account</span>
           </button>
         </div>

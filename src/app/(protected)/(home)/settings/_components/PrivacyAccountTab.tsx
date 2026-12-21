@@ -1,11 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  Link2,
-  AlertTriangle,
-  LogOut,
-} from "lucide-react";
+import { Link2, AlertTriangle, LogOut } from "lucide-react";
 import { AgentBanner } from "@/consts";
 
 interface PrivacyAccountTabProps {
@@ -23,19 +19,19 @@ export function PrivacyAccountTab({
   onRequestLogout,
 }: PrivacyAccountTabProps) {
   return (
-    <div className="space-y-6 text-left">
-      <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 space-y-4">
-        <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
-          <Link2 className="h-4 w-4 text-[#FF4655]" /> ACCOUNT STATUS
+    <div className="space-y-5 text-left">
+      <div className="board-tray p-5 sm:p-6 space-y-4">
+        <span className="font-display font-extrabold text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2 uppercase">
+          <Link2 className="h-4 w-4 text-vg-accent" /> Account Status
         </span>
 
         {isAnonymous ? (
-          <div className="p-4 rounded-sm bg-[#FF4655]/10 border border-[#FF4655]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-lg bg-vg-accent/10 border border-vg-accent/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#FF4655]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-vg-accent uppercase tracking-wider">
                 <AlertTriangle className="h-3.5 w-3.5" /> Guest Account
               </div>
-              <p className="text-xs text-vg-ink-soft font-sans leading-relaxed">
+              <p className="text-xs text-vg-ink-soft font-body leading-relaxed">
                 You are on a guest account. Sign in with Google to save your match history and customize your username.
               </p>
             </div>
@@ -45,34 +41,34 @@ export function PrivacyAccountTab({
                 <button
                   type="button"
                   onClick={onRequestLogout}
-                  className="py-2.5 px-4 bg-vg-surface hover:bg-[#FF4655]/15 border border-vg-line hover:border-[#FF4655]/40 text-vg-ink-soft hover:text-[#FF4655] font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer flex items-center gap-1.5"
+                  className="token-btn-surface py-2.5 px-4 font-display font-extrabold text-xs tracking-wider uppercase transition hover:brightness-105 cursor-pointer flex items-center gap-1.5"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span>LOG OUT</span>
+                  <span>Log Out</span>
                 </button>
               )}
 
               <Link
                 href="/login"
-                className="py-2.5 px-4 bg-[#FF4655] hover:bg-[#ff5a67] text-white font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer"
+                className="token-btn-red py-2.5 px-4 font-display font-extrabold text-xs tracking-wider uppercase transition hover:brightness-105 cursor-pointer"
               >
-                SIGN IN
+                Sign In
               </Link>
             </div>
           </div>
         ) : (
-          <div className="p-4 rounded-sm bg-vg-mint-bg border border-vg-mint/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-lg bg-vg-mint-bg border border-vg-mint/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <span className="text-xs font-sans font-medium text-vg-mint block">
+              <span className="text-xs font-display font-bold text-vg-mint uppercase tracking-wider block">
                 Signed In
               </span>
-              <span className="text-xs text-vg-ink-soft font-sans">
+              <span className="text-xs text-vg-ink-soft font-body">
                 {userEmail || "Google Account"}
               </span>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-sans text-vg-mint border border-vg-mint/40 bg-vg-surface/60 px-2.5 py-0.5 rounded-xs font-medium">
+              <span className="text-[11px] font-display font-bold text-vg-mint border border-vg-mint/40 bg-vg-surface px-2.5 py-0.5 rounded-full">
                 Active
               </span>
 
@@ -80,10 +76,10 @@ export function PrivacyAccountTab({
                 <button
                   type="button"
                   onClick={onRequestLogout}
-                  className="py-1.5 px-3 bg-vg-surface hover:bg-[#FF4655]/15 border border-vg-line hover:border-[#FF4655]/40 text-vg-ink-soft hover:text-[#FF4655] font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer flex items-center gap-1.5"
+                  className="token-btn-surface py-1.5 px-3 font-display font-extrabold text-xs tracking-wider uppercase transition hover:text-vg-accent cursor-pointer flex items-center gap-1.5"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span>LOG OUT</span>
+                  <span>Log Out</span>
                 </button>
               )}
             </div>
@@ -91,13 +87,13 @@ export function PrivacyAccountTab({
         )}
       </div>
 
-      <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 space-y-4">
+      <div className="board-tray p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
-              <LogOut className="h-4 w-4 text-[#FF4655]" /> SIGN OUT
+            <span className="font-display font-extrabold text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2 uppercase">
+              <LogOut className="h-4 w-4 text-vg-accent" /> Sign Out
             </span>
-            <p className="text-xs text-vg-ink-muted max-w-xl leading-relaxed font-sans">
+            <p className="text-xs text-vg-ink-muted max-w-xl leading-relaxed font-body">
               Sign out of your account on this device.
             </p>
           </div>
@@ -105,10 +101,10 @@ export function PrivacyAccountTab({
           <button
             type="button"
             onClick={onRequestLogout}
-            className="py-2.5 px-5 bg-[#FF4655]/10 hover:bg-[#FF4655]/20 border border-[#FF4655]/40 hover:border-[#FF4655] text-[#FF4655] font-valorant text-xs tracking-wider uppercase rounded-sm transition cursor-pointer flex items-center justify-center gap-2 shrink-0"
+            className="token-btn-surface py-2.5 px-5 text-vg-accent border-vg-accent/40 hover:border-vg-accent font-display font-extrabold text-xs tracking-wider uppercase transition cursor-pointer flex items-center justify-center gap-2 shrink-0"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>SIGN OUT</span>
+            <span>Sign Out</span>
           </button>
         </div>
       </div>

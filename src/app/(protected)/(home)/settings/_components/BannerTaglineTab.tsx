@@ -35,12 +35,12 @@ export function BannerTaglineTab({
 }: BannerTaglineTabProps) {
   return (
     <div className="space-y-6 text-left">
-      <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 space-y-4">
+      <div className="board-tray p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
-          <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
-            <Tag className="h-4 w-4 text-amber-600 dark:text-amber-400" /> PLAYER TITLE
+          <span className="font-display font-extrabold text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2 uppercase">
+            <Tag className="h-4 w-4 text-vg-brass" /> Player Title
           </span>
-          <p className="text-xs text-vg-ink-muted leading-relaxed font-sans">
+          <p className="text-xs text-vg-ink-muted leading-relaxed font-body">
             A title displayed on your player card under your display name.
           </p>
         </div>
@@ -51,11 +51,11 @@ export function BannerTaglineTab({
             value={tagline}
             onChange={(e) => setTagline(e.target.value.toUpperCase().slice(0, 36))}
             placeholder="E.G. CLUTCH SPECIALIST"
-            className="bg-vg-canvas border-vg-line text-amber-700 dark:text-amber-400 placeholder:text-vg-ink-muted font-sans text-sm tracking-wide uppercase h-11 focus:border-amber-500"
+            className="bg-vg-well border-vg-line text-vg-ink placeholder:text-vg-ink-muted font-display font-bold text-sm tracking-wide uppercase h-11 focus:border-vg-brass"
           />
 
           <div className="space-y-1.5">
-            <span className="text-xs font-sans text-vg-ink-muted block">
+            <span className="text-xs font-body text-vg-ink-muted block">
               Preset Titles:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -65,10 +65,10 @@ export function BannerTaglineTab({
                   type="button"
                   onClick={() => setTagline(preset)}
                   className={cn(
-                    "px-2.5 py-1 rounded-xs text-xs font-sans font-medium uppercase tracking-wider transition border cursor-pointer",
+                    "px-2.5 py-1 rounded-full text-[11px] font-display font-bold uppercase tracking-wider transition border cursor-pointer",
                     tagline === preset
-                      ? "bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300"
-                      : "bg-vg-surface-alt border-vg-line text-vg-ink-soft hover:text-vg-ink hover:border-vg-line-strong/40"
+                      ? "bg-[#E5A93C] border-[#E5A93C] text-[#1D1E20]"
+                      : "bg-vg-surface-alt border-vg-line text-vg-ink-soft hover:text-vg-ink hover:border-vg-line-strong"
                   )}
                 >
                   {preset}
@@ -79,13 +79,13 @@ export function BannerTaglineTab({
         </div>
       </div>
 
-      <div className="bg-vg-surface/95 border border-vg-line rounded-sm p-5 sm:p-6 space-y-4">
+      <div className="board-tray p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <span className="font-valorant text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2">
-              <ImageIcon className="h-4 w-4 text-[#FF4655]" /> AGENT BANNER
+            <span className="font-display font-extrabold text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2 uppercase">
+              <ImageIcon className="h-4 w-4 text-vg-accent" /> Agent Banner
             </span>
-            <p className="text-xs text-vg-ink-muted font-sans">
+            <p className="text-xs text-vg-ink-muted font-body">
               Choose the agent banner art shown on your card.
             </p>
           </div>
@@ -97,7 +97,7 @@ export function BannerTaglineTab({
               value={bannerSearch}
               onChange={(e) => setBannerSearch(e.target.value)}
               placeholder="Search agent..."
-              className="pl-8 bg-vg-canvas border-vg-line text-xs font-sans h-9 text-vg-ink placeholder:text-vg-ink-muted"
+              className="pl-8 bg-vg-well border-vg-line text-xs font-body h-9 text-vg-ink placeholder:text-vg-ink-muted"
             />
           </div>
         </div>
@@ -109,10 +109,10 @@ export function BannerTaglineTab({
               type="button"
               onClick={() => setSelectedRole(role)}
               className={cn(
-                "py-1 px-3 rounded-xs text-xs font-display font-bold uppercase tracking-wider transition border cursor-pointer",
+                "py-1 px-3 rounded-full text-[11px] font-display font-bold uppercase tracking-wider transition border cursor-pointer",
                 selectedRole === role
-                  ? "bg-[#FF4655] border-[#FF4655] text-white"
-                  : "bg-vg-surface-alt border-vg-line text-vg-ink-soft hover:text-vg-ink hover:border-vg-line-strong/40"
+                  ? "bg-vg-accent border-vg-accent text-white"
+                  : "bg-vg-surface-alt border-vg-line text-vg-ink-soft hover:text-vg-ink hover:border-vg-line-strong"
               )}
             >
               {role}
@@ -120,7 +120,7 @@ export function BannerTaglineTab({
           ))}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-1 max-h-[360px] overflow-y-auto pr-1 scrollbar-thin">
+        <div className="tile-well p-2.5 border border-vg-line grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 max-h-[360px] overflow-y-auto scrollbar-thin">
           {filteredBanners.map((banner) => {
             const isSelected = selectedBannerId === banner.id;
             return (
@@ -128,10 +128,10 @@ export function BannerTaglineTab({
                 key={banner.id}
                 onClick={() => setSelectedBannerId(banner.id)}
                 className={cn(
-                  "relative rounded-sm overflow-hidden border transition-all cursor-pointer group flex flex-col bg-[#0F1923] aspect-4/3",
+                  "relative rounded-md overflow-hidden border transition-all cursor-pointer group flex flex-col bg-vg-well aspect-4/3",
                   isSelected
-                    ? "border-[#FF4655] ring-1 ring-[#FF4655]"
-                    : "border-vg-line hover:border-vg-line-strong/60 opacity-85 hover:opacity-100"
+                    ? "border-vg-accent ring-2 ring-vg-accent"
+                    : "border-vg-line hover:border-vg-line-strong opacity-90 hover:opacity-100"
                 )}
               >
                 <Image
@@ -141,19 +141,19 @@ export function BannerTaglineTab({
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
                   className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1923]/95 via-[#0F1923]/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
                 {isSelected && (
-                  <div className="absolute top-1.5 right-1.5 h-4 w-4 bg-[#FF4655] text-white rounded-full flex items-center justify-center">
+                  <div className="absolute top-1.5 right-1.5 h-5 w-5 bg-vg-accent text-white rounded-full flex items-center justify-center shadow-sm">
                     <Check className="h-3 w-3 stroke-[3]" />
                   </div>
                 )}
 
                 <div className="absolute bottom-1.5 left-2 right-2 flex flex-col">
-                  <span className="font-valorant text-xs text-white tracking-wider leading-none">
+                  <span className="font-display font-extrabold text-xs text-white tracking-tight leading-none">
                     {banner.name}
                   </span>
-                  <span className="text-xs font-mono text-white/65 tracking-wide mt-0.5 uppercase">
+                  <span className="text-[10px] font-mono text-white/70 tracking-wide mt-0.5 uppercase">
                     {banner.role}
                   </span>
                 </div>
@@ -164,8 +164,8 @@ export function BannerTaglineTab({
       </div>
 
       {onSave && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-vg-surface/90 border border-vg-line rounded-sm p-4">
-          <span className="text-xs text-vg-ink-muted font-sans">
+        <div className="board-tray flex flex-col sm:flex-row items-center justify-between gap-3 p-4">
+          <span className="text-xs text-vg-ink-muted font-body">
             Unsaved changes will apply immediately to your card.
           </span>
 
@@ -173,7 +173,7 @@ export function BannerTaglineTab({
             type="button"
             onClick={onSave}
             disabled={isSaving}
-            className="w-full sm:w-auto py-2.5 px-6 bg-[#FF4655] hover:bg-[#ff5a67] text-white font-valorant text-xs uppercase tracking-wider rounded-sm transition cursor-pointer disabled:opacity-50 active:scale-98 flex items-center justify-center gap-2"
+            className="token-btn-red w-full sm:w-auto py-2.5 px-6 font-display font-extrabold text-xs uppercase tracking-wider transition hover:brightness-105 cursor-pointer disabled:opacity-50 active:translate-y-0.5 flex items-center justify-center gap-2"
           >
             {isSaving ? (
               <>

@@ -122,17 +122,17 @@ function CalloutsMatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps
   return (
     <div
       className={cn(
-        "relative rounded-sm border transition-all duration-150 overflow-hidden bg-vg-surface/95 backdrop-blur-md shadow-xs",
+        "board-tray relative transition-all duration-150 overflow-hidden",
         isVictory
-          ? "border-vg-mint/40 hover:border-vg-mint/70"
+          ? "border-vg-mint/45 hover:border-vg-mint/75"
           : isDefeat
-          ? "border-vg-accent/35 hover:border-vg-accent/60"
-          : "border-vg-line hover:border-vg-line-strong/40"
+          ? "border-vg-accent/40 hover:border-vg-accent/70"
+          : "border-vg-line hover:border-vg-line-strong"
       )}
     >
       <div
         className={cn(
-          "absolute top-0 left-0 bottom-0 w-1",
+          "absolute top-0 left-0 bottom-0 w-1.5",
           isVictory ? "bg-vg-mint" : isDefeat ? "bg-vg-accent" : "bg-vg-line-strong"
         )}
       />
@@ -408,18 +408,18 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
   return (
     <div
       className={cn(
-        "relative rounded-sm border transition-all duration-150 overflow-hidden bg-vg-surface/95 backdrop-blur-md shadow-xs",
+        "board-tray relative transition-all duration-150 overflow-hidden",
         isVictory
-          ? "border-vg-mint/40 hover:border-vg-mint/70"
+          ? "border-vg-mint/45 hover:border-vg-mint/75"
           : isDefeat
-          ? "border-[#FF4655]/35 hover:border-[#FF4655]/60"
-          : "border-vg-line hover:border-vg-line-strong/40"
+          ? "border-vg-accent/40 hover:border-vg-accent/70"
+          : "border-vg-line hover:border-vg-line-strong"
       )}
     >
       <div
         className={cn(
-          "absolute top-0 left-0 bottom-0 w-1",
-          isVictory ? "bg-vg-mint" : isDefeat ? "bg-[#FF4655]" : "bg-vg-line-strong"
+          "absolute top-0 left-0 bottom-0 w-1.5",
+          isVictory ? "bg-vg-mint" : isDefeat ? "bg-vg-accent" : "bg-vg-line-strong"
         )}
       />
 
@@ -441,7 +441,7 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
             <span
               className={cn(
                 "font-valorant text-lg sm:text-xl tracking-wider leading-none",
-                isVictory ? "text-vg-mint" : isDefeat ? "text-[#FF4655]" : "text-vg-ink-soft"
+                isVictory ? "text-vg-mint" : isDefeat ? "text-vg-accent" : "text-vg-ink-soft"
               )}
             >
               {isVictory ? "VICTORY" : isDefeat ? "DEFEAT" : "DRAW"}
@@ -482,7 +482,7 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
               <span className="font-display font-black text-xs sm:text-sm text-vg-ink uppercase tracking-wider">
                 {myAgent.name}
               </span>
-              <span className="text-xs font-mono text-[#FF4655] uppercase">
+              <span className="text-xs font-mono text-vg-accent uppercase">
                 {myAgent.role}
               </span>
             </div>
@@ -545,8 +545,8 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
             <div className="space-y-2.5">
               <div className="flex items-center gap-2">
-                <Swords className="h-3.5 w-3.5 text-[#FF4655]" />
-                <span className="font-valorant text-xs tracking-wider text-vg-ink">YOUR MATCH</span>
+                <Swords className="h-3.5 w-3.5 text-vg-accent" />
+                <span className="font-display font-extrabold text-xs tracking-wider text-vg-ink">YOUR MATCH</span>
               </div>
               <div className="p-3 rounded-sm border border-vg-line bg-vg-surface space-y-2 text-xs font-sans">
                 <div className="flex justify-between items-center">
@@ -580,7 +580,7 @@ export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps)
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-vg-ink-muted font-sans">Secret Agent:</span>
-                  <span className="text-[#FF4655] font-display font-bold uppercase">{oppAgent.name} ({oppAgent.role})</span>
+                  <span className="text-vg-accent font-display font-bold uppercase">{oppAgent.name} ({oppAgent.role})</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-vg-ink-muted font-sans">Final Guess:</span>
