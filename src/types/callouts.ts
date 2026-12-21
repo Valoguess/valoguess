@@ -79,6 +79,7 @@ export interface CalloutsGameDTO {
     activeTeam: CalloutsTeam;
     phase: CalloutsPhase;
     turnNumber: number;
+    turnEndTime?: number | null;
     cards: CalloutsCardDTO[];
     attackRemaining: number;
     defenseRemaining: number;
