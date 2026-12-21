@@ -168,7 +168,7 @@ export default function HistoryPage() {
               No Matches Played Yet
             </h2>
             <p className="text-xs text-vg-ink-muted max-w-md leading-relaxed mb-6 font-body">
-              Head to the lobby and start a duel to build your match history.
+              Head to the lobby and start a match to build your career history.
             </p>
             <Link
               href="/lobby"
