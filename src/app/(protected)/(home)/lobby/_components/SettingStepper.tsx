@@ -55,25 +55,25 @@ export function SettingStepper({
   };
 
   const accentBadgeStyles = {
-    red: "text-[#FF4655] border-[#FF4655]/30 bg-[#FF4655]/10",
-    violet: "text-[#6D5CE7] border-[#6D5CE7]/30 bg-[#6D5CE7]/10",
-    mint: "text-vg-mint border-[#0D947A]/30 bg-vg-mint-bg",
+    red: "text-vg-accent border-vg-accent/30 bg-vg-accent/10",
+    violet: "text-[#7D6FD6] border-[#7D6FD6]/30 bg-[#7D6FD6]/10",
+    mint: "text-vg-mint border-vg-mint/30 bg-vg-mint-bg",
   }[accent];
 
   const presetActiveStyles = {
-    red: "bg-[#FF4655] text-white border-vg-line-strong",
-    violet: "bg-[#6D5CE7] text-white border-vg-line-strong",
-    mint: "bg-vg-mint text-white dark:text-[#0F1923] border-vg-line-strong",
+    red: "bg-vg-accent text-[#FAF7F0] border-vg-accent",
+    violet: "bg-[#7D6FD6] text-[#FAF7F0] border-[#7D6FD6]",
+    mint: "bg-[#147555] text-[#FAF7F0] border-[#147555]",
   }[accent];
 
   return (
-    <div className="flex flex-col bg-vg-surface border-2 border-vg-line rounded-xs p-3.5 gap-2.5">
+    <div className="flex flex-col bg-vg-surface border border-vg-line rounded-xl p-3.5 gap-2.5">
       <div className="flex items-start gap-2.5">
-        <div className={cn("p-1.5 rounded-xs border shrink-0 mt-0.5", accentBadgeStyles)}>
+        <div className={cn("p-1.5 rounded-md border shrink-0 mt-0.5", accentBadgeStyles)}>
           {icon}
         </div>
         <div className="flex flex-col min-w-0">
-          <span className="font-valorant text-xs font-bold tracking-wider text-vg-ink uppercase">
+          <span className="font-display text-xs font-extrabold tracking-wider text-vg-ink uppercase">
             {label}
           </span>
           <span className="text-xs text-vg-ink-muted font-body">
@@ -82,23 +82,23 @@ export function SettingStepper({
         </div>
       </div>
 
-      <div className="flex items-center justify-between px-3 py-1.5 bg-vg-canvas border border-vg-line rounded-xs">
+      <div className="tile-well flex items-center justify-between px-3 py-1.5 border border-vg-line">
         <button
           type="button"
           onClick={handleDecrement}
           disabled={!canDecrement}
-          className="h-8 w-8 rounded-xs border-2 border-vg-line bg-vg-surface hover:border-vg-line-strong text-vg-ink transition disabled:opacity-30 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:scale-95"
+          className="token-btn-surface h-8 w-8 transition disabled:opacity-30 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:translate-y-0.5"
           aria-label={`Decrease ${label}`}
         >
           -
         </button>
 
         <div className="flex flex-col items-center">
-          <span className="font-valorant text-2xl font-extrabold text-vg-ink leading-none tabular-nums">
+          <span className="font-mono text-2xl font-bold text-vg-ink leading-none tabular-nums">
             {formatValue(value)}
           </span>
           {unitLabel && (
-            <span className="text-xs text-vg-ink-muted font-mono font-bold tracking-widest uppercase mt-0.5">
+            <span className="text-[10px] text-vg-ink-muted font-display font-bold tracking-widest uppercase mt-0.5">
               {value === -1 ? "Unlimited" : unitLabel}
             </span>
           )}
@@ -108,7 +108,7 @@ export function SettingStepper({
           type="button"
           onClick={handleIncrement}
           disabled={!canIncrement}
-          className="h-8 w-8 rounded-xs border-2 border-vg-line bg-vg-surface hover:border-vg-line-strong text-vg-ink transition disabled:opacity-30 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:scale-95"
+          className="token-btn-surface h-8 w-8 transition disabled:opacity-30 flex items-center justify-center font-bold text-base cursor-pointer disabled:cursor-not-allowed active:translate-y-0.5"
           aria-label={`Increase ${label}`}
         >
           +
@@ -125,10 +125,10 @@ export function SettingStepper({
               onClick={() => !disabled && onChange(preset)}
               disabled={disabled}
               className={cn(
-                "py-1.5 rounded-xs text-xs font-mono font-bold tracking-wider transition border-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 active:scale-95",
+                "py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider transition border cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
                 isActive
                   ? presetActiveStyles
-                  : "bg-vg-surface border-vg-line text-vg-ink-soft hover:border-vg-line-strong hover:text-vg-ink",
+                  : "bg-vg-canvas border-vg-line text-vg-ink-soft hover:border-vg-line-strong hover:text-vg-ink",
               )}
             >
               {formatPreset(preset)}

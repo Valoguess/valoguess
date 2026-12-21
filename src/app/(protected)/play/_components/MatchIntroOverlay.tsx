@@ -59,19 +59,19 @@ export function MatchIntroOverlay({
   }, [gameStatus, onComplete]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-protocol-grid text-vg-ink select-none overflow-hidden font-body">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-tabletop text-vg-ink select-none overflow-hidden font-body">
 
       <div className="relative z-10 w-full pt-8 pb-4 flex flex-col items-center text-center">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#FF4655] animate-ping" />
-          <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#FF4655]">
-            1V1 TACTICAL DUEL
+          <span className="h-2 w-2 rounded-full bg-vg-accent animate-ping" />
+          <span className="text-[11px] font-display font-extrabold uppercase tracking-widest text-vg-accent">
+            1v1 Tabletop Duel
           </span>
         </div>
-        <h1 className="font-valorant text-3xl sm:text-4xl font-black tracking-wider text-vg-ink uppercase">
-          AGENT ASSIGNMENT
+        <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-vg-ink uppercase">
+          Agent Assignment
         </h1>
-        <p className="text-xs font-display font-bold text-vg-ink-muted tracking-wider mt-1 uppercase">
+        <p className="text-xs font-body text-vg-ink-muted mt-1">
           Deduce your rival&apos;s agent before they guess yours
         </p>
       </div>
@@ -87,7 +87,8 @@ export function MatchIntroOverlay({
             </span>
           </div>
 
-          <div className="relative w-40 sm:w-56 md:w-64 aspect-[4/6] rounded-sm border-2 border-mint/60 overflow-hidden flex flex-col justify-between bg-[#080c14] shadow-2xl">
+          <div className="card-standee p-2 relative w-40 sm:w-56 md:w-64 aspect-[4/6] flex flex-col">
+            <div className="relative w-full h-full rounded-lg overflow-hidden flex flex-col justify-between bg-[#080c14]">
             <div className="relative z-10 flex items-center justify-between p-3 bg-gradient-to-b from-black/80 to-transparent">
               <div className="flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-mint" />
@@ -119,6 +120,7 @@ export function MatchIntroOverlay({
                 {targetAgent.role}
               </span>
             </div>
+            </div>
           </div>
         </div>
 
@@ -134,13 +136,13 @@ export function MatchIntroOverlay({
           <div className="h-8 w-px bg-vg-line mt-3" />
 
           <div className="mt-3 flex flex-col items-center">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-vg-surface border-2 border-vg-line-strong">
-              <Clock className="h-3.5 w-3.5 text-[#FF4655]" />
+            <div className="board-tray flex items-center gap-1.5 px-3 py-1.5">
+              <Clock className="h-3.5 w-3.5 text-vg-accent" />
               <span className="font-mono text-xs sm:text-sm font-bold text-vg-ink tabular-nums tracking-wider">
                 {formattedMinutes}:{formattedSeconds}
               </span>
             </div>
-            <span className="text-xs font-display font-bold uppercase tracking-widest text-vg-ink-muted mt-1">
+            <span className="text-[11px] font-display font-bold uppercase tracking-widest text-vg-ink-muted mt-1">
               Round 1 in
             </span>
           </div>
@@ -148,7 +150,7 @@ export function MatchIntroOverlay({
 
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#FF4655]">
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-accent">
               [RIVAL]
             </span>
             <span className="font-display font-bold text-sm sm:text-base text-vg-ink tracking-wider max-w-[140px] truncate uppercase">
@@ -156,7 +158,8 @@ export function MatchIntroOverlay({
             </span>
           </div>
 
-          <div className="relative w-40 sm:w-56 md:w-64 aspect-[4/6] rounded-sm border-2 border-vg-line-strong bg-[#080a12] overflow-hidden flex flex-col justify-between shadow-2xl">
+          <div className="card-standee p-2 relative w-40 sm:w-56 md:w-64 aspect-[4/6] flex flex-col">
+            <div className="relative w-full h-full rounded-lg bg-[#080a12] overflow-hidden flex flex-col justify-between">
             <div className="relative z-10 flex items-center justify-between p-3 bg-gradient-to-b from-black/80 to-transparent">
               <div className="flex items-center gap-1.5">
                 <HelpCircle className="h-3.5 w-3.5 text-white/50" />
@@ -184,13 +187,14 @@ export function MatchIntroOverlay({
                 GUESS TO REVEAL
               </span>
             </div>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="relative z-10 pb-8 flex flex-col items-center">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#FF4655] animate-ping" />
+          <span className="h-2 w-2 rounded-full bg-vg-accent animate-ping" />
           <span className="font-mono text-xs font-bold text-vg-ink-soft tracking-widest uppercase">
             {gameStatus === "PLAYING"
               ? "MATCH STARTING..."

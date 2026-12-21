@@ -50,22 +50,22 @@ export function InviteFriendsDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="bg-vg-canvas border-2 border-vg-line-strong text-vg-ink sm:max-w-sm w-[calc(100vw-2rem)] p-0 overflow-hidden select-none rounded-xs shadow-2xl"
+        className="board-tray bg-vg-surface text-vg-ink sm:max-w-sm w-[calc(100vw-2rem)] p-0 overflow-hidden select-none"
       >
         <DialogTitle className="sr-only">
           Invite Friends ({friendsList.length})
         </DialogTitle>
 
-        <div className="flex items-center justify-between p-4 border-b-2 border-vg-line bg-vg-surface">
-          <div className="flex items-center gap-2 text-xs font-valorant font-extrabold tracking-wider text-vg-ink uppercase">
-            <Users className="h-4 w-4 text-[#FF4655] shrink-0" />
-            <span>Invite Friends ({friendsList.length})</span>
+        <div className="flex items-center justify-between p-4 border-b border-vg-line bg-vg-surface">
+          <div className="flex items-center gap-2 text-xs font-display font-extrabold tracking-wider text-vg-ink uppercase">
+            <Users className="h-4 w-4 text-vg-ink-muted shrink-0" />
+            <span>Friends ({friendsList.length})</span>
           </div>
 
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="p-1 hover:bg-vg-canvas rounded-xs text-vg-ink transition cursor-pointer"
+            className="p-1.5 hover:bg-vg-surface-alt rounded-md text-vg-ink-muted hover:text-vg-ink transition cursor-pointer"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -74,9 +74,9 @@ export function InviteFriendsDialog({
 
         <div className="max-h-[460px] overflow-y-auto p-4 space-y-3">
           {friendsList.length === 0 ? (
-            <div className="p-6 text-center rounded-xs bg-vg-surface border-2 border-vg-line space-y-2">
+            <div className="tile-well p-6 text-center border border-vg-line space-y-2">
               <Users className="h-8 w-8 text-vg-ink-muted mx-auto" />
-              <div className="text-sm font-valorant font-bold text-vg-ink uppercase tracking-wider">
+              <div className="text-sm font-display font-bold text-vg-ink">
                 No Friends Yet
               </div>
               <p className="text-xs text-vg-ink-muted font-body leading-relaxed">
@@ -115,7 +115,7 @@ export function InviteFriendsDialog({
                         return (
                           <div
                             key={friend.id}
-                            className="flex items-center justify-between p-2 rounded-xs bg-vg-surface border-2 border-vg-line"
+                            className="flex items-center justify-between p-2 rounded-lg bg-vg-well/60 border border-vg-line"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="relative h-8 w-8 rounded-full overflow-hidden border border-vg-line shrink-0">
@@ -143,10 +143,10 @@ export function InviteFriendsDialog({
                               onClick={() => handleInvite(friend)}
                               disabled={isInvited}
                               className={cn(
-                                "px-2.5 py-1.5 rounded-xs text-xs font-display font-bold tracking-wider uppercase transition cursor-pointer flex items-center gap-1 shrink-0",
+                                "px-2.5 py-1.5 rounded-md text-xs font-display font-bold tracking-wider uppercase transition cursor-pointer flex items-center gap-1 shrink-0",
                                 isInvited
-                                  ? "text-vg-mint bg-vg-mint-bg border border-[#0D947A]/30"
-                                  : "text-white bg-[#FF4655] hover:bg-[#e03847]",
+                                  ? "text-vg-mint bg-vg-mint-bg border border-vg-mint/30"
+                                  : "token-btn-surface hover:brightness-105",
                               )}
                             >
                               {isInvited ? (

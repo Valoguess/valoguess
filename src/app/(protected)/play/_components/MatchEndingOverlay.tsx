@@ -86,22 +86,22 @@ export function MatchEndingOverlay({
       : {
           title: "DEFEAT",
           subtitle: "YOUR AGENT WAS DEDUCED",
-          dotColor: "bg-[#FF4655]",
-          textColor: "text-[#FF4655]",
-          borderColor: "border-[#FF4655]",
+          dotColor: "bg-vg-accent",
+          textColor: "text-vg-accent",
+          borderColor: "border-vg-accent",
           icon: Skull,
         };
 
   const OutcomeIcon = theme.icon;
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-protocol-grid text-vg-ink select-none overflow-hidden font-body">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-tabletop text-vg-ink select-none overflow-hidden font-body">
 
       <div className="relative z-10 w-full pt-8 pb-3 flex flex-col items-center text-center">
         <div className="flex items-center gap-2 mb-1.5">
           <span className={cn("h-2 w-2 rounded-full animate-ping", theme.dotColor)} />
-          <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#FF4655]">
-            MATCH CONCLUDED
+          <span className="text-[11px] font-display font-extrabold uppercase tracking-widest text-vg-accent">
+            Match Concluded
           </span>
         </div>
 
@@ -130,7 +130,8 @@ export function MatchEndingOverlay({
             </span>
           </div>
 
-          <div className="relative w-40 sm:w-56 md:w-64 aspect-[4/6] rounded-sm border-2 border-white/20 overflow-hidden flex flex-col justify-between bg-[#080c14] shadow-2xl">
+          <div className="card-standee p-2 relative w-40 sm:w-56 md:w-64 aspect-[4/6] flex flex-col">
+            <div className="relative w-full h-full rounded-lg overflow-hidden flex flex-col justify-between bg-[#080c14]">
             <div className="relative z-10 flex items-center justify-between p-3 bg-gradient-to-b from-black/80 to-transparent">
               <div className="flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-mint" />
@@ -159,6 +160,7 @@ export function MatchEndingOverlay({
                 {myAgentObj.role}
               </span>
             </div>
+            </div>
           </div>
         </div>
 
@@ -179,7 +181,7 @@ export function MatchEndingOverlay({
 
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#FF4655]">
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-vg-accent">
               [RIVAL]
             </span>
             <span className="font-display font-bold text-sm sm:text-base text-vg-ink tracking-wider max-w-[140px] truncate uppercase">
@@ -187,11 +189,12 @@ export function MatchEndingOverlay({
             </span>
           </div>
 
-          <div className="relative w-40 sm:w-56 md:w-64 aspect-[4/6] rounded-sm border-2 border-white/20 overflow-hidden flex flex-col justify-between bg-[#080c14] shadow-2xl">
+          <div className="card-standee p-2 relative w-40 sm:w-56 md:w-64 aspect-[4/6] flex flex-col">
+            <div className="relative w-full h-full rounded-lg overflow-hidden flex flex-col justify-between bg-[#080c14]">
             <div className="relative z-10 flex items-center justify-between p-3 bg-gradient-to-b from-black/80 to-transparent">
               <div className="flex items-center gap-1.5">
-                <Shield className="h-3.5 w-3.5 text-[#FF4655]" />
-                <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#FF4655]">
+                <Shield className="h-3.5 w-3.5 text-vg-accent" />
+                <span className="text-xs font-mono font-bold tracking-wider uppercase text-vg-accent">
                   THEIR AGENT
                 </span>
               </div>
@@ -208,13 +211,14 @@ export function MatchEndingOverlay({
             </div>
 
             <div className="relative z-10 p-4 pt-6 bg-gradient-to-t from-black via-black/90 to-transparent flex flex-col items-center text-center">
-              <div className="h-0.5 w-10 sm:w-12 bg-[#FF4655]/60 mb-2" />
-              <h2 className="font-valorant text-xl sm:text-2xl font-black uppercase text-white tracking-wider">
+              <div className="h-0.5 w-10 sm:w-12 bg-vg-accent/60 mb-2" />
+              <h2 className="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wider">
                 {oppAgentObj.name}
               </h2>
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#FF4655] mt-1">
+              <span className="text-xs font-mono font-bold uppercase tracking-widest text-vg-accent mt-1">
                 {oppAgentObj.role}
               </span>
+            </div>
             </div>
           </div>
         </div>
@@ -223,9 +227,9 @@ export function MatchEndingOverlay({
       <div className="relative z-10 pb-8 flex flex-col items-center gap-3">
         <button
           onClick={onComplete}
-          className="inline-flex items-center gap-2 px-8 py-3 bg-[#FF4655] hover:bg-[#ff5a67] text-white font-valorant text-xs uppercase tracking-widest rounded-sm transition cursor-pointer shadow-[0_0_20px_rgba(255,70,85,0.4)] active:scale-98"
+          className="token-btn-red inline-flex items-center gap-2 px-8 py-3 font-display font-extrabold text-xs uppercase tracking-widest transition hover:brightness-105 cursor-pointer active:translate-y-0.5"
         >
-          <span>VIEW MATCH SUMMARY</span>
+          <span>View Match Summary</span>
           <ArrowRight className="h-4 w-4" />
         </button>
 

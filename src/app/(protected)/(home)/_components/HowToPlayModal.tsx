@@ -37,18 +37,18 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
         showCloseButton={false}
-        className="bg-vg-canvas border-2 border-vg-line-strong text-vg-ink w-[calc(100vw-2rem)] max-w-md p-6 shadow-2xl rounded-xs select-none"
+        className="board-tray bg-vg-surface text-vg-ink w-[calc(100vw-2rem)] max-w-md p-6 select-none"
       >
-        <div className="flex items-center justify-between pb-3 border-b-2 border-vg-line">
-          <DialogTitle className="font-valorant text-lg font-extrabold tracking-wider text-vg-ink flex items-center gap-2 uppercase">
-            <HelpCircle className="h-5 w-5 text-[#FF4655]" />
+        <div className="flex items-center justify-between pb-3 border-b border-vg-line">
+          <DialogTitle className="font-display text-lg font-extrabold tracking-tight text-vg-ink flex items-center gap-2">
+            <HelpCircle className="h-5 w-5 text-vg-accent" />
             <span>How to Play</span>
           </DialogTitle>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xs text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface-alt transition cursor-pointer"
+            className="p-1.5 rounded-md text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface-alt transition cursor-pointer"
             aria-label="Close how to play dialog"
           >
             <X className="h-4 w-4" />
@@ -59,13 +59,13 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
           {STEPS.map((step) => (
             <div
               key={step.num}
-              className="p-3 rounded-xs border border-vg-line bg-vg-surface flex items-start gap-3"
+              className="tile-well p-3 border border-vg-line flex items-start gap-3"
             >
-              <span className="font-valorant text-xs font-extrabold text-white bg-[#FF4655] h-6 w-6 flex items-center justify-center rounded-xs shrink-0 mt-0.5">
+              <span className="font-display text-xs font-extrabold text-[#FAF7F0] bg-vg-accent h-6 w-6 flex items-center justify-center rounded-md shrink-0 mt-0.5 shadow-sm">
                 {step.num}
               </span>
               <div className="space-y-0.5">
-                <h4 className="font-display font-bold text-sm uppercase tracking-wider text-vg-ink">
+                <h4 className="font-display font-bold text-sm text-vg-ink">
                   {step.title}
                 </h4>
                 <p className="text-xs text-vg-ink-soft leading-relaxed font-body">
@@ -79,7 +79,7 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full mt-2 py-2.5 bg-[#FF4655] hover:bg-[#e03847] text-white font-display text-sm font-bold uppercase tracking-wider rounded-xs transition cursor-pointer active:scale-98"
+          className="token-btn-red w-full mt-2 py-2.5 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 active:translate-y-0.5 cursor-pointer"
         >
           Got It
         </button>
