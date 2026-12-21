@@ -63,6 +63,8 @@
   --color-vg-accent: var(--vg-accent);
   --color-vg-accent-hover: var(--vg-accent-hover);
   --color-vg-brass: var(--vg-brass);
+  --color-vg-defense: var(--vg-defense);
+  --color-vg-defense-bg: var(--vg-defense-bg);
   --color-vg-card-frame: var(--vg-card-frame);
   --color-vg-card-ink: var(--vg-card-ink);
   --color-vg-card-muted: var(--vg-card-muted);
@@ -107,6 +109,8 @@
   --vg-accent: #D6363F;
   --vg-accent-hover: #BF2C35;
   --vg-brass: #B07712;
+  --vg-defense: #1D4ED8;
+  --vg-defense-bg: rgba(29, 78, 216, 0.12);
   --vg-card-frame: #FAF7F0;
   --vg-card-ink: #1D1E20;
   --vg-card-muted: #5F5C55;
@@ -137,6 +141,8 @@
   --vg-accent: #E8454E;
   --vg-accent-hover: #F25A62;
   --vg-brass: #E5A93C;
+  --vg-defense: #60A5FA;
+  --vg-defense-bg: rgba(96, 165, 250, 0.15);
   --vg-card-frame: #2D3138;
   --vg-card-ink: #F3EFE6;
   --vg-card-muted: #A8A194;

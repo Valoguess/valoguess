@@ -1,23 +1,60 @@
 "use client";
 
 import { Party } from "@/types/party";
+import { cn } from "@/lib/utils";
+
+export type LobbySelectedMode = "GUESS_AGENT" | "CALLOUTS";
 
 interface LobbySubheaderProps {
   party: Party | null;
+  selectedMode: LobbySelectedMode;
+  onSelectMode: (mode: LobbySelectedMode) => void;
 }
 
-export function LobbySubheader({ party }: LobbySubheaderProps) {
+export function LobbySubheader({
+  party,
+  selectedMode,
+  onSelectMode,
+}: LobbySubheaderProps) {
   const memberCount = party?.members?.length || 1;
-  const ready = memberCount >= 2;
+  const isCallouts = selectedMode === "CALLOUTS";
+  const ready = isCallouts ? memberCount >= 4 : memberCount >= 2;
+  const targetLabel = isCallouts
+    ? `4–10 players · ${memberCount}/10 seated`
+    : `1v1 duel · ${memberCount}/2 seated`;
 
   return (
-    <div className="relative z-20 px-4 sm:px-8 pt-4 pb-1 flex items-center justify-between max-w-4xl mx-auto w-full shrink-0 select-none">
-      <div className="flex items-baseline gap-2.5">
-        <h1 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
-          Guess the Agent
-        </h1>
+    <div className="relative z-20 px-4 sm:px-8 pt-4 pb-1 flex flex-wrap items-center justify-between gap-3 max-w-4xl mx-auto w-full shrink-0 select-none">
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="inline-flex p-1 rounded-xl bg-vg-surface border border-vg-line shadow-[0_1px_0_var(--vg-edge)]">
+          <button
+            type="button"
+            onClick={() => onSelectMode("GUESS_AGENT")}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition cursor-pointer",
+              !isCallouts
+                ? "bg-vg-ink text-vg-canvas shadow-xs"
+                : "text-vg-ink-muted hover:text-vg-ink",
+            )}
+          >
+            Guess the Agent
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectMode("CALLOUTS")}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition cursor-pointer",
+              isCallouts
+                ? "bg-vg-accent text-[#FAF7F0] shadow-xs"
+                : "text-vg-ink-muted hover:text-vg-ink",
+            )}
+          >
+            Callouts
+          </button>
+        </div>
+
         <span className="text-xs font-medium text-vg-ink-muted">
-          1v1 Duel · {memberCount}/2 seated
+          {targetLabel}
         </span>
       </div>
 
@@ -28,7 +65,11 @@ export function LobbySubheader({ party }: LobbySubheaderProps) {
             : "text-xs font-semibold text-vg-ink-muted bg-vg-surface px-2.5 py-1 rounded-full border border-vg-line"
         }
       >
-        {ready ? "Table ready" : "Waiting for rival"}
+        {ready
+          ? "Table ready"
+          : isCallouts
+            ? `Need ${4 - memberCount} more`
+            : "Waiting for rival"}
       </span>
     </div>
   );

@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { useGameSettingsStore } from "@/store/gameSettingsStore";
-import { LobbySubheader } from "./LobbySubheader";
+import { LobbySubheader, type LobbySelectedMode } from "./LobbySubheader";
 import { LobbyLeftPanel } from "./LobbyLeftPanel";
 import { LobbyCenterSlots } from "./LobbyCenterSlots";
+import { CalloutsLobbyTray } from "./CalloutsLobbyTray";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
 import { InviteFriendsDialog } from "./InviteFriendsDialog";
 import { JoinPartyDialog } from "./JoinPartyDialog";
@@ -14,6 +15,8 @@ import { useHomeContext } from "../../_components/HomeContext";
 export function LobbyClient() {
   const { user } = useAuthStore();
   const [savedUsername, setSavedUsername] = useState<string>("AGENT");
+  const [selectedMode, setSelectedMode] =
+    useState<LobbySelectedMode>("GUESS_AGENT");
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
 
@@ -67,64 +70,86 @@ export function LobbyClient() {
 
   return (
     <div className="relative h-full w-full flex flex-col justify-between select-none overflow-y-auto lg:overflow-hidden font-body bg-tabletop text-vg-ink">
-      <LobbySubheader party={party} />
+      <LobbySubheader
+        party={party}
+        selectedMode={selectedMode}
+        onSelectMode={setSelectedMode}
+      />
 
-      <div className="relative z-10 flex-1 flex flex-col justify-between items-center w-full min-h-0 px-3 sm:px-6 lg:px-8 py-3 gap-4 overflow-y-auto lg:overflow-hidden">
-        <div className="w-full flex-1 flex items-center justify-center min-w-0 min-h-0 my-auto py-1 sm:py-2">
-          <LobbyCenterSlots
+      {selectedMode === "CALLOUTS" ? (
+        <div className="relative z-10 flex-1 flex items-center justify-center w-full min-h-0 px-3 sm:px-6 lg:px-8 py-3 overflow-y-auto">
+          <CalloutsLobbyTray
             party={party}
-            me={me}
-            opponent={opponent}
+            myId={myId}
             isHost={isHost}
-            savedUsername={savedUsername}
-            handleKickGuest={() => handleKickGuest(opponent?.id)}
-            onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
+            showPartyCode={showPartyCode}
+            onToggleRevealCode={handleToggleRevealCode}
             onCopyCode={handleCopyCode}
             onCopyLink={handleCopyInviteLink}
             copied={copied}
             onOpenJoinDialog={() => setIsJoinDialogOpen(true)}
-            showPartyCode={showPartyCode}
-            onToggleRevealCode={handleToggleRevealCode}
+            onKickPlayer={(playerId) => handleKickGuest(playerId)}
             isCreatingOrJoining={isCreatingOrJoining}
           />
         </div>
+      ) : (
+        <div className="relative z-10 flex-1 flex flex-col justify-between items-center w-full min-h-0 px-3 sm:px-6 lg:px-8 py-3 gap-4 overflow-y-auto lg:overflow-hidden">
+          <div className="w-full flex-1 flex items-center justify-center min-w-0 min-h-0 my-auto py-1 sm:py-2">
+            <LobbyCenterSlots
+              party={party}
+              me={me}
+              opponent={opponent}
+              isHost={isHost}
+              savedUsername={savedUsername}
+              handleKickGuest={() => handleKickGuest(opponent?.id)}
+              onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
+              onCopyCode={handleCopyCode}
+              onCopyLink={handleCopyInviteLink}
+              copied={copied}
+              onOpenJoinDialog={() => setIsJoinDialogOpen(true)}
+              showPartyCode={showPartyCode}
+              onToggleRevealCode={handleToggleRevealCode}
+              isCreatingOrJoining={isCreatingOrJoining}
+            />
+          </div>
 
-        <div className="w-full max-w-xl shrink-0 z-20 pb-2 sm:pb-4">
-          <LobbyLeftPanel
-            questionMode={questionMode}
-            setQuestionMode={setQuestionMode}
-            difficulty={difficulty}
-            setDifficulty={setDifficulty}
-            isHost={isHost}
-            party={party}
-            opponent={opponent}
-            onStartGame={handleStartGame}
-            isStartingGame={isStartingGame}
-            onLeaveParty={handleLeaveParty}
-            timer={timer}
-            setTimer={setTimer}
-            maxNos={maxNos}
-            setMaxNos={setMaxNos}
-            maxGuesses={maxGuesses}
-            setMaxGuesses={setMaxGuesses}
-            questionCount={questionCount}
-            setQuestionCount={setQuestionCount}
-            showMoreOptions={showMoreOptions}
-            setShowMoreOptions={setShowMoreOptions}
-            myId={myId}
-            userName={user?.name || savedUsername || "AGENT"}
-            handleCreateParty={handleCreateParty}
-            handleJoinPartyWithCode={handleJoinPartyWithCode}
-            handleKickGuest={() => handleKickGuest(opponent?.id)}
-            isCreatingOrJoining={isCreatingOrJoining}
-            showPartyCode={showPartyCode}
-            onToggleRevealCode={handleToggleRevealCode}
-            handleCopyCode={handleCopyCode}
-            copied={copied}
-            onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
-          />
+          <div className="w-full max-w-xl shrink-0 z-20 pb-2 sm:pb-4">
+            <LobbyLeftPanel
+              questionMode={questionMode}
+              setQuestionMode={setQuestionMode}
+              difficulty={difficulty}
+              setDifficulty={setDifficulty}
+              isHost={isHost}
+              party={party}
+              opponent={opponent}
+              onStartGame={handleStartGame}
+              isStartingGame={isStartingGame}
+              onLeaveParty={handleLeaveParty}
+              timer={timer}
+              setTimer={setTimer}
+              maxNos={maxNos}
+              setMaxNos={setMaxNos}
+              maxGuesses={maxGuesses}
+              setMaxGuesses={setMaxGuesses}
+              questionCount={questionCount}
+              setQuestionCount={setQuestionCount}
+              showMoreOptions={showMoreOptions}
+              setShowMoreOptions={setShowMoreOptions}
+              myId={myId}
+              userName={user?.name || savedUsername || "AGENT"}
+              handleCreateParty={handleCreateParty}
+              handleJoinPartyWithCode={handleJoinPartyWithCode}
+              handleKickGuest={() => handleKickGuest(opponent?.id)}
+              isCreatingOrJoining={isCreatingOrJoining}
+              showPartyCode={showPartyCode}
+              onToggleRevealCode={handleToggleRevealCode}
+              handleCopyCode={handleCopyCode}
+              copied={copied}
+              onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <PartyChatOverlay className="bottom-6 left-6" />
 
