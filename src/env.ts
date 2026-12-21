@@ -14,6 +14,9 @@ const envSchema = z.object({
   DATABASE_URL: z.string(),
 
   NEXT_PUBLIC_SOCKET_SERVER_URL: z.string(),
+
+  ADMIN_EMAILS: z.string().optional(),
+  ADMIN_SECRET: z.string().optional(),
 });
 
 type EnvConfig = z.infer<typeof envSchema>;

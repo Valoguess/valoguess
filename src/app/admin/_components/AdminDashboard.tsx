@@ -1,0 +1,423 @@
+"use client";
+
+import { useState, useEffect, useCallback, useMemo } from "react";
+import Link from "next/link";
+import {
+  Activity,
+  Users,
+  Radio,
+  Gamepad2,
+  Cpu,
+  Clock,
+  RefreshCw,
+  ShieldCheck,
+  Search,
+  ArrowLeft,
+  Circle,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+  getAdminOverviewAction,
+  type AdminOverviewData,
+} from "@/actions/admin";
+
+interface AdminDashboardProps {
+  adminEmail: string;
+  initialData: AdminOverviewData | null;
+  initialError: string | null;
+}
+
+function formatUptime(sec: number): string {
+  const days = Math.floor(sec / 86400);
+  const hours = Math.floor((sec % 86400) / 3600);
+  const mins = Math.floor((sec % 3600) / 60);
+  if (days > 0) return `${days}d ${hours}h ${mins}m`;
+  if (hours > 0) return `${hours}h ${mins}m`;
+  return `${mins}m ${sec % 60}s`;
+}
+
+function formatAgo(timestamp: number | null, serverTime: number): string {
+  if (!timestamp) return "—";
+  const diffSec = Math.max(0, Math.floor((serverTime - timestamp) / 1000));
+  if (diffSec < 5) return "just now";
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  return `${Math.floor(mins / 60)}h ago`;
+}
+
+export function AdminDashboard({
+  adminEmail,
+  initialData,
+  initialError,
+}: AdminDashboardProps) {
+  const [data, setData] = useState<AdminOverviewData | null>(initialData);
+  const [error, setError] = useState<string | null>(initialError);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [search, setSearch] = useState("");
+  const [onlineOnly, setOnlineOnly] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await getAdminOverviewAction();
+      if (res.success && res.data) {
+        setData(res.data);
+        setError(null);
+      } else {
+        setError(res.error ?? "Failed to load admin overview");
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const id = setInterval(() => {
+      void refresh();
+    }, 5000);
+    return () => clearInterval(id);
+  }, [autoRefresh, refresh]);
+
+  const filteredPlayers = useMemo(() => {
+    const players = data?.players ?? [];
+    const q = search.trim().toLowerCase();
+    return players.filter((p) => {
+      if (onlineOnly && !p.online) return false;
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        (p.partyId ?? "").toLowerCase().includes(q) ||
+        (p.gameId ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [data?.players, search, onlineOnly]);
+
+  const server = data?.server;
+
+  return (
+    <div className="min-h-dvh w-full bg-tabletop text-vg-ink font-body">
+      <header className="border-b border-vg-line bg-vg-rail sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href="/lobby"
+              className="token-btn-surface p-2 text-vg-ink hover:brightness-105 transition shrink-0"
+              title="Back to Lobby"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-display font-extrabold uppercase tracking-widest text-vg-accent">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Admin Monitor</span>
+              </div>
+              <p className="text-xs text-vg-ink-muted truncate">{adminEmail}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setAutoRefresh((prev) => !prev)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg border text-xs font-display font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5",
+                autoRefresh
+                  ? "bg-vg-mint-bg border-vg-mint/40 text-vg-mint"
+                  : "bg-vg-surface border-vg-line text-vg-ink-muted",
+              )}
+            >
+              <Circle
+                className={cn(
+                  "h-2 w-2",
+                  autoRefresh ? "fill-vg-mint animate-pulse" : "fill-vg-ink-muted",
+                )}
+              />
+              <span className="hidden sm:inline">Live 5s</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              disabled={isRefreshing}
+              className="token-btn-surface px-3 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin text-vg-accent")} />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {error && (
+          <div className="board-tray border-vg-accent/50 p-4 text-sm text-vg-accent flex items-center justify-between gap-3">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="token-btn-red px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider cursor-pointer shrink-0"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <StatTile
+            icon={<Radio className="h-4 w-4 text-vg-mint" />}
+            label="Sockets"
+            value={server ? String(server.connectedSockets) : "—"}
+          />
+          <StatTile
+            icon={<Users className="h-4 w-4 text-vg-accent" />}
+            label="Online"
+            value={server ? `${server.onlinePlayers} / ${server.trackedPlayers}` : "—"}
+          />
+          <StatTile
+            icon={<Activity className="h-4 w-4 text-vg-brass" />}
+            label="Parties"
+            value={server ? String(server.activeParties) : "—"}
+          />
+          <StatTile
+            icon={<Gamepad2 className="h-4 w-4 text-vg-defense" />}
+            label="Games"
+            value={server ? String(server.activeGames) : "—"}
+          />
+          <StatTile
+            icon={<Cpu className="h-4 w-4 text-vg-ink-soft" />}
+            label="Memory"
+            value={server ? `${server.rssMB} MB` : "—"}
+          />
+          <StatTile
+            icon={<Clock className="h-4 w-4 text-vg-ink-soft" />}
+            label="Uptime"
+            value={server ? formatUptime(server.uptimeSec) : "—"}
+          />
+        </section>
+
+        <section className="board-tray overflow-hidden">
+          <div className="p-4 border-b border-vg-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-vg-accent" />
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                Players ({filteredPlayers.length})
+              </h2>
+              {server && (
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint border border-vg-mint/30">
+                  redis: {server.redisStatus}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setOnlineOnly((prev) => !prev)}
+                className={cn(
+                  "px-2.5 py-1.5 rounded-lg border text-[11px] font-display font-bold uppercase tracking-wider cursor-pointer transition",
+                  onlineOnly
+                    ? "bg-vg-accent border-vg-accent text-[#FAF7F0]"
+                    : "bg-vg-well border-vg-line text-vg-ink-soft",
+                )}
+              >
+                Online Only
+              </button>
+
+              <div className="relative">
+                <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search player, id, code..."
+                  className="pl-8 pr-3 h-8 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted outline-none focus:border-vg-accent w-48 sm:w-60"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-vg-rail/80 border-b border-vg-line text-vg-ink-muted font-display uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th className="px-4 py-2.5">Status</th>
+                  <th className="px-4 py-2.5">Name</th>
+                  <th className="px-4 py-2.5">Player ID</th>
+                  <th className="px-4 py-2.5">Socket ID</th>
+                  <th className="px-4 py-2.5">Party</th>
+                  <th className="px-4 py-2.5">Game</th>
+                  <th className="px-4 py-2.5">Heartbeat</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-vg-line">
+                {filteredPlayers.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-8 text-center text-vg-ink-muted font-mono">
+                      No active players found
+                    </td>
+                  </tr>
+                ) : (
+                  filteredPlayers.map((player) => (
+                    <tr key={player.id} className="hover:bg-vg-surface-alt/40 transition">
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-display font-bold uppercase",
+                            player.online
+                              ? "bg-vg-mint-bg text-vg-mint border border-vg-mint/30"
+                              : "bg-vg-surface-alt text-vg-ink-muted border border-vg-line",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              player.online ? "bg-vg-mint" : "bg-vg-ink-muted",
+                            )}
+                          />
+                          {player.online ? "Online" : "Offline"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 font-display font-bold text-vg-ink whitespace-nowrap">
+                        {player.name}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-vg-ink-soft whitespace-nowrap">
+                        {player.id.slice(0, 12)}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
+                        {player.socketId ? player.socketId.slice(0, 12) : "—"}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-vg-ink whitespace-nowrap">
+                        {player.partyId ? player.partyId.toUpperCase() : "—"}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-vg-defense whitespace-nowrap">
+                        {player.gameId ? player.gameId.slice(0, 10) : "—"}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
+                        {formatAgo(player.lastHeartbeatAt, server?.serverTime ?? Date.now())}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="board-tray overflow-hidden">
+            <div className="p-4 border-b border-vg-line flex items-center gap-2">
+              <Activity className="h-4 w-4 text-vg-brass" />
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                Active Parties ({data?.parties.length ?? 0})
+              </h2>
+            </div>
+
+            <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
+              {!data || data.parties.length === 0 ? (
+                <div className="p-6 text-center text-xs font-mono text-vg-ink-muted">
+                  No active parties
+                </div>
+              ) : (
+                data.parties.map((party) => (
+                  <div
+                    key={party.id}
+                    className="tile-well p-3 border border-vg-line flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-xs text-vg-accent">
+                          #{party.id.toUpperCase()}
+                        </span>
+                        {party.lastGameMode && (
+                          <span className="text-[10px] font-display font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-surface border border-vg-line text-vg-ink-soft">
+                            {party.lastGameMode === "CODENAMES" ? "Callouts" : "Guess Agent"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-vg-ink-muted truncate mt-1">
+                        {party.members.map((m) => m.name).join(", ")}
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-vg-ink shrink-0">
+                      {party.memberCount}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="board-tray overflow-hidden">
+            <div className="p-4 border-b border-vg-line flex items-center gap-2">
+              <Gamepad2 className="h-4 w-4 text-vg-defense" />
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                Active Games ({data?.games.length ?? 0})
+              </h2>
+            </div>
+
+            <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
+              {!data || data.games.length === 0 ? (
+                <div className="p-6 text-center text-xs font-mono text-vg-ink-muted">
+                  No active games
+                </div>
+              ) : (
+                data.games.map((game) => (
+                  <div
+                    key={game.id}
+                    className="tile-well p-3 border border-vg-line flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-display font-extrabold text-xs text-vg-ink">
+                          {game.mode === "CODENAMES" ? "Callouts" : "Guess Agent"}
+                        </span>
+                        <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-defense-bg text-vg-defense border border-vg-defense/30">
+                          {game.status}
+                        </span>
+                      </div>
+                      <p className="text-[11px] font-mono text-vg-ink-muted mt-1">
+                        {game.id.slice(0, 12)} · Turn {game.turnNumber}
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-vg-ink shrink-0">
+                      {game.playerCount}p
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function StatTile({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="board-tray p-3.5 flex flex-col gap-1.5">
+      <div className="flex items-center gap-1.5 text-[10px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+        {icon}
+        <span>{label}</span>
+      </div>
+      <span className="font-mono text-lg font-bold text-vg-ink tabular-nums leading-none">
+        {value}
+      </span>
+    </div>
+  );
+}
