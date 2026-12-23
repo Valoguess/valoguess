@@ -71,7 +71,7 @@ export async function getAdminOverviewAction(): Promise<{
     };
   }
 
-  const baseUrl = ENV.NEXT_PUBLIC_SOCKET_SERVER_URL.replace(/\/+$/, "");
+  const baseUrl = ENV.INTERNAL_SOCKET_SERVER_URL.replace(/\/+$/, "");
 
   try {
     const res = await fetch(`${baseUrl}/admin/overview`, {

@@ -5,7 +5,7 @@ import { isAdminUser } from "@/lib/admin";
 import { getAdminOverviewAction } from "@/actions/admin";
 import { AdminDashboard } from "./_components/AdminDashboard";
 
-export const dynamic = "force-dynamic";
+export const instant = false;
 
 export default async function AdminPage() {
   const headers = await getHeaders();

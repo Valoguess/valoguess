@@ -12,6 +12,7 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string(),
   CLOUDINARY_URL: z.string(),
   DATABASE_URL: z.string(),
+  INTERNAL_SOCKET_SERVER_URL: z.string(),
 
   NEXT_PUBLIC_SOCKET_SERVER_URL: z.string(),
 
