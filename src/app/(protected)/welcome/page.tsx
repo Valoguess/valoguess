@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -32,10 +32,8 @@ export default function WelcomePage() {
     return false;
   }, [user, session]);
 
-  const [guestPrefix, _setGuestPrefix] = useState<string>("Guest.");
-  const [displayNameSuffix, setDisplayNameSuffix] = useState<string>("");
-
   const [displayName, setDisplayName] = useState("");
+  const initializedRef = useRef(false);
 
   const [username, setUsername] = useState("");
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
@@ -44,6 +42,7 @@ export default function WelcomePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (initializedRef.current) return;
     const initialDisplayName = session?.user?.name || user?.name || "";
     const initialHandle =
       user?.username ||
@@ -53,11 +52,14 @@ export default function WelcomePage() {
         .toLowerCase() ||
       "";
 
-    if (initialDisplayName) {
-      setDisplayName(initialDisplayName);
-    }
-    if (initialHandle) {
-      setUsername(initialHandle);
+    if (initialDisplayName || initialHandle) {
+      if (initialDisplayName) {
+        setDisplayName(initialDisplayName);
+      }
+      if (initialHandle) {
+        setUsername(initialHandle);
+      }
+      initializedRef.current = true;
     }
   }, [session, user]);
 
@@ -170,12 +172,11 @@ export default function WelcomePage() {
     let finalUsername = "";
 
     if (isAnonymous) {
-      finalDisplayName = displayNameSuffix.trim()
-        ? `${guestPrefix}${displayNameSuffix}`
-        : guestPrefix;
+      finalDisplayName = displayName.trim() || session?.user?.name || user?.name || "Agent";
       finalUsername =
         username.trim().toLowerCase() ||
-        guestPrefix.toLowerCase().replace(".", "_");
+        user?.username ||
+        "guest";
     } else {
       finalDisplayName = displayName.trim() || username.trim() || "Agent";
       finalUsername = username.trim().toLowerCase();
@@ -215,7 +216,7 @@ export default function WelcomePage() {
   };
 
   const isFormValid = isAnonymous
-    ? true
+    ? displayName.trim().length >= 2
     : displayName.trim().length >= 2 &&
       username.trim().length >= 3 &&
       usernameStatus === "available";
@@ -255,7 +256,7 @@ export default function WelcomePage() {
             </h1>
             <p className="text-sm text-vg-ink-muted leading-relaxed font-normal">
               {isAnonymous
-                ? "As an anonymous guest, your username is fixed. You can customize your display name after the Guest prefix."
+                ? "Pick any display name to jump in. Your guest username stays fixed until you sign in."
                 : "Enter your in-game display name and choose a unique tactical handle."}
             </p>
           </div>
@@ -266,9 +267,6 @@ export default function WelcomePage() {
           >
             <DisplayNameField
               isAnonymous={isAnonymous}
-              guestPrefix={guestPrefix}
-              displayNameSuffix={displayNameSuffix}
-              setDisplayNameSuffix={setDisplayNameSuffix}
               displayName={displayName}
               setDisplayName={setDisplayName}
             />

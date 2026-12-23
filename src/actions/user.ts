@@ -86,13 +86,6 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
     } = {};
 
     if (nextName && nextName !== existing.name) {
-      if (currUser.isAnonymous && !nextName?.startsWith("Guest.")) {
-        return {
-          success: false,
-          error: "Anonymous users cannot change their name prefix",
-        };
-      }
-
       if (!canUpdate(existing.nameUpdatedAt)) {
         return {
           success: false,
