@@ -44,7 +44,7 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
 
   return (
     <header className="border-b border-vg-line bg-vg-rail text-vg-ink shrink-0 select-none">
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-5">
+      <div className="max-w-[1600px] mx-auto px-2.5 sm:px-6 py-2 sm:py-3 flex flex-wrap sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2 sm:gap-5">
         <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
           <button
             type="button"

@@ -60,7 +60,7 @@ export function PlayerPodiumCard({
 }: PlayerPodiumCardProps) {
   if (isVacant) {
     return (
-      <div className="flex flex-col justify-between flex-1 h-full min-h-[340px] max-h-[460px] max-w-[290px] w-full border-2 border-dashed border-vg-line-strong bg-vg-surface/45 rounded-2xl p-4 sm:p-5 transition-all sm:rotate-[1.2deg] hover:rotate-0">
+      <div className="flex flex-col justify-between flex-1 h-full min-h-[240px] sm:min-h-[340px] max-h-[460px] max-w-[340px] sm:max-w-[290px] w-full border-2 border-dashed border-vg-line-strong bg-vg-surface/45 rounded-2xl p-4 sm:p-5 transition-all sm:rotate-[1.2deg] hover:rotate-0">
         <div className="w-full flex items-center justify-between shrink-0">
           <span className="text-xs font-semibold text-vg-ink-muted">
             Player 2 seat
@@ -183,7 +183,7 @@ export function PlayerPodiumCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col flex-1 h-full min-h-[340px] max-h-[460px] max-w-[290px] w-full card-standee p-2.5 transition-all duration-200 hover:-translate-y-1 hover:rotate-0",
+        "group relative flex flex-col flex-1 h-full min-h-[240px] sm:min-h-[340px] max-h-[460px] max-w-[340px] sm:max-w-[290px] w-full card-standee p-2.5 transition-all duration-200 hover:-translate-y-1 hover:rotate-0",
         isMe
           ? "sm:-rotate-[1.4deg] ring-2 ring-vg-accent ring-offset-2 ring-offset-vg-canvas"
           : "sm:rotate-[1.4deg]",

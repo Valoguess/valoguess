@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { useGameSettingsStore } from "@/store/gameSettingsStore";
 import { LobbySubheader, type LobbySelectedMode } from "./LobbySubheader";
@@ -15,9 +16,12 @@ import { setPartyMode } from "@/socket/emitter";
 
 export function LobbyClient() {
   const { user } = useAuthStore();
+  const searchParams = useSearchParams();
+  const queryMode = searchParams.get("mode")?.toLowerCase();
   const [savedUsername, setSavedUsername] = useState<string>("AGENT");
-  const [selectedMode, setSelectedMode] =
-    useState<LobbySelectedMode>("GUESS_AGENT");
+  const [selectedMode, setSelectedMode] = useState<LobbySelectedMode>(
+    queryMode === "callouts" ? "CALLOUTS" : "GUESS_AGENT",
+  );
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
 

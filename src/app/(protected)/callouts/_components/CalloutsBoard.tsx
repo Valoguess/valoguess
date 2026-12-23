@@ -27,8 +27,8 @@ export function CalloutsBoard({
   onRevealCard,
 }: CalloutsBoardProps) {
   return (
-    <div className="board-tray p-2.5 sm:p-4 select-none">
-      <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+    <div className="board-tray p-2 sm:p-4 select-none overflow-x-auto">
+      <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5 min-w-[460px] sm:min-w-0">
         {cards.map((card) => {
           const isRevealed = card.revealed;
           const color = card.color;
@@ -61,7 +61,7 @@ export function CalloutsBoard({
               disabled={!clickable}
               onClick={() => clickable && onRevealCard(card.index)}
               className={cn(
-                "relative min-h-[68px] sm:min-h-[88px] lg:min-h-[96px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150",
+                "relative min-h-[72px] sm:min-h-[88px] lg:min-h-[96px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150",
                 isRevealed
                   ? revealedStyle
                   : cn(

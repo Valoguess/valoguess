@@ -143,7 +143,7 @@ export function AgentGrid({
         </div>
       </div>
 
-      <div className="grid grid-cols-4 min-[440px]:grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-9 xl:grid-cols-10 gap-2 sm:gap-2.5">
+      <div className="grid grid-cols-3 min-[390px]:grid-cols-4 min-[520px]:grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-9 xl:grid-cols-10 gap-1.5 sm:gap-2.5">
         {filteredAgents.map((a) => {
           const isOut = eliminated.has(a.id);
 
