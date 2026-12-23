@@ -11,6 +11,7 @@ import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
 import { InviteFriendsDialog } from "./InviteFriendsDialog";
 import { JoinPartyDialog } from "./JoinPartyDialog";
 import { useHomeContext } from "../../_components/HomeContext";
+import { setPartyMode } from "@/socket/emitter";
 
 export function LobbyClient() {
   const { user } = useAuthStore();
@@ -62,6 +63,28 @@ export function LobbyClient() {
     (user ? { id: user.id, name: user.name || "AGENT" } : null);
   const opponent = party?.members.find((m) => m.id !== myId);
 
+  const effectiveMode: LobbySelectedMode = party?.selectedMode
+    ? party.selectedMode === "CODENAMES"
+      ? "CALLOUTS"
+      : "GUESS_AGENT"
+    : selectedMode;
+
+  const handleSelectMode = (mode: LobbySelectedMode) => {
+    if (!isHost) return;
+    setSelectedMode(mode);
+    if (party) {
+      setPartyMode(mode === "CALLOUTS" ? "CODENAMES" : "GUESS_AGENT");
+    }
+  };
+
+  useEffect(() => {
+    if (party?.selectedMode) {
+      setSelectedMode(
+        party.selectedMode === "CODENAMES" ? "CALLOUTS" : "GUESS_AGENT",
+      );
+    }
+  }, [party?.selectedMode]);
+
   useEffect(() => {
     if (user?.name) {
       setSavedUsername(user.name);
@@ -72,11 +95,12 @@ export function LobbyClient() {
     <div className="relative h-full w-full flex flex-col justify-between select-none overflow-y-auto lg:overflow-hidden font-body bg-tabletop text-vg-ink">
       <LobbySubheader
         party={party}
-        selectedMode={selectedMode}
-        onSelectMode={setSelectedMode}
+        isHost={isHost}
+        selectedMode={effectiveMode}
+        onSelectMode={handleSelectMode}
       />
 
-      {selectedMode === "CALLOUTS" ? (
+      {effectiveMode === "CALLOUTS" ? (
         <div className="relative z-10 flex-1 flex items-center justify-center w-full min-h-0 px-3 sm:px-6 lg:px-8 py-3 overflow-y-auto">
           <CalloutsLobbyTray
             party={party}

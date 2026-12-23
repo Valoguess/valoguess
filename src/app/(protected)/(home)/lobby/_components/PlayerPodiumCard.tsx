@@ -22,6 +22,7 @@ interface PlayerPodiumCardProps {
   name?: string;
   role?: "LEADER" | "CHALLENGER" | "MEMBER" | "HOST" | "PLAYER";
   subtitle?: string;
+  tagline?: string;
   bannerPath?: string;
   canKick?: boolean;
   onKick?: () => void;
@@ -43,6 +44,7 @@ export function PlayerPodiumCard({
   name = "AGENT",
   role = "PLAYER",
   subtitle = "Player",
+  tagline,
   bannerPath,
   canKick = false,
   onKick,
@@ -234,9 +236,15 @@ export function PlayerPodiumCard({
 
       <div className="pt-3 pb-1 px-1.5 flex items-end justify-between gap-2 shrink-0 text-vg-card-ink">
         <div className="min-w-0">
-          <span className="text-[11px] font-semibold text-vg-card-muted block leading-tight">
-            {subtitle}
-          </span>
+          {tagline ? (
+            <span className="inline-flex mb-1 px-2 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-extrabold uppercase tracking-wider truncate max-w-full">
+              {tagline}
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold text-vg-card-muted block leading-tight">
+              {subtitle}
+            </span>
+          )}
           <h3 className="font-display text-xl sm:text-2xl font-black tracking-tight text-vg-card-ink truncate leading-tight">
             {name}
           </h3>

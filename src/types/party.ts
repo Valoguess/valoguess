@@ -10,6 +10,7 @@ export interface Party {
   id: string;
   leaderId: string;
   members: PartyMember[];
+  selectedMode?: "GUESS_AGENT" | "CODENAMES";
   seriesScore?: Record<string, number>;
 }
 

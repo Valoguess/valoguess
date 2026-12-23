@@ -7,12 +7,14 @@ export type LobbySelectedMode = "GUESS_AGENT" | "CALLOUTS";
 
 interface LobbySubheaderProps {
   party: Party | null;
+  isHost: boolean;
   selectedMode: LobbySelectedMode;
   onSelectMode: (mode: LobbySelectedMode) => void;
 }
 
 export function LobbySubheader({
   party,
+  isHost,
   selectedMode,
   onSelectMode,
 }: LobbySubheaderProps) {
@@ -26,27 +28,37 @@ export function LobbySubheader({
   return (
     <div className="relative z-20 px-4 sm:px-8 pt-4 pb-1 flex flex-wrap items-center justify-between gap-3 max-w-4xl mx-auto w-full shrink-0 select-none">
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="inline-flex p-1 rounded-xl bg-vg-surface border border-vg-line shadow-[0_1px_0_var(--vg-edge)]">
+        <div
+          className={cn(
+            "inline-flex p-1 rounded-xl bg-vg-surface border border-vg-line shadow-[0_1px_0_var(--vg-edge)]",
+            !isHost && "opacity-80",
+          )}
+          title={!isHost ? "Only the host can change the game mode" : undefined}
+        >
           <button
             type="button"
-            onClick={() => onSelectMode("GUESS_AGENT")}
+            disabled={!isHost}
+            onClick={() => isHost && onSelectMode("GUESS_AGENT")}
             className={cn(
-              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition cursor-pointer",
+              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition",
+              isHost ? "cursor-pointer" : "cursor-not-allowed",
               !isCallouts
                 ? "bg-vg-ink text-vg-canvas shadow-xs"
-                : "text-vg-ink-muted hover:text-vg-ink",
+                : "text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
             )}
           >
             Guess the Agent
           </button>
           <button
             type="button"
-            onClick={() => onSelectMode("CALLOUTS")}
+            disabled={!isHost}
+            onClick={() => isHost && onSelectMode("CALLOUTS")}
             className={cn(
-              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition cursor-pointer",
+              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition",
+              isHost ? "cursor-pointer" : "cursor-not-allowed",
               isCallouts
                 ? "bg-vg-accent text-[#FAF7F0] shadow-xs"
-                : "text-vg-ink-muted hover:text-vg-ink",
+                : "text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
             )}
           >
             Callouts
@@ -55,6 +67,7 @@ export function LobbySubheader({
 
         <span className="text-xs font-medium text-vg-ink-muted">
           {targetLabel}
+          {!isHost && " · Host chooses mode"}
         </span>
       </div>
 

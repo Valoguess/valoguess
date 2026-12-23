@@ -44,11 +44,13 @@ export function LobbyCenterSlots({
 
   const myName = me?.name || savedUsername || user?.name || "AGENT";
   const myRole = isHost ? "HOST" : "PLAYER";
-  const mySubtitle = user?.tagline?.trim() || (isHost ? "Party Leader" : "Challenger");
+  const mySubtitle = isHost ? "Party Leader" : "Challenger";
+  const myTagline = user?.tagline?.trim() || undefined;
 
   const oppName = opponent?.name || "PLAYER 2";
   const oppRole = !isHost ? "HOST" : "PLAYER";
-  const oppSubtitle = opponent?.tagline?.trim() || (!isHost ? "Party Leader" : "Challenger");
+  const oppSubtitle = !isHost ? "Party Leader" : "Challenger";
+  const oppTagline = opponent?.tagline?.trim() || undefined;
 
   const myWins = me?.id ? party?.seriesScore?.[me.id] ?? 0 : 0;
   const oppWins = opponent?.id ? party?.seriesScore?.[opponent.id] ?? 0 : 0;
@@ -62,6 +64,7 @@ export function LobbyCenterSlots({
         name={myName}
         role={myRole}
         subtitle={mySubtitle}
+        tagline={myTagline}
         bannerPath={myBanner}
       />
 
@@ -85,6 +88,7 @@ export function LobbyCenterSlots({
           name={oppName}
           role={oppRole}
           subtitle={oppSubtitle}
+          tagline={oppTagline}
           bannerPath={oppBanner}
           canKick={isHost}
           onKick={handleKickGuest}

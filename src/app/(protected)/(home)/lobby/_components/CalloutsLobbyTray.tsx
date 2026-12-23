@@ -22,7 +22,9 @@ import {
 } from "@/types/callouts";
 import { createCalloutsGame } from "@/socket/emitter";
 import { cn } from "@/lib/utils";
+import { getAgentIconPath } from "@/consts";
 import { toast } from "sonner";
+import { AgentPortrait } from "@/components/AgentPortrait";
 
 const CATEGORY_OPTIONS: {
   id: CalloutsWordCategory;
@@ -82,6 +84,7 @@ export function CalloutsLobbyTray({
   const canLaunch = isHost && members.length >= 4 && members.length <= 10;
 
   const toggleCategory = (cat: CalloutsWordCategory) => {
+    if (!isHost) return;
     setCategories((prev) => {
       if (prev.includes(cat)) {
         if (prev.length === 1) return prev;
@@ -135,14 +138,18 @@ export function CalloutsLobbyTray({
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="h-8 w-8 rounded-full bg-vg-card-frame border border-vg-card-border flex items-center justify-center font-display text-xs font-black text-vg-card-ink shrink-0">
-                        {member.name.slice(0, 2).toUpperCase()}
+                      <div className="relative h-9 w-9 rounded-full overflow-hidden bg-vg-card-frame border border-vg-card-border shrink-0">
+                        <AgentPortrait
+                          src={getAgentIconPath(member.banner || "chamber")}
+                          alt={member.name}
+                          className="object-cover object-top"
+                        />
                       </div>
                       <div className="min-w-0">
                         <span className="text-sm font-semibold text-vg-ink truncate block leading-tight">
                           {member.name}
                         </span>
-                        <span className="text-[11px] font-medium text-vg-ink-muted flex items-center gap-1">
+                        <span className="text-[11px] font-medium text-vg-ink-muted flex items-center gap-1 truncate">
                           {isMe && <span className="text-vg-accent font-bold">You</span>}
                           {isMe && isLeader && <span>·</span>}
                           {isLeader && (
@@ -151,7 +158,14 @@ export function CalloutsLobbyTray({
                               Host
                             </span>
                           )}
-                          {!isMe && !isLeader && "Ready"}
+                          {(isMe || isLeader) && member.tagline && <span>·</span>}
+                          {member.tagline ? (
+                            <span className="text-vg-brass/90 font-semibold truncate">
+                              {member.tagline}
+                            </span>
+                          ) : (
+                            !isMe && !isLeader && "Ready"
+                          )}
                         </span>
                       </div>
                     </div>
@@ -243,7 +257,7 @@ export function CalloutsLobbyTray({
                 Word packs
               </h2>
               <span className="text-[11px] font-medium text-vg-ink-muted">
-                {categories.length} selected
+                {isHost ? `${categories.length} selected` : "Host only"}
               </span>
             </div>
 
@@ -254,12 +268,14 @@ export function CalloutsLobbyTray({
                   <button
                     key={opt.id}
                     type="button"
+                    disabled={!isHost}
                     onClick={() => toggleCategory(opt.id)}
                     className={cn(
-                      "px-3 py-2 rounded-xl border text-left transition cursor-pointer flex items-center justify-between",
+                      "px-3 py-2 rounded-xl border text-left transition flex items-center justify-between",
+                      isHost ? "cursor-pointer" : "cursor-not-allowed opacity-70",
                       active
                         ? "border-vg-accent bg-vg-accent/12 text-vg-ink"
-                        : "border-vg-line bg-vg-canvas/70 text-vg-ink-muted hover:text-vg-ink hover:border-vg-line-strong",
+                        : "border-vg-line bg-vg-canvas/70 text-vg-ink-muted hover:text-vg-ink hover:border-vg-line-strong disabled:hover:text-vg-ink-muted disabled:hover:border-vg-line",
                     )}
                   >
                     <span className="text-xs font-bold">{opt.label}</span>
@@ -287,12 +303,14 @@ export function CalloutsLobbyTray({
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => setTurnTimeSec(opt.value)}
+                    disabled={!isHost}
+                    onClick={() => isHost && setTurnTimeSec(opt.value)}
                     className={cn(
-                      "py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer",
+                      "py-1.5 rounded-lg text-xs font-semibold border transition",
+                      isHost ? "cursor-pointer" : "cursor-not-allowed opacity-70",
                       active
                         ? "bg-vg-ink text-vg-canvas border-vg-ink"
-                        : "bg-vg-canvas border-vg-line text-vg-ink-muted hover:text-vg-ink",
+                        : "bg-vg-canvas border-vg-line text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
                     )}
                   >
                     {opt.label}

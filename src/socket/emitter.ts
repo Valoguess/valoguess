@@ -59,6 +59,10 @@ export function kickPlayerFromParty(
   socket.emit(ClientEvents.PARTY_KICK, { kickedPlayerId });
 }
 
+export function setPartyMode(mode: "GUESS_AGENT" | "CODENAMES") {
+  socket.emit(ClientEvents.PARTY_SET_MODE, { mode });
+}
+
 export function sendMessageToParty(message: string) {
   socket.emit(ClientEvents.PARTY_CHAT, {message});
 }
