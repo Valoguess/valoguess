@@ -1,17 +1,9 @@
 "use client";
 
 import { Skull } from "lucide-react";
-import { CalloutsCardDTO, CalloutsWordCategory } from "@/types/callouts";
+import { CalloutsCardDTO } from "@/types/callouts";
+import { getCalloutsWordAsset } from "@/consts/calloutsAssets";
 import { cn } from "@/lib/utils";
-
-const CATEGORY_DOT: Record<CalloutsWordCategory, string> = {
-  AGENTS: "bg-[#E8454E]",
-  MAPS: "bg-[#34C796]",
-  WEAPONS: "bg-[#E5A93C]",
-  ABILITIES: "bg-[#7D6FD6]",
-  TERMS: "bg-[#60A5FA]",
-  VCT: "bg-[#EC4899]",
-};
 
 interface CalloutsBoardProps {
   cards: CalloutsCardDTO[];
@@ -33,6 +25,10 @@ export function CalloutsBoard({
           const isRevealed = card.revealed;
           const color = card.color;
           const clickable = canReveal && !isRevealed;
+          const asset = getCalloutsWordAsset(card.word);
+          const isDarkSurface =
+            (isRevealed && color !== "NEUTRAL") ||
+            (!isRevealed && color === "SPIKE");
 
           const revealedStyle =
             color === "ATTACK"
@@ -54,6 +50,12 @@ export function CalloutsBoard({
                     : "border-t-4 border-t-[#989286]"
               : "";
 
+          const monoIconClass = isDarkSurface
+            ? "invert-0 opacity-85"
+            : isRevealed
+              ? "invert dark:invert-0 opacity-60"
+              : "invert dark:invert-0 opacity-75";
+
           return (
             <button
               key={card.index}
@@ -61,7 +63,7 @@ export function CalloutsBoard({
               disabled={!clickable}
               onClick={() => clickable && onRevealCard(card.index)}
               className={cn(
-                "relative min-h-[72px] sm:min-h-[88px] lg:min-h-[96px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150",
+                "relative overflow-hidden min-h-[78px] sm:min-h-[94px] lg:min-h-[102px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150",
                 isRevealed
                   ? revealedStyle
                   : cn(
@@ -80,17 +82,32 @@ export function CalloutsBoard({
                     : `${card.word} (${card.category})`
               }
             >
-              <div className="w-full flex items-center justify-between gap-1">
-                <span
-                  className={cn(
-                    "h-2 w-2 rounded-full shrink-0",
-                    isRevealed
-                      ? "bg-current opacity-45"
-                      : CATEGORY_DOT[card.category] || "bg-vg-ink-muted",
+              {asset?.kind === "map" && (
+                <>
+                  <img
+                    src={asset.src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className={cn(
+                      "absolute inset-0 w-full h-full object-cover pointer-events-none",
+                      isRevealed
+                        ? "opacity-15 mix-blend-luminosity"
+                        : "opacity-20 dark:opacity-28",
+                    )}
+                  />
+                  {!isRevealed && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/20 via-transparent to-black/15"
+                    />
                   )}
-                />
+                </>
+              )}
+
+              <div className="relative z-10 w-full flex items-center justify-end gap-1 min-h-[14px]">
                 {color === "SPIKE" && (isRevealed || isIgl) && (
-                  <Skull className="h-3.5 w-3.5 text-[#E8454E] shrink-0" />
+                  <Skull className="h-3.5 w-3.5 text-[#E8454E] shrink-0 mr-auto" />
                 )}
                 {!isRevealed && (
                   <span
@@ -106,18 +123,57 @@ export function CalloutsBoard({
                 )}
               </div>
 
-              <span
-                className={cn(
-                  "font-display font-black leading-tight break-words w-full text-[11px] sm:text-sm lg:text-[15px] tracking-tight my-auto",
-                  isRevealed && color !== "SPIKE" && "opacity-90",
+              <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full my-auto py-0.5">
+                {asset?.kind === "agent" && (
+                  <img
+                    src={asset.src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className={cn(
+                      "h-6 w-6 sm:h-7 sm:w-7 rounded-md object-cover object-top border border-vg-card-border/60 shrink-0 pointer-events-none",
+                      isRevealed && "opacity-75 grayscale-[30%]",
+                    )}
+                  />
                 )}
-              >
-                {card.word}
-              </span>
+                {asset?.kind === "weapon" && (
+                  <img
+                    src={asset.src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className={cn(
+                      "h-4 sm:h-5 w-auto max-w-[78%] object-contain pointer-events-none",
+                      monoIconClass,
+                    )}
+                  />
+                )}
+                {asset?.kind === "ability" && (
+                  <img
+                    src={asset.src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className={cn(
+                      "h-5 w-5 sm:h-6 sm:w-6 object-contain pointer-events-none",
+                      monoIconClass,
+                    )}
+                  />
+                )}
+
+                <span
+                  className={cn(
+                    "font-display font-black leading-tight break-words w-full text-[11px] sm:text-sm lg:text-[15px] tracking-tight",
+                    isRevealed && color !== "SPIKE" && "opacity-95",
+                  )}
+                >
+                  {card.word}
+                </span>
+              </div>
 
               <span
                 className={cn(
-                  "text-[9px] font-bold uppercase tracking-wider leading-none h-3 flex items-center",
+                  "relative z-10 text-[9px] font-bold uppercase tracking-wider leading-none h-3 flex items-center",
                   isRevealed ? "opacity-80" : "opacity-60",
                 )}
               >
