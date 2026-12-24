@@ -1,116 +1,82 @@
 # ValoGuess
 
-ValoGuess is a multiplayer deduction game based on VALORANT. The main
-mode is a 1v1 version of *Guess Who?*: each player has a secret agent,
-asks questions, and eliminates agents until they can make a guess.
+Free, real-time multiplayer VALORANT party games in your browser at **[valoguess.fun](https://valoguess.fun)**. Create a table, share a private link, and jump straight in as a guest with no sign-up required.
 
-I'm also adding an **Imposter** mode. In this mode, all players receive
-the same secret agent except the Imposter, who has to work 
-out what everyone else knows without giving themselves away.
+## Game Modes
 
-## Screenshots
+### Guess the Agent (`1v1`)
+A fast VALORANT take on *Guess Who?*:
+- Full 30-agent roster with a tactile stamp-out board.
+- **Easy**, **Balanced**, and **Hard** preset question decks, or **Freeform** mode for voice chat.
+- Configurable turn timers, live series scoring, and instant rematches.
 
-![Party lobby](public/showcase/lobby-in-party.webp)
+### Callouts (`4–10 players`)
+A 5×5 Attack vs Defense team word-deduction game built for squads and watch parties:
+- 245+ words spanning Agents, Maps, Weapons, Abilities, Terms, and an optional VCT esports pack.
+- Card visuals for agents, maps, weapons, and abilities.
+- Server-masked IGL keycards (no peeking), Spike instant-loss, optional turn timers, and rotated-IGL rematches.
 
-![Friends and lobby](public/showcase/lobby.webp)
+## Features
 
-![Guess the Agent match](public/showcase/game.webp)
+- **Instant guest play:** pick a nickname and agent avatar and start a room in seconds.
+- **Private party links & hidden codes:** room codes stay hidden by default on stream and reveal on click.
+- **Host-synced lobbies:** the host's selected game mode and settings sync across everyone in the party.
+- **Optional accounts:** sign in with Google or email magic link to save match history, pick a unique username, and customize your banner and tagline.
+- **Dark & light tabletop themes:** defaults to dark mode with a built-in light mode toggle.
+- **Desktop & mobile friendly:** designed to work smoothly on PC, tablet, and phone.
 
-![Match history](public/showcase/match-history.webp)
+## Architecture & Stack
 
-## What you can do
+The web app handles public landing pages, authentication, match history, and profile settings. Real-time parties, game state, turns, and timers run on the companion **[ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server)**.
 
--   Sign in with Google, use an email magic link, or play as a guest.
--   Create and join parties using a short code.
--   Invite online friends and chat in the lobby.
--   Play Guess the Agent with preset or custom questions.
--   Configure turn timers, question limits, and guess allowances.
--   Track match results, review match events, and browse match history.
--   Customize your profile and player card.
--   Play the upcoming Imposter mode once it is ready.
+- **Frontend & Server:** Next.js 16, React 19, TypeScript, Tailwind CSS 4
+- **Auth:** Better Auth (anonymous guest sessions, Google OAuth, email magic links)
+- **Database:** PostgreSQL with Drizzle ORM
+- **State:** Zustand
+- **Realtime:** Socket.IO client (connects to `valoguess-socket-server` + Redis)
 
-## Tech stack
+## Local Development
 
--   **Web app and server-side code:** Next.js 16, React 19,
-    TypeScript 7
--   **Styling:** Tailwind CSS, Shadcn UI, Radix UI, Framer Motion
--   **Authentication:** Better Auth
--   **Database:** PostgreSQL with Drizzle ORM
--   **Client state:** Zustand
--   **Real-time communication:** Socket.IO
--   **Temporary state and presence:** Redis
--   **Email:** Resend
--   **Avatar uploads:** Cloudinary
+Prerequisites: Node.js 22+, `pnpm`, PostgreSQL, Redis, and a running [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server).
 
-## How it works
-
-The Next.js app handles the pages, authentication, profile settings, and
-database operations. PostgreSQL stores persistent data such as user
-profiles and match history, with Drizzle ORM used to query and update
-it.
-
-Live gameplay runs through a separate [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server). The web
-client connects to it over Socket.IO. The socket server manages parties,
-match state, turns, timers, and player presence, using Redis for
-temporary state.
-
-``` text
-Browser
-   |
-   v
-Next.js
-   |---- Better Auth
-   |---- Drizzle ORM ------ PostgreSQL
-   |
-   | Socket.IO
-   v
-ValoGuess Socket Server
-   |
-   v
- Redis
-```
-
-## Run locally
-
-You'll need Node.js 22 or later, pnpm, PostgreSQL, Redis, and a running
-[ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server).
-
-Clone the repository and install dependencies:
-
-``` bash
+```bash
 git clone https://github.com/Valoguess/valoguess.git
 cd valoguess
 pnpm install
-```
-Copy the example environment file to `.env` and fill in your own values:
-
-``` bash
 cp .env.example .env
 ```
 
-A docker compose file is given for PostgreSQL.
-``` bash
-docker compose up -d postgres
-```
+Fill in `.env` with your local database, Redis, auth, and socket server URLs, then push the schema and start the dev server:
 
-Apply the Drizzle schema to your local database:
-
-``` bash
+```bash
 pnpm exec drizzle-kit push
-```
-
-Start Nextjs Development Server:
-``` bash
 pnpm run dev
 ```
 
-Open <http://localhost:3000>. PostgreSQL, Redis, and the socket server
-should be running as well.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Related repository
+## Contributing
 
-- [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server) ---
-  handles live connections, parties, game state, timers, and presence.
+Contributions are welcome! Whether it's bug fixes, balance tweaks, new content, or new game modes, feel free to open an issue or send a pull request.
+
+Good places to contribute:
+- New **Callouts** words or categories
+- New **Guess the Agent** questions across Easy, Balanced, and Hard decks
+- Bug fixes, accessibility improvements, and mobile UI polish
+- Ideas or prototypes for new VALORANT party game modes
+
+Workflow:
+1. Fork the repository and create a branch from `main`.
+2. Make your changes and run `pnpm exec tsc --noEmit` to make sure types pass.
+3. Open a pull request with a clear description of what changed and why.
+
+## Related Repository
+
+- [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server) — real-time Socket.IO backend handling parties, game logic, timers, and Redis state.
+
+## Disclaimer
+
+ValoGuess is a fan-made community project and is not affiliated with, endorsed by, or sponsored by Riot Games.
 
 ## License
 
