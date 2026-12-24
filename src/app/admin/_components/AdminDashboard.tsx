@@ -14,19 +14,32 @@ import {
   Search,
   ArrowLeft,
   Circle,
+  UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   getAdminOverviewAction,
+  getAdminAccountsAction,
+  getAdminMatchesAction,
   type AdminOverviewData,
+  type AdminAccountsData,
+  type AdminMatchesData,
 } from "@/actions/admin";
+import { AdminAccountsTab } from "./AdminAccountsTab";
+import { AdminMatchesTab } from "./AdminMatchesTab";
 
 interface AdminDashboardProps {
   adminEmail: string;
-  initialData: AdminOverviewData | null;
-  initialError: string | null;
+  initialOverview: AdminOverviewData | null;
+  initialOverviewError: string | null;
+  initialAccounts: AdminAccountsData | null;
+  initialAccountsError: string | null;
+  initialMatches: AdminMatchesData | null;
+  initialMatchesError: string | null;
 }
+
+type AdminTab = "live" | "accounts" | "matches";
 
 function formatUptime(sec: number): string {
   const days = Math.floor(sec / 86400);
@@ -49,41 +62,96 @@ function formatAgo(timestamp: number | null, serverTime: number): string {
 
 export function AdminDashboard({
   adminEmail,
-  initialData,
-  initialError,
+  initialOverview,
+  initialOverviewError,
+  initialAccounts,
+  initialAccountsError,
+  initialMatches,
+  initialMatchesError,
 }: AdminDashboardProps) {
-  const [data, setData] = useState<AdminOverviewData | null>(initialData);
-  const [error, setError] = useState<string | null>(initialError);
+  const [activeTab, setActiveTab] = useState<AdminTab>("live");
+
+  const [overview, setOverview] = useState<AdminOverviewData | null>(initialOverview);
+  const [overviewError, setOverviewError] = useState<string | null>(initialOverviewError);
+
+  const [accounts, setAccounts] = useState<AdminAccountsData | null>(initialAccounts);
+  const [accountsError, setAccountsError] = useState<string | null>(initialAccountsError);
+
+  const [matches, setMatches] = useState<AdminMatchesData | null>(initialMatches);
+  const [matchesError, setMatchesError] = useState<string | null>(initialMatchesError);
+
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [search, setSearch] = useState("");
   const [onlineOnly, setOnlineOnly] = useState(false);
 
-  const refresh = useCallback(async () => {
+  const refreshOverview = useCallback(async () => {
     setIsRefreshing(true);
     try {
       const res = await getAdminOverviewAction();
       if (res.success && res.data) {
-        setData(res.data);
-        setError(null);
+        setOverview(res.data);
+        setOverviewError(null);
       } else {
-        setError(res.error ?? "Failed to load admin overview");
+        setOverviewError(res.error ?? "Failed to load admin overview");
       }
     } finally {
       setIsRefreshing(false);
     }
   }, []);
 
+  const refreshAccounts = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await getAdminAccountsAction();
+      if (res.success && res.data) {
+        setAccounts(res.data);
+        setAccountsError(null);
+      } else {
+        setAccountsError(res.error ?? "Failed to load accounts");
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  const refreshMatches = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await getAdminMatchesAction();
+      if (res.success && res.data) {
+        setMatches(res.data);
+        setMatchesError(null);
+      } else {
+        setMatchesError(res.error ?? "Failed to load matches");
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  const refreshActiveTab = useCallback(() => {
+    if (activeTab === "live") {
+      void refreshOverview();
+      return;
+    }
+    if (activeTab === "accounts") {
+      void refreshAccounts();
+      return;
+    }
+    void refreshMatches();
+  }, [activeTab, refreshOverview, refreshAccounts, refreshMatches]);
+
   useEffect(() => {
-    if (!autoRefresh) return;
+    if (!autoRefresh || activeTab !== "live") return;
     const id = setInterval(() => {
-      void refresh();
+      void refreshOverview();
     }, 5000);
     return () => clearInterval(id);
-  }, [autoRefresh, refresh]);
+  }, [autoRefresh, activeTab, refreshOverview]);
 
   const filteredPlayers = useMemo(() => {
-    const players = data?.players ?? [];
+    const players = overview?.players ?? [];
     const q = search.trim().toLowerCase();
     return players.filter((p) => {
       if (onlineOnly && !p.online) return false;
@@ -95,9 +163,9 @@ export function AdminDashboard({
         (p.gameId ?? "").toLowerCase().includes(q)
       );
     });
-  }, [data?.players, search, onlineOnly]);
+  }, [overview?.players, search, onlineOnly]);
 
-  const server = data?.server;
+  const server = overview?.server;
 
   return (
     <div className="min-h-dvh w-full bg-tabletop text-vg-ink font-body">
@@ -121,32 +189,36 @@ export function AdminDashboard({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setAutoRefresh((prev) => !prev)}
-              className={cn(
-                "px-3 py-1.5 rounded-lg border text-xs font-display font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5",
-                autoRefresh
-                  ? "bg-vg-mint-bg border-vg-mint/40 text-vg-mint"
-                  : "bg-vg-surface border-vg-line text-vg-ink-muted",
-              )}
-            >
-              <Circle
+            {activeTab === "live" && (
+              <button
+                type="button"
+                onClick={() => setAutoRefresh((prev) => !prev)}
                 className={cn(
-                  "h-2 w-2",
-                  autoRefresh ? "fill-vg-mint animate-pulse" : "fill-vg-ink-muted",
+                  "px-3 py-1.5 rounded-lg border text-xs font-display font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5",
+                  autoRefresh
+                    ? "bg-vg-mint-bg border-vg-mint/40 text-vg-mint"
+                    : "bg-vg-surface border-vg-line text-vg-ink-muted",
                 )}
-              />
-              <span className="hidden sm:inline">Live 5s</span>
-            </button>
+              >
+                <Circle
+                  className={cn(
+                    "h-2 w-2",
+                    autoRefresh ? "fill-vg-mint animate-pulse" : "fill-vg-ink-muted",
+                  )}
+                />
+                <span className="hidden sm:inline">Live 5s</span>
+              </button>
+            )}
 
             <button
               type="button"
-              onClick={() => void refresh()}
+              onClick={refreshActiveTab}
               disabled={isRefreshing}
               className="token-btn-surface px-3 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin text-vg-accent")} />
+              <RefreshCw
+                className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin text-vg-accent")}
+              />
               <span className="hidden sm:inline">Refresh</span>
             </button>
 
@@ -156,247 +228,331 @@ export function AdminDashboard({
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {error && (
-          <div className="board-tray border-vg-accent/50 p-4 text-sm text-vg-accent flex items-center justify-between gap-3">
-            <span>{error}</span>
-            <button
-              type="button"
-              onClick={() => void refresh()}
-              className="token-btn-red px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider cursor-pointer shrink-0"
-            >
-              Retry
-            </button>
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-vg-well border border-vg-line w-fit overflow-x-auto max-w-full">
+          <TabButton
+            active={activeTab === "live"}
+            onClick={() => setActiveTab("live")}
+            icon={<Radio className="h-3.5 w-3.5" />}
+            label="Live Server"
+            badge={server ? String(server.onlinePlayers) : undefined}
+          />
+          <TabButton
+            active={activeTab === "accounts"}
+            onClick={() => setActiveTab("accounts")}
+            icon={<UserRound className="h-3.5 w-3.5" />}
+            label="Accounts"
+            badge={accounts ? String(accounts.stats.total) : undefined}
+          />
+          <TabButton
+            active={activeTab === "matches"}
+            onClick={() => setActiveTab("matches")}
+            icon={<Gamepad2 className="h-3.5 w-3.5" />}
+            label="Matches"
+            badge={matches ? String(matches.stats.total) : undefined}
+          />
+        </div>
+
+        {activeTab === "live" && (
+          <div className="space-y-6">
+            {overviewError && (
+              <div className="board-tray border-vg-accent/50 p-4 text-sm text-vg-accent flex items-center justify-between gap-3">
+                <span>{overviewError}</span>
+                <button
+                  type="button"
+                  onClick={() => void refreshOverview()}
+                  className="token-btn-red px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider cursor-pointer shrink-0"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <StatTile
+                icon={<Radio className="h-4 w-4 text-vg-mint" />}
+                label="Sockets"
+                value={server ? String(server.connectedSockets) : "—"}
+              />
+              <StatTile
+                icon={<Users className="h-4 w-4 text-vg-accent" />}
+                label="Online"
+                value={server ? `${server.onlinePlayers} / ${server.trackedPlayers}` : "—"}
+              />
+              <StatTile
+                icon={<Activity className="h-4 w-4 text-vg-brass" />}
+                label="Parties"
+                value={server ? String(server.activeParties) : "—"}
+              />
+              <StatTile
+                icon={<Gamepad2 className="h-4 w-4 text-vg-defense" />}
+                label="Games"
+                value={server ? String(server.activeGames) : "—"}
+              />
+              <StatTile
+                icon={<Cpu className="h-4 w-4 text-vg-ink-soft" />}
+                label="Memory"
+                value={server ? `${server.rssMB} MB` : "—"}
+              />
+              <StatTile
+                icon={<Clock className="h-4 w-4 text-vg-ink-soft" />}
+                label="Uptime"
+                value={server ? formatUptime(server.uptimeSec) : "—"}
+              />
+            </section>
+
+            <section className="board-tray overflow-hidden">
+              <div className="p-4 border-b border-vg-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-vg-accent" />
+                  <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                    Players ({filteredPlayers.length})
+                  </h2>
+                  {server && (
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint border border-vg-mint/30">
+                      redis: {server.redisStatus}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOnlineOnly((prev) => !prev)}
+                    className={cn(
+                      "px-2.5 py-1.5 rounded-lg border text-[11px] font-display font-bold uppercase tracking-wider cursor-pointer transition",
+                      onlineOnly
+                        ? "bg-vg-accent border-vg-accent text-[#FAF7F0]"
+                        : "bg-vg-well border-vg-line text-vg-ink-soft",
+                    )}
+                  >
+                    Online Only
+                  </button>
+
+                  <div className="relative">
+                    <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search player, id, code..."
+                      className="pl-8 pr-3 h-8 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted outline-none focus:border-vg-accent w-48 sm:w-60"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-vg-rail/80 border-b border-vg-line text-vg-ink-muted font-display uppercase tracking-wider text-[10px]">
+                    <tr>
+                      <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5">Name</th>
+                      <th className="px-4 py-2.5">Player ID</th>
+                      <th className="px-4 py-2.5">Socket ID</th>
+                      <th className="px-4 py-2.5">Party</th>
+                      <th className="px-4 py-2.5">Game</th>
+                      <th className="px-4 py-2.5">Heartbeat</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-vg-line">
+                    {filteredPlayers.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-8 text-center text-vg-ink-muted font-mono">
+                          No active players found
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredPlayers.map((player) => (
+                        <tr key={player.id} className="hover:bg-vg-surface-alt/40 transition">
+                          <td className="px-4 py-2.5 whitespace-nowrap">
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-display font-bold uppercase",
+                                player.online
+                                  ? "bg-vg-mint-bg text-vg-mint border border-vg-mint/30"
+                                  : "bg-vg-surface-alt text-vg-ink-muted border border-vg-line",
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "h-1.5 w-1.5 rounded-full",
+                                  player.online ? "bg-vg-mint" : "bg-vg-ink-muted",
+                                )}
+                              />
+                              {player.online ? "Online" : "Offline"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 font-display font-bold text-vg-ink whitespace-nowrap">
+                            {player.name}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-vg-ink-soft whitespace-nowrap">
+                            {player.id.slice(0, 12)}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
+                            {player.socketId ? player.socketId.slice(0, 12) : "—"}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-vg-ink whitespace-nowrap">
+                            {player.partyId ? player.partyId.toUpperCase() : "—"}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-vg-defense whitespace-nowrap">
+                            {player.gameId ? player.gameId.slice(0, 10) : "—"}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
+                            {formatAgo(player.lastHeartbeatAt, server?.serverTime ?? Date.now())}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="board-tray overflow-hidden">
+                <div className="p-4 border-b border-vg-line flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-vg-brass" />
+                  <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                    Active Parties ({overview?.parties.length ?? 0})
+                  </h2>
+                </div>
+
+                <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
+                  {!overview || overview.parties.length === 0 ? (
+                    <div className="p-6 text-center text-xs font-mono text-vg-ink-muted">
+                      No active parties
+                    </div>
+                  ) : (
+                    overview.parties.map((party) => (
+                      <div
+                        key={party.id}
+                        className="tile-well p-3 border border-vg-line flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-xs text-vg-accent">
+                              #{party.id.toUpperCase()}
+                            </span>
+                            {party.lastGameMode && (
+                              <span className="text-[10px] font-display font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-surface border border-vg-line text-vg-ink-soft">
+                                {party.lastGameMode === "CODENAMES" ? "Callouts" : "Guess Agent"}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-vg-ink-muted truncate mt-1">
+                            {party.members.map((m) => m.name).join(", ")}
+                          </p>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-vg-ink shrink-0">
+                          {party.memberCount}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="board-tray overflow-hidden">
+                <div className="p-4 border-b border-vg-line flex items-center gap-2">
+                  <Gamepad2 className="h-4 w-4 text-vg-defense" />
+                  <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                    Active Games ({overview?.games.length ?? 0})
+                  </h2>
+                </div>
+
+                <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
+                  {!overview || overview.games.length === 0 ? (
+                    <div className="p-6 text-center text-xs font-mono text-vg-ink-muted">
+                      No active games
+                    </div>
+                  ) : (
+                    overview.games.map((game) => (
+                      <div
+                        key={game.id}
+                        className="tile-well p-3 border border-vg-line flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-display font-extrabold text-xs text-vg-ink">
+                              {game.mode === "CODENAMES" ? "Callouts" : "Guess Agent"}
+                            </span>
+                            <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-defense-bg text-vg-defense border border-vg-defense/30">
+                              {game.status}
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-mono text-vg-ink-muted mt-1">
+                            {game.id.slice(0, 12)} · Turn {game.turnNumber}
+                          </p>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-vg-ink shrink-0">
+                          {game.playerCount}p
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </section>
           </div>
         )}
 
-        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <StatTile
-            icon={<Radio className="h-4 w-4 text-vg-mint" />}
-            label="Sockets"
-            value={server ? String(server.connectedSockets) : "—"}
+        {activeTab === "accounts" && (
+          <AdminAccountsTab
+            data={accounts}
+            error={accountsError}
+            onRetry={() => void refreshAccounts()}
           />
-          <StatTile
-            icon={<Users className="h-4 w-4 text-vg-accent" />}
-            label="Online"
-            value={server ? `${server.onlinePlayers} / ${server.trackedPlayers}` : "—"}
+        )}
+
+        {activeTab === "matches" && (
+          <AdminMatchesTab
+            data={matches}
+            error={matchesError}
+            onRetry={() => void refreshMatches()}
           />
-          <StatTile
-            icon={<Activity className="h-4 w-4 text-vg-brass" />}
-            label="Parties"
-            value={server ? String(server.activeParties) : "—"}
-          />
-          <StatTile
-            icon={<Gamepad2 className="h-4 w-4 text-vg-defense" />}
-            label="Games"
-            value={server ? String(server.activeGames) : "—"}
-          />
-          <StatTile
-            icon={<Cpu className="h-4 w-4 text-vg-ink-soft" />}
-            label="Memory"
-            value={server ? `${server.rssMB} MB` : "—"}
-          />
-          <StatTile
-            icon={<Clock className="h-4 w-4 text-vg-ink-soft" />}
-            label="Uptime"
-            value={server ? formatUptime(server.uptimeSec) : "—"}
-          />
-        </section>
-
-        <section className="board-tray overflow-hidden">
-          <div className="p-4 border-b border-vg-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-vg-accent" />
-              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
-                Players ({filteredPlayers.length})
-              </h2>
-              {server && (
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint border border-vg-mint/30">
-                  redis: {server.redisStatus}
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setOnlineOnly((prev) => !prev)}
-                className={cn(
-                  "px-2.5 py-1.5 rounded-lg border text-[11px] font-display font-bold uppercase tracking-wider cursor-pointer transition",
-                  onlineOnly
-                    ? "bg-vg-accent border-vg-accent text-[#FAF7F0]"
-                    : "bg-vg-well border-vg-line text-vg-ink-soft",
-                )}
-              >
-                Online Only
-              </button>
-
-              <div className="relative">
-                <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search player, id, code..."
-                  className="pl-8 pr-3 h-8 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted outline-none focus:border-vg-accent w-48 sm:w-60"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-vg-rail/80 border-b border-vg-line text-vg-ink-muted font-display uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Name</th>
-                  <th className="px-4 py-2.5">Player ID</th>
-                  <th className="px-4 py-2.5">Socket ID</th>
-                  <th className="px-4 py-2.5">Party</th>
-                  <th className="px-4 py-2.5">Game</th>
-                  <th className="px-4 py-2.5">Heartbeat</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-vg-line">
-                {filteredPlayers.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-vg-ink-muted font-mono">
-                      No active players found
-                    </td>
-                  </tr>
-                ) : (
-                  filteredPlayers.map((player) => (
-                    <tr key={player.id} className="hover:bg-vg-surface-alt/40 transition">
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-display font-bold uppercase",
-                            player.online
-                              ? "bg-vg-mint-bg text-vg-mint border border-vg-mint/30"
-                              : "bg-vg-surface-alt text-vg-ink-muted border border-vg-line",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "h-1.5 w-1.5 rounded-full",
-                              player.online ? "bg-vg-mint" : "bg-vg-ink-muted",
-                            )}
-                          />
-                          {player.online ? "Online" : "Offline"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 font-display font-bold text-vg-ink whitespace-nowrap">
-                        {player.name}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-ink-soft whitespace-nowrap">
-                        {player.id.slice(0, 12)}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
-                        {player.socketId ? player.socketId.slice(0, 12) : "—"}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-ink whitespace-nowrap">
-                        {player.partyId ? player.partyId.toUpperCase() : "—"}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-defense whitespace-nowrap">
-                        {player.gameId ? player.gameId.slice(0, 10) : "—"}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
-                        {formatAgo(player.lastHeartbeatAt, server?.serverTime ?? Date.now())}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="board-tray overflow-hidden">
-            <div className="p-4 border-b border-vg-line flex items-center gap-2">
-              <Activity className="h-4 w-4 text-vg-brass" />
-              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
-                Active Parties ({data?.parties.length ?? 0})
-              </h2>
-            </div>
-
-            <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
-              {!data || data.parties.length === 0 ? (
-                <div className="p-6 text-center text-xs font-mono text-vg-ink-muted">
-                  No active parties
-                </div>
-              ) : (
-                data.parties.map((party) => (
-                  <div
-                    key={party.id}
-                    className="tile-well p-3 border border-vg-line flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-xs text-vg-accent">
-                          #{party.id.toUpperCase()}
-                        </span>
-                        {party.lastGameMode && (
-                          <span className="text-[10px] font-display font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-surface border border-vg-line text-vg-ink-soft">
-                            {party.lastGameMode === "CODENAMES" ? "Callouts" : "Guess Agent"}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-vg-ink-muted truncate mt-1">
-                        {party.members.map((m) => m.name).join(", ")}
-                      </p>
-                    </div>
-                    <span className="font-mono text-xs font-bold text-vg-ink shrink-0">
-                      {party.memberCount}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-          <div className="board-tray overflow-hidden">
-            <div className="p-4 border-b border-vg-line flex items-center gap-2">
-              <Gamepad2 className="h-4 w-4 text-vg-defense" />
-              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
-                Active Games ({data?.games.length ?? 0})
-              </h2>
-            </div>
-
-            <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
-              {!data || data.games.length === 0 ? (
-                <div className="p-6 text-center text-xs font-mono text-vg-ink-muted">
-                  No active games
-                </div>
-              ) : (
-                data.games.map((game) => (
-                  <div
-                    key={game.id}
-                    className="tile-well p-3 border border-vg-line flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-display font-extrabold text-xs text-vg-ink">
-                          {game.mode === "CODENAMES" ? "Callouts" : "Guess Agent"}
-                        </span>
-                        <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-defense-bg text-vg-defense border border-vg-defense/30">
-                          {game.status}
-                        </span>
-                      </div>
-                      <p className="text-[11px] font-mono text-vg-ink-muted mt-1">
-                        {game.id.slice(0, 12)} · Turn {game.turnNumber}
-                      </p>
-                    </div>
-                    <span className="font-mono text-xs font-bold text-vg-ink shrink-0">
-                      {game.playerCount}p
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </section>
+        )}
       </main>
     </div>
+  );
+}
+
+function TabButton({
+  active,
+  onClick,
+  icon,
+  label,
+  badge,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+  badge?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-display font-extrabold uppercase tracking-wider transition cursor-pointer whitespace-nowrap",
+        active
+          ? "bg-vg-surface border border-vg-line-strong text-vg-ink shadow-sm"
+          : "border border-transparent text-vg-ink-muted hover:text-vg-ink",
+      )}
+    >
+      {icon}
+      <span>{label}</span>
+      {badge !== undefined && (
+        <span
+          className={cn(
+            "px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold tabular-nums",
+            active ? "bg-vg-accent/15 text-vg-accent" : "bg-vg-surface-alt text-vg-ink-muted",
+          )}
+        >
+          {badge}
+        </span>
+      )}
+    </button>
   );
 }
 

@@ -1,8 +1,20 @@
 "use server";
 
 import { headers as getHeaders } from "next/headers";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin";
+import { db, user, account, session, game, gamePlayer } from "@/db";
 import ENV from "@/env";
 
 export interface AdminPlayerRow {
@@ -51,15 +63,66 @@ export interface AdminOverviewData {
   games: AdminGameRow[];
 }
 
+export type AdminAuthType = "google" | "email" | "guest";
+
+export interface AdminAccountRow {
+  id: string;
+  name: string;
+  username: string;
+  email: string;
+  emailVerified: boolean;
+  authType: AdminAuthType;
+  matchCount: number;
+  createdAt: string;
+}
+
+export interface AdminAccountsData {
+  stats: {
+    total: number;
+    google: number;
+    email: number;
+    guest: number;
+    new24h: number;
+    new7d: number;
+    activeSessions: number;
+  };
+  accounts: AdminAccountRow[];
+}
+
+export interface AdminMatchRow {
+  id: string;
+  mode: string;
+  playerCount: number;
+  players: Array<{ name: string; outcome: string | null }>;
+  winnerLabel: string;
+  durationSec: number | null;
+  createdAt: string;
+}
+
+export interface AdminMatchesData {
+  stats: {
+    total: number;
+    guessAgent: number;
+    callouts: number;
+    last24h: number;
+    last7d: number;
+    avgDurationSec: number | null;
+  };
+  matches: AdminMatchRow[];
+}
+
+async function requireAdminSession(): Promise<boolean> {
+  const headers = await getHeaders();
+  const current = await auth.api.getSession({ headers });
+  return isAdminUser(current?.user);
+}
+
 export async function getAdminOverviewAction(): Promise<{
   success: boolean;
   data?: AdminOverviewData;
   error?: string;
 }> {
-  const headers = await getHeaders();
-  const session = await auth.api.getSession({ headers });
-
-  if (!isAdminUser(session?.user)) {
+  if (!(await requireAdminSession())) {
     return { success: false, error: "Forbidden" };
   }
 
@@ -96,6 +159,293 @@ export async function getAdminOverviewAction(): Promise<{
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to reach socket server",
+    };
+  }
+}
+
+export async function getAdminAccountsAction(): Promise<{
+  success: boolean;
+  data?: AdminAccountsData;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  try {
+    const now = Date.now();
+    const dayAgo = new Date(now - 86_400_000);
+    const weekAgo = new Date(now - 7 * 86_400_000);
+    const nowDate = new Date(now);
+
+    const [
+      totalRows,
+      guestRows,
+      googleRows,
+      new24hRows,
+      new7dRows,
+      activeSessionRows,
+      recentUsers,
+    ] = await Promise.all([
+      db.select({ value: count() }).from(user),
+      db.select({ value: count() }).from(user).where(eq(user.isAnonymous, true)),
+      db
+        .select({
+          value: sql<number>`count(distinct ${account.userId})`,
+        })
+        .from(account)
+        .innerJoin(user, eq(account.userId, user.id))
+        .where(
+          and(
+            eq(account.providerId, "google"),
+            sql`NOT COALESCE(${user.isAnonymous}, false)`,
+          ),
+        ),
+      db.select({ value: count() }).from(user).where(gte(user.createdAt, dayAgo)),
+      db.select({ value: count() }).from(user).where(gte(user.createdAt, weekAgo)),
+      db.select({ value: count() }).from(session).where(gt(session.expiresAt, nowDate)),
+      db
+        .select({
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          email: user.email,
+          emailVerified: user.emailVerified,
+          isAnonymous: user.isAnonymous,
+          createdAt: user.createdAt,
+        })
+        .from(user)
+        .orderBy(desc(user.createdAt))
+        .limit(150),
+    ]);
+
+    const total = Number(totalRows[0]?.value ?? 0);
+    const guest = Number(guestRows[0]?.value ?? 0);
+    const google = Number(googleRows[0]?.value ?? 0);
+    const email = Math.max(0, total - guest - google);
+    const new24h = Number(new24hRows[0]?.value ?? 0);
+    const new7d = Number(new7dRows[0]?.value ?? 0);
+    const activeSessions = Number(activeSessionRows[0]?.value ?? 0);
+
+    const userIds = recentUsers.map((row) => row.id);
+    const googleIds = new Set<string>();
+    const matchCountMap = new Map<string, number>();
+
+    if (userIds.length > 0) {
+      const [accountRows, matchCountRows] = await Promise.all([
+        db
+          .select({
+            userId: account.userId,
+            providerId: account.providerId,
+          })
+          .from(account)
+          .where(inArray(account.userId, userIds)),
+        db
+          .select({
+            userId: gamePlayer.userId,
+            value: count(),
+          })
+          .from(gamePlayer)
+          .where(inArray(gamePlayer.userId, userIds))
+          .groupBy(gamePlayer.userId),
+      ]);
+
+      for (const acc of accountRows) {
+        if (acc.providerId === "google") {
+          googleIds.add(acc.userId);
+        }
+      }
+
+      for (const entry of matchCountRows) {
+        matchCountMap.set(entry.userId, Number(entry.value ?? 0));
+      }
+    }
+
+    const accounts: AdminAccountRow[] = recentUsers.map((row) => {
+      const authType: AdminAuthType = row.isAnonymous
+        ? "guest"
+        : googleIds.has(row.id)
+          ? "google"
+          : "email";
+
+      return {
+        id: row.id,
+        name: row.name,
+        username: row.username,
+        email: row.email,
+        emailVerified: row.emailVerified,
+        authType,
+        matchCount: matchCountMap.get(row.id) ?? 0,
+        createdAt: row.createdAt.toISOString(),
+      };
+    });
+
+    return {
+      success: true,
+      data: {
+        stats: {
+          total,
+          google,
+          email,
+          guest,
+          new24h,
+          new7d,
+          activeSessions,
+        },
+        accounts,
+      },
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to load accounts",
+    };
+  }
+}
+
+function formatWinReason(reason: unknown): string | null {
+  if (typeof reason !== "string" || !reason.trim()) return null;
+  return reason
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function resolveWinnerLabel(
+  mode: string,
+  summary: Record<string, unknown> | null,
+  players: Array<{ name: string; outcome: string | null }>,
+): string {
+  if (mode === "CODENAMES" && summary) {
+    const winnerTeam = summary.winnerTeam;
+    if (winnerTeam === "ATTACK" || winnerTeam === "DEFENSE") {
+      const base = winnerTeam === "ATTACK" ? "Attack" : "Defense";
+      const reason = formatWinReason(summary.winReason);
+      return reason ? `${base} (${reason})` : base;
+    }
+  }
+
+  const winner = players.find((p) => p.outcome === "WIN");
+  if (winner) return winner.name;
+
+  if (players.some((p) => p.outcome === "DRAW")) return "Draw";
+  return "—";
+}
+
+export async function getAdminMatchesAction(): Promise<{
+  success: boolean;
+  data?: AdminMatchesData;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  try {
+    const now = Date.now();
+    const dayAgo = new Date(now - 86_400_000);
+    const weekAgo = new Date(now - 7 * 86_400_000);
+
+    const [
+      totalRows,
+      guessAgentRows,
+      calloutsRows,
+      last24hRows,
+      last7dRows,
+      avgDurationRows,
+      recentGames,
+    ] = await Promise.all([
+      db.select({ value: count() }).from(game),
+      db.select({ value: count() }).from(game).where(eq(game.mode, "GUESS_AGENT")),
+      db.select({ value: count() }).from(game).where(eq(game.mode, "CODENAMES")),
+      db.select({ value: count() }).from(game).where(gte(game.createdAt, dayAgo)),
+      db.select({ value: count() }).from(game).where(gte(game.createdAt, weekAgo)),
+      db
+        .select({
+          value: sql<number | null>`AVG(EXTRACT(EPOCH FROM (${game.endedAt} - ${game.startedAt})))`,
+        })
+        .from(game)
+        .where(and(isNotNull(game.startedAt), isNotNull(game.endedAt))),
+      db
+        .select({
+          id: game.id,
+          mode: game.mode,
+          summary: game.summary,
+          startedAt: game.startedAt,
+          endedAt: game.endedAt,
+          createdAt: game.createdAt,
+        })
+        .from(game)
+        .orderBy(desc(game.createdAt))
+        .limit(50),
+    ]);
+
+    const gameIds = recentGames.map((row) => row.id);
+    const playersByGame = new Map<
+      string,
+      Array<{ name: string; outcome: string | null }>
+    >();
+
+    if (gameIds.length > 0) {
+      const playerRows = await db
+        .select({
+          gameId: gamePlayer.gameId,
+          name: gamePlayer.name,
+          outcome: gamePlayer.outcome,
+        })
+        .from(gamePlayer)
+        .where(inArray(gamePlayer.gameId, gameIds));
+
+      for (const row of playerRows) {
+        const list = playersByGame.get(row.gameId) ?? [];
+        list.push({ name: row.name, outcome: row.outcome });
+        playersByGame.set(row.gameId, list);
+      }
+    }
+
+    const avgRaw = avgDurationRows[0]?.value;
+    const avgDurationSec =
+      avgRaw != null && Number.isFinite(Number(avgRaw))
+        ? Math.max(0, Math.round(Number(avgRaw)))
+        : null;
+
+    const matches: AdminMatchRow[] = recentGames.map((row) => {
+      const players = playersByGame.get(row.id) ?? [];
+      const durationSec =
+        row.startedAt && row.endedAt
+          ? Math.max(0, Math.round((row.endedAt.getTime() - row.startedAt.getTime()) / 1000))
+          : null;
+
+      return {
+        id: row.id,
+        mode: row.mode,
+        playerCount: players.length,
+        players,
+        winnerLabel: resolveWinnerLabel(row.mode, row.summary, players),
+        durationSec,
+        createdAt: row.createdAt.toISOString(),
+      };
+    });
+
+    return {
+      success: true,
+      data: {
+        stats: {
+          total: Number(totalRows[0]?.value ?? 0),
+          guessAgent: Number(guessAgentRows[0]?.value ?? 0),
+          callouts: Number(calloutsRows[0]?.value ?? 0),
+          last24h: Number(last24hRows[0]?.value ?? 0),
+          last7d: Number(last7dRows[0]?.value ?? 0),
+          avgDurationSec,
+        },
+        matches,
+      },
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to load matches",
     };
   }
 }

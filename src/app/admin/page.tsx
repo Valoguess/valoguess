@@ -2,7 +2,11 @@ import { headers as getHeaders } from "next/headers";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin";
-import { getAdminOverviewAction } from "@/actions/admin";
+import {
+  getAdminOverviewAction,
+  getAdminAccountsAction,
+  getAdminMatchesAction,
+} from "@/actions/admin";
 import { AdminDashboard } from "./_components/AdminDashboard";
 
 export const instant = false;
@@ -15,13 +19,27 @@ export default async function AdminPage() {
     notFound();
   }
 
-  const initialResult = await getAdminOverviewAction();
+  const [overviewResult, accountsResult, matchesResult] = await Promise.all([
+    getAdminOverviewAction(),
+    getAdminAccountsAction(),
+    getAdminMatchesAction(),
+  ]);
 
   return (
     <AdminDashboard
       adminEmail={session?.user?.email ?? ""}
-      initialData={initialResult.data ?? null}
-      initialError={initialResult.success ? null : (initialResult.error ?? "Failed to load")}
+      initialOverview={overviewResult.data ?? null}
+      initialOverviewError={
+        overviewResult.success ? null : (overviewResult.error ?? "Failed to load")
+      }
+      initialAccounts={accountsResult.data ?? null}
+      initialAccountsError={
+        accountsResult.success ? null : (accountsResult.error ?? "Failed to load accounts")
+      }
+      initialMatches={matchesResult.data ?? null}
+      initialMatchesError={
+        matchesResult.success ? null : (matchesResult.error ?? "Failed to load matches")
+      }
     />
   );
 }
