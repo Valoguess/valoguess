@@ -2,6 +2,14 @@
 
 Free, real-time multiplayer VALORANT party games in your browser at **[valoguess.fun](https://valoguess.fun)**. Create a table, share a private link, and jump straight in as a guest with no sign-up required.
 
+## Screenshots
+
+![Home & quick play](public/showcase/home.webp)
+
+![Guess the Agent 1v1 board](public/showcase/guess-agent.webp)
+
+![Callouts 5×5 board](public/showcase/callouts.webp)
+
 ## Game Modes
 
 ### Guess the Agent (`1v1`)
