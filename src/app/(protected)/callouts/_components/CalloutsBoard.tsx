@@ -1,23 +1,40 @@
 "use client";
 
-import { Skull } from "lucide-react";
-import { CalloutsCardDTO } from "@/types/callouts";
+import { Lock, Skull } from "lucide-react";
+import {
+  CalloutsCardDTO,
+  CalloutsPlayerDTO,
+  CalloutsTeam,
+} from "@/types/callouts";
 import { getCalloutsWordAsset } from "@/consts/calloutsAssets";
 import { cn } from "@/lib/utils";
 
 interface CalloutsBoardProps {
   cards: CalloutsCardDTO[];
+  cardMarks: Record<string, string[]>;
+  players: CalloutsPlayerDTO[];
+  myId?: string;
+  activeTeam: CalloutsTeam;
   isIgl: boolean;
   canReveal: boolean;
+  onToggleMark: (cardIndex: number) => void;
   onRevealCard: (cardIndex: number) => void;
 }
 
 export function CalloutsBoard({
   cards,
+  cardMarks,
+  players,
+  myId,
+  activeTeam,
   isIgl,
   canReveal,
+  onToggleMark,
   onRevealCard,
 }: CalloutsBoardProps) {
+  const playerNameById = new Map(players.map((p) => [p.id, p.name]));
+  const isActiveAttack = activeTeam === "ATTACK";
+
   return (
     <div className="board-tray p-2 sm:p-4 select-none overflow-x-auto">
       <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5 min-w-[460px] sm:min-w-0">
@@ -26,6 +43,10 @@ export function CalloutsBoard({
           const color = card.color;
           const clickable = canReveal && !isRevealed;
           const asset = getCalloutsWordAsset(card.word);
+          const marks = isRevealed ? [] : (cardMarks[String(card.index)] ?? []);
+          const hasMarks = marks.length > 0;
+          const visibleMarks = marks.slice(0, 2);
+          const extraMarkCount = Math.max(0, marks.length - visibleMarks.length);
           const isDarkSurface =
             (isRevealed && color !== "NEUTRAL") ||
             (!isRevealed && color === "SPIKE");
@@ -50,6 +71,13 @@ export function CalloutsBoard({
                     : "border-t-4 border-t-[#989286]"
               : "";
 
+          const markRingStyle =
+            !isRevealed && hasMarks
+              ? isActiveAttack
+                ? "ring-2 ring-vg-accent/75 border-vg-accent"
+                : "ring-2 ring-vg-defense/75 border-vg-defense"
+              : "";
+
           const monoIconClass = isDarkSurface
             ? "invert-0 opacity-85"
             : isRevealed
@@ -57,20 +85,28 @@ export function CalloutsBoard({
               : "invert dark:invert-0 opacity-75";
 
           return (
-            <button
+            <div
               key={card.index}
-              type="button"
-              disabled={!clickable}
-              onClick={() => clickable && onRevealCard(card.index)}
+              role={clickable ? "button" : undefined}
+              tabIndex={clickable ? 0 : undefined}
+              onClick={() => clickable && onToggleMark(card.index)}
+              onKeyDown={(e) => {
+                if (!clickable) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onToggleMark(card.index);
+                }
+              }}
               className={cn(
-                "relative overflow-hidden min-h-[78px] sm:min-h-[94px] lg:min-h-[102px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150",
+                "relative overflow-hidden min-h-[82px] sm:min-h-[98px] lg:min-h-[108px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
                 isRevealed
                   ? revealedStyle
                   : cn(
                       "bg-vg-card-frame border-vg-card-border text-vg-card-ink shadow-[0_3px_0_var(--vg-card-edge)]",
                       keycardHintStyle,
+                      markRingStyle,
                       clickable &&
-                        "cursor-pointer hover:-translate-y-0.5 hover:border-vg-accent active:translate-y-0.5",
+                        "cursor-pointer hover:-translate-y-0.5 hover:border-vg-accent/80 active:translate-y-0.5",
                       !clickable && "cursor-default",
                     ),
               )}
@@ -105,14 +141,43 @@ export function CalloutsBoard({
                 </>
               )}
 
-              <div className="relative z-10 w-full flex items-center justify-end gap-1 min-h-[14px]">
-                {color === "SPIKE" && (isRevealed || isIgl) && (
-                  <Skull className="h-3.5 w-3.5 text-[#E8454E] shrink-0 mr-auto" />
-                )}
-                {!isRevealed && (
+              <div className="relative z-10 w-full flex items-center justify-between gap-1 min-h-[16px]">
+                <div className="flex items-center gap-0.5 min-w-0 flex-wrap">
+                  {color === "SPIKE" && (isRevealed || isIgl) && (
+                    <Skull className="h-3.5 w-3.5 text-[#E8454E] shrink-0" />
+                  )}
+                  {visibleMarks.map((pid) => {
+                    const label = (playerNameById.get(pid) ?? "?").slice(0, 6);
+                    const isMine = pid === myId;
+                    return (
+                      <span
+                        key={pid}
+                        className={cn(
+                          "px-1 py-0.5 rounded text-[8px] sm:text-[9px] font-display font-extrabold leading-none truncate max-w-[44px]",
+                          isMine
+                            ? isActiveAttack
+                              ? "bg-vg-accent text-[#FAF7F0]"
+                              : "bg-[#1D4ED8] text-[#FAF7F0]"
+                            : isActiveAttack
+                              ? "bg-vg-accent/20 text-vg-accent"
+                              : "bg-vg-defense-bg text-vg-defense",
+                        )}
+                      >
+                        {label}
+                      </span>
+                    );
+                  })}
+                  {extraMarkCount > 0 && (
+                    <span className="px-1 py-0.5 rounded text-[8px] font-mono font-bold leading-none bg-vg-surface text-vg-ink-soft">
+                      +{extraMarkCount}
+                    </span>
+                  )}
+                </div>
+
+                {!isRevealed && !hasMarks && (
                   <span
                     className={cn(
-                      "hidden sm:inline text-[9px] font-semibold uppercase tracking-wide truncate",
+                      "hidden sm:inline text-[9px] font-semibold uppercase tracking-wide truncate shrink-0",
                       color === "SPIKE"
                         ? "text-[#E8454E]"
                         : "text-vg-card-muted opacity-80",
@@ -171,23 +236,44 @@ export function CalloutsBoard({
                 </span>
               </div>
 
-              <span
-                className={cn(
-                  "relative z-10 text-[9px] font-bold uppercase tracking-wider leading-none h-3 flex items-center",
-                  isRevealed ? "opacity-80" : "opacity-60",
+              <div className="relative z-10 w-full flex items-center justify-center min-h-[20px]">
+                {clickable && hasMarks ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRevealCard(card.index);
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-display font-black uppercase tracking-wider cursor-pointer transition hover:brightness-110 active:scale-95 shadow-sm",
+                      isActiveAttack
+                        ? "bg-vg-accent text-[#FAF7F0]"
+                        : "bg-[#1D4ED8] text-[#FAF7F0]",
+                    )}
+                  >
+                    <Lock className="h-2.5 w-2.5 shrink-0" />
+                    <span>Lock</span>
+                  </button>
+                ) : (
+                  <span
+                    className={cn(
+                      "text-[9px] font-bold uppercase tracking-wider leading-none flex items-center",
+                      isRevealed ? "opacity-80" : "opacity-60",
+                    )}
+                  >
+                    {isRevealed
+                      ? color === "SPIKE"
+                        ? "Spike"
+                        : color === "NEUTRAL"
+                          ? "Neutral"
+                          : color
+                      : isIgl && color
+                        ? color
+                        : ""}
+                  </span>
                 )}
-              >
-                {isRevealed
-                  ? color === "SPIKE"
-                    ? "Spike"
-                    : color === "NEUTRAL"
-                      ? "Neutral"
-                      : color
-                  : isIgl && color
-                    ? color
-                    : ""}
-              </span>
-            </button>
+              </div>
+            </div>
           );
         })}
       </div>

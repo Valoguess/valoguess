@@ -181,12 +181,24 @@ export function giveCalloutsClue(word: string, count: number) {
   });
 }
 
-export function revealCalloutsCard(cardIndex: number) {
-  socket.emit(ClientEvents.CALLOUTS_REVEAL_CARD, { cardIndex });
+export function toggleCalloutsCardMark(cardIndex: number, turnNumber?: number) {
+  socket.emit(ClientEvents.CALLOUTS_TOGGLE_MARK, {
+    cardIndex,
+    ...(turnNumber != null && { turnNumber }),
+  });
 }
 
-export function endCalloutsTurn() {
-  socket.emit(ClientEvents.CALLOUTS_END_TURN);
+export function revealCalloutsCard(cardIndex: number, turnNumber?: number) {
+  socket.emit(ClientEvents.CALLOUTS_REVEAL_CARD, {
+    cardIndex,
+    ...(turnNumber != null && { turnNumber }),
+  });
+}
+
+export function endCalloutsTurn(turnNumber?: number) {
+  socket.emit(ClientEvents.CALLOUTS_END_TURN, {
+    ...(turnNumber != null && { turnNumber }),
+  });
 }
 
 // ==== AUTH EVENTS ====

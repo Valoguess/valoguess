@@ -86,6 +86,7 @@ export interface CalloutsGameDTO {
     currentClue?: CalloutsClue;
     guessesLeft: number;
     guessesMadeThisTurn: number;
+    cardMarks?: Record<string, string[]>;
     log: CalloutsLogEntry[];
     result?: CalloutsResult;
   };

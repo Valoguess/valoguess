@@ -11,6 +11,7 @@ import {
   leaveGame,
   requestRematch,
   revealCalloutsCard,
+  toggleCalloutsCardMark,
 } from "@/socket/emitter";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
 import { CalloutsHeader } from "./_components/CalloutsHeader";
@@ -46,6 +47,7 @@ export default function CalloutsPage() {
   const isHost = game.hostId === myId;
   const me = game.players.find((p) => p.id === myId);
   const isIgl = me?.role === "IGL";
+  const turnNumber = game.state?.turnNumber;
   const canReveal =
     game.status === "PLAYING" &&
     game.state?.phase === "GUESS" &&
@@ -86,14 +88,23 @@ export default function CalloutsPage() {
               game={game}
               myId={myId}
               onGiveClue={giveCalloutsClue}
-              onEndTurn={endCalloutsTurn}
+              onEndTurn={() => endCalloutsTurn(turnNumber)}
             />
 
             <CalloutsBoard
               cards={game.state?.cards ?? []}
+              cardMarks={game.state?.cardMarks ?? {}}
+              players={game.players}
+              myId={myId}
+              activeTeam={game.state?.activeTeam ?? "ATTACK"}
               isIgl={isIgl || game.status === "FINISHED"}
               canReveal={canReveal}
-              onRevealCard={revealCalloutsCard}
+              onToggleMark={(cardIndex) =>
+                toggleCalloutsCardMark(cardIndex, turnNumber)
+              }
+              onRevealCard={(cardIndex) =>
+                revealCalloutsCard(cardIndex, turnNumber)
+              }
             />
           </div>
 

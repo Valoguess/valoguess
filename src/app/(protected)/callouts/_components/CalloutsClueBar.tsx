@@ -161,7 +161,7 @@ export function CalloutsClueBar({
                 : "bg-vg-defense-bg text-vg-defense",
             )}
           >
-            Your turn to flip
+            Your turn · mark &amp; lock
           </span>
         )}
 
