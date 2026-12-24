@@ -90,7 +90,7 @@ export const metadata: Metadata = {
     title: "ValoGuess — VALORANT Guess the Agent & Callouts Party Games",
     description:
       "1v1 Guess the Agent & 4–10 player Callouts in your browser on valoguess.fun. Instant guest play via private party link.",
-    creator: "@valoguess",
+    creator: "@heyneerav_",
   },
   robots: {
     index: true,
