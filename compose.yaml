@@ -1,6 +1,6 @@
 services:
   valoguess:
-    image: ghcr.io/valoguess/valoguess:latest
+    image: ghcr.io/valoguess/valoguess:${IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "4000:4000"
