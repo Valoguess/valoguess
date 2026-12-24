@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
+import { RefreshCw } from "lucide-react";
 import { socket, connectSocket, disconnectSocket } from "@/socket";
 import { syncServerClock } from "@/socket/clock";
 import { ServerEvents } from "@/socket/events";
@@ -25,6 +26,8 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isInitialSyncDone, setIsInitialSyncDone] = useState(false);
+  const [reconnectState, setReconnectState] = useState<null | "restarting" | "reconnecting">(null);
+  const hasConnectedOnceRef = useRef(false);
   const routerRef = useRef(router);
   const pathnameRef = useRef(pathname);
 
@@ -77,14 +80,29 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     socket.on(ServerEvents.FRIEND_REQUEST_DECLINED, handleFriendRequestDeclined);
     socket.on(ServerEvents.OPPONENT_DISCONNECTED, handleOpponentDisconnected);
 
+    const onServerRestarting = () => {
+      setReconnectState("restarting");
+    };
+
+    const onDisconnect = (reason: string) => {
+      if (reason !== "io client disconnect" && hasConnectedOnceRef.current) {
+        setReconnectState((prev) => prev ?? "reconnecting");
+      }
+    };
+
     const onConnect = () => {
+      hasConnectedOnceRef.current = true;
+      setReconnectState(null);
       syncServerClock(socket);
       sendHeartbeat();
     };
+    socket.on(ServerEvents.SERVER_RESTARTING, onServerRestarting);
+    socket.on("disconnect", onDisconnect);
     socket.on("connect", onConnect);
 
     connectSocket();
     if (socket.connected) {
+      hasConnectedOnceRef.current = true;
       syncServerClock(socket);
       sendHeartbeat();
     }
@@ -138,6 +156,8 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
       socket.off(ServerEvents.FRIEND_REQUEST_ACCEPTED, handleFriendRequestAccepted);
       socket.off(ServerEvents.FRIEND_REQUEST_DECLINED, handleFriendRequestDeclined);
       socket.off(ServerEvents.OPPONENT_DISCONNECTED, handleOpponentDisconnected);
+      socket.off(ServerEvents.SERVER_RESTARTING, onServerRestarting);
+      socket.off("disconnect", onDisconnect);
       socket.off("connect", onConnect);
 
       clearInterval(heartbeatInterval);
@@ -178,7 +198,32 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {reconnectState && (
+        <div
+          className="fixed inset-0 z-[100] bg-vg-canvas/80 backdrop-blur-sm flex items-center justify-center p-4 select-none"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="board-tray max-w-sm w-full p-6 flex flex-col items-center text-center gap-3">
+            <RefreshCw className="h-7 w-7 text-vg-accent animate-spin" />
+            <h2 className="font-display text-base font-black tracking-tight text-vg-ink">
+              {reconnectState === "restarting"
+                ? "Restarting game servers…"
+                : "Reconnecting to server…"}
+            </h2>
+            <p className="text-xs text-vg-ink-muted leading-relaxed">
+              {reconnectState === "restarting"
+                ? "A new update is rolling out. You'll be dropped right back into your match automatically."
+                : "Connection interrupted. Restoring your party and match state…"}
+            </p>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
 export default SocketProvider;

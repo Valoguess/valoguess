@@ -23,6 +23,7 @@ import {
   getAdminAccountsAction,
   getAdminMatchesAction,
   type AdminOverviewData,
+  type AdminWebAppStats,
   type AdminAccountsData,
   type AdminMatchesData,
 } from "@/actions/admin";
@@ -33,6 +34,7 @@ interface AdminDashboardProps {
   adminEmail: string;
   initialOverview: AdminOverviewData | null;
   initialOverviewError: string | null;
+  initialWebApp: AdminWebAppStats | null;
   initialAccounts: AdminAccountsData | null;
   initialAccountsError: string | null;
   initialMatches: AdminMatchesData | null;
@@ -64,6 +66,7 @@ export function AdminDashboard({
   adminEmail,
   initialOverview,
   initialOverviewError,
+  initialWebApp,
   initialAccounts,
   initialAccountsError,
   initialMatches,
@@ -73,6 +76,7 @@ export function AdminDashboard({
 
   const [overview, setOverview] = useState<AdminOverviewData | null>(initialOverview);
   const [overviewError, setOverviewError] = useState<string | null>(initialOverviewError);
+  const [webApp, setWebApp] = useState<AdminWebAppStats | null>(initialWebApp);
 
   const [accounts, setAccounts] = useState<AdminAccountsData | null>(initialAccounts);
   const [accountsError, setAccountsError] = useState<string | null>(initialAccountsError);
@@ -89,6 +93,9 @@ export function AdminDashboard({
     setIsRefreshing(true);
     try {
       const res = await getAdminOverviewAction();
+      if (res.webApp) {
+        setWebApp(res.webApp);
+      }
       if (res.success && res.data) {
         setOverview(res.data);
         setOverviewError(null);
@@ -267,7 +274,7 @@ export function AdminDashboard({
               </div>
             )}
 
-            <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
               <StatTile
                 icon={<Radio className="h-4 w-4 text-vg-mint" />}
                 label="Sockets"
@@ -290,13 +297,23 @@ export function AdminDashboard({
               />
               <StatTile
                 icon={<Cpu className="h-4 w-4 text-vg-ink-soft" />}
-                label="Memory"
+                label="Socket Mem"
                 value={server ? `${server.rssMB} MB` : "—"}
               />
               <StatTile
                 icon={<Clock className="h-4 w-4 text-vg-ink-soft" />}
-                label="Uptime"
+                label="Socket Uptime"
                 value={server ? formatUptime(server.uptimeSec) : "—"}
+              />
+              <StatTile
+                icon={<Cpu className="h-4 w-4 text-vg-defense" />}
+                label="Web Mem"
+                value={webApp ? `${webApp.rssMB} MB` : "—"}
+              />
+              <StatTile
+                icon={<Clock className="h-4 w-4 text-vg-defense" />}
+                label="Web Uptime"
+                value={webApp ? formatUptime(webApp.uptimeSec) : "—"}
               />
             </section>
 

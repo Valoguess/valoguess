@@ -32,6 +32,7 @@ export default async function AdminPage() {
       initialOverviewError={
         overviewResult.success ? null : (overviewResult.error ?? "Failed to load")
       }
+      initialWebApp={overviewResult.webApp ?? null}
       initialAccounts={accountsResult.data ?? null}
       initialAccountsError={
         accountsResult.success ? null : (accountsResult.error ?? "Failed to load accounts")

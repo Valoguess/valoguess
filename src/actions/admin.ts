@@ -45,6 +45,13 @@ export interface AdminGameRow {
   turnNumber: number;
 }
 
+export interface AdminWebAppStats {
+  uptimeSec: number;
+  rssMB: number;
+  heapUsedMB: number;
+  nodeVersion: string;
+}
+
 export interface AdminOverviewData {
   server: {
     connectedSockets: number;
@@ -117,19 +124,33 @@ async function requireAdminSession(): Promise<boolean> {
   return isAdminUser(current?.user);
 }
 
+function getWebAppStats(): AdminWebAppStats {
+  const mem = process.memoryUsage();
+  return {
+    uptimeSec: Math.floor(process.uptime()),
+    rssMB: Math.round(mem.rss / (1024 * 1024)),
+    heapUsedMB: Math.round(mem.heapUsed / (1024 * 1024)),
+    nodeVersion: process.version,
+  };
+}
+
 export async function getAdminOverviewAction(): Promise<{
   success: boolean;
   data?: AdminOverviewData;
+  webApp?: AdminWebAppStats;
   error?: string;
 }> {
   if (!(await requireAdminSession())) {
     return { success: false, error: "Forbidden" };
   }
 
+  const webApp = getWebAppStats();
+
   const secret = ENV.ADMIN_SECRET;
   if (!secret || secret.length < 16) {
     return {
       success: false,
+      webApp,
       error: "ADMIN_SECRET is not configured on the Next.js server",
     };
   }
@@ -149,15 +170,17 @@ export async function getAdminOverviewAction(): Promise<{
       const payload = (await res.json().catch(() => null)) as { error?: string } | null;
       return {
         success: false,
+        webApp,
         error: payload?.error || `Socket server returned ${res.status}`,
       };
     }
 
     const data = (await res.json()) as AdminOverviewData;
-    return { success: true, data };
+    return { success: true, data, webApp };
   } catch (err) {
     return {
       success: false,
+      webApp,
       error: err instanceof Error ? err.message : "Failed to reach socket server",
     };
   }
