@@ -15,7 +15,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Party } from "@/types/party";
+import { Party, PartyMember } from "@/types/party";
+import { useAuthStore } from "@/store/authStore";
 import {
   CalloutsWordCategory,
   DefaultCalloutsSettings,
@@ -73,6 +74,7 @@ export function CalloutsLobbyTray({
   onKickPlayer,
   isCreatingOrJoining,
 }: CalloutsLobbyTrayProps) {
+  const { user } = useAuthStore();
   const [categories, setCategories] = useState<CalloutsWordCategory[]>(
     DefaultCalloutsSettings.categories,
   );
@@ -80,7 +82,20 @@ export function CalloutsLobbyTray({
   const [isOpening, setIsOpening] = useState(false);
 
   const members = party?.members ?? [];
-  const memberCount = members.length || 1;
+  const displayMembers: PartyMember[] =
+    members.length > 0
+      ? members
+      : user
+        ? [
+            {
+              id: user.id,
+              name: user.name || "AGENT",
+              banner: user.banner ?? undefined,
+              tagline: user.tagline ?? undefined,
+            },
+          ]
+        : [];
+  const memberCount = displayMembers.length || 1;
   const canLaunch = isHost && members.length >= 4 && members.length <= 10;
 
   const toggleCategory = (cat: CalloutsWordCategory) => {
@@ -125,10 +140,10 @@ export function CalloutsLobbyTray({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {members.length > 0 ? (
-              members.map((member) => {
-                const isMe = member.id === myId;
-                const isLeader = member.id === party?.leaderId;
+            {displayMembers.length > 0 ? (
+              displayMembers.map((member) => {
+                const isMe = member.id === myId || (!party && member.id === user?.id);
+                const isLeader = party ? member.id === party.leaderId : isMe;
                 return (
                   <div
                     key={member.id}
@@ -344,7 +359,7 @@ export function CalloutsLobbyTray({
                     {!isHost
                       ? "Waiting for host"
                       : members.length < 4
-                        ? `Need ${4 - members.length} more players`
+                        ? `Need ${Math.max(1, 4 - memberCount)} more players`
                         : "Open Callouts Table"}
                   </span>
                 </>
