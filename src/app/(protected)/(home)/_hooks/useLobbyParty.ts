@@ -15,6 +15,12 @@ import {
 } from "@/socket/emitter";
 import { toast } from "sonner";
 
+type PartyGameMode = "GUESS_AGENT" | "CODENAMES";
+
+function normalizePartyMode(mode?: PartyGameMode): PartyGameMode | undefined {
+  return mode === "CODENAMES" || mode === "GUESS_AGENT" ? mode : undefined;
+}
+
 interface UseLobbyPartyProps {
   party: Party | null;
   friendsList: Friend[];
@@ -140,9 +146,9 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
   }, [incomingInvites, friendsList]);
 
   // Actions
-  const handleCreateParty = useCallback(() => {
+  const handleCreateParty = useCallback((selectedMode?: PartyGameMode) => {
     setIsCreatingOrJoining(true);
-    createParty();
+    createParty(normalizePartyMode(selectedMode));
   }, []);
 
   const handleJoinParty = useCallback((e: React.FormEvent) => {
@@ -178,7 +184,7 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     pendingInviteRef.current = null;
   }, [clearParty, clearGame]);
 
-  const handleToggleRevealCode = useCallback(() => {
+  const handleToggleRevealCode = useCallback((selectedMode?: PartyGameMode) => {
     if (showPartyCode) {
       setShowPartyCode(false);
       return;
@@ -186,17 +192,17 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     if (!party?.id) {
       pendingRevealRef.current = true;
       setIsCreatingOrJoining(true);
-      createParty();
+      createParty(normalizePartyMode(selectedMode));
       return;
     }
     setShowPartyCode(true);
   }, [showPartyCode, party?.id]);
 
-  const handleCopyCode = useCallback(() => {
+  const handleCopyCode = useCallback((selectedMode?: PartyGameMode) => {
     if (!party?.id) {
       pendingCopyRef.current = true;
       setIsCreatingOrJoining(true);
-      createParty();
+      createParty(normalizePartyMode(selectedMode));
       return;
     }
     navigator.clipboard.writeText(party.id);
@@ -210,11 +216,11 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     return `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
   }, [party?.id]);
 
-  const handleCopyInviteLink = useCallback(() => {
+  const handleCopyInviteLink = useCallback((selectedMode?: PartyGameMode) => {
     if (!party?.id) {
       pendingCopyLinkRef.current = true;
       setIsCreatingOrJoining(true);
-      createParty();
+      createParty(normalizePartyMode(selectedMode));
       return;
     }
     const link = `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
@@ -224,11 +230,11 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     setTimeout(() => setCopied(false), 2000);
   }, [party?.id]);
 
-  const onInviteFriendToParty = useCallback((friend: Friend) => {
+  const onInviteFriendToParty = useCallback((friend: Friend, selectedMode?: PartyGameMode) => {
     if (!party?.id) {
       pendingInviteRef.current = friend.id;
       setIsCreatingOrJoining(true);
-      createParty();
+      createParty(normalizePartyMode(selectedMode));
       return;
     }
     sendInviteToParty(friend.id);

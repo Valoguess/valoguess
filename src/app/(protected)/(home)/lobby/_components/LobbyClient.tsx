@@ -73,6 +73,9 @@ export function LobbyClient() {
       : "GUESS_AGENT"
     : selectedMode;
 
+  const socketMode: "GUESS_AGENT" | "CODENAMES" =
+    effectiveMode === "CALLOUTS" ? "CODENAMES" : "GUESS_AGENT";
+
   const handleSelectMode = (mode: LobbySelectedMode) => {
     if (!isHost) return;
     setSelectedMode(mode);
@@ -111,9 +114,9 @@ export function LobbyClient() {
             myId={myId}
             isHost={isHost}
             showPartyCode={showPartyCode}
-            onToggleRevealCode={handleToggleRevealCode}
-            onCopyCode={handleCopyCode}
-            onCopyLink={handleCopyInviteLink}
+            onToggleRevealCode={() => handleToggleRevealCode(socketMode)}
+            onCopyCode={() => handleCopyCode(socketMode)}
+            onCopyLink={() => handleCopyInviteLink(socketMode)}
             copied={copied}
             onOpenJoinDialog={() => setIsJoinDialogOpen(true)}
             onKickPlayer={(playerId) => handleKickGuest(playerId)}
@@ -131,12 +134,12 @@ export function LobbyClient() {
               savedUsername={savedUsername}
               handleKickGuest={() => handleKickGuest(opponent?.id)}
               onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
-              onCopyCode={handleCopyCode}
-              onCopyLink={handleCopyInviteLink}
+              onCopyCode={() => handleCopyCode(socketMode)}
+              onCopyLink={() => handleCopyInviteLink(socketMode)}
               copied={copied}
               onOpenJoinDialog={() => setIsJoinDialogOpen(true)}
               showPartyCode={showPartyCode}
-              onToggleRevealCode={handleToggleRevealCode}
+              onToggleRevealCode={() => handleToggleRevealCode(socketMode)}
               isCreatingOrJoining={isCreatingOrJoining}
             />
           </div>
@@ -165,13 +168,13 @@ export function LobbyClient() {
               setShowMoreOptions={setShowMoreOptions}
               myId={myId}
               userName={user?.name || savedUsername || "AGENT"}
-              handleCreateParty={handleCreateParty}
+              handleCreateParty={() => handleCreateParty(socketMode)}
               handleJoinPartyWithCode={handleJoinPartyWithCode}
               handleKickGuest={() => handleKickGuest(opponent?.id)}
               isCreatingOrJoining={isCreatingOrJoining}
               showPartyCode={showPartyCode}
-              onToggleRevealCode={handleToggleRevealCode}
-              handleCopyCode={handleCopyCode}
+              onToggleRevealCode={() => handleToggleRevealCode(socketMode)}
+              handleCopyCode={() => handleCopyCode(socketMode)}
               copied={copied}
               onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
             />
@@ -185,7 +188,7 @@ export function LobbyClient() {
         isOpen={isInviteDialogOpen}
         onOpenChange={setIsInviteDialogOpen}
         friendsList={friendsList}
-        onInviteFriend={onInviteFriendToParty}
+        onInviteFriend={(friend) => onInviteFriendToParty(friend, socketMode)}
       />
 
       <JoinPartyDialog

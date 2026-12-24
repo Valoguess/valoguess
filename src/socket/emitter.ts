@@ -33,8 +33,8 @@ export function declineFriendRequestSocket(requesterId: string) {
 
 // ==== PARTY EVENTS ====
 
-export function createParty() {
-  socket.emit(ClientEvents.PARTY_CREATE);
+export function createParty(selectedMode?: "GUESS_AGENT" | "CODENAMES") {
+  socket.emit(ClientEvents.PARTY_CREATE, { selectedMode });
 }
 
 export function leaveParty() {
