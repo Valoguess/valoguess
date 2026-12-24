@@ -3,9 +3,43 @@ import { auth } from "@/lib/auth";
 import { logger } from "./lib/logger";
 
 const authRoutes = ["/login", "/signup", "/register"];
+const publicRoutes = new Set([
+  "/",
+  "/guess-agent",
+  "/play-callouts",
+  "/opengraph-image",
+  "/twitter-image",
+]);
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  const isPublicRoute = publicRoutes.has(path);
+
+  if (path.startsWith("/join/")) {
+    let session = null;
+    try {
+      session = await auth.api.getSession({
+        headers: request.headers,
+      });
+    } catch (error) {
+      logger.error({ err: error }, "Failed to get session");
+    }
+
+    if (!session) {
+      const rawCode = path.slice("/join/".length);
+      const cleanCode = decodeURIComponent(rawCode)
+        .trim()
+        .replace(/^#/, "")
+        .toLowerCase();
+      const target = new URL("/", request.url);
+      if (cleanCode) {
+        target.searchParams.set("join", cleanCode);
+      }
+      return NextResponse.redirect(target);
+    }
+
+    return NextResponse.next();
+  }
 
   let session = null;
   try {
@@ -18,7 +52,7 @@ export async function proxy(request: NextRequest) {
 
   const isAuthRoute = authRoutes.some((route) => path.startsWith(route));
 
-  if (!session && !isAuthRoute) {
+  if (!session && !isAuthRoute && !isPublicRoute) {
     const loginUrl = new URL("/login", request.url);
     const fullPath = `${path}${request.nextUrl.search}`;
     if (fullPath && fullPath !== "/" && fullPath !== "/lobby") {
