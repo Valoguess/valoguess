@@ -26,12 +26,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FF4655",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#181A1C" },
+    { media: "(prefers-color-scheme: light)", color: "#E6E0D3" },
+  ],
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
 };
 
@@ -40,11 +41,11 @@ const SITE_URL = "https://valoguess.fun";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ValoGuess — 1v1 Valorant Guess the Agent Game",
+    default: "ValoGuess — VALORANT Guess the Agent & Callouts Party Games",
     template: "%s | ValoGuess",
   },
   description:
-    "Play ValoGuess: A real-time 1v1 multiplayer guess-the-agent game based on Valorant. Pick your secret agent, ask strategic questions, eliminate suspects, and guess who your opponent picked!",
+    "Play free multiplayer VALORANT browser games with friends. Challenge a rival in 1v1 Guess the Agent (30 agents) or squad up for 4–10 player Callouts (5×5 word deduction with 245+ VALORANT & VCT words). Instant guest play via party link.",
   applicationName: "ValoGuess",
   authors: [{ name: "ValoGuess", url: SITE_URL }],
   generator: "Next.js",
@@ -53,14 +54,16 @@ export const metadata: Metadata = {
     "valoguess.fun",
     "Valorant Guess Who",
     "Valorant guessing game",
-    "Valorant trivia",
+    "Valorant Codenames",
+    "Valorant Callouts game",
+    "Valorant party game",
+    "Valorant browser game",
+    "Valorant word game",
     "Valorant 1v1",
     "Valorant agent guesser",
     "guess the agent",
-    "guess the secret agent",
+    "Valorant trivia",
     "Valorant mini game",
-    "Valorant agents game",
-    "online guessing game",
   ],
   referrer: "origin-when-cross-origin",
   creator: "ValoGuess",
@@ -74,28 +77,19 @@ export const metadata: Metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "ValoGuess — 1v1 Valorant Guess the Agent Game",
+    title: "ValoGuess — VALORANT Guess the Agent & Callouts Party Games",
     description:
-      "Challenge friends in real-time 1v1 agent guessing matches! Ask questions, narrow down agent abilities, and guess the secret agent before your opponent does.",
+      "Play free multiplayer VALORANT games in your browser: 1v1 Guess the Agent and 4–10 player Callouts (5×5 word deduction). Share a private party link and jump straight in.",
     url: SITE_URL,
     siteName: "ValoGuess",
-    images: [
-      {
-        url: "/logo.webp",
-        width: 1200,
-        height: 630,
-        alt: "ValoGuess - 1v1 Valorant Guess the Agent Game",
-      },
-    ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ValoGuess — 1v1 Valorant Guess the Agent Game",
+    title: "ValoGuess — VALORANT Guess the Agent & Callouts Party Games",
     description:
-      "Play 1v1 Valorant guess-the-agent online on valoguess.fun! Ask questions, eliminate suspects, and guess your opponent's secret agent.",
-    images: ["/logo.webp"],
+      "1v1 Guess the Agent & 4–10 player Callouts in your browser on valoguess.fun. Instant guest play via private party link.",
     creator: "@valoguess",
   },
   robots: {
@@ -136,7 +130,7 @@ const jsonLd = {
       url: SITE_URL,
       name: "ValoGuess",
       description:
-        "The ultimate multiplayer 1v1 guess-the-agent game inspired by Valorant.",
+        "Free multiplayer VALORANT browser games: 1v1 Guess the Agent and 4–10 player Callouts word deduction.",
       publisher: {
         "@type": "Organization",
         name: "ValoGuess",
@@ -161,47 +155,48 @@ const jsonLd = {
         priceCurrency: "USD",
       },
       description:
-        "Online multiplayer 1v1 deduction game where players ask strategic yes/no questions to uncover their opponent's secret Valorant agent.",
+        "Play real-time multiplayer VALORANT deduction and party games online: 1v1 Guess the Agent (30 agents) and 4–10 player Callouts (5×5 word game with 245+ VALORANT & VCT words).",
     },
     {
       "@type": "VideoGame",
       "@id": `${SITE_URL}/#game`,
       name: "ValoGuess",
       url: SITE_URL,
-      genre: ["Multiplayer", "Trivia", "Strategy", "Guess Who", "Deduction"],
+      genre: ["Multiplayer", "Party Game", "Deduction", "Word Game", "Trivia", "Strategy"],
       gamePlatform: ["Web Browser", "PC", "Mobile"],
       numberOfPlayers: {
         "@type": "QuantitativeValue",
         minValue: 2,
-        maxValue: 2,
+        maxValue: 10,
       },
       playMode: "MultiPlayer",
     },
     {
-      "@type": "HowTo",
-      "name": "How to Play ValoGuess",
-      "description":
-        "Learn how to play the 1v1 tactical deduction game inspired by Valorant.",
-      "step": [
+      "@type": "FAQPage",
+      mainEntity: [
         {
-          "@type": "HowToStep",
-          "name": "Create or Join a Match",
-          "text": "Join a party with a friend or opponent and launch a tactical 1v1 duel.",
+          "@type": "Question",
+          name: "What games can you play on ValoGuess?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "ValoGuess offers two real-time multiplayer VALORANT browser games: 1v1 Guess the Agent with all 30 agents (Easy, Balanced, Hard preset decks or Freeform) and 4–10 player Callouts (5×5 team word deduction with 245+ VALORANT and VCT words).",
+          },
         },
         {
-          "@type": "HowToStep",
-          "name": "Receive Your Secret Agent",
-          "text": "Each player receives a hidden Valorant agent that the other player must deduce.",
+          "@type": "Question",
+          name: "Do I need an account to play ValoGuess?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "No. You can jump straight in as a guest and share a private party link or room code with friends. Signing in with Google or email is optional for saving match history and customizing your username.",
+          },
         },
         {
-          "@type": "HowToStep",
-          "name": "Ask Strategic Questions",
-          "text": "Take turns asking yes/no questions about roles, abilities, and characteristics to eliminate suspects on your grid.",
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Lock In Your Final Guess",
-          "text": "Identify your opponent's secret agent and submit your final guess to win the match.",
+          "@type": "Question",
+          name: "How many players can play Callouts?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Callouts supports 4 to 10 players split into Attack and Defense teams. Each team has 1 IGL who sees the secret keycard and gives one-word clues, while Operatives flip cards on the 5×5 board and try to avoid the Spike.",
+          },
         },
       ],
     },

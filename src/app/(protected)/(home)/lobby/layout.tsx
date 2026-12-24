@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Lobby",
   description:
-    "ValoGuess match lobby. Join parties, invite online friends, configure game modes, and challenge opponents in 1v1 Valorant agent guessing matches.",
+    "ValoGuess match lobby. Create or join a private party via link or room code, choose 1v1 Guess the Agent or 4–10 player Callouts, and start playing instantly.",
   alternates: {
     canonical: "/lobby",
   },
   openGraph: {
     title: "Lobby | ValoGuess",
     description:
-      "Join match lobbies and challenge friends to real-time 1v1 Valorant guess-the-agent matches.",
+      "Create a private ValoGuess party for 1v1 Guess the Agent or 4–10 player Callouts. Share a link and start instantly.",
     url: "/lobby",
   },
 };

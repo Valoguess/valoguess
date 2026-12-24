@@ -3,15 +3,19 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Register",
   description:
-    "Register for ValoGuess to start guessing secret Valorant agents, challenge your friends in real-time parties, and climb the leaderboard.",
+    "Create a ValoGuess account to save match history across Guess the Agent and Callouts and customize your profile.",
   alternates: {
-    canonical: "/register",
+    canonical: "/signup",
+  },
+  robots: {
+    index: false,
+    follow: true,
   },
   openGraph: {
     title: "Register | ValoGuess",
     description:
-      "Register for ValoGuess to challenge friends in real-time 1v1 agent guessing matches.",
-    url: "/register",
+      "Register on ValoGuess to play 1v1 Guess the Agent and 4–10 player Callouts with saved stats.",
+    url: "/signup",
   },
 };
 
