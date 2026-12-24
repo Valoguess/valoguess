@@ -90,7 +90,7 @@ export default function GuessAgentLandingPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col gap-8">
         <nav className="flex items-center justify-between">
           <Link
-            href="/lobby"
+            href="/"
             className="font-display text-lg font-black tracking-tight text-vg-ink"
           >
             Valo<span className="text-vg-accent">Guess</span>

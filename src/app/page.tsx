@@ -315,9 +315,6 @@ export default function RootPage() {
             <Link href="/play-callouts" className="hover:text-vg-ink transition">
               Callouts
             </Link>
-            <Link href="/leaderboard" className="hover:text-vg-ink transition">
-              Ranks
-            </Link>
             <Link href="/login" className="hover:text-vg-ink transition">
               Sign in
             </Link>

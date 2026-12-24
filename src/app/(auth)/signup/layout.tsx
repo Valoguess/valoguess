@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/signup",
   },
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Sign Up | ValoGuess",
     description:
