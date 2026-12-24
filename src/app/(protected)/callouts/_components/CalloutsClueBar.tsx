@@ -104,7 +104,15 @@ export function CalloutsClueBar({
           )}
         />
         <span>
-          Waiting for <strong className="text-vg-ink">{teamLabel} IGL</strong> to give a clue…
+          {isMyTeam ? (
+            <>
+              Waiting for <strong className="text-vg-ink">your IGL</strong> to give a clue…
+            </>
+          ) : (
+            <>
+              Waiting for <strong className="text-vg-ink">{teamLabel} IGL</strong> to give a clue…
+            </>
+          )}
         </span>
       </div>
     );
@@ -144,6 +152,19 @@ export function CalloutsClueBar({
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0">
+        {isMyTeam && !isIgl && (
+          <span
+            className={cn(
+              "px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide",
+              isActiveAttack
+                ? "bg-vg-accent/15 text-vg-accent"
+                : "bg-vg-defense-bg text-vg-defense",
+            )}
+          >
+            Your turn to flip
+          </span>
+        )}
+
         <span className="text-xs font-mono font-bold text-vg-ink-muted tabular-nums">
           {state.guessesLeft === -1
             ? "Unlimited guesses"

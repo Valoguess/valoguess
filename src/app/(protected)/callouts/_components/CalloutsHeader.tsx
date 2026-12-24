@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LogOut, Clock } from "lucide-react";
+import { LogOut, Clock, Crown } from "lucide-react";
 import { CalloutsGameDTO } from "@/types/callouts";
 import { serverNow } from "@/socket/clock";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -35,6 +35,9 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
   const activeTeam = state?.activeTeam ?? "ATTACK";
   const phase = state?.phase ?? "CLUE";
   const me = game.players.find((p) => p.id === myId);
+  const myTeam = me?.team;
+  const isMyAttack = myTeam === "ATTACK";
+  const isMyDefense = myTeam === "DEFENSE";
 
   const hasTimer =
     game.status === "PLAYING" &&
@@ -44,6 +47,14 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
 
   return (
     <header className="border-b border-vg-line bg-vg-rail text-vg-ink shrink-0 select-none">
+      {myTeam && (
+        <div
+          className={cn(
+            "h-[3px] w-full",
+            isMyAttack ? "bg-vg-accent" : "bg-[#1D4ED8]",
+          )}
+        />
+      )}
       <div className="max-w-[1600px] mx-auto px-2.5 sm:px-6 py-2 sm:py-3 flex flex-wrap sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2 sm:gap-5">
         <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
           <button
@@ -62,13 +73,19 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
               game.status === "PLAYING" && activeTeam === "ATTACK"
                 ? "border-vg-accent bg-vg-accent/14"
                 : "border-vg-line bg-vg-surface/70",
+              isMyAttack && "ring-1 ring-vg-accent/60",
             )}
           >
             <span className="h-2.5 w-2.5 rounded-full bg-vg-accent shrink-0" />
-            <div className="flex items-baseline gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <span className="font-display text-xs sm:text-sm font-black tracking-tight text-vg-ink uppercase truncate">
                 Attack
               </span>
+              {isMyAttack && (
+                <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase tracking-wider shrink-0">
+                  You
+                </span>
+              )}
               {game.status !== "WAITING" && (
                 <span className="font-mono text-sm sm:text-base font-bold text-vg-accent tabular-nums">
                   {attackLeft}
@@ -86,15 +103,20 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
             {me && (
               <span
                 className={cn(
-                  "hidden sm:inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide",
-                  me.role === "IGL"
-                    ? "bg-[#E5A93C] text-[#1D1E20]"
-                    : me.team === "ATTACK"
-                      ? "bg-vg-accent text-[#FAF7F0]"
-                      : "bg-[#1D4ED8] text-[#FAF7F0]",
+                  "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide",
+                  isMyAttack
+                    ? "bg-vg-accent text-[#FAF7F0]"
+                    : "bg-[#1D4ED8] text-[#FAF7F0]",
                 )}
               >
-                {me.role === "IGL" ? `${me.team} IGL` : me.team}
+                {me.role === "IGL" ? (
+                  <>
+                    <Crown className="h-3 w-3 text-[#E5A93C] shrink-0" />
+                    <span>{me.team} · IGL</span>
+                  </>
+                ) : (
+                  <span>{me.team} · OPERATIVE</span>
+                )}
               </span>
             )}
           </div>
@@ -140,12 +162,18 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
               game.status === "PLAYING" && activeTeam === "DEFENSE"
                 ? "border-vg-defense bg-vg-defense-bg"
                 : "border-vg-line bg-vg-surface/70",
+              isMyDefense && "ring-1 ring-vg-defense/60",
             )}
           >
-            <div className="flex items-baseline gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               {game.status !== "WAITING" && (
                 <span className="font-mono text-sm sm:text-base font-bold text-vg-defense tabular-nums">
                   {defenseLeft}
+                </span>
+              )}
+              {isMyDefense && (
+                <span className="px-1.5 py-0.5 rounded-sm bg-[#1D4ED8] text-[#FAF7F0] text-[10px] font-display font-black uppercase tracking-wider shrink-0">
+                  You
                 </span>
               )}
               <span className="font-display text-xs sm:text-sm font-black tracking-tight text-vg-ink uppercase truncate">
