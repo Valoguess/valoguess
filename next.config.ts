@@ -24,15 +24,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  async redirects() {
-    return [
-      {
-        source: "/",
-        destination: "/lobby",
-        permanent: false,
-      },
-    ];
-  },
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["pino", "pino-pretty"],
