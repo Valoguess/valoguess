@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   Circle,
   UserRound,
+  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -22,13 +23,16 @@ import {
   getAdminOverviewAction,
   getAdminAccountsAction,
   getAdminMatchesAction,
+  getAdminAnalyticsAction,
   type AdminOverviewData,
   type AdminWebAppStats,
   type AdminAccountsData,
   type AdminMatchesData,
+  type AdminAnalyticsData,
 } from "@/actions/admin";
 import { AdminAccountsTab } from "./AdminAccountsTab";
 import { AdminMatchesTab } from "./AdminMatchesTab";
+import { AdminAnalyticsTab } from "./AdminAnalyticsTab";
 
 interface AdminDashboardProps {
   adminEmail: string;
@@ -39,9 +43,11 @@ interface AdminDashboardProps {
   initialAccountsError: string | null;
   initialMatches: AdminMatchesData | null;
   initialMatchesError: string | null;
+  initialAnalytics: AdminAnalyticsData | null;
+  initialAnalyticsError: string | null;
 }
 
-type AdminTab = "live" | "accounts" | "matches";
+type AdminTab = "live" | "accounts" | "matches" | "analytics";
 
 function formatUptime(sec: number): string {
   const days = Math.floor(sec / 86400);
@@ -71,6 +77,8 @@ export function AdminDashboard({
   initialAccountsError,
   initialMatches,
   initialMatchesError,
+  initialAnalytics,
+  initialAnalyticsError,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>("live");
 
@@ -83,6 +91,9 @@ export function AdminDashboard({
 
   const [matches, setMatches] = useState<AdminMatchesData | null>(initialMatches);
   const [matchesError, setMatchesError] = useState<string | null>(initialMatchesError);
+
+  const [analytics, setAnalytics] = useState<AdminAnalyticsData | null>(initialAnalytics);
+  const [analyticsError, setAnalyticsError] = useState<string | null>(initialAnalyticsError);
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
@@ -137,6 +148,21 @@ export function AdminDashboard({
     }
   }, []);
 
+  const refreshAnalytics = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await getAdminAnalyticsAction();
+      if (res.success && res.data) {
+        setAnalytics(res.data);
+        setAnalyticsError(null);
+      } else {
+        setAnalyticsError(res.error ?? "Failed to load analytics");
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
   const refreshActiveTab = useCallback(() => {
     if (activeTab === "live") {
       void refreshOverview();
@@ -146,8 +172,12 @@ export function AdminDashboard({
       void refreshAccounts();
       return;
     }
-    void refreshMatches();
-  }, [activeTab, refreshOverview, refreshAccounts, refreshMatches]);
+    if (activeTab === "matches") {
+      void refreshMatches();
+      return;
+    }
+    void refreshAnalytics();
+  }, [activeTab, refreshOverview, refreshAccounts, refreshMatches, refreshAnalytics]);
 
   useEffect(() => {
     if (!autoRefresh || activeTab !== "live") return;
@@ -256,6 +286,13 @@ export function AdminDashboard({
             icon={<Gamepad2 className="h-3.5 w-3.5" />}
             label="Matches"
             badge={matches ? String(matches.stats.total) : undefined}
+          />
+          <TabButton
+            active={activeTab === "analytics"}
+            onClick={() => setActiveTab("analytics")}
+            icon={<BarChart3 className="h-3.5 w-3.5" />}
+            label="Analytics"
+            badge={analytics ? `${analytics.summary.wau7d} 7d` : undefined}
           />
         </div>
 
@@ -526,6 +563,14 @@ export function AdminDashboard({
             data={matches}
             error={matchesError}
             onRetry={() => void refreshMatches()}
+          />
+        )}
+
+        {activeTab === "analytics" && (
+          <AdminAnalyticsTab
+            data={analytics}
+            error={analyticsError}
+            onRetry={() => void refreshAnalytics()}
           />
         )}
       </main>

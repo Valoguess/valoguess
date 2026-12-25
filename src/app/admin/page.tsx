@@ -6,6 +6,7 @@ import {
   getAdminOverviewAction,
   getAdminAccountsAction,
   getAdminMatchesAction,
+  getAdminAnalyticsAction,
 } from "@/actions/admin";
 import { AdminDashboard } from "./_components/AdminDashboard";
 
@@ -19,11 +20,13 @@ export default async function AdminPage() {
     notFound();
   }
 
-  const [overviewResult, accountsResult, matchesResult] = await Promise.all([
-    getAdminOverviewAction(),
-    getAdminAccountsAction(),
-    getAdminMatchesAction(),
-  ]);
+  const [overviewResult, accountsResult, matchesResult, analyticsResult] =
+    await Promise.all([
+      getAdminOverviewAction(),
+      getAdminAccountsAction(),
+      getAdminMatchesAction(),
+      getAdminAnalyticsAction(),
+    ]);
 
   return (
     <AdminDashboard
@@ -40,6 +43,12 @@ export default async function AdminPage() {
       initialMatches={matchesResult.data ?? null}
       initialMatchesError={
         matchesResult.success ? null : (matchesResult.error ?? "Failed to load matches")
+      }
+      initialAnalytics={analyticsResult.data ?? null}
+      initialAnalyticsError={
+        analyticsResult.success
+          ? null
+          : (analyticsResult.error ?? "Failed to load analytics")
       }
     />
   );

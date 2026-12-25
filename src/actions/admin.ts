@@ -15,6 +15,7 @@ import {
 import { auth } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin";
 import { db, user, account, session, game, gamePlayer } from "@/db";
+import { logger } from "@/lib/logger";
 import ENV from "@/env";
 
 export interface AdminPlayerRow {
@@ -118,6 +119,27 @@ export interface AdminMatchesData {
   matches: AdminMatchRow[];
 }
 
+export interface AdminDailyMetric {
+  day: string;
+  signups: number;
+  matches: number;
+  guessAgent: number;
+  callouts: number;
+  activePlayers: number;
+}
+
+export interface AdminAnalyticsData {
+  summary: {
+    dau24h: number;
+    wau7d: number;
+    returningPlayers: number;
+    totalActivePlayers: number;
+    signedUpConversionPct: number;
+    avgMatchesPerActivePlayer7d: number;
+  };
+  daily: AdminDailyMetric[];
+}
+
 async function requireAdminSession(): Promise<boolean> {
   const headers = await getHeaders();
   const current = await auth.api.getSession({ headers });
@@ -178,6 +200,7 @@ export async function getAdminOverviewAction(): Promise<{
     const data = (await res.json()) as AdminOverviewData;
     return { success: true, data, webApp };
   } catch (err) {
+    logger.error({ err }, "Admin overview request failed");
     return {
       success: false,
       webApp,
@@ -319,6 +342,7 @@ export async function getAdminAccountsAction(): Promise<{
       },
     };
   } catch (err) {
+    logger.error({ err }, "Admin accounts query failed");
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load accounts",
@@ -466,9 +490,158 @@ export async function getAdminMatchesAction(): Promise<{
       },
     };
   } catch (err) {
+    logger.error({ err }, "Admin matches query failed");
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load matches",
+    };
+  }
+}
+
+export async function getAdminAnalyticsAction(): Promise<{
+  success: boolean;
+  data?: AdminAnalyticsData;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  try {
+    const now = new Date();
+    const dayAgo = new Date(now.getTime() - 86_400_000);
+    const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+    const sevenDaysStart = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 6),
+    );
+
+    const [
+      dauRows,
+      wauRows,
+      totalActiveRows,
+      returningRows,
+      totalUsersRows,
+      signedUpUsersRows,
+      matches7dRows,
+      dailySignupsRows,
+      dailyMatchesRows,
+      dailyActiveRows,
+    ] = await Promise.all([
+      db
+        .select({ value: sql<number>`count(distinct ${gamePlayer.userId})` })
+        .from(gamePlayer)
+        .where(gte(gamePlayer.createdAt, dayAgo)),
+      db
+        .select({ value: sql<number>`count(distinct ${gamePlayer.userId})` })
+        .from(gamePlayer)
+        .where(gte(gamePlayer.createdAt, weekAgo)),
+      db
+        .select({ value: sql<number>`count(distinct ${gamePlayer.userId})` })
+        .from(gamePlayer),
+      db.execute(
+        sql`SELECT count(*)::int AS value FROM (SELECT user_id FROM game_player GROUP BY user_id HAVING count(DISTINCT game_id) >= 2) t`,
+      ),
+      db.select({ value: count() }).from(user),
+      db
+        .select({ value: count() })
+        .from(user)
+        .where(sql`NOT COALESCE(${user.isAnonymous}, false)`),
+      db.select({ value: count() }).from(game).where(gte(game.createdAt, weekAgo)),
+      db
+        .select({
+          day: sql<string>`to_char(DATE_TRUNC('day', ${user.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
+          value: count(),
+        })
+        .from(user)
+        .where(gte(user.createdAt, sevenDaysStart))
+        .groupBy(sql`1`),
+      db
+        .select({
+          day: sql<string>`to_char(DATE_TRUNC('day', ${game.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
+          mode: game.mode,
+          value: count(),
+        })
+        .from(game)
+        .where(gte(game.createdAt, sevenDaysStart))
+        .groupBy(sql`1, ${game.mode}`),
+      db
+        .select({
+          day: sql<string>`to_char(DATE_TRUNC('day', ${gamePlayer.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
+          value: sql<number>`count(distinct ${gamePlayer.userId})`,
+        })
+        .from(gamePlayer)
+        .where(gte(gamePlayer.createdAt, sevenDaysStart))
+        .groupBy(sql`1`),
+    ]);
+
+    const dau24h = Number(dauRows[0]?.value ?? 0);
+    const wau7d = Number(wauRows[0]?.value ?? 0);
+    const totalActivePlayers = Number(totalActiveRows[0]?.value ?? 0);
+    const returningRaw = (returningRows as unknown as { rows?: Array<{ value: number }> }).rows;
+    const returningPlayers = Number(returningRaw?.[0]?.value ?? 0);
+    const totalUsers = Number(totalUsersRows[0]?.value ?? 0);
+    const signedUpUsers = Number(signedUpUsersRows[0]?.value ?? 0);
+    const matches7d = Number(matches7dRows[0]?.value ?? 0);
+
+    const signedUpConversionPct =
+      totalUsers > 0 ? Math.round((signedUpUsers / totalUsers) * 100) : 0;
+    const avgMatchesPerActivePlayer7d =
+      wau7d > 0 ? Number((matches7d / wau7d).toFixed(1)) : 0;
+
+    const dailyMap = new Map<string, AdminDailyMetric>();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i),
+      );
+      const key = d.toISOString().slice(0, 10);
+      dailyMap.set(key, {
+        day: key,
+        signups: 0,
+        matches: 0,
+        guessAgent: 0,
+        callouts: 0,
+        activePlayers: 0,
+      });
+    }
+
+    for (const row of dailySignupsRows) {
+      const bucket = dailyMap.get(row.day);
+      if (bucket) bucket.signups = Number(row.value ?? 0);
+    }
+
+    for (const row of dailyMatchesRows) {
+      const bucket = dailyMap.get(row.day);
+      if (!bucket) continue;
+      const value = Number(row.value ?? 0);
+      bucket.matches += value;
+      if (row.mode === "GUESS_AGENT") bucket.guessAgent += value;
+      if (row.mode === "CODENAMES") bucket.callouts += value;
+    }
+
+    for (const row of dailyActiveRows) {
+      const bucket = dailyMap.get(row.day);
+      if (bucket) bucket.activePlayers = Number(row.value ?? 0);
+    }
+
+    return {
+      success: true,
+      data: {
+        summary: {
+          dau24h,
+          wau7d,
+          returningPlayers,
+          totalActivePlayers,
+          signedUpConversionPct,
+          avgMatchesPerActivePlayer7d,
+        },
+        daily: Array.from(dailyMap.values()),
+      },
+    };
+  } catch (err) {
+    logger.error({ err }, "Admin analytics query failed");
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to load analytics",
     };
   }
 }
