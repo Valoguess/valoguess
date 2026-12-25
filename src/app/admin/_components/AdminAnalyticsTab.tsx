@@ -65,7 +65,7 @@ export function AdminAnalyticsTab({
         />
         <AnalyticsStatCard
           icon={<Repeat className="h-4 w-4 text-vg-accent" />}
-          label="Returning (2+)"
+          label="Returning (2+ days)"
           value={
             summary
               ? `${summary.returningPlayers} / ${summary.totalActivePlayers}`

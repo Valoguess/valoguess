@@ -539,7 +539,7 @@ export async function getAdminAnalyticsAction(): Promise<{
         .select({ value: sql<number>`count(distinct ${gamePlayer.userId})` })
         .from(gamePlayer),
       db.execute(
-        sql`SELECT count(*)::int AS value FROM (SELECT user_id FROM game_player GROUP BY user_id HAVING count(DISTINCT game_id) >= 2) t`,
+        sql`SELECT count(*)::int AS value FROM (SELECT user_id FROM game_player GROUP BY user_id HAVING count(DISTINCT DATE_TRUNC('day', created_at AT TIME ZONE 'UTC')) >= 2) t`,
       ),
       db.select({ value: count() }).from(user),
       db
