@@ -13,7 +13,7 @@ Thanks for helping improve **ValoGuess**! Contributions of all sizes are welcome
 
 ## Local Setup
 
-You'll need **Node.js 22+**, **pnpm**, **PostgreSQL**, **Redis**, and a local [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server).
+You'll need **Node.js 24+**, **pnpm**, **PostgreSQL**, **Redis**, and a local [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server).
 
 ```bash
 git clone https://github.com/Valoguess/valoguess.git

@@ -45,7 +45,7 @@ The web app handles public landing pages, authentication, match history, and pro
 
 ## Local Development
 
-Prerequisites: Node.js 22+, `pnpm`, PostgreSQL, Redis, and a running [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server).
+Prerequisites: Node.js 24+, `pnpm`, PostgreSQL, Redis, and a running [ValoGuess Socket Server](https://github.com/Valoguess/valoguess-socket-server).
 
 ```bash
 git clone https://github.com/Valoguess/valoguess.git
