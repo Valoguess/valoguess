@@ -24,6 +24,8 @@ interface PlayerPodiumCardProps {
   subtitle?: string;
   tagline?: string;
   bannerPath?: string;
+  bannerCardPath?: string;
+  avatarUrl?: string | null;
   canKick?: boolean;
   onKick?: () => void;
   onOpenInvite?: () => void;
@@ -46,6 +48,8 @@ export function PlayerPodiumCard({
   subtitle = "Player",
   tagline,
   bannerPath,
+  bannerCardPath,
+  avatarUrl,
   canKick = false,
   onKick,
   onOpenInvite,
@@ -194,9 +198,16 @@ export function PlayerPodiumCard({
           <AgentPortrait
             src={bannerPath}
             alt={name}
-            sizes="(max-width: 640px) 80px, 290px"
-            className="object-cover object-top scale-[1.02] group-hover:scale-105 transition-transform duration-500 ease-out"
+            sizes="290px"
+            className="hidden sm:block object-cover object-top scale-[1.02] group-hover:scale-105 transition-transform duration-500 ease-out"
             priority
+          />
+        )}
+        {(avatarUrl || bannerCardPath || bannerPath) && (
+          <img
+            src={avatarUrl || bannerCardPath || bannerPath}
+            alt={name}
+            className="sm:hidden h-full w-full object-cover object-top"
           />
         )}
 
@@ -268,8 +279,15 @@ export function PlayerPodiumCard({
           )}
         </div>
 
-        <div className="min-w-0 flex items-end justify-between gap-2 sm:block sm:flex-1">
-          <div className="min-w-0">
+        <div className="min-w-0 flex items-end justify-between gap-2 sm:flex sm:items-center sm:gap-2.5 sm:flex-1">
+          {avatarUrl && (
+            <img
+              src={avatarUrl}
+              alt={name}
+              className="hidden sm:block h-9 w-9 rounded-lg object-cover border border-vg-card-border shrink-0 bg-vg-well"
+            />
+          )}
+          <div className="min-w-0 flex-1">
             {tagline ? (
               <span className="inline-flex mb-0.5 sm:mb-1 px-2 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-extrabold uppercase tracking-wider truncate max-w-full">
                 {tagline}
@@ -279,7 +297,7 @@ export function PlayerPodiumCard({
                 {subtitle}
               </span>
             )}
-            <h3 className="font-display text-lg sm:text-2xl font-black tracking-tight text-vg-card-ink truncate leading-tight">
+            <h3 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-card-ink truncate leading-tight">
               {name}
             </h3>
           </div>

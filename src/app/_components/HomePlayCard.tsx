@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Loader2, Play, Shuffle } from "lucide-react";
 import { useSession, signIn } from "@/lib/auth-client";
 import { updateUser, updateUserProfile } from "@/actions/user";
-import { AGENT_BANNERS } from "@/consts";
+import { PLAYER_BANNERS } from "@/consts";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { cn } from "@/lib/utils";
 
@@ -46,17 +46,17 @@ export function HomePlayCard() {
     const sessionBanner = (session?.user as { banner?: string } | undefined)
       ?.banner;
     if (sessionBanner) {
-      const idx = AGENT_BANNERS.findIndex((b) => b.id === sessionBanner);
+      const idx = PLAYER_BANNERS.findIndex((b) => b.id === sessionBanner);
       if (idx >= 0) {
         setBannerIndex(idx);
       }
     }
   }, [session?.user, nicknameInitialized]);
 
-  const selectedBanner = AGENT_BANNERS[bannerIndex] ?? AGENT_BANNERS[0]!;
+  const selectedBanner = PLAYER_BANNERS[bannerIndex] ?? PLAYER_BANNERS[0]!;
 
   const cycleBanner = () => {
-    setBannerIndex((idx) => (idx + 1) % AGENT_BANNERS.length);
+    setBannerIndex((idx) => (idx + 1) % PLAYER_BANNERS.length);
   };
 
   const ensureSessionAndGo = async (targetUrl: string) => {
@@ -143,12 +143,12 @@ export function HomePlayCard() {
             type="button"
             onClick={cycleBanner}
             disabled={isSubmitting}
-            title={`Agent: ${selectedBanner.name} — click to switch`}
-            aria-label={`Switch agent avatar (current: ${selectedBanner.name})`}
+            title={`Card: ${selectedBanner.name} — click to switch`}
+            aria-label={`Switch player card (current: ${selectedBanner.name})`}
             className="relative h-12 w-12 rounded-xl overflow-hidden bg-[#1D1E20] border border-vg-card-border shadow-[0_2px_0_var(--vg-card-edge)] shrink-0 cursor-pointer group disabled:opacity-50"
           >
             <AgentPortrait
-              src={selectedBanner.iconPath}
+              src={selectedBanner.cardPath}
               alt={selectedBanner.name}
               className="object-cover object-top group-hover:scale-105 transition-transform"
             />

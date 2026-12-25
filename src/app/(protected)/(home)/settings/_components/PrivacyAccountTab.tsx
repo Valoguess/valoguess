@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { Link2, AlertTriangle, LogOut } from "lucide-react";
-import { AgentBanner } from "@/consts";
+import { PlayerBanner } from "@/consts";
 
 interface PrivacyAccountTabProps {
-  currentBanner?: AgentBanner;
+  currentBanner?: PlayerBanner;
   name?: string;
   username?: string;
   isAnonymous: boolean;

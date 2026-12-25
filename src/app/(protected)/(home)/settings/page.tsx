@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useSession, signOut, token } from "@/lib/auth-client";
 import { useAuthStore } from "@/store/authStore";
 import { updateUser, updateUserProfile } from "@/actions/user";
-import { AGENT_BANNERS } from "@/consts";
+import { PLAYER_BANNERS, getPlayerBanner } from "@/consts";
 import { ProfileCardPreview } from "./_components/ProfileCardPreview";
 import { IdentitySettingsTab } from "./_components/IdentitySettingsTab";
 import { BannerTaglineTab } from "./_components/BannerTaglineTab";
@@ -44,7 +44,7 @@ export default function SettingsPage() {
   const [name, setName] = useState<string>("");
   const [username, setUsername] = useState<string>("");
   const [tagline, setTagline] = useState<string>("");
-  const [selectedBannerId, setSelectedBannerId] = useState<string>("omen");
+  const [selectedBannerId, setSelectedBannerId] = useState<string>("savewidejoy");
 
   const [nameCooldownDays, setNameCooldownDays] = useState<number>(0);
   const [usernameCooldownDays, setUsernameCooldownDays] = useState<number>(0);
@@ -72,8 +72,8 @@ export default function SettingsPage() {
 
     setTagline(user?.tagline || "CLUTCH SPECIALIST");
 
-    if (user?.banner && AGENT_BANNERS.some((b) => b.id === user.banner)) {
-      setSelectedBannerId(user.banner);
+    if (user?.banner) {
+      setSelectedBannerId(getPlayerBanner(user.banner).id);
     }
 
     setNameCooldownDays(getDaysRemaining(user?.nameUpdatedAt));
@@ -81,19 +81,17 @@ export default function SettingsPage() {
   }, [user]);
 
   const currentBanner = useMemo(() => {
-    return (
-      AGENT_BANNERS.find((b) => b.id === selectedBannerId) || AGENT_BANNERS[0]!
-    );
+    return getPlayerBanner(selectedBannerId);
   }, [selectedBannerId]);
 
   const filteredBanners = useMemo(() => {
-    return AGENT_BANNERS.filter((b) => {
+    return PLAYER_BANNERS.filter((b) => {
       const matchesRole =
         selectedRole === "ALL" ||
-        b.role.toUpperCase() === selectedRole.toUpperCase();
+        b.category.toUpperCase() === selectedRole.toUpperCase();
       const matchesSearch =
         b.name.toLowerCase().includes(bannerSearch.toLowerCase()) ||
-        b.role.toLowerCase().includes(bannerSearch.toLowerCase());
+        b.category.toLowerCase().includes(bannerSearch.toLowerCase());
       return matchesRole && matchesSearch;
     });
   }, [selectedRole, bannerSearch]);
@@ -249,7 +247,7 @@ export default function SettingsPage() {
             name={name}
             setName={setName}
             nameCooldownDays={nameCooldownDays}
-            defaultIconPath={currentBanner.iconPath}
+            defaultIconPath={currentBanner.cardPath}
             onSave={() => handleSaveSettings()}
             isSaving={isSaving}
           />

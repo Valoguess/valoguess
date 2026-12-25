@@ -23,7 +23,7 @@ import {
 } from "@/types/callouts";
 import { createCalloutsGame } from "@/socket/emitter";
 import { cn } from "@/lib/utils";
-import { getAgentIconPath } from "@/consts";
+import { getPlayerBanner } from "@/consts";
 import { toast } from "sonner";
 import { AgentPortrait } from "@/components/AgentPortrait";
 
@@ -92,6 +92,7 @@ export function CalloutsLobbyTray({
               name: user.name || "AGENT",
               banner: user.banner ?? undefined,
               tagline: user.tagline ?? undefined,
+              image: user.image ?? undefined,
             },
           ]
         : [];
@@ -154,10 +155,14 @@ export function CalloutsLobbyTray({
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="relative h-9 w-9 rounded-full overflow-hidden bg-vg-card-frame border border-vg-card-border shrink-0">
-                        <AgentPortrait
-                          src={getAgentIconPath(member.banner || "chamber")}
+                        <img
+                          src={
+                            member.image ||
+                            (isMe ? user?.image : undefined) ||
+                            getPlayerBanner(member.banner).cardPath
+                          }
                           alt={member.name}
-                          className="object-cover object-top"
+                          className="h-full w-full object-cover object-top"
                         />
                       </div>
                       <div className="min-w-0">

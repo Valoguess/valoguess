@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { Sparkles } from "lucide-react";
-import { AgentBanner } from "@/consts";
+import { PlayerBanner } from "@/consts";
 
 interface ProfileCardPreviewProps {
-  currentBanner: AgentBanner;
+  currentBanner: PlayerBanner;
   name: string;
   username: string;
   tagline: string;
@@ -19,7 +19,7 @@ export function ProfileCardPreview({
   tagline,
   avatarUrl,
 }: ProfileCardPreviewProps) {
-  const displayAvatar = avatarUrl || currentBanner.iconPath;
+  const displayAvatar = avatarUrl || currentBanner.cardPath;
 
   return (
     <div className="board-tray w-full p-5 sm:p-6 relative overflow-hidden">
@@ -41,7 +41,7 @@ export function ProfileCardPreview({
           <div className="rounded-lg overflow-hidden bg-vg-surface border border-vg-card-border">
             <div className="relative h-28 w-full overflow-hidden">
               <Image
-                src={currentBanner.bannerPath}
+                src={currentBanner.widePath}
                 alt={currentBanner.name}
                 fill
                 sizes="(max-width: 640px) 100vw, 384px"
@@ -50,18 +50,16 @@ export function ProfileCardPreview({
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
               <span className="absolute top-2.5 right-2.5 text-[10px] font-display font-bold uppercase tracking-wider text-white/95 bg-black/55 px-2 py-0.5 rounded-full border border-white/15 backdrop-blur-xs">
-                {currentBanner.name} · {currentBanner.role}
+                {currentBanner.name}
               </span>
             </div>
 
             <div className="p-3.5 pt-0 relative flex items-start gap-3.5">
               <div className="relative -mt-8 h-16 w-16 rounded-lg overflow-hidden border-2 border-vg-accent shrink-0 bg-vg-well shadow-md">
-                <Image
+                <img
                   src={displayAvatar}
-                  alt={name || "Agent"}
-                  fill
-                  sizes="64px"
-                  className="object-cover object-center"
+                  alt={name || "Player"}
+                  className="h-full w-full object-cover object-center"
                 />
                 <div className="absolute bottom-0 right-0 h-3 w-3 bg-vg-mint rounded-tl-md border-t border-l border-vg-surface" />
               </div>

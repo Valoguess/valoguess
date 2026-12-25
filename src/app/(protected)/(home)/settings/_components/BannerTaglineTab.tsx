@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Tag, Image as ImageIcon, Search, Check, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { AgentBanner, PRESET_TAGLINES } from "@/consts";
+import { PlayerBanner, PRESET_TAGLINES } from "@/consts";
 
 interface BannerTaglineTabProps {
   tagline: string;
@@ -13,7 +13,7 @@ interface BannerTaglineTabProps {
   setBannerSearch: (val: string) => void;
   selectedRole: string;
   setSelectedRole: (val: string) => void;
-  filteredBanners: AgentBanner[];
+  filteredBanners: PlayerBanner[];
   selectedBannerId: string;
   setSelectedBannerId: (val: string) => void;
   onSave?: () => void;
@@ -83,10 +83,10 @@ export function BannerTaglineTab({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <span className="font-display font-extrabold text-xs sm:text-sm tracking-wider text-vg-ink flex items-center gap-2 uppercase">
-              <ImageIcon className="h-4 w-4 text-vg-accent" /> Agent Banner
+              <ImageIcon className="h-4 w-4 text-vg-accent" /> Player Card Banner
             </span>
             <p className="text-xs text-vg-ink-muted font-body">
-              Choose the agent banner art shown on your card.
+              Choose the VALORANT player card shown on your lobby standee.
             </p>
           </div>
 
@@ -96,14 +96,14 @@ export function BannerTaglineTab({
               type="text"
               value={bannerSearch}
               onChange={(e) => setBannerSearch(e.target.value)}
-              placeholder="Search agent..."
+              placeholder="Search player card..."
               className="pl-8 bg-vg-well border-vg-line text-xs font-body h-9 text-vg-ink placeholder:text-vg-ink-muted"
             />
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
-          {["ALL", "DUELIST", "INITIATOR", "CONTROLLER", "SENTINEL"].map((role) => (
+          {["ALL", "MEME", "CUTE", "FUN", "TACTICAL", "COLLECTION"].map((role) => (
             <button
               key={role}
               type="button"
@@ -120,7 +120,7 @@ export function BannerTaglineTab({
           ))}
         </div>
 
-        <div className="tile-well p-2.5 border border-vg-line grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 max-h-[360px] overflow-y-auto scrollbar-thin">
+        <div className="tile-well p-2.5 border border-vg-line grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto scrollbar-thin">
           {filteredBanners.map((banner) => {
             const isSelected = selectedBannerId === banner.id;
             return (
@@ -128,20 +128,20 @@ export function BannerTaglineTab({
                 key={banner.id}
                 onClick={() => setSelectedBannerId(banner.id)}
                 className={cn(
-                  "relative rounded-md overflow-hidden border transition-all cursor-pointer group flex flex-col bg-vg-well aspect-4/3",
+                  "relative rounded-md overflow-hidden border transition-all cursor-pointer group flex flex-col bg-vg-well aspect-[16/9]",
                   isSelected
                     ? "border-vg-accent ring-2 ring-vg-accent"
                     : "border-vg-line hover:border-vg-line-strong opacity-90 hover:opacity-100"
                 )}
               >
                 <Image
-                  src={banner.bannerPath}
+                  src={banner.widePath}
                   alt={banner.name}
                   fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
                 {isSelected && (
                   <div className="absolute top-1.5 right-1.5 h-5 w-5 bg-vg-accent text-white rounded-full flex items-center justify-center shadow-sm">
@@ -150,11 +150,11 @@ export function BannerTaglineTab({
                 )}
 
                 <div className="absolute bottom-1.5 left-2 right-2 flex flex-col">
-                  <span className="font-display font-extrabold text-xs text-white tracking-tight leading-none">
+                  <span className="font-display font-extrabold text-xs text-white tracking-tight leading-none truncate">
                     {banner.name}
                   </span>
-                  <span className="text-[10px] font-mono text-white/70 tracking-wide mt-0.5 uppercase">
-                    {banner.role}
+                  <span className="text-[10px] font-mono text-white/75 tracking-wide mt-0.5 uppercase">
+                    {banner.category}
                   </span>
                 </div>
               </div>

@@ -175,9 +175,16 @@ export function TopNavbar({
           <button
             type="button"
             onClick={openNicknameEditor}
-            className="flex items-center gap-2 h-9 px-3 rounded-lg border border-vg-line-strong bg-vg-surface hover:border-vg-accent text-vg-ink transition cursor-pointer shadow-[0_1px_0_var(--vg-edge)]"
+            className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-vg-line-strong bg-vg-surface hover:border-vg-accent text-vg-ink transition cursor-pointer shadow-[0_1px_0_var(--vg-edge)]"
             title="Edit nickname"
           >
+            {user?.image && (
+              <img
+                src={user.image}
+                alt={displayName}
+                className="h-5 w-5 rounded-full object-cover shrink-0 border border-vg-line"
+              />
+            )}
             <span className="font-body font-semibold text-xs max-w-[130px] truncate">
               {displayName}
             </span>

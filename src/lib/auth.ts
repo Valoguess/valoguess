@@ -93,6 +93,7 @@ export const auth = betterAuth({
             username: user.username,
             banner: user.banner ?? undefined,
             tagline: user.tagline ?? undefined,
+            image: user.image ?? undefined,
           }
         }
       }

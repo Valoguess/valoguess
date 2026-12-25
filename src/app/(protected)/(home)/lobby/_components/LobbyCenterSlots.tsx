@@ -2,7 +2,7 @@
 
 import { Party, PartyMember } from "@/types/party";
 import { useAuthStore } from "@/store/authStore";
-import { getAgentBannerPath } from "@/consts";
+import { getPlayerBanner } from "@/consts";
 import { PlayerPodiumCard } from "./PlayerPodiumCard";
 
 interface LobbyCenterSlotsProps {
@@ -39,8 +39,8 @@ export function LobbyCenterSlots({
   isCreatingOrJoining = false,
 }: LobbyCenterSlotsProps) {
   const { user } = useAuthStore();
-  const myBanner = getAgentBannerPath(user?.banner || "chamber");
-  const oppBanner = getAgentBannerPath(opponent?.banner || "jett");
+  const myBanner = getPlayerBanner(user?.banner);
+  const oppBanner = getPlayerBanner(opponent?.banner || "aimbot");
 
   const myName = me?.name || savedUsername || user?.name || "AGENT";
   const myRole = isHost ? "HOST" : "PLAYER";
@@ -65,7 +65,9 @@ export function LobbyCenterSlots({
         role={myRole}
         subtitle={mySubtitle}
         tagline={myTagline}
-        bannerPath={myBanner}
+        bannerPath={myBanner.largePath}
+        bannerCardPath={myBanner.cardPath}
+        avatarUrl={user?.image}
       />
 
       <div className="flex flex-col items-center justify-center gap-2 shrink-0">
@@ -89,7 +91,9 @@ export function LobbyCenterSlots({
           role={oppRole}
           subtitle={oppSubtitle}
           tagline={oppTagline}
-          bannerPath={oppBanner}
+          bannerPath={oppBanner.largePath}
+          bannerCardPath={oppBanner.cardPath}
+          avatarUrl={opponent?.image}
           canKick={isHost}
           onKick={handleKickGuest}
         />
