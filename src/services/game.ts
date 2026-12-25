@@ -1,11 +1,13 @@
 import { db } from "@/db";
 import { cacheLife, cacheTag } from "next/cache";
-import { decodeMatchId } from "@/lib/matchSlug";
 
 interface HistoryCursor {
   endedAt: Date;
   gameId: string;
 }
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function getPlayerGameHistory(
   userId: string,
@@ -94,14 +96,13 @@ export async function getPlayerGameHistory(
 }
 
 export async function getPlayerMatchById(gameId: string, userId: string) {
-  const resolvedId = decodeMatchId(gameId);
-  if (!resolvedId) {
+  if (!UUID_REGEX.test(gameId)) {
     return null;
   }
 
   const row = await db.query.game.findFirst({
     where: {
-      id: resolvedId,
+      id: gameId,
     },
     columns: {
       id: true,

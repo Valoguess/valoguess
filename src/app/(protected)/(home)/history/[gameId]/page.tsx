@@ -184,9 +184,6 @@ export default async function MatchSummaryPage({
 
   const durationStr = formatDuration(match.startedAt, match.endedAt);
   const playedDateStr = formatPlayedDate(match.endedAt ?? match.startedAt);
-  const playAgainHref = isCallouts
-    ? "/lobby?mode=callouts"
-    : "/lobby?mode=guess-agent";
 
   return (
     <div className="relative min-h-full w-full bg-tabletop text-vg-ink flex flex-col font-body">
@@ -217,13 +214,6 @@ export default async function MatchSummaryPage({
               <Calendar className="h-3.5 w-3.5" />
               {playedDateStr}
             </span>
-            <Link
-              href={playAgainHref}
-              className="token-btn-red px-4 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider hover:brightness-105 transition inline-flex items-center gap-1.5"
-            >
-              <Swords className="h-3.5 w-3.5" />
-              <span>Play Again</span>
-            </Link>
           </div>
         </div>
 
