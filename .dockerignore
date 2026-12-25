@@ -12,6 +12,8 @@ build/
 .vercel/
 
 # Testing (not needed in the production image)
+tests/
+vitest.config.mts
 coverage/
 .nyc_output/
 __tests__/

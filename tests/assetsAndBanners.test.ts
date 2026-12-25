@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PLAYER_BANNERS, getPlayerBanner } from "@/consts/banners";
 import { getCalloutsWordAsset } from "@/consts/calloutsAssets";
 
-const PUBLIC_DIR = path.resolve(import.meta.dirname, "../../public");
+const PUBLIC_DIR = path.resolve(import.meta.dirname, "../public");
 
 describe("PLAYER_BANNERS", () => {
   it("returns exact banner for known ids and deterministic fallback for legacy ids", () => {

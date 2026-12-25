@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/__tests__/**/*.test.ts"],
+    include: ["tests/**/*.test.ts"],
     env: {
       SKIP_ENV_VALIDATION: "true",
       NODE_ENV: "test",
