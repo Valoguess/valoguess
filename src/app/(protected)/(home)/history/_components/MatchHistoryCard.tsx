@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getAgentById } from "@/consts";
+import { encodeMatchId } from "@/lib/matchSlug";
 import { AgentPortrait } from "@/components/AgentPortrait";
 
 export interface MatchHistoryPlayer {
@@ -139,7 +140,7 @@ function CalloutsMatchRow({ game, currentUserId }: MatchHistoryCardProps) {
 
   return (
     <Link
-      href={`/history/${game.id}`}
+      href={`/history/${encodeMatchId(game.id)}`}
       className={cn(
         "board-tray group p-3.5 sm:p-4 flex flex-col sm:grid sm:grid-cols-[176px_1fr_116px] sm:items-center gap-3 sm:gap-4 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
         outcome === "WIN"
@@ -262,7 +263,7 @@ export function MatchHistoryCard({
 
   return (
     <Link
-      href={`/history/${game.id}`}
+      href={`/history/${encodeMatchId(game.id)}`}
       className={cn(
         "board-tray group p-3.5 sm:p-4 flex flex-col sm:grid sm:grid-cols-[176px_1fr_116px] sm:items-center gap-3 sm:gap-4 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
         outcome === "WIN"
