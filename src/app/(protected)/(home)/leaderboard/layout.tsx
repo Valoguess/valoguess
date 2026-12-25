@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Leaderboard | ValoGuess",
     description:
-      "Check upcoming seasonal rankings and win streaks across Guess the Agent and Callouts on ValoGuess.",
+      "Check table regulars, fun role titles, and weekly standings across Guess the Agent and Callouts on ValoGuess.",
     url: "/leaderboard",
   },
 };
