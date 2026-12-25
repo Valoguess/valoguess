@@ -21,6 +21,20 @@ import {
 } from "@/schemas/updateProfile";
 
 export async function checkUsername(username: string) {
+  const headers = await getHeaders();
+  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const rateLimit = await attempt(
+    `ratelimit:nextjs:checkUsername:${ip}`,
+    { maxRequests: 25, windowSeconds: 60 },
+  );
+
+  if (!rateLimit.allowed) {
+    return {
+      available: false,
+      message: "Too many requests, please slow down",
+    };
+  }
+
   const parsed = usernameSchema.safeParse(username);
 
   if (!parsed.success) {
@@ -277,7 +291,7 @@ export async function updateUserProfile(formData: UpdateProfileSchema) {
   }
 }
 
-export async function getUserById(userId: string) {
+async function getUserById(userId: string) {
   "use cache";
   cacheTag("users", `user-${userId}`);
   cacheLife("hours");
