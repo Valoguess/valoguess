@@ -61,6 +61,22 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  if (session && path === "/") {
+    const joinCode = request.nextUrl.searchParams.get("join")?.trim();
+    if (joinCode) {
+      return NextResponse.redirect(
+        new URL(`/join/${encodeURIComponent(joinCode.toLowerCase())}`, request.url),
+      );
+    }
+
+    const mode = request.nextUrl.searchParams.get("mode")?.trim();
+    const lobbyUrl = new URL("/lobby", request.url);
+    if (mode) {
+      lobbyUrl.searchParams.set("mode", mode);
+    }
+    return NextResponse.redirect(lobbyUrl);
+  }
+
   if (session && isAuthRoute && !session.user.isAnonymous) {
     return NextResponse.redirect(new URL("/lobby", request.url));
   }
