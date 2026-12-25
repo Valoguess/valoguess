@@ -83,7 +83,7 @@ export function ResultFaceOff({
         )}
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6 px-1 sm:px-2 my-auto max-h-[460px]">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6 py-2 px-2 sm:px-3 my-auto">
         <div
           className={cn(
             "card-standee p-2.5 flex flex-col sm:-rotate-[1.5deg] transition-transform hover:rotate-0",

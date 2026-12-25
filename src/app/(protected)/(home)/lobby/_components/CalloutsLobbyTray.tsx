@@ -240,33 +240,37 @@ export function CalloutsLobbyTray({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={onCopyLink}
                 disabled={isCreatingOrJoining}
-                className="py-2 px-2.5 token-btn-red hover:bg-vg-accent-hover text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="w-full min-h-[40px] sm:min-h-0 py-2 px-3 token-btn-red hover:bg-vg-accent-hover text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-                <span className="truncate">{copied ? "Copied" : "Invite link"}</span>
+                {copied ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Link2 className="h-3.5 w-3.5 shrink-0" />}
+                <span>{copied ? "Invite link copied" : "Copy invite link"}</span>
               </button>
-              <button
-                type="button"
-                onClick={onCopyCode}
-                disabled={isCreatingOrJoining}
-                className="py-2 px-2.5 token-btn-surface hover:bg-vg-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Copy className="h-3.5 w-3.5 text-vg-ink-muted" />
-                <span className="truncate">Copy code</span>
-              </button>
-              <button
-                type="button"
-                onClick={onOpenJoinDialog}
-                className="py-2 px-2.5 token-btn-surface hover:bg-vg-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Hash className="h-3.5 w-3.5 text-vg-accent" />
-                <span className="truncate">Join code</span>
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={onCopyCode}
+                  disabled={isCreatingOrJoining}
+                  title="Copy room code"
+                  className="w-full min-h-[40px] sm:min-h-0 py-2 px-2.5 token-btn-surface hover:bg-vg-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Copy className="h-3.5 w-3.5 text-vg-ink-muted shrink-0" />
+                  <span>Copy</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenJoinDialog}
+                  title="Join with room code"
+                  className="w-full min-h-[40px] sm:min-h-0 py-2 px-2.5 token-btn-surface hover:bg-vg-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Hash className="h-3.5 w-3.5 text-vg-accent shrink-0" />
+                  <span>Join</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

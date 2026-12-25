@@ -246,7 +246,7 @@ function PlayContent() {
         onLeave={() => setShowLeaveModal(true)}
       />
 
-      <div className="flex flex-col xl:grid xl:grid-cols-[300px_1fr_320px] gap-4 sm:gap-5 p-3 sm:p-5 md:p-6 font-body max-w-[1800px] mx-auto">
+      <div className="flex flex-col xl:grid xl:grid-cols-[300px_1fr_320px] gap-4 sm:gap-5 p-3 sm:p-5 md:p-6 pb-20 xl:pb-6 font-body max-w-[1800px] mx-auto">
         <div className="xl:hidden">
           <MobileSecretAgentBar
             agent={activeSecretAgent}
