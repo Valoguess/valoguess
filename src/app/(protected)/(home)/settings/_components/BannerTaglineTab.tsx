@@ -120,7 +120,7 @@ export function BannerTaglineTab({
           ))}
         </div>
 
-        <div className="tile-well p-2.5 border border-vg-line grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto scrollbar-thin">
+        <div className="tile-well p-2.5 border border-vg-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto scrollbar-thin">
           {filteredBanners.map((banner) => {
             const isSelected = selectedBannerId === banner.id;
             return (
@@ -128,7 +128,7 @@ export function BannerTaglineTab({
                 key={banner.id}
                 onClick={() => setSelectedBannerId(banner.id)}
                 className={cn(
-                  "relative rounded-md overflow-hidden border transition-all cursor-pointer group flex flex-col bg-vg-well aspect-[16/9]",
+                  "relative rounded-md overflow-hidden border transition-all cursor-pointer group flex flex-col bg-vg-well aspect-[452/128]",
                   isSelected
                     ? "border-vg-accent ring-2 ring-vg-accent"
                     : "border-vg-line hover:border-vg-line-strong opacity-90 hover:opacity-100"
@@ -138,10 +138,10 @@ export function BannerTaglineTab({
                   src={banner.widePath}
                   alt={banner.name}
                   fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
                 {isSelected && (
                   <div className="absolute top-1.5 right-1.5 h-5 w-5 bg-vg-accent text-white rounded-full flex items-center justify-center shadow-sm">

@@ -39,7 +39,7 @@ export function ProfileCardPreview({
 
         <div className="card-standee w-full max-w-md sm:w-96 overflow-hidden relative group p-2.5">
           <div className="rounded-lg overflow-hidden bg-vg-surface border border-vg-card-border">
-            <div className="relative h-28 w-full overflow-hidden">
+            <div className="relative aspect-[452/128] w-full overflow-hidden bg-[#1D1E20]">
               <Image
                 src={currentBanner.widePath}
                 alt={currentBanner.name}

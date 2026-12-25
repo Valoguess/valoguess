@@ -24,6 +24,7 @@ interface PlayerPodiumCardProps {
   subtitle?: string;
   tagline?: string;
   bannerPath?: string;
+  bannerWidePath?: string;
   bannerCardPath?: string;
   avatarUrl?: string | null;
   canKick?: boolean;
@@ -48,6 +49,7 @@ export function PlayerPodiumCard({
   subtitle = "Player",
   tagline,
   bannerPath,
+  bannerWidePath,
   bannerCardPath,
   avatarUrl,
   canKick = false,
@@ -64,7 +66,7 @@ export function PlayerPodiumCard({
 }: PlayerPodiumCardProps) {
   if (isVacant) {
     return (
-      <div className="w-full max-w-md sm:max-w-[290px] sm:flex-1 sm:h-full sm:min-h-[340px] sm:max-h-[460px] flex flex-col justify-between border-2 border-dashed border-vg-line-strong bg-vg-surface/45 rounded-2xl p-4 sm:p-5 transition-all sm:rotate-[1.2deg] hover:rotate-0">
+      <div className="w-full max-w-md sm:w-[228px] sm:max-w-[228px] sm:flex-none sm:h-[470px] flex flex-col justify-between border-2 border-dashed border-vg-line-strong bg-vg-surface/45 rounded-2xl p-4 sm:p-5 transition-all sm:rotate-[1.2deg] hover:rotate-0">
         <div className="w-full flex items-center justify-between shrink-0">
           <span className="text-xs font-semibold text-vg-ink-muted">
             Player 2 seat
@@ -187,35 +189,35 @@ export function PlayerPodiumCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-row items-center gap-3 w-full max-w-md sm:flex-col sm:items-stretch sm:gap-0 sm:flex-1 sm:h-full sm:min-h-[340px] sm:max-h-[460px] sm:max-w-[290px] card-standee p-2.5 transition-all duration-200 hover:-translate-y-1 hover:rotate-0",
+        "group relative flex flex-col w-full max-w-md sm:w-[228px] sm:max-w-[228px] sm:flex-none sm:h-[470px] card-standee p-2.5 transition-all duration-200 hover:-translate-y-1 hover:rotate-0 overflow-hidden",
         isMe
           ? "sm:-rotate-[1.4deg] ring-2 ring-vg-accent ring-offset-2 ring-offset-vg-canvas"
           : "sm:rotate-[1.4deg]",
       )}
     >
-      <div className="relative w-20 h-20 shrink-0 sm:w-full sm:h-auto sm:flex-1 rounded-[10px] overflow-hidden bg-[#1D1E20]">
+      <div className="relative aspect-[452/128] w-full sm:aspect-auto sm:flex-1 rounded-[10px] overflow-hidden bg-[#1D1E20]">
         {bannerPath && (
           <AgentPortrait
             src={bannerPath}
             alt={name}
-            sizes="290px"
-            className="hidden sm:block object-cover object-top scale-[1.02] group-hover:scale-105 transition-transform duration-500 ease-out"
+            sizes="228px"
+            className="hidden sm:block object-cover object-center scale-[1.01] group-hover:scale-105 transition-transform duration-500 ease-out"
             priority
           />
         )}
-        {(avatarUrl || bannerCardPath || bannerPath) && (
+        {(bannerWidePath || bannerCardPath || bannerPath) && (
           <img
-            src={avatarUrl || bannerCardPath || bannerPath}
+            src={bannerWidePath || bannerCardPath || bannerPath}
             alt={name}
-            className="sm:hidden h-full w-full object-cover object-top"
+            className="sm:hidden h-full w-full object-cover object-center"
           />
         )}
 
-        <div className="hidden sm:flex absolute top-2.5 left-2.5 right-2.5 items-center justify-between gap-2 z-10">
+        <div className="flex absolute top-2 left-2 right-2 sm:top-2.5 sm:left-2.5 sm:right-2.5 items-center justify-between gap-2 z-10">
           <div className="flex items-center gap-1.5">
             <span
               className={cn(
-                "px-2.5 py-1 rounded-md text-[11px] font-display font-black uppercase tracking-wider shadow-sm",
+                "px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider shadow-sm",
                 isMe
                   ? "bg-[#E8454E] text-[#FAF7F0]"
                   : "bg-[#147555] text-[#FAF7F0]",
@@ -224,7 +226,7 @@ export function PlayerPodiumCard({
               {isMe ? "You" : "Rival"}
             </span>
             {isLeader && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#E5A93C] text-[#1D1E20] text-[11px] font-display font-black uppercase tracking-wide shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:py-1 rounded-md bg-[#E5A93C] text-[#1D1E20] text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wide shadow-sm">
                 <Crown className="h-3 w-3" />
                 Host
               </span>
@@ -245,51 +247,21 @@ export function PlayerPodiumCard({
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5 sm:flex-none sm:flex-row sm:items-end sm:gap-2 sm:pt-3 sm:pb-1 sm:px-1.5 text-vg-card-ink">
-        <div className="flex sm:hidden items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span
-              className={cn(
-                "px-2 py-0.5 rounded-md text-[10px] font-display font-black uppercase tracking-wider",
-                isMe
-                  ? "bg-[#E8454E] text-[#FAF7F0]"
-                  : "bg-[#147555] text-[#FAF7F0]",
-              )}
-            >
-              {isMe ? "You" : "Rival"}
-            </span>
-            {isLeader && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-black uppercase tracking-wide">
-                <Crown className="h-3 w-3" />
-                Host
-              </span>
-            )}
-          </div>
-
-          {canKick && onKick && (
-            <button
-              type="button"
-              onClick={onKick}
-              className="p-1.5 rounded-md bg-vg-surface border border-vg-line text-vg-ink-soft hover:bg-[#E8454E] hover:border-[#E8454E] hover:text-white transition cursor-pointer shrink-0"
-              title="Kick player"
-              aria-label="Kick player"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-
-        <div className="min-w-0 flex items-end justify-between gap-2 sm:flex sm:items-center sm:gap-2.5 sm:flex-1">
-          {avatarUrl && (
+      <div className="pt-2.5 pb-1 px-1 flex items-center justify-between gap-2.5 shrink-0 text-vg-card-ink">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          {(avatarUrl || bannerCardPath) && (
             <img
-              src={avatarUrl}
+              src={avatarUrl || bannerCardPath}
               alt={name}
-              className="hidden sm:block h-9 w-9 rounded-lg object-cover border border-vg-card-border shrink-0 bg-vg-well"
+              className={cn(
+                "h-10 w-10 sm:h-8 sm:w-8 rounded-lg object-cover border border-vg-card-border shrink-0 bg-vg-well",
+                !avatarUrl && "sm:hidden",
+              )}
             />
           )}
           <div className="min-w-0 flex-1">
             {tagline ? (
-              <span className="inline-flex mb-0.5 sm:mb-1 px-2 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-extrabold uppercase tracking-wider truncate max-w-full">
+              <span className="inline-flex mb-0.5 px-2 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-extrabold uppercase tracking-wider truncate max-w-full">
                 {tagline}
               </span>
             ) : (
@@ -297,17 +269,13 @@ export function PlayerPodiumCard({
                 {subtitle}
               </span>
             )}
-            <h3 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-card-ink truncate leading-tight">
+            <h3 className="font-display text-base sm:text-lg font-black tracking-tight text-vg-card-ink truncate leading-tight">
               {name}
             </h3>
           </div>
-          <span className="inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint text-[10px] font-bold shrink-0 mb-0.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-vg-mint" />
-            Ready
-          </span>
         </div>
 
-        <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint text-[11px] font-bold shrink-0 mb-0.5">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint text-[10px] sm:text-[11px] font-bold shrink-0">
           <span className="h-1.5 w-1.5 rounded-full bg-vg-mint" />
           Ready
         </span>
