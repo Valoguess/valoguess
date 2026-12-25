@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "ValoGuess — VALORANT Party & Deduction Games",
     short_name: "ValoGuess",
     description:
@@ -11,20 +12,42 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "any",
     background_color: "#181A1C",
-    theme_color: "#E8454E",
+    theme_color: "#181A1C",
     categories: ["games", "entertainment", "strategy"],
     icons: [
       {
-        src: "/logo.webp",
-        sizes: "192x192 512x512",
-        type: "image/webp",
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
         purpose: "any",
       },
       {
-        src: "/logo.webp",
-        sizes: "192x192 512x512",
-        type: "image/webp",
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
         purpose: "maskable",
+      },
+    ],
+    shortcuts: [
+      {
+        name: "Guess the Agent",
+        short_name: "1v1 Agent",
+        description: "Start a 1v1 Guess the Agent match",
+        url: "/guess-agent",
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+      },
+      {
+        name: "Callouts",
+        short_name: "Callouts",
+        description: "Start a 4–10 player Callouts match",
+        url: "/play-callouts",
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       },
     ],
   };

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner"
 import { AuthInitializer } from "@/components/AuthInitializer";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { PwaRegistrar } from "@/components/PwaRegistrar";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -107,10 +108,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/logo.webp", sizes: "32x32", type: "image/webp" },
-      { url: "/logo.webp", sizes: "192x192", type: "image/webp" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/logo.webp", sizes: "180x180", type: "image/webp" }],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
   appleWebApp: {
     capable: true,
@@ -222,6 +225,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased bg-vg-canvas text-vg-ink">
         <ThemeProvider>
+          <PwaRegistrar />
           <AuthInitializer>
             {children}
             <Toaster />
