@@ -18,12 +18,12 @@ interface AdminMatchesTabProps {
   onRetry: () => void;
 }
 
-type ModeFilter = "all" | "GUESS_AGENT" | "CODENAMES";
+type ModeFilter = "all" | "GUESS_AGENT" | "CALLOUTS";
 
 const MODE_OPTIONS: Array<{ id: ModeFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "GUESS_AGENT", label: "Guess Agent" },
-  { id: "CODENAMES", label: "Callouts" },
+  { id: "CALLOUTS", label: "Callouts" },
 ];
 
 function formatDuration(sec: number | null): string {
@@ -98,8 +98,8 @@ export function AdminMatchesTab({ data, error, onRetry }: AdminMatchesTabProps) 
           icon={<Users className="h-4 w-4 text-vg-defense" />}
           label="Callouts"
           value={stats ? String(stats.callouts) : "—"}
-          active={modeFilter === "CODENAMES"}
-          onClick={() => setModeFilter("CODENAMES")}
+          active={modeFilter === "CALLOUTS"}
+          onClick={() => setModeFilter("CALLOUTS")}
         />
         <MatchStatCard
           icon={<Clock className="h-4 w-4 text-vg-brass" />}
@@ -179,12 +179,12 @@ export function AdminMatchesTab({ data, error, onRetry }: AdminMatchesTabProps) 
                       <span
                         className={cn(
                           "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-display font-bold uppercase border",
-                          match.mode === "CODENAMES"
+                          match.mode === "CALLOUTS"
                             ? "bg-vg-defense-bg text-vg-defense border-vg-defense/30"
                             : "bg-vg-mint-bg text-vg-mint border-vg-mint/30",
                         )}
                       >
-                        {match.mode === "CODENAMES" ? "Callouts" : "Guess Agent"}
+                        {match.mode === "CALLOUTS" ? "Callouts" : "Guess Agent"}
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-vg-ink max-w-[320px]">

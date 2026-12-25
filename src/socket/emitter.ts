@@ -33,7 +33,7 @@ export function declineFriendRequestSocket(requesterId: string) {
 
 // ==== PARTY EVENTS ====
 
-export function createParty(selectedMode?: "GUESS_AGENT" | "CODENAMES") {
+export function createParty(selectedMode?: "GUESS_AGENT" | "CALLOUTS") {
   socket.emit(ClientEvents.PARTY_CREATE, { selectedMode });
 }
 
@@ -59,7 +59,7 @@ export function kickPlayerFromParty(
   socket.emit(ClientEvents.PARTY_KICK, { kickedPlayerId });
 }
 
-export function setPartyMode(mode: "GUESS_AGENT" | "CODENAMES") {
+export function setPartyMode(mode: "GUESS_AGENT" | "CALLOUTS") {
   socket.emit(ClientEvents.PARTY_SET_MODE, { mode });
 }
 
@@ -146,11 +146,11 @@ export function submitGuess(guess: string) {
   socket.emit(ClientEvents.GUESS_SUBMIT, { guess });
 }
 
-// ==== CALLOUTS (CODENAMES) SPECIFIC GAME EVENTS ====
+// ==== CALLOUTS SPECIFIC GAME EVENTS ====
 
 export function createCalloutsGame(settings: CalloutsSettings) {
   socket.emit(ClientEvents.GAME_CREATE, {
-    mode: "CODENAMES",
+    mode: "CALLOUTS",
     settings: {
       categories: settings.categories,
       turnTimeSec: settings.turnTimeSec,

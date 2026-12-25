@@ -489,7 +489,7 @@ export function AdminDashboard({
                             </span>
                             {party.lastGameMode && (
                               <span className="text-[10px] font-display font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-surface border border-vg-line text-vg-ink-soft">
-                                {party.lastGameMode === "CODENAMES" ? "Callouts" : "Guess Agent"}
+                                {party.lastGameMode === "CALLOUTS" ? "Callouts" : "Guess Agent"}
                               </span>
                             )}
                           </div>
@@ -528,7 +528,7 @@ export function AdminDashboard({
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="font-display font-extrabold text-xs text-vg-ink">
-                              {game.mode === "CODENAMES" ? "Callouts" : "Guess Agent"}
+                              {game.mode === "CALLOUTS" ? "Callouts" : "Guess Agent"}
                             </span>
                             <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-sm bg-vg-defense-bg text-vg-defense border border-vg-defense/30">
                               {game.status}

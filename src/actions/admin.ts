@@ -364,7 +364,7 @@ function resolveWinnerLabel(
   summary: Record<string, unknown> | null,
   players: Array<{ name: string; outcome: string | null }>,
 ): string {
-  if (mode === "CODENAMES" && summary) {
+  if (mode === "CALLOUTS" && summary) {
     const winnerTeam = summary.winnerTeam;
     if (winnerTeam === "ATTACK" || winnerTeam === "DEFENSE") {
       const base = winnerTeam === "ATTACK" ? "Attack" : "Defense";
@@ -405,7 +405,7 @@ export async function getAdminMatchesAction(): Promise<{
     ] = await Promise.all([
       db.select({ value: count() }).from(game),
       db.select({ value: count() }).from(game).where(eq(game.mode, "GUESS_AGENT")),
-      db.select({ value: count() }).from(game).where(eq(game.mode, "CODENAMES")),
+      db.select({ value: count() }).from(game).where(eq(game.mode, "CALLOUTS")),
       db.select({ value: count() }).from(game).where(gte(game.createdAt, dayAgo)),
       db.select({ value: count() }).from(game).where(gte(game.createdAt, weekAgo)),
       db
@@ -615,7 +615,7 @@ export async function getAdminAnalyticsAction(): Promise<{
       const value = Number(row.value ?? 0);
       bucket.matches += value;
       if (row.mode === "GUESS_AGENT") bucket.guessAgent += value;
-      if (row.mode === "CODENAMES") bucket.callouts += value;
+      if (row.mode === "CALLOUTS") bucket.callouts += value;
     }
 
     for (const row of dailyActiveRows) {

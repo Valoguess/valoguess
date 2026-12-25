@@ -68,26 +68,26 @@ export function LobbyClient() {
   const opponent = party?.members.find((m) => m.id !== myId);
 
   const effectiveMode: LobbySelectedMode = party?.selectedMode
-    ? party.selectedMode === "CODENAMES"
+    ? party.selectedMode === "CALLOUTS"
       ? "CALLOUTS"
       : "GUESS_AGENT"
     : selectedMode;
 
-  const socketMode: "GUESS_AGENT" | "CODENAMES" =
-    effectiveMode === "CALLOUTS" ? "CODENAMES" : "GUESS_AGENT";
+  const socketMode: "GUESS_AGENT" | "CALLOUTS" =
+    effectiveMode === "CALLOUTS" ? "CALLOUTS" : "GUESS_AGENT";
 
   const handleSelectMode = (mode: LobbySelectedMode) => {
     if (!isHost) return;
     setSelectedMode(mode);
     if (party) {
-      setPartyMode(mode === "CALLOUTS" ? "CODENAMES" : "GUESS_AGENT");
+      setPartyMode(mode === "CALLOUTS" ? "CALLOUTS" : "GUESS_AGENT");
     }
   };
 
   useEffect(() => {
     if (party?.selectedMode) {
       setSelectedMode(
-        party.selectedMode === "CODENAMES" ? "CALLOUTS" : "GUESS_AGENT",
+        party.selectedMode === "CALLOUTS" ? "CALLOUTS" : "GUESS_AGENT",
       );
     }
   }, [party?.selectedMode]);

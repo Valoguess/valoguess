@@ -105,7 +105,7 @@ export function handleGameSync(
     syncedGame &&
     typeof syncedGame === "object" &&
     "mode" in syncedGame &&
-    syncedGame.mode === "CODENAMES"
+    syncedGame.mode === "CALLOUTS"
   ) {
     useGameStore.getState().clearGame();
     useCalloutsStore.getState().setGame(syncedGame);

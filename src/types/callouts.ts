@@ -66,7 +66,7 @@ export interface CalloutsResult {
 
 export interface CalloutsGameDTO {
   id: string;
-  mode: "CODENAMES";
+  mode: "CALLOUTS";
   status: "WAITING" | "STARTING" | "PLAYING" | "FINISHED";
   hostId: string;
   createdAt: number;

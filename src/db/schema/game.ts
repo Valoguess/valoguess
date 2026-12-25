@@ -13,7 +13,7 @@ import { user } from "./user";
 export const gameModeEnum = pgEnum("game_mode", [
   "GUESS_AGENT",
   "IMPOSTER",
-  "CODENAMES",
+  "CALLOUTS",
 ]);
 
 export const game = pgTable(

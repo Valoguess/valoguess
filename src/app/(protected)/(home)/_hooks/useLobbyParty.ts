@@ -15,10 +15,10 @@ import {
 } from "@/socket/emitter";
 import { toast } from "sonner";
 
-type PartyGameMode = "GUESS_AGENT" | "CODENAMES";
+type PartyGameMode = "GUESS_AGENT" | "CALLOUTS";
 
 function normalizePartyMode(mode?: PartyGameMode): PartyGameMode | undefined {
-  return mode === "CODENAMES" || mode === "GUESS_AGENT" ? mode : undefined;
+  return mode === "CALLOUTS" || mode === "GUESS_AGENT" ? mode : undefined;
 }
 
 interface UseLobbyPartyProps {

@@ -383,7 +383,7 @@ function CalloutsMatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps
 export function MatchHistoryCard({ game, currentUserId }: MatchHistoryCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  if (game.mode === "CODENAMES") {
+  if (game.mode === "CALLOUTS") {
     return <CalloutsMatchHistoryCard game={game} currentUserId={currentUserId} />;
   }
 
