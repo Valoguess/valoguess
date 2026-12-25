@@ -178,15 +178,16 @@ export function CalloutsLobbyTray({
                               Host
                             </span>
                           )}
-                          {(isMe || isLeader) && member.tagline && <span>·</span>}
-                          {member.tagline ? (
-                            <span className="text-vg-brass/90 font-semibold truncate">
-                              {member.tagline}
-                            </span>
-                          ) : (
-                            !isMe && !isLeader && "Ready"
-                          )}
+                          {!isMe && !isLeader && "Ready"}
                         </span>
+                        {member.tagline && (
+                          <span
+                            className="block text-[10px] font-display font-bold uppercase tracking-[0.08em] text-vg-ink-muted truncate mt-0.5"
+                            title={member.tagline}
+                          >
+                            {member.tagline}
+                          </span>
+                        )}
                       </div>
                     </div>
 

@@ -247,38 +247,47 @@ export function PlayerPodiumCard({
         </div>
       </div>
 
-      <div className="pt-2.5 pb-1 px-1 flex items-center justify-between gap-2.5 shrink-0 text-vg-card-ink">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          {(avatarUrl || bannerCardPath) && (
-            <img
-              src={avatarUrl || bannerCardPath}
-              alt={name}
-              className={cn(
-                "h-10 w-10 sm:h-8 sm:w-8 rounded-lg object-cover border border-vg-card-border shrink-0 bg-vg-well",
-                !avatarUrl && "sm:hidden",
-              )}
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            {tagline ? (
-              <span className="inline-flex mb-0.5 px-2 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-extrabold uppercase tracking-wider truncate max-w-full">
-                {tagline}
-              </span>
-            ) : (
-              <span className="text-[11px] font-semibold text-vg-card-muted block leading-tight">
-                {subtitle}
-              </span>
+      <div className="pt-2.5 pb-1 px-1 shrink-0 text-vg-card-ink flex flex-col">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            {(avatarUrl || bannerCardPath) && (
+              <img
+                src={avatarUrl || bannerCardPath}
+                alt={name}
+                className={cn(
+                  "h-10 w-10 sm:h-8 sm:w-8 rounded-lg object-cover border border-vg-card-border shrink-0 bg-vg-well",
+                  !avatarUrl && "sm:hidden",
+                )}
+              />
             )}
-            <h3 className="font-display text-base sm:text-lg font-black tracking-tight text-vg-card-ink truncate leading-tight">
-              {name}
-            </h3>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-base sm:text-lg font-black tracking-tight text-vg-card-ink truncate leading-tight">
+                {name}
+              </h3>
+              {!tagline && (
+                <span className="text-[11px] font-semibold text-vg-card-muted block leading-tight truncate">
+                  {subtitle}
+                </span>
+              )}
+            </div>
           </div>
+
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint text-[10px] font-bold shrink-0">
+            <span className="h-1.5 w-1.5 rounded-full bg-vg-mint" />
+            Ready
+          </span>
         </div>
 
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-vg-mint-bg text-vg-mint text-[10px] sm:text-[11px] font-bold shrink-0">
-          <span className="h-1.5 w-1.5 rounded-full bg-vg-mint" />
-          Ready
-        </span>
+        {tagline && (
+          <div
+            className="w-full border-t border-vg-card-border/60 mt-2 pt-1.5 px-1 text-center"
+            title={tagline}
+          >
+            <span className="block text-[10px] font-display font-bold uppercase tracking-[0.1em] text-vg-card-muted truncate leading-none">
+              {tagline}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

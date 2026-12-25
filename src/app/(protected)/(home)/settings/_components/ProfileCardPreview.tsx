@@ -73,7 +73,7 @@ export function ProfileCardPreview({
                   @{username || "agent"}
                 </span>
 
-                <span className="mt-1 inline-flex self-start px-2 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-extrabold tracking-wider uppercase truncate max-w-full">
+                <span className="mt-1 text-[10px] font-display font-bold tracking-[0.1em] uppercase text-vg-card-muted truncate max-w-full">
                   {tagline || "CLUTCH SPECIALIST"}
                 </span>
               </div>
