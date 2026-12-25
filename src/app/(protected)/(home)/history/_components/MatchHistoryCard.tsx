@@ -141,7 +141,7 @@ function CalloutsMatchRow({ game, currentUserId }: MatchHistoryCardProps) {
     <Link
       href={`/history/${game.id}`}
       className={cn(
-        "board-tray group p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+        "board-tray group p-3.5 sm:p-4 flex flex-col sm:grid sm:grid-cols-[176px_1fr_116px] sm:items-center gap-3 sm:gap-4 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
         outcome === "WIN"
           ? "border-vg-mint/35 hover:border-vg-mint/70"
           : outcome === "LOSS"
@@ -149,75 +149,81 @@ function CalloutsMatchRow({ game, currentUserId }: MatchHistoryCardProps) {
             : "border-vg-line hover:border-vg-line-strong",
       )}
     >
-      <div className="flex items-center justify-between sm:justify-start gap-3 sm:min-w-[170px]">
-        <div className="flex flex-col items-start gap-1">
-          <OutcomeBadge outcome={outcome} />
-          <span className="text-[11px] font-medium text-vg-ink-muted">
+      <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+        <div className="flex flex-col items-start gap-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <OutcomeBadge outcome={outcome} />
+            {myTeam && myRole && (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-display font-bold uppercase tracking-wide shrink-0",
+                  myRole === "IGL"
+                    ? "bg-[#E5A93C] text-[#1D1E20]"
+                    : myTeam === "ATTACK"
+                      ? "bg-vg-accent/12 text-vg-accent"
+                      : "bg-vg-defense-bg text-vg-defense",
+                )}
+              >
+                {myRole === "IGL" && <Crown className="h-2.5 w-2.5" />}
+                {myRole === "IGL" ? "IGL" : "Op"}
+              </span>
+            )}
+          </div>
+          <span className="text-[11px] font-medium text-vg-ink-muted truncate">
             Callouts · {game.players.length}p
           </span>
         </div>
 
-        <div className="flex sm:hidden items-center gap-2 text-xs font-mono text-vg-ink-muted">
+        <div className="flex sm:hidden items-center gap-2 text-xs font-mono text-vg-ink-muted shrink-0">
           <span>{relativeTime}</span>
           <ChevronRight className="h-4 w-4 text-vg-ink-muted group-hover:text-vg-ink transition" />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-4 flex-1 min-w-0">
-        <div className="flex items-center gap-2.5">
+      <div className="w-full max-w-[440px] mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3 min-w-0">
+        <div className="flex items-center justify-end gap-2 min-w-0">
           <span className="inline-flex items-center gap-1.5 font-display text-sm font-black uppercase text-vg-accent">
             {winnerTeam === "ATTACK" && (
-              <Trophy className="h-3.5 w-3.5 text-[#E5A93C]" />
+              <Trophy className="h-3.5 w-3.5 text-[#E5A93C] shrink-0" />
             )}
             Attack
-            {typeof attackRemaining === "number" && (
-              <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-vg-accent/12 border border-vg-accent/30 tabular-nums">
-                {attackRemaining}
-              </span>
-            )}
           </span>
-          <span className="text-xs font-display font-bold text-vg-ink-muted">
-            vs
-          </span>
+          {typeof attackRemaining === "number" && (
+            <span className="font-mono text-xs font-bold min-w-[26px] text-center px-1.5 py-1 rounded-md bg-vg-accent/12 border border-vg-accent/30 text-vg-accent tabular-nums shrink-0">
+              {attackRemaining}
+            </span>
+          )}
+        </div>
+
+        <span className="text-xs font-display font-bold text-vg-ink-muted text-center w-6 shrink-0">
+          vs
+        </span>
+
+        <div className="flex items-center justify-start gap-2 min-w-0">
+          {typeof defenseRemaining === "number" && (
+            <span className="font-mono text-xs font-bold min-w-[26px] text-center px-1.5 py-1 rounded-md bg-vg-defense-bg border border-vg-defense/30 text-vg-defense tabular-nums shrink-0">
+              {defenseRemaining}
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5 font-display text-sm font-black uppercase text-vg-defense">
-            {typeof defenseRemaining === "number" && (
-              <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-vg-defense-bg border border-vg-defense/30 tabular-nums">
-                {defenseRemaining}
-              </span>
-            )}
             Defense
             {winnerTeam === "DEFENSE" && (
-              <Trophy className="h-3.5 w-3.5 text-[#E5A93C]" />
+              <Trophy className="h-3.5 w-3.5 text-[#E5A93C] shrink-0" />
             )}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {myTeam && myRole && (
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-display font-bold uppercase tracking-wide",
-                myRole === "IGL"
-                  ? "bg-[#E5A93C] text-[#1D1E20]"
-                  : myTeam === "ATTACK"
-                    ? "bg-vg-accent/12 text-vg-accent"
-                    : "bg-vg-defense-bg text-vg-defense",
-              )}
-            >
-              {myRole === "IGL" && <Crown className="h-3 w-3" />}
-              {myRole === "IGL" ? "IGL" : "Operative"}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-vg-well border border-vg-line text-vg-ink-soft">
+        <div className="col-span-3 flex justify-center -mt-1.5">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-vg-well border border-vg-line text-vg-ink-muted">
             {reason === "SPIKE" && (
-              <Skull className="h-3 w-3 text-vg-accent" />
+              <Skull className="h-2.5 w-2.5 text-vg-accent" />
             )}
             {formatCalloutsReason(reason)}
           </span>
         </div>
       </div>
 
-      <div className="hidden sm:flex items-center gap-4 shrink-0">
+      <div className="hidden sm:flex items-center justify-end gap-3 shrink-0">
         <div className="text-right text-xs font-mono text-vg-ink-muted tabular-nums">
           <div className="flex items-center justify-end gap-1 text-vg-ink-soft">
             <Clock className="h-3 w-3" />
@@ -258,7 +264,7 @@ export function MatchHistoryCard({
     <Link
       href={`/history/${game.id}`}
       className={cn(
-        "board-tray group p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+        "board-tray group p-3.5 sm:p-4 flex flex-col sm:grid sm:grid-cols-[176px_1fr_116px] sm:items-center gap-3 sm:gap-4 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
         outcome === "WIN"
           ? "border-vg-mint/35 hover:border-vg-mint/70"
           : outcome === "LOSS"
@@ -266,22 +272,30 @@ export function MatchHistoryCard({
             : "border-vg-line hover:border-vg-line-strong",
       )}
     >
-      <div className="flex items-center justify-between sm:justify-start gap-3 sm:min-w-[170px]">
-        <div className="flex flex-col items-start gap-1">
+      <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+        <div className="flex flex-col items-start gap-1 min-w-0">
           <OutcomeBadge outcome={outcome} />
-          <span className="text-[11px] font-medium text-vg-ink-muted">
+          <span className="text-[11px] font-medium text-vg-ink-muted truncate">
             Guess the Agent · 1v1
           </span>
         </div>
 
-        <div className="flex sm:hidden items-center gap-2 text-xs font-mono text-vg-ink-muted">
+        <div className="flex sm:hidden items-center gap-2 text-xs font-mono text-vg-ink-muted shrink-0">
           <span>{relativeTime}</span>
           <ChevronRight className="h-4 w-4 text-vg-ink-muted group-hover:text-vg-ink transition" />
         </div>
       </div>
 
-      <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-5 flex-1 min-w-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="w-full max-w-[440px] mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3 min-w-0">
+        <div className="flex items-center justify-end gap-2.5 min-w-0">
+          <div className="min-w-0 text-right">
+            <div className="text-[11px] font-medium text-vg-ink-muted leading-tight truncate">
+              You
+            </div>
+            <div className="font-display text-sm font-black text-vg-ink truncate leading-tight">
+              {myAgent.name}
+            </div>
+          </div>
           <div className="relative h-10 w-10 rounded-lg overflow-hidden border border-vg-card-border bg-[#1D1E20] shrink-0">
             <AgentPortrait
               src={myAgent.iconPath}
@@ -290,29 +304,13 @@ export function MatchHistoryCard({
               className="object-cover object-top"
             />
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-medium text-vg-ink-muted leading-tight">
-              You
-            </div>
-            <div className="font-display text-sm font-black text-vg-ink truncate leading-tight">
-              {myAgent.name}
-            </div>
-          </div>
         </div>
 
-        <span className="text-xs font-display font-bold text-vg-ink-muted shrink-0">
+        <span className="text-xs font-display font-bold text-vg-ink-muted text-center w-6 shrink-0">
           vs
         </span>
 
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="min-w-0 text-right sm:text-left">
-            <div className="text-[11px] font-medium text-vg-ink-muted truncate max-w-[110px] sm:max-w-[160px] leading-tight">
-              {oppPlayer?.name || "Rival"}
-            </div>
-            <div className="font-display text-sm font-black text-vg-ink truncate leading-tight">
-              {oppAgent.name}
-            </div>
-          </div>
+        <div className="flex items-center justify-start gap-2.5 min-w-0">
           <div className="relative h-10 w-10 rounded-lg overflow-hidden border border-vg-card-border bg-[#1D1E20] shrink-0">
             <AgentPortrait
               src={oppAgent.iconPath}
@@ -321,10 +319,18 @@ export function MatchHistoryCard({
               className="object-cover object-top"
             />
           </div>
+          <div className="min-w-0 text-left">
+            <div className="text-[11px] font-medium text-vg-ink-muted truncate leading-tight">
+              {oppPlayer?.name || "Rival"}
+            </div>
+            <div className="font-display text-sm font-black text-vg-ink truncate leading-tight">
+              {oppAgent.name}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="hidden sm:flex items-center gap-4 shrink-0">
+      <div className="hidden sm:flex items-center justify-end gap-3 shrink-0">
         <div className="text-right text-xs font-mono text-vg-ink-muted tabular-nums">
           <div className="flex items-center justify-end gap-1 text-vg-ink-soft">
             <Clock className="h-3 w-3" />
