@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  cacheMaxMemorySize: 16 * 1024 * 1024,
   serverExternalPackages: ["pino", "pino-pretty"],
   images: {
     qualities: [75, 90, 100],

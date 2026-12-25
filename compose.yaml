@@ -2,6 +2,7 @@ services:
   valoguess:
     image: ghcr.io/valoguess/valoguess:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    mem_limit: 512m
     ports:
       - "4000:4000"
     env_file:
