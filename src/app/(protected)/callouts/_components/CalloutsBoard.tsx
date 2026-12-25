@@ -53,22 +53,22 @@ export function CalloutsBoard({
 
           const revealedStyle =
             color === "ATTACK"
-              ? "bg-[#D6363F] border-[#8F2229] text-[#FAF7F0] shadow-[0_2px_0_#721A20]"
+              ? "bg-[#D6363F] border-[#8F2229] text-[#FAF7F0] shadow-[0_2px_0_#721A20] opacity-80"
               : color === "DEFENSE"
-                ? "bg-[#1D4ED8] border-[#1E3A8A] text-[#FAF7F0] shadow-[0_2px_0_#172554]"
+                ? "bg-[#1D4ED8] border-[#1E3A8A] text-[#FAF7F0] shadow-[0_2px_0_#172554] opacity-80"
                 : color === "SPIKE"
                   ? "bg-[#111316] border-[#E8454E] text-[#FAF7F0] shadow-[0_2px_0_#000000]"
-                  : "bg-[#C7BEA9] dark:bg-[#494D56] border-[#998F7B] dark:border-[#343942] text-[#1D1E20] dark:text-[#E5E0D5] shadow-[0_2px_0_rgba(0,0,0,0.22)]";
+                  : "bg-[#C7BEA9] dark:bg-[#494D56] border-[#998F7B] dark:border-[#343942] text-[#1D1E20] dark:text-[#E5E0D5] shadow-[0_2px_0_rgba(0,0,0,0.22)] opacity-80";
 
           const keycardHintStyle =
             !isRevealed && color
               ? color === "ATTACK"
-                ? "border-t-4 border-t-[#E8454E] bg-[#E8454E]/10"
+                ? "border-vg-accent/70 bg-vg-accent/12"
                 : color === "DEFENSE"
-                  ? "border-t-4 border-t-[#3B82F6] bg-[#3B82F6]/12"
+                  ? "border-[#3B82F6]/70 bg-[#3B82F6]/14"
                   : color === "SPIKE"
-                    ? "border-t-4 border-t-[#E8454E] ring-1 ring-[#E8454E]/60 bg-[#111316]/90 text-[#FAF7F0]"
-                    : "border-t-4 border-t-[#989286]"
+                    ? "bg-[#14161A] border-[#E8454E] ring-1 ring-[#E8454E]/50 text-[#FAF7F0]"
+                    : "border-vg-card-border bg-vg-card-frame"
               : "";
 
           const markRingStyle =
@@ -174,18 +174,6 @@ export function CalloutsBoard({
                   )}
                 </div>
 
-                {!isRevealed && !hasMarks && (
-                  <span
-                    className={cn(
-                      "hidden sm:inline text-[9px] font-semibold uppercase tracking-wide truncate shrink-0",
-                      color === "SPIKE"
-                        ? "text-[#E8454E]"
-                        : "text-vg-card-muted opacity-80",
-                    )}
-                  >
-                    {card.category}
-                  </span>
-                )}
               </div>
 
               <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full my-auto py-0.5">
@@ -258,7 +246,15 @@ export function CalloutsBoard({
                   <span
                     className={cn(
                       "text-[9px] font-bold uppercase tracking-wider leading-none flex items-center",
-                      isRevealed ? "opacity-80" : "opacity-60",
+                      isRevealed
+                        ? "opacity-90"
+                        : color === "ATTACK"
+                          ? "text-vg-accent"
+                          : color === "DEFENSE"
+                            ? "text-[#3B82F6]"
+                            : color === "SPIKE"
+                              ? "text-[#E8454E]"
+                              : "text-vg-card-muted opacity-75",
                     )}
                   >
                     {isRevealed
@@ -266,9 +262,17 @@ export function CalloutsBoard({
                         ? "Spike"
                         : color === "NEUTRAL"
                           ? "Neutral"
-                          : color
+                          : color === "ATTACK"
+                            ? "Attack"
+                            : "Defense"
                       : isIgl && color
-                        ? color
+                        ? color === "ATTACK"
+                          ? "ATK"
+                          : color === "DEFENSE"
+                            ? "DEF"
+                            : color === "SPIKE"
+                              ? "SPIKE"
+                              : "NEUTRAL"
                         : ""}
                   </span>
                 )}
@@ -277,6 +281,27 @@ export function CalloutsBoard({
           );
         })}
       </div>
+
+      {isIgl && (
+        <div className="mt-3 pt-2.5 border-t border-vg-line flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-vg-ink-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-vg-accent" />
+            <span>Attack</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#3B82F6]" />
+            <span>Defense</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm border border-vg-line-strong bg-vg-card-frame" />
+            <span>Neutral</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-vg-ink-soft">
+            <Skull className="h-3 w-3 text-[#E8454E]" />
+            <span>Spike (instant loss)</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }

@@ -46,17 +46,9 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
   const msLeft = hasTimer ? (state!.turnEndTime as number) - now : 0;
 
   return (
-    <header className="border-b border-vg-line bg-vg-rail text-vg-ink shrink-0 select-none">
-      {myTeam && (
-        <div
-          className={cn(
-            "h-[3px] w-full",
-            isMyAttack ? "bg-vg-accent" : "bg-[#1D4ED8]",
-          )}
-        />
-      )}
-      <div className="max-w-[1600px] mx-auto px-2.5 sm:px-6 py-2 sm:py-3 flex flex-wrap sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2 sm:gap-5">
-        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+    <header className="board-tray px-3 sm:px-4 py-2.5 text-vg-ink select-none">
+      <div className="flex flex-wrap sm:grid sm:grid-cols-[auto_1fr_auto] items-center justify-between gap-2.5 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 order-1">
           <button
             type="button"
             onClick={onLeave}
@@ -67,122 +59,106 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
             <span className="hidden md:inline">Leave</span>
           </button>
 
-          <div
-            className={cn(
-              "flex items-center gap-2.5 px-3 py-1.5 rounded-xl border transition",
-              game.status === "PLAYING" && activeTeam === "ATTACK"
-                ? "border-vg-accent bg-vg-accent/14"
-                : "border-vg-line bg-vg-surface/70",
-              isMyAttack && "ring-1 ring-vg-accent/60",
-            )}
-          >
-            <span className="h-2.5 w-2.5 rounded-full bg-vg-accent shrink-0" />
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-display text-xs sm:text-sm font-black tracking-tight text-vg-ink uppercase truncate">
-                Attack
-              </span>
-              {isMyAttack && (
-                <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase tracking-wider shrink-0">
-                  You
-                </span>
+          {me && (
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-display font-black uppercase tracking-wide shrink-0",
+                isMyAttack
+                  ? "bg-vg-accent text-[#FAF7F0]"
+                  : "bg-[#1D4ED8] text-[#FAF7F0]",
               )}
-              {game.status !== "WAITING" && (
-                <span className="font-mono text-sm sm:text-base font-bold text-vg-accent tabular-nums">
-                  {attackLeft}
-                </span>
+            >
+              {me.role === "IGL" && (
+                <Crown className="h-3 w-3 text-[#E5A93C] shrink-0" />
               )}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-center shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="font-display text-xs sm:text-sm font-black tracking-tight text-vg-ink">
-              Callouts
-            </span>
-            {me && (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide",
-                  isMyAttack
-                    ? "bg-vg-accent text-[#FAF7F0]"
-                    : "bg-[#1D4ED8] text-[#FAF7F0]",
-                )}
-              >
-                {me.role === "IGL" ? (
-                  <>
-                    <Crown className="h-3 w-3 text-[#E5A93C] shrink-0" />
-                    <span>{me.team} · IGL</span>
-                  </>
-                ) : (
-                  <span>{me.team} · OPERATIVE</span>
-                )}
+              <span>
+                {isMyAttack ? "Attack" : "Defense"} ·{" "}
+                {me.role === "IGL" ? "IGL" : "Operative"}
               </span>
-            )}
-          </div>
-
-          {game.status === "PLAYING" ? (
-            <div className="flex items-center gap-2 mt-0.5">
-              <span
-                className={cn(
-                  "text-[11px] font-bold px-2 py-0.5 rounded-full",
-                  activeTeam === "ATTACK"
-                    ? "bg-vg-accent/15 text-vg-accent"
-                    : "bg-vg-defense-bg text-vg-defense",
-                )}
-              >
-                {activeTeam === "ATTACK" ? "Attack" : "Defense"} ·{" "}
-                {phase === "CLUE" ? "Clue" : "Guess"}
-              </span>
-              {hasTimer && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 font-mono text-xs font-bold tabular-nums",
-                    msLeft < 10000 ? "text-vg-accent" : "text-vg-ink-soft",
-                  )}
-                >
-                  <Clock className="h-3 w-3" />
-                  {formatSeconds(msLeft)}
-                </span>
-              )}
-            </div>
-          ) : (
-            <span className="text-[11px] font-medium text-vg-ink-muted mt-0.5">
-              {game.status === "WAITING"
-                ? "Pick teams & IGLs"
-                : "Match finished"}
             </span>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 sm:gap-3 min-w-0">
+        <div className="w-full sm:w-auto flex items-center justify-center gap-2 sm:gap-3 order-3 sm:order-2 min-w-0">
           <div
             className={cn(
-              "flex items-center gap-2.5 px-3 py-1.5 rounded-xl border transition",
+              "flex items-center gap-2 px-3 py-1.5 rounded-xl border transition shrink-0",
+              game.status === "PLAYING" && activeTeam === "ATTACK"
+                ? "border-vg-accent bg-vg-accent/14"
+                : "border-vg-line bg-vg-surface/70",
+              isMyAttack && "ring-1 ring-vg-accent/55",
+            )}
+          >
+            <span className="h-2 w-2 rounded-full bg-vg-accent shrink-0" />
+            <span className="font-display text-xs sm:text-[13px] font-black tracking-tight text-vg-ink uppercase">
+              Attack
+            </span>
+            {game.status !== "WAITING" && (
+              <span className="font-mono text-sm sm:text-base font-bold text-vg-accent tabular-nums">
+                {attackLeft}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center justify-center min-w-[104px] sm:min-w-[136px] text-center px-1">
+            {game.status === "PLAYING" ? (
+              <>
+                <span
+                  className={cn(
+                    "text-[11px] font-display font-extrabold uppercase tracking-wide whitespace-nowrap",
+                    activeTeam === "ATTACK"
+                      ? "text-vg-accent"
+                      : "text-vg-defense",
+                  )}
+                >
+                  {activeTeam === "ATTACK" ? "Attack" : "Defense"}{" "}
+                  {phase === "CLUE" ? "Clue" : "Guess"}
+                </span>
+                {hasTimer ? (
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 font-mono text-xs font-bold tabular-nums leading-tight mt-0.5",
+                      msLeft < 10000 ? "text-vg-accent" : "text-vg-ink-soft",
+                    )}
+                  >
+                    <Clock className="h-3 w-3 shrink-0" />
+                    {formatSeconds(msLeft)}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-medium text-vg-ink-muted leading-tight mt-0.5">
+                    Callouts
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="text-xs font-display font-bold text-vg-ink-muted whitespace-nowrap">
+                {game.status === "WAITING" ? "Team setup" : "Match finished"}
+              </span>
+            )}
+          </div>
+
+          <div
+            className={cn(
+              "flex items-center gap-2 px-3 py-1.5 rounded-xl border transition shrink-0",
               game.status === "PLAYING" && activeTeam === "DEFENSE"
                 ? "border-vg-defense bg-vg-defense-bg"
                 : "border-vg-line bg-vg-surface/70",
-              isMyDefense && "ring-1 ring-vg-defense/60",
+              isMyDefense && "ring-1 ring-vg-defense/55",
             )}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              {game.status !== "WAITING" && (
-                <span className="font-mono text-sm sm:text-base font-bold text-vg-defense tabular-nums">
-                  {defenseLeft}
-                </span>
-              )}
-              {isMyDefense && (
-                <span className="px-1.5 py-0.5 rounded-sm bg-[#1D4ED8] text-[#FAF7F0] text-[10px] font-display font-black uppercase tracking-wider shrink-0">
-                  You
-                </span>
-              )}
-              <span className="font-display text-xs sm:text-sm font-black tracking-tight text-vg-ink uppercase truncate">
-                Defense
+            {game.status !== "WAITING" && (
+              <span className="font-mono text-sm sm:text-base font-bold text-vg-defense tabular-nums">
+                {defenseLeft}
               </span>
-            </div>
-            <span className="h-2.5 w-2.5 rounded-full bg-vg-defense shrink-0" />
+            )}
+            <span className="font-display text-xs sm:text-[13px] font-black tracking-tight text-vg-ink uppercase">
+              Defense
+            </span>
+            <span className="h-2 w-2 rounded-full bg-vg-defense shrink-0" />
           </div>
+        </div>
 
+        <div className="flex items-center justify-end gap-2 order-2 sm:order-3 shrink-0">
           <ThemeToggle className="hidden sm:flex shrink-0" />
         </div>
       </div>

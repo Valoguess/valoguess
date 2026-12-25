@@ -66,15 +66,17 @@ export default function CalloutsPage() {
 
   return (
     <main className="min-h-screen flex flex-col bg-tabletop text-vg-ink font-body">
-      <CalloutsHeader game={game} myId={myId} onLeave={handleLeave} />
+      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-2.5 sm:pt-4 shrink-0">
+        <CalloutsHeader game={game} myId={myId} onLeave={handleLeave} />
+      </div>
 
       {game.status === "WAITING" ? (
         <div className="flex-1 flex items-center justify-center">
           <CalloutsTeamStaging game={game} myId={myId} />
         </div>
       ) : (
-        <div className="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 flex flex-col xl:grid xl:grid-cols-[1fr_300px] gap-4">
-          <div className="flex flex-col gap-3 min-w-0">
+        <div className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 pt-3 pb-6 flex flex-col xl:grid xl:grid-cols-[1fr_310px] gap-4 items-start">
+          <div className="flex flex-col gap-3 min-w-0 w-full">
             {game.status === "FINISHED" && (
               <CalloutsResultBanner
                 game={game}
@@ -108,7 +110,7 @@ export default function CalloutsPage() {
             />
           </div>
 
-          <CalloutsScorepad game={game} />
+          <CalloutsScorepad game={game} myId={myId} />
         </div>
       )}
 
