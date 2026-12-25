@@ -116,7 +116,7 @@ export function useFriends(user: StoreUser | null) {
     }
 
     try {
-      const friendships = await getFriendships(user.id);
+      const friendships = await getFriendships();
       if (!Array.isArray(friendships)) return;
 
       const friends: Friend[] = [];

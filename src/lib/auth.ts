@@ -45,7 +45,7 @@ export const auth = betterAuth({
       },
       "/sign-in/anonymous": {
         window: 900,
-        max: 10,
+        max: 40,
       }
     }
   },

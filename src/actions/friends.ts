@@ -16,19 +16,18 @@ import { logger } from "@/lib/logger";
 const isUuid = (str: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
 
-export async function getFriendships(userId?: string) {
+export async function getFriendships() {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
     const currUser = session?.user;
 
-    const targetId = userId || currUser?.id;
-    if (!targetId || currUser?.isAnonymous) {
+    if (!currUser?.id || currUser.isAnonymous) {
       return [];
     }
 
-    return await getFriendshipsService(targetId);
+    return await getFriendshipsService(currUser.id);
   } catch {
     return [];
   }
@@ -36,15 +35,6 @@ export async function getFriendships(userId?: string) {
 
 export async function sendFriendRequest(targetUsername: string) {
   try {
-    const result = await attempt(
-      `ratelimit:nextjs:sendFriendRequest:${targetUsername}`,
-      { maxRequests: 5, windowSeconds: 60 },
-    );
-
-    if (!result.allowed) {
-      return { success: false, error: "Too many requests" };
-    }
-
     const session = await auth.api.getSession({
       headers: await headers(),
     });
@@ -62,6 +52,15 @@ export async function sendFriendRequest(targetUsername: string) {
         success: false,
         error: "Guest accounts cannot add friends. Please link your account.",
       };
+    }
+
+    const result = await attempt(
+      `ratelimit:nextjs:sendFriendRequest:${currUser.id}`,
+      { maxRequests: 10, windowSeconds: 60 },
+    );
+
+    if (!result.allowed) {
+      return { success: false, error: "Too many requests" };
     }
 
     const clean = targetUsername.trim();
