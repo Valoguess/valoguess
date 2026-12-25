@@ -99,7 +99,7 @@ export function LobbyClient() {
   }, [user]);
 
   return (
-    <div className="relative min-h-full lg:h-full w-full flex flex-col justify-between select-none lg:overflow-hidden font-body bg-tabletop text-vg-ink">
+    <div className="relative min-h-full lg:h-full w-full flex flex-col justify-between select-none lg:overflow-y-auto font-body bg-tabletop text-vg-ink">
       <LobbySubheader
         party={party}
         isHost={isHost}
@@ -124,8 +124,8 @@ export function LobbyClient() {
           />
         </div>
       ) : (
-        <div className="relative z-10 flex-1 flex flex-col lg:justify-between items-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-3 gap-4 lg:overflow-hidden">
-          <div className="w-full lg:flex-1 flex items-center justify-center min-w-0 lg:min-h-0 lg:my-auto py-1 sm:py-2">
+        <div className="relative z-10 flex-1 flex flex-col lg:justify-between items-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-2 sm:py-3 pb-6 lg:pb-3 gap-3 lg:overflow-y-auto">
+          <div className="w-full lg:flex-1 flex items-center justify-center min-w-0 lg:min-h-0 lg:my-auto py-2">
             <LobbyCenterSlots
               party={party}
               me={me}

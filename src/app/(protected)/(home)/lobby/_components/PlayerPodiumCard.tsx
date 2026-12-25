@@ -66,7 +66,7 @@ export function PlayerPodiumCard({
 }: PlayerPodiumCardProps) {
   if (isVacant) {
     return (
-      <div className="w-full max-w-md sm:w-[228px] sm:max-w-[228px] sm:flex-none sm:h-[470px] flex flex-col justify-between border-2 border-dashed border-vg-line-strong bg-vg-surface/45 rounded-2xl p-4 sm:p-5 transition-all sm:rotate-[1.2deg] hover:rotate-0">
+      <div className="w-full max-w-md sm:w-[228px] sm:max-w-[228px] sm:flex-none sm:h-[min(450px,calc(100dvh-285px))] sm:min-h-[340px] flex flex-col justify-between border-2 border-dashed border-vg-line-strong bg-vg-surface/45 rounded-2xl p-4 sm:p-4 transition-all sm:rotate-[1.2deg] hover:rotate-0">
         <div className="w-full flex items-center justify-between shrink-0">
           <span className="text-xs font-semibold text-vg-ink-muted">
             Player 2 seat
@@ -76,8 +76,8 @@ export function PlayerPodiumCard({
           </span>
         </div>
 
-        <div className="flex flex-col items-center text-center my-auto py-3">
-          <div className="h-12 w-12 rounded-xl border border-vg-line-strong bg-vg-surface flex items-center justify-center text-vg-accent mb-3 shadow-[0_2px_0_var(--vg-edge)]">
+        <div className="flex flex-col items-center text-center my-auto py-2">
+          <div className="h-11 w-11 rounded-xl border border-vg-line-strong bg-vg-surface flex items-center justify-center text-vg-accent mb-2 shadow-[0_2px_0_var(--vg-edge)]">
             <Link2 className="h-5 w-5" />
           </div>
           <span className="font-display text-lg font-extrabold tracking-tight text-vg-ink">
@@ -150,10 +150,11 @@ export function PlayerPodiumCard({
                 type="button"
                 onClick={onCopyCode}
                 disabled={isCreatingOrJoining}
+                title="Copy room code"
                 className="w-full min-h-[40px] sm:min-h-0 py-2 px-2 token-btn-surface hover:bg-vg-surface font-body font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:translate-y-0.5 disabled:opacity-50"
               >
-                <Copy className="h-3.5 w-3.5 text-vg-ink-muted" />
-                <span className="truncate">Copy code</span>
+                <Copy className="h-3.5 w-3.5 text-vg-ink-muted shrink-0" />
+                <span>Copy</span>
               </button>
             )}
 
@@ -161,10 +162,11 @@ export function PlayerPodiumCard({
               <button
                 type="button"
                 onClick={onOpenJoinDialog}
+                title="Join with room code"
                 className="w-full min-h-[40px] sm:min-h-0 py-2 px-2 token-btn-surface hover:bg-vg-surface font-body font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:translate-y-0.5"
               >
-                <Hash className="h-3.5 w-3.5 text-vg-accent" />
-                <span className="truncate">Join code</span>
+                <Hash className="h-3.5 w-3.5 text-vg-accent shrink-0" />
+                <span>Join</span>
               </button>
             )}
           </div>
@@ -189,7 +191,7 @@ export function PlayerPodiumCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col w-full max-w-md sm:w-[228px] sm:max-w-[228px] sm:flex-none sm:h-[470px] card-standee p-2.5 transition-all duration-200 hover:-translate-y-1 hover:rotate-0 overflow-hidden",
+        "group relative flex flex-col w-full max-w-md sm:w-[228px] sm:max-w-[228px] sm:flex-none sm:h-[min(450px,calc(100dvh-285px))] sm:min-h-[340px] card-standee p-2.5 transition-all duration-200 hover:-translate-y-1 hover:rotate-0 overflow-hidden",
         isMe
           ? "sm:-rotate-[1.4deg] ring-2 ring-vg-accent ring-offset-2 ring-offset-vg-canvas"
           : "sm:rotate-[1.4deg]",

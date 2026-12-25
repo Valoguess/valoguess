@@ -57,7 +57,7 @@ export function LobbyCenterSlots({
   const hasSeriesScore = Boolean(opponent && (myWins > 0 || oppWins > 0));
 
   return (
-    <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-7 sm:flex-1 sm:h-full sm:max-h-[520px] max-w-3xl px-0 sm:px-2">
+    <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-7 sm:flex-1 max-w-3xl px-0 sm:px-2">
       <PlayerPodiumCard
         isMe
         isHost={isHost}
