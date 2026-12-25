@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Loader2, Play, Shuffle } from "lucide-react";
-import { useSession, signIn } from "@/lib/auth-client";
-import { updateUser, updateUserProfile } from "@/actions/user";
+import { useSession, signIn, updateUser as updateAuthUser } from "@/lib/auth-client";
+import { updateUserProfile } from "@/actions/user";
 import { PLAYER_BANNERS } from "@/consts";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ type SelectedGameMode = "GUESS_AGENT" | "CALLOUTS";
 export function HomePlayCard() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session } = useSession();
+  const { data: session, refetch } = useSession();
 
   const initialJoinParam =
     searchParams
@@ -60,6 +60,12 @@ export function HomePlayCard() {
   };
 
   const ensureSessionAndGo = async (targetUrl: string) => {
+    const trimmedName = nickname.trim();
+    if (trimmedName.length === 1) {
+      setError("Nickname must be at least 2 characters.");
+      return;
+    }
+
     setIsSubmitting(true);
     setError(null);
 
@@ -77,9 +83,15 @@ export function HomePlayCard() {
         }
       }
 
-      const trimmedName = nickname.trim();
       if (trimmedName.length >= 2 && trimmedName !== currentUser?.name) {
-        await updateUser({ name: trimmedName }).catch(() => null);
+        const nameRes = await updateAuthUser({ name: trimmedName });
+        if (nameRes?.error) {
+          setError(
+            nameRes.error.message || "Could not update nickname. Try again.",
+          );
+          setIsSubmitting(false);
+          return;
+        }
       }
 
       const currentTagline = (
@@ -89,6 +101,8 @@ export function HomePlayCard() {
         banner: selectedBanner.id,
         tagline: currentTagline || "New Player",
       }).catch(() => null);
+
+      await refetch({ query: { disableCookieCache: true } });
 
       router.push(targetUrl);
     } catch (err) {
@@ -160,7 +174,7 @@ export function HomePlayCard() {
           <input
             type="text"
             aria-label="Nickname"
-            maxLength={24}
+            maxLength={16}
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             placeholder="Your nickname"
