@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, WifiOff } from "lucide-react";
 import { socket, connectSocket, disconnectSocket } from "@/socket";
 import { syncServerClock } from "@/socket/clock";
 import { ServerEvents } from "@/socket/events";
@@ -26,7 +26,9 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isInitialSyncDone, setIsInitialSyncDone] = useState(false);
-  const [reconnectState, setReconnectState] = useState<null | "restarting" | "reconnecting">(null);
+  const [reconnectState, setReconnectState] = useState<
+    null | "offline" | "restarting" | "reconnecting"
+  >(null);
   const hasConnectedOnceRef = useRef(false);
   const routerRef = useRef(router);
   const pathnameRef = useRef(pathname);
@@ -85,6 +87,10 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onDisconnect = (reason: string) => {
+      if (!navigator.onLine) {
+        setReconnectState("offline");
+        return;
+      }
       if (reason !== "io client disconnect" && hasConnectedOnceRef.current) {
         setReconnectState((prev) => prev ?? "reconnecting");
       }
@@ -100,23 +106,30 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     socket.on("disconnect", onDisconnect);
     socket.on("connect", onConnect);
 
-    connectSocket();
-    if (socket.connected) {
-      hasConnectedOnceRef.current = true;
-      syncServerClock(socket);
-      sendHeartbeat();
+    if (!navigator.onLine) {
+      setReconnectState("offline");
+      setIsInitialSyncDone(true);
+    } else {
+      connectSocket();
+      if (socket.connected) {
+        hasConnectedOnceRef.current = true;
+        syncServerClock(socket);
+        sendHeartbeat();
+      }
     }
 
     const heartbeatInterval = setInterval(() => {
+      if (!navigator.onLine) return;
       sendHeartbeat();
     }, 30000);
 
     const clockSyncInterval = setInterval(() => {
+      if (!navigator.onLine) return;
       syncServerClock(socket);
     }, 5 * 60 * 1000);
 
     const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === "visible" && navigator.onLine) {
         connectSocket();
         syncServerClock(socket);
         sendHeartbeat();
@@ -124,11 +137,18 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleWindowFocus = () => {
+      if (!navigator.onLine) return;
       connectSocket();
       sendHeartbeat();
     };
 
+    const handleOffline = () => {
+      disconnectSocket(true);
+      setReconnectState("offline");
+    };
+
     const handleOnline = () => {
+      setReconnectState((prev) => (prev === "offline" ? "reconnecting" : prev));
       connectSocket();
       sendHeartbeat();
     };
@@ -139,6 +159,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
 
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
     window.addEventListener("focus", handleWindowFocus);
+    window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
     window.addEventListener("beforeunload", handleBeforeUnload);
 
@@ -164,6 +185,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
       clearInterval(clockSyncInterval);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       window.removeEventListener("focus", handleWindowFocus);
+      window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("beforeunload", handleBeforeUnload);
 
@@ -208,16 +230,24 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
           aria-live="polite"
         >
           <div className="board-tray max-w-sm w-full p-6 flex flex-col items-center text-center gap-3">
-            <RefreshCw className="h-7 w-7 text-vg-accent animate-spin" />
+            {reconnectState === "offline" ? (
+              <WifiOff className="h-7 w-7 text-vg-accent" />
+            ) : (
+              <RefreshCw className="h-7 w-7 text-vg-accent animate-spin" />
+            )}
             <h2 className="font-display text-base font-black tracking-tight text-vg-ink">
-              {reconnectState === "restarting"
-                ? "Restarting game servers…"
-                : "Reconnecting to server…"}
+              {reconnectState === "offline"
+                ? "You're offline"
+                : reconnectState === "restarting"
+                  ? "Restarting game servers…"
+                  : "Reconnecting to server…"}
             </h2>
             <p className="text-xs text-vg-ink-muted leading-relaxed">
-              {reconnectState === "restarting"
-                ? "A new update is rolling out. You'll be dropped right back into your match automatically."
-                : "Connection interrupted. Restoring your party and match state…"}
+              {reconnectState === "offline"
+                ? "Waiting for your internet connection to come back…"
+                : reconnectState === "restarting"
+                  ? "A new update is rolling out. You'll be dropped right back into your match automatically."
+                  : "Connection interrupted. Restoring your party and match state…"}
             </p>
           </div>
         </div>
