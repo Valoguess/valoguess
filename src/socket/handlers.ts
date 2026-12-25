@@ -56,7 +56,9 @@ export function handlePartyChatSync(data: { userId: string; message: string }) {
     }),
     text: data.message,
     colorClass: isMe ? "text-[#3CF2C4]" : "text-[#8C7BFF]",
-    avatar: isMe ? DEFAULT_AVATARS.GUEST : DEFAULT_AVATARS.USER,
+    avatar:
+      (isMe ? useAuthStore.getState().user?.image : member?.image) ||
+      (isMe ? DEFAULT_AVATARS.GUEST : DEFAULT_AVATARS.USER),
   });
 }
 

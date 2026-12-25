@@ -2,6 +2,8 @@
 
 import { Crown, Play, Shuffle, UserCheck } from "lucide-react";
 import { CalloutsGameDTO, CalloutsTeam } from "@/types/callouts";
+import { useAuthStore } from "@/store/authStore";
+import { usePartyStore } from "@/store/partyStore";
 import {
   randomizeCalloutsTeams,
   setCalloutsTeam,
@@ -18,6 +20,8 @@ export function CalloutsTeamStaging({
   game,
   myId,
 }: CalloutsTeamStagingProps) {
+  const { user } = useAuthStore();
+  const { party } = usePartyStore();
   const isHost = game.hostId === myId;
   const attackPlayers = game.players.filter((p) => p.team === "ATTACK");
   const defensePlayers = game.players.filter((p) => p.team === "DEFENSE");
@@ -83,16 +87,31 @@ export function CalloutsTeamStaging({
                 )}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className={cn(
-                      "h-8 w-8 rounded-full flex items-center justify-center font-display text-xs font-black shrink-0",
-                      isAttack
-                        ? "bg-vg-accent text-[#FAF7F0]"
-                        : "bg-[#1D4ED8] text-[#FAF7F0]",
-                    )}
-                  >
-                    {player.name.slice(0, 2).toUpperCase()}
-                  </div>
+                  {(() => {
+                    const memberAvatar =
+                      (isMe ? user?.image : undefined) ||
+                      party?.members.find((m) => m.id === player.id)?.image;
+                    return (
+                      <div
+                        className={cn(
+                          "h-8 w-8 rounded-full overflow-hidden flex items-center justify-center font-display text-xs font-black shrink-0",
+                          isAttack
+                            ? "bg-vg-accent text-[#FAF7F0]"
+                            : "bg-[#1D4ED8] text-[#FAF7F0]",
+                        )}
+                      >
+                        {memberAvatar ? (
+                          <img
+                            src={memberAvatar}
+                            alt={player.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          player.name.slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                    );
+                  })()}
                   <div className="min-w-0">
                     <span className="text-sm font-bold text-vg-ink truncate block leading-tight">
                       {player.name}

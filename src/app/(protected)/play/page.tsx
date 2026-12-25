@@ -22,6 +22,7 @@ import { useRoomTimer } from "@/hooks/useRoomTimer";
 import { useGameStore } from "@/store/gameStore";
 import { useTempResultStore } from "@/store/tempResultStore";
 import { useAuthStore } from "@/store/authStore";
+import { usePartyStore } from "@/store/partyStore";
 import { usePlayState } from "./_hooks/usePlayState";
 import { usePlaySocket } from "./_hooks/usePlaySocket";
 
@@ -30,6 +31,7 @@ function PlayContent() {
   const { game, hydrated: gameHydrated } = useGameStore();
   const { tempResultGame } = useTempResultStore();
   const { user } = useAuthStore();
+  const { party } = usePartyStore();
 
   const [hasCompletedIntro, setHasCompletedIntro] = useState<boolean>(false);
   const [showGuessModal, setShowGuessModal] = useState(false);
@@ -232,6 +234,13 @@ function PlayContent() {
     );
   }
 
+  const myPartyMember = party?.members.find(
+    (m) => m.id === (myPlayer?.id ?? user?.id),
+  );
+  const oppPartyMember = party?.members.find(
+    (m) => m.id === opponentPlayer?.id,
+  );
+
   return (
     <main className="min-h-screen bg-tabletop text-vg-ink">
       <GameHeader
@@ -240,6 +249,8 @@ function PlayContent() {
         opponentNosUsed={opponentNosUsed}
         userName={myPlayer?.name || user?.name || "You"}
         opponentName={opponentPlayer?.name || "Opponent"}
+        userAvatar={user?.image || myPartyMember?.image || null}
+        opponentAvatar={oppPartyMember?.image || null}
         nosMax={nosMax}
         round={currentRound}
         maxRounds={-1}

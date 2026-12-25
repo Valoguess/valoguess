@@ -14,6 +14,8 @@ type GameHeaderProps = {
   opponentNosUsed: number;
   userName?: string;
   opponentName?: string;
+  userAvatar?: string | null;
+  opponentAvatar?: string | null;
   nosMax?: number;
   round?: number;
   maxRounds?: number;
@@ -26,6 +28,8 @@ export function GameHeader({
   opponentNosUsed,
   userName = "You",
   opponentName = "Opponent",
+  userAvatar,
+  opponentAvatar,
   nosMax = 5,
   round = 1,
   maxRounds = 10,
@@ -56,7 +60,7 @@ export function GameHeader({
             name={userName}
             badge="You"
             badgeClass="bg-[#E8454E] text-[#FAF7F0]"
-            avatar={DEFAULT_AVATARS.USER}
+            avatar={userAvatar || DEFAULT_AVATARS.USER}
             nosUsed={userNosUsed}
             nosMax={nosMax}
             isTurn={isMyTurn}
@@ -71,7 +75,7 @@ export function GameHeader({
             name={opponentName}
             badge="Rival"
             badgeClass="bg-[#147555] text-[#FAF7F0]"
-            avatar={DEFAULT_AVATARS.OPPONENT}
+            avatar={opponentAvatar || DEFAULT_AVATARS.OPPONENT}
             nosUsed={opponentNosUsed}
             nosMax={nosMax}
             isTurn={isOpponentTurn}
