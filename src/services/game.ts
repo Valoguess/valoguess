@@ -6,6 +6,9 @@ interface HistoryCursor {
   gameId: string;
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function getPlayerGameHistory(
   userId: string,
   limit = 20,
@@ -80,7 +83,7 @@ export async function getPlayerGameHistory(
   const items = rows.slice(0, pageSize);
   const last = items.at(-1);
 
-  const data = {
+  return {
     items,
     nextCursor:
       hasMore && last
@@ -90,6 +93,49 @@ export async function getPlayerGameHistory(
           }
         : null,
   };
+}
 
-  return data;
+export async function getPlayerMatchById(gameId: string, userId: string) {
+  if (!UUID_REGEX.test(gameId)) {
+    return null;
+  }
+
+  const row = await db.query.game.findFirst({
+    where: {
+      id: gameId,
+    },
+    columns: {
+      id: true,
+      mode: true,
+      settings: true,
+      summary: true,
+      startedAt: true,
+      endedAt: true,
+      createdAt: true,
+    },
+    with: {
+      players: {
+        columns: {
+          userId: true,
+          name: true,
+          image: true,
+          outcome: true,
+          placement: true,
+          score: true,
+          details: true,
+          teamId: true,
+        },
+      },
+    },
+  });
+
+  if (!row) {
+    return null;
+  }
+
+  if (!row.players.some((player) => player.userId === userId)) {
+    return null;
+  }
+
+  return row;
 }
