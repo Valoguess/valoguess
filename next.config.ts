@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
   cacheMaxMemorySize: 16 * 1024 * 1024,
   serverExternalPackages: ["pino", "pino-pretty"],
   images: {
+    unoptimized: true,
     qualities: [75, 90, 100],
     remotePatterns: [
       {
