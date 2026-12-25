@@ -57,7 +57,7 @@ export function LobbyCenterSlots({
   const hasSeriesScore = Boolean(opponent && (myWins > 0 || oppWins > 0));
 
   return (
-    <div className="flex-1 w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7 h-full max-h-[500px] max-w-3xl px-2">
+    <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-7 sm:flex-1 sm:h-full sm:max-h-[500px] max-w-3xl px-0 sm:px-2">
       <PlayerPodiumCard
         isMe
         isHost={isHost}
@@ -69,7 +69,7 @@ export function LobbyCenterSlots({
       />
 
       <div className="flex flex-col items-center justify-center gap-2 shrink-0">
-        <span className="h-11 w-11 rounded-full border-2 border-vg-line-strong bg-vg-surface flex items-center justify-center font-display text-sm font-black text-vg-ink-soft shadow-[0_3px_0_var(--vg-edge)] select-none">
+        <span className="h-9 w-9 sm:h-11 sm:w-11 rounded-full border-2 border-vg-line-strong bg-vg-surface flex items-center justify-center font-display text-xs sm:text-sm font-black text-vg-ink-soft shadow-[0_3px_0_var(--vg-edge)] select-none">
           vs
         </span>
         {hasSeriesScore && (

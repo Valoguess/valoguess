@@ -26,7 +26,7 @@ export function LobbySubheader({
     : `1v1 duel · ${memberCount}/2 seated`;
 
   return (
-    <div className="relative z-20 px-4 sm:px-8 pt-4 pb-1 flex flex-wrap items-center justify-between gap-3 max-w-4xl mx-auto w-full shrink-0 select-none">
+    <div className="relative z-20 px-3 sm:px-8 pt-3 sm:pt-4 pb-1 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 max-w-4xl mx-auto w-full shrink-0 select-none">
       <div className="flex items-center gap-3 flex-wrap">
         <div
           className={cn(

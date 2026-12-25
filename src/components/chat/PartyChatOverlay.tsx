@@ -173,7 +173,7 @@ export function PartyChatOverlay({
         isOpen
           ? "h-[220px] sm:h-[240px] bg-[#0e1722]/85 backdrop-blur-sm border border-white/5 shadow-[0_12px_40px_rgba(0,0,0,0.85)] rounded-xs pointer-events-auto flex flex-col"
           : isVisible
-          ? "max-h-[180px] bg-black/20 backdrop-blur-xs rounded-xs pointer-events-auto flex flex-col cursor-pointer border border-transparent transition-opacity duration-500 opacity-100"
+          ? "max-h-[180px] bg-black/20 backdrop-blur-xs rounded-xs pointer-events-none flex flex-col border border-transparent transition-opacity duration-500 opacity-100"
           : "max-h-[180px] opacity-0 pointer-events-none border-transparent",
         className || "bottom-6"
       )}

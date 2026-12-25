@@ -96,7 +96,7 @@ export function LobbyLeftPanel({
           <button
             type="button"
             onClick={() => setIsGamemodeDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 token-btn-surface hover:bg-vg-surface transition cursor-pointer"
+            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 min-h-[40px] px-3.5 py-2 token-btn-surface hover:bg-vg-surface transition cursor-pointer"
             title="Configure match mode and rules"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-vg-accent" />
@@ -114,7 +114,7 @@ export function LobbyLeftPanel({
           <button
             type="button"
             onClick={() => setIsPartyDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 token-btn-surface hover:bg-vg-surface transition cursor-pointer"
+            className="flex items-center gap-2 min-h-[40px] px-3.5 py-2 token-btn-surface hover:bg-vg-surface transition cursor-pointer"
             title="Manage party and code"
           >
             <Users className="h-3.5 w-3.5 text-vg-mint" />
