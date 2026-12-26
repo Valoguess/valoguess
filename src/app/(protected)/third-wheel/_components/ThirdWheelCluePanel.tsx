@@ -37,7 +37,7 @@ export function ThirdWheelCluePanel({
   const allowCustom = clueSource !== "PRESET_ONLY";
 
   const [tab, setTab] = useState<"PRESET" | "CUSTOM">(
-    allowPreset ? "PRESET" : "CUSTOM",
+    allowCustom ? "CUSTOM" : "PRESET",
   );
   const [search, setSearch] = useState("");
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(
@@ -98,21 +98,9 @@ export function ThirdWheelCluePanel({
   return (
     <aside className="third-wheel-tray p-3.5 flex flex-col gap-3 w-full h-full min-h-0 lg:overflow-hidden">
       {canDropMore && (
-        <div className="h-[52%] min-h-[250px] max-h-[390px] shrink-0 flex flex-col gap-2 pb-2.5 border-b-2 border-vg-line">
+        <div className="h-[52%] min-h-[250px] max-h-[390px] shrink-0 flex flex-col gap-2 pb-2.5 border-b border-vg-line/60">
           {allowPreset && allowCustom && (
-            <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setTab("PRESET")}
-                className={cn(
-                  "flex-1 py-1.5 rounded text-xs font-display font-bold transition cursor-pointer",
-                  tab === "PRESET"
-                    ? "bg-vg-ink text-vg-canvas"
-                    : "text-vg-ink-muted hover:text-vg-ink",
-                )}
-              >
-                Presets
-              </button>
+            <div className="third-wheel-sub inline-flex p-0.5 rounded-lg gap-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setTab("CUSTOM")}
@@ -124,6 +112,18 @@ export function ThirdWheelCluePanel({
                 )}
               >
                 Custom{customRemaining !== null ? ` (${customRemaining})` : ""}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("PRESET")}
+                className={cn(
+                  "flex-1 py-1.5 rounded text-xs font-display font-bold transition cursor-pointer",
+                  tab === "PRESET"
+                    ? "bg-vg-ink text-vg-canvas"
+                    : "text-vg-ink-muted hover:text-vg-ink",
+                )}
+              >
+                Presets
               </button>
             </div>
           )}
@@ -138,7 +138,7 @@ export function ThirdWheelCluePanel({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search questions…"
-                    className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
+                    className="third-wheel-sub w-full pl-8 pr-2.5 py-1.5 rounded-lg text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
                   />
                 </div>
 
@@ -155,12 +155,12 @@ export function ThirdWheelCluePanel({
                           }
                         }}
                         className={cn(
-                          "rounded-lg border transition shrink-0",
+                          "rounded-lg transition shrink-0",
                           isUsed
-                            ? "border-vg-line/50 opacity-45"
+                            ? "third-wheel-sub opacity-45"
                             : isOpen
-                              ? "border-vg-brass bg-vg-brass/10"
-                              : "border-vg-line bg-vg-surface-alt/30 hover:border-vg-line-strong",
+                              ? "border border-vg-brass bg-vg-brass/15"
+                              : "third-wheel-sub hover:border-vg-line-strong",
                         )}
                       >
                         <button
@@ -215,19 +215,36 @@ export function ThirdWheelCluePanel({
                 className="flex flex-col gap-2.5 pt-1"
               >
                 {!canDropCustom ? (
-                  <p className="text-xs text-vg-ink-muted text-center py-2">
-                    Custom clue limit reached.
-                  </p>
+                  <div className="flex flex-col items-center gap-2 py-4">
+                    <p className="text-xs text-vg-ink-muted text-center">
+                      Custom clue limit reached.
+                    </p>
+                    {allowPreset && (
+                      <button
+                        type="button"
+                        onClick={() => setTab("PRESET")}
+                        className="px-3 py-1.5 rounded-lg third-wheel-sub text-xs font-display font-bold text-vg-ink cursor-pointer"
+                      >
+                        Use Presets
+                      </button>
+                    )}
+                  </div>
                 ) : (
                   <>
                     <div className="flex flex-col gap-1">
-                      <input
-                        type="text"
+                      <textarea
                         value={customText}
                         onChange={(e) => setCustomText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            handleDropCustom(e);
+                          }
+                        }}
+                        rows={2}
                         maxLength={120}
-                        placeholder="Write a clue or hint…"
-                        className="w-full px-2.5 py-2 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
+                        placeholder="Write a hint or clue to stump them…"
+                        className="third-wheel-sub w-full px-2.5 py-2 rounded-lg text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass resize-none"
                       />
                       <span className="self-end font-mono text-[10px] text-vg-ink-muted tabular-nums">
                         {customText.length}/120
@@ -235,7 +252,7 @@ export function ThirdWheelCluePanel({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 flex-1">
+                      <div className="third-wheel-sub inline-flex p-0.5 rounded-lg gap-0.5 flex-1">
                         {(["HINT", "YES", "NO"] as ThirdWheelClueAnswer[]).map(
                           (choice) => (
                             <button
@@ -262,11 +279,11 @@ export function ThirdWheelCluePanel({
                           "px-3 py-1.5 text-[11px] font-display font-bold inline-flex items-center gap-1 shrink-0",
                           customText.trim()
                             ? "token-btn-red cursor-pointer"
-                            : "rounded-lg bg-vg-surface-alt border border-vg-line text-vg-ink-muted cursor-not-allowed",
+                            : "third-wheel-sub rounded-lg text-vg-ink-muted cursor-not-allowed",
                         )}
                       >
                         <Send className="h-3 w-3" />
-                        <span>Send</span>
+                        <span>Send clue</span>
                       </button>
                     </div>
                   </>
@@ -299,7 +316,7 @@ export function ThirdWheelCluePanel({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-                className="flex items-start justify-between gap-2.5 px-3 py-2 rounded-lg bg-vg-surface-alt/50 border border-vg-line shrink-0"
+                className="third-wheel-sub flex items-start justify-between gap-2.5 px-3 py-2 rounded-lg shrink-0"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-vg-ink leading-snug break-words">

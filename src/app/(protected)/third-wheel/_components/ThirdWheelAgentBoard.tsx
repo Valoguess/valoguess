@@ -105,7 +105,7 @@ export function ThirdWheelAgentBoard({
   return (
     <div className="flex flex-col gap-2.5 min-w-0 min-h-0 h-full">
       {isThirdWheel && secretAgent && (
-        <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-vg-surface border border-vg-line shrink-0">
+        <div className="third-wheel-tray flex items-center gap-3 px-3.5 py-2.5 shrink-0">
           <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-vg-well border border-[#E5A93C] shrink-0">
             <AgentPortrait
               src={secretAgent.iconPath}
@@ -211,7 +211,7 @@ export function ThirdWheelAgentBoard({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.14 }}
-              className="rounded-lg bg-vg-surface-alt border border-vg-accent/60 px-3 py-2 flex items-center justify-between gap-2 shrink-0"
+              className="third-wheel-sub rounded-lg border-vg-accent/60 px-3 py-2 flex items-center justify-between gap-2 shrink-0"
             >
               {confirmAgent ? (
                 <>
@@ -278,14 +278,14 @@ export function ThirdWheelAgentBoard({
                 <div
                   key={agent.id}
                   className={cn(
-                    "group relative overflow-hidden rounded-lg border bg-vg-card-frame transition",
+                    "group relative overflow-hidden rounded-lg third-wheel-sub transition",
                     isSecret
                       ? "border-[#E5A93C] ring-2 ring-[#E5A93C]"
                       : isConfirming
                         ? "border-vg-accent ring-2 ring-vg-accent"
                         : isGuessing && canGuess && !isMiss
-                          ? "border-vg-card-border hover:border-vg-accent"
-                          : "border-vg-card-border",
+                          ? "hover:border-vg-accent"
+                          : "",
                   )}
                 >
                   <button
@@ -301,7 +301,7 @@ export function ThirdWheelAgentBoard({
                     }}
                     aria-pressed={isGuessing ? isConfirming : isEliminated}
                     className={cn(
-                      "relative aspect-square w-full overflow-hidden bg-[#1D1E20] block",
+                      "relative aspect-square w-full overflow-hidden bg-black/25 block",
                       !isThirdWheel && !isMiss
                         ? "cursor-pointer"
                         : "cursor-default",

@@ -118,11 +118,11 @@ export function ThirdWheelHeader({
               <div
                 key={player.id}
                 className={cn(
-                  "relative flex items-center gap-2 px-2.5 py-1 rounded-lg border shrink-0 transition",
+                  "relative flex items-center gap-2 px-2.5 py-1 rounded-lg shrink-0 transition",
                   isThirdWheel
-                    ? "bg-vg-brass/12 border-vg-brass/50"
-                    : "bg-vg-surface-alt/40 border-vg-line",
-                  isMe && !isThirdWheel && "border-vg-accent/50",
+                    ? "bg-vg-brass/18 border border-vg-brass/55"
+                    : "third-wheel-sub",
+                  isMe && !isThirdWheel && "border-vg-accent/55",
                 )}
               >
                 {isThirdWheel && (
@@ -167,10 +167,10 @@ export function ThirdWheelHeader({
           {hasTimer && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 px-2 py-1 rounded-lg border font-mono text-xs font-bold tabular-nums",
+                "inline-flex items-center gap-1 px-2 py-1 rounded-lg font-mono text-xs font-bold tabular-nums",
                 isUrgent
-                  ? "bg-vg-accent text-[#FAF7F0] border-vg-accent"
-                  : "bg-vg-well border-vg-line text-vg-ink",
+                  ? "bg-vg-accent text-[#FAF7F0] border border-vg-accent"
+                  : "third-wheel-sub text-vg-ink",
               )}
             >
               <Clock className="h-3 w-3" />
