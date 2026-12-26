@@ -89,6 +89,13 @@ export function LobbyClient() {
 
   const handleSelectMode = (mode: LobbySelectedMode) => {
     if (!isHost) return;
+    const memberCount = party?.members?.length || 1;
+    if (
+      (mode === "GUESS_AGENT" && memberCount > 2) ||
+      (mode === "THIRD_WHEEL" && memberCount > 3)
+    ) {
+      return;
+    }
     setSelectedMode(mode);
     if (party) {
       setPartyMode(mode);

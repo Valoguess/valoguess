@@ -16,24 +16,28 @@ const MODE_OPTIONS: {
   id: LobbySelectedMode;
   label: string;
   seats: string;
+  maxPlayers: number;
   activeClass: string;
 }[] = [
   {
     id: "GUESS_AGENT",
     label: "Guess the Agent",
     seats: "2P",
+    maxPlayers: 2,
     activeClass: "bg-vg-ink text-vg-canvas shadow-xs",
   },
   {
     id: "THIRD_WHEEL",
     label: "Third Wheel",
     seats: "3P",
+    maxPlayers: 3,
     activeClass: "bg-vg-brass text-[#1D1E20] shadow-xs",
   },
   {
     id: "CALLOUTS",
     label: "Callouts",
     seats: "4–10P",
+    maxPlayers: 10,
     activeClass: "bg-vg-accent text-[#FAF7F0] shadow-xs",
   },
 ];
@@ -82,15 +86,22 @@ export function LobbySubheader({
         >
           {MODE_OPTIONS.map((option) => {
             const active = selectedMode === option.id;
+            const exceedsLimit = memberCount > option.maxPlayers;
+            const disabled = !isHost || exceedsLimit;
             return (
               <button
                 key={option.id}
                 type="button"
-                disabled={!isHost}
-                onClick={() => isHost && onSelectMode(option.id)}
+                disabled={disabled}
+                onClick={() => !disabled && onSelectMode(option.id)}
+                title={
+                  exceedsLimit
+                    ? `${option.label} supports up to ${option.maxPlayers} players`
+                    : undefined
+                }
                 className={cn(
                   "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition inline-flex items-center gap-1.5 whitespace-nowrap",
-                  isHost ? "cursor-pointer" : "cursor-not-allowed",
+                  !disabled ? "cursor-pointer" : "cursor-not-allowed opacity-45",
                   active
                     ? option.activeClass
                     : "text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
