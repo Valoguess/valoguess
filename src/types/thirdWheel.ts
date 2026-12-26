@@ -39,7 +39,7 @@ export interface ThirdWheelClue {
 }
 
 export interface ThirdWheelGuessEntry {
-  agentId: string;
+  agentId: string | null;
   correct: boolean;
   clueCountAtGuess: number;
   timestamp: number;
