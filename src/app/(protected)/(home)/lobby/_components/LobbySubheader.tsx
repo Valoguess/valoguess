@@ -3,7 +3,7 @@
 import { Party } from "@/types/party";
 import { cn } from "@/lib/utils";
 
-export type LobbySelectedMode = "GUESS_AGENT" | "CALLOUTS";
+export type LobbySelectedMode = "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
 
 interface LobbySubheaderProps {
   party: Party | null;
@@ -11,6 +11,32 @@ interface LobbySubheaderProps {
   selectedMode: LobbySelectedMode;
   onSelectMode: (mode: LobbySelectedMode) => void;
 }
+
+const MODE_OPTIONS: {
+  id: LobbySelectedMode;
+  label: string;
+  seats: string;
+  activeClass: string;
+}[] = [
+  {
+    id: "GUESS_AGENT",
+    label: "Guess the Agent",
+    seats: "2P",
+    activeClass: "bg-vg-ink text-vg-canvas shadow-xs",
+  },
+  {
+    id: "THIRD_WHEEL",
+    label: "Third Wheel",
+    seats: "3P",
+    activeClass: "bg-vg-brass text-[#1D1E20] shadow-xs",
+  },
+  {
+    id: "CALLOUTS",
+    label: "Callouts",
+    seats: "4–10P",
+    activeClass: "bg-vg-accent text-[#FAF7F0] shadow-xs",
+  },
+];
 
 export function LobbySubheader({
   party,
@@ -20,49 +46,74 @@ export function LobbySubheader({
 }: LobbySubheaderProps) {
   const memberCount = party?.members?.length || 1;
   const isCallouts = selectedMode === "CALLOUTS";
-  const ready = isCallouts ? memberCount >= 4 : memberCount >= 2;
-  const targetLabel = isCallouts
-    ? `4–10 players · ${memberCount}/10 seated`
-    : `1v1 duel · ${memberCount}/2 seated`;
+  const isThirdWheel = selectedMode === "THIRD_WHEEL";
+
+  const ready = isThirdWheel
+    ? memberCount === 3
+    : isCallouts
+      ? memberCount >= 4
+      : memberCount >= 2;
+
+  const targetLabel = isThirdWheel
+    ? `1v2 mindgame · ${memberCount}/3 seated`
+    : isCallouts
+      ? `4–10 players · ${memberCount}/10 seated`
+      : `1v1 duel · ${memberCount}/2 seated`;
+
+  const statusText = ready
+    ? "Table ready"
+    : isThirdWheel
+      ? memberCount < 3
+        ? `Need ${3 - memberCount} more`
+        : `Remove ${memberCount - 3} to play 3P`
+      : isCallouts
+        ? `Need ${4 - memberCount} more`
+        : "Waiting for rival";
 
   return (
     <div className="relative z-20 px-3 sm:px-8 pt-3 sm:pt-4 pb-1 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 max-w-4xl mx-auto w-full shrink-0 select-none">
       <div className="flex items-center gap-3 flex-wrap">
         <div
           className={cn(
-            "inline-flex p-1 rounded-xl bg-vg-surface border border-vg-line shadow-[0_1px_0_var(--vg-edge)]",
+            "inline-flex p-1 rounded-xl bg-vg-surface border border-vg-line shadow-[0_1px_0_var(--vg-edge)] flex-wrap sm:flex-nowrap gap-0.5",
             !isHost && "opacity-80",
           )}
           title={!isHost ? "Only the host can change the game mode" : undefined}
         >
-          <button
-            type="button"
-            disabled={!isHost}
-            onClick={() => isHost && onSelectMode("GUESS_AGENT")}
-            className={cn(
-              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition",
-              isHost ? "cursor-pointer" : "cursor-not-allowed",
-              !isCallouts
-                ? "bg-vg-ink text-vg-canvas shadow-xs"
-                : "text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
-            )}
-          >
-            Guess the Agent
-          </button>
-          <button
-            type="button"
-            disabled={!isHost}
-            onClick={() => isHost && onSelectMode("CALLOUTS")}
-            className={cn(
-              "px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition",
-              isHost ? "cursor-pointer" : "cursor-not-allowed",
-              isCallouts
-                ? "bg-vg-accent text-[#FAF7F0] shadow-xs"
-                : "text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
-            )}
-          >
-            Callouts
-          </button>
+          {MODE_OPTIONS.map((option) => {
+            const active = selectedMode === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                disabled={!isHost}
+                onClick={() => isHost && onSelectMode(option.id)}
+                className={cn(
+                  "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-display font-extrabold tracking-tight transition inline-flex items-center gap-1.5 whitespace-nowrap",
+                  isHost ? "cursor-pointer" : "cursor-not-allowed",
+                  active
+                    ? option.activeClass
+                    : "text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
+                )}
+              >
+                <span>{option.label}</span>
+                <span
+                  className={cn(
+                    "font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums",
+                    active
+                      ? option.id === "THIRD_WHEEL"
+                        ? "bg-[#1D1E20]/15 text-[#1D1E20]"
+                        : option.id === "CALLOUTS"
+                          ? "bg-[#FAF7F0]/20 text-[#FAF7F0]"
+                          : "bg-vg-canvas/20 text-vg-canvas"
+                      : "bg-vg-surface-alt text-vg-ink-muted",
+                  )}
+                >
+                  {option.seats}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <span className="text-xs font-medium text-vg-ink-muted">
@@ -78,11 +129,7 @@ export function LobbySubheader({
             : "text-xs font-semibold text-vg-ink-muted bg-vg-surface px-2.5 py-1 rounded-full border border-vg-line"
         }
       >
-        {ready
-          ? "Table ready"
-          : isCallouts
-            ? `Need ${4 - memberCount} more`
-            : "Waiting for rival"}
+        {statusText}
       </span>
     </div>
   );

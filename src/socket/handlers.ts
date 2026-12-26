@@ -114,6 +114,15 @@ export function handleGameSync(
     useGameStore.getState().clearGame();
     useCalloutsStore.getState().clearGame();
     useThirdWheelStore.getState().setGame(syncedGame);
+    if (
+      (syncedGame.status === "WAITING" ||
+        syncedGame.status === "STARTING" ||
+        syncedGame.status === "PLAYING" ||
+        syncedGame.status === "FINISHED") &&
+      context.pathname !== "/third-wheel"
+    ) {
+      context.router.push("/third-wheel");
+    }
     return;
   }
 
@@ -149,7 +158,11 @@ export function handleGameSync(
 
     if (!isFinished) {
       useGameStore.getState().clearGame();
-      if (context.pathname === "/play" || context.pathname === "/callouts") {
+      if (
+        context.pathname === "/play" ||
+        context.pathname === "/callouts" ||
+        context.pathname === "/third-wheel"
+      ) {
         toast.error("Game not found. Redirecting to lobby.");
         context.router.push("/lobby");
       }
