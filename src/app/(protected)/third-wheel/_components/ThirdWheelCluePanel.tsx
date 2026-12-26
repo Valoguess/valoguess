@@ -147,9 +147,9 @@ export function ThirdWheelCluePanel({
       </div>
 
       {canDropMore && (
-        <div className="flex flex-col gap-2.5 pt-2.5 border-t border-vg-line shrink-0">
+        <div className="h-[280px] shrink-0 flex flex-col gap-2.5 pt-2.5 border-t border-vg-line">
           {allowPreset && allowCustom && (
-            <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5">
+            <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setTab("PRESET")}
@@ -178,8 +178,8 @@ export function ThirdWheelCluePanel({
           )}
 
           {tab === "PRESET" && allowPreset && (
-            <div className="flex flex-col gap-1.5">
-              <div className="relative">
+            <div className="flex-1 min-h-0 flex flex-col gap-1.5">
+              <div className="relative shrink-0">
                 <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -190,15 +190,20 @@ export function ThirdWheelCluePanel({
                 />
               </div>
 
-              <div className="flex flex-col gap-1 max-h-[210px] overflow-y-auto pr-0.5">
+              <div className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-0.5">
                 {filteredQuestions.map((q) => {
                   const isUsed = usedQuestionIds.has(q.id);
                   const isOpen = selectedQuestionId === q.id;
                   return (
                     <div
                       key={q.id}
+                      ref={(el) => {
+                        if (isOpen && el) {
+                          el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                        }
+                      }}
                       className={cn(
-                        "rounded-lg border transition",
+                        "rounded-lg border transition shrink-0",
                         isUsed
                           ? "border-vg-line/50 opacity-45"
                           : isOpen
@@ -253,21 +258,29 @@ export function ThirdWheelCluePanel({
           )}
 
           {tab === "CUSTOM" && allowCustom && (
-            <form onSubmit={handleDropCustom} className="flex flex-col gap-2">
+            <form
+              onSubmit={handleDropCustom}
+              className="flex-1 min-h-0 flex flex-col justify-start gap-2.5 pt-1"
+            >
               {!canDropCustom ? (
                 <p className="text-xs text-vg-ink-muted text-center py-2">
                   Custom clue limit reached.
                 </p>
               ) : (
                 <>
-                  <input
-                    type="text"
-                    value={customText}
-                    onChange={(e) => setCustomText(e.target.value)}
-                    maxLength={120}
-                    placeholder="Write a clue or hint…"
-                    className="w-full px-2.5 py-2 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
-                  />
+                  <div className="flex flex-col gap-1">
+                    <input
+                      type="text"
+                      value={customText}
+                      onChange={(e) => setCustomText(e.target.value)}
+                      maxLength={120}
+                      placeholder="Write a clue or hint…"
+                      className="w-full px-2.5 py-2 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
+                    />
+                    <span className="self-end font-mono text-[10px] text-vg-ink-muted tabular-nums">
+                      {customText.length}/120
+                    </span>
+                  </div>
 
                   <div className="flex items-center gap-1.5">
                     <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 flex-1">

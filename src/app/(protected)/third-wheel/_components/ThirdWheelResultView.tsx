@@ -5,6 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Crown, Disc3, Home, RotateCcw } from "lucide-react";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
 import { AGENTS } from "@/consts/agents";
+import { getPlayerBanner } from "@/consts";
+import { usePartyStore } from "@/store/partyStore";
+import { useAuthStore } from "@/store/authStore";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +27,8 @@ export function ThirdWheelResultView({
   onBackToLobby,
 }: ThirdWheelResultViewProps) {
   const [showLedger, setShowLedger] = useState(false);
+  const { party } = usePartyStore();
+  const { user } = useAuthStore();
   const state = game.state;
   const result = state?.result;
   if (!state || !result) return null;
@@ -69,6 +74,14 @@ export function ThirdWheelResultView({
           {podiumSlots.map(({ player, rank, height, delay }) => {
             const isWinner = winnerIdSet.has(player.id);
             const score = result.scores[player.id] ?? 0;
+            const member = party?.members.find((m) => m.id === player.id);
+            const isMe = player.id === user?.id;
+            const bannerObj = getPlayerBanner(
+              member?.banner ?? (isMe ? user?.banner : undefined),
+            );
+            const bannerSrc = bannerObj.largePath || bannerObj.cardPath;
+            const avatarSrc =
+              member?.image || (isMe ? user?.image : undefined) || bannerObj.cardPath;
             return (
               <div key={player.id} className={height}>
                 <motion.div
@@ -80,16 +93,23 @@ export function ThirdWheelResultView({
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   className={cn(
-                    "card-standee p-4 flex flex-col gap-2",
+                    "relative overflow-hidden rounded-2xl border p-4 flex flex-col justify-between bg-[#181A1C] shadow-md",
                     isWinner
-                      ? "ring-2 ring-[#E5A93C] bg-vg-brass/12 sm:min-h-[152px]"
+                      ? "border-[#E5A93C] ring-2 ring-[#E5A93C] min-h-[240px]"
                       : rank === 2
-                        ? "ring-1 ring-vg-card-border sm:min-h-[124px]"
-                        : "ring-1 ring-vg-card-border sm:min-h-[108px]",
+                        ? "border-vg-card-border min-h-[205px]"
+                        : "border-vg-card-border min-h-[180px]",
                   )}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-vg-card-muted">
+                  <img
+                    src={bannerSrc}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover object-top"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#181A1C] via-[#181A1C]/55 to-[#181A1C]/20" />
+
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-[#181A1C]/75 text-[#F3EFE6] backdrop-blur-[2px]">
                       #{rank}
                     </span>
                     {isWinner && (
@@ -99,14 +119,28 @@ export function ThirdWheelResultView({
                       </span>
                     )}
                   </div>
-                  <div className="font-display text-lg font-black text-vg-card-ink truncate">
-                    {player.name}
-                  </div>
-                  <div className="font-mono text-2xl font-black text-vg-card-ink tabular-nums mt-auto">
-                    {score}{" "}
-                    <span className="text-xs font-sans font-semibold text-vg-card-muted">
-                      pts
-                    </span>
+
+                  <div className="relative z-10 flex flex-col gap-2.5 mt-auto">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="h-10 w-10 rounded-full overflow-hidden border-2 border-[#FAF7F0]/80 bg-[#181A1C] shrink-0">
+                        <img
+                          src={avatarSrc}
+                          alt={player.name}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-display text-base font-black text-[#FAF7F0] truncate leading-tight">
+                          {player.name}
+                        </div>
+                        <div className="font-mono text-xl font-black text-[#E5A93C] tabular-nums leading-tight">
+                          {score}{" "}
+                          <span className="text-[11px] font-sans font-semibold text-[#DDD6C7]">
+                            pts
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               </div>
