@@ -6,6 +6,10 @@ import {
   CalloutsSettings,
   CalloutsTeam,
 } from "@/types/callouts";
+import {
+  AddThirdWheelClueInput,
+  ThirdWheelSettings,
+} from "@/types/thirdWheel";
 
 // ==== PLAYER EVENTS ====
 
@@ -33,7 +37,9 @@ export function declineFriendRequestSocket(requesterId: string) {
 
 // ==== PARTY EVENTS ====
 
-export function createParty(selectedMode?: "GUESS_AGENT" | "CALLOUTS") {
+export function createParty(
+  selectedMode?: "GUESS_AGENT" | "CALLOUTS" | "THIRD_WHEEL",
+) {
   socket.emit(ClientEvents.PARTY_CREATE, { selectedMode });
 }
 
@@ -59,7 +65,9 @@ export function kickPlayerFromParty(
   socket.emit(ClientEvents.PARTY_KICK, { kickedPlayerId });
 }
 
-export function setPartyMode(mode: "GUESS_AGENT" | "CALLOUTS") {
+export function setPartyMode(
+  mode: "GUESS_AGENT" | "CALLOUTS" | "THIRD_WHEEL",
+) {
   socket.emit(ClientEvents.PARTY_SET_MODE, { mode });
 }
 
@@ -199,6 +207,46 @@ export function endCalloutsTurn(turnNumber?: number) {
   socket.emit(ClientEvents.CALLOUTS_END_TURN, {
     ...(turnNumber != null && { turnNumber }),
   });
+}
+
+export function createThirdWheelGame(settings: ThirdWheelSettings) {
+  socket.emit(ClientEvents.GAME_CREATE, {
+    mode: "THIRD_WHEEL",
+    settings,
+  });
+}
+
+export function pickThirdWheelAgent(agentId: string) {
+  socket.emit(ClientEvents.THIRD_WHEEL_PICK_AGENT, { agentId });
+}
+
+export function addThirdWheelClue(input: AddThirdWheelClueInput) {
+  if (input.kind === "PRESET") {
+    socket.emit(ClientEvents.THIRD_WHEEL_ADD_CLUE, {
+      kind: "PRESET",
+      questionId: input.questionId,
+      answer: input.answer,
+    });
+    return;
+  }
+
+  socket.emit(ClientEvents.THIRD_WHEEL_ADD_CLUE, {
+    kind: "CUSTOM",
+    text: input.text.trim(),
+    answer: input.answer ?? "HINT",
+  });
+}
+
+export function submitThirdWheelGuess(agentId: string) {
+  socket.emit(ClientEvents.THIRD_WHEEL_GUESS, { agentId });
+}
+
+export function passThirdWheelRound() {
+  socket.emit(ClientEvents.THIRD_WHEEL_PASS);
+}
+
+export function advanceThirdWheelRound() {
+  socket.emit(ClientEvents.THIRD_WHEEL_NEXT_ROUND);
 }
 
 // ==== AUTH EVENTS ====
