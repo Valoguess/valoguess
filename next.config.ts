@@ -52,6 +52,26 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
 
+  async redirects() {
+    return [
+      {
+        source: "/play-callouts",
+        destination: "/callouts",
+        permanent: true,
+      },
+      {
+        source: "/play-third-wheel",
+        destination: "/third-wheel",
+        permanent: true,
+      },
+      {
+        source: "/join/:code",
+        destination: "/r/:code",
+        permanent: true,
+      },
+    ];
+  },
+
   async headers() {
     const immutableCache = [
       {
@@ -80,7 +100,7 @@ const nextConfig: NextConfig = {
         headers: immutableCache,
       },
       {
-        source: "/callouts/:path*",
+        source: "/callouts/:path+",
         headers: immutableCache,
       },
       {

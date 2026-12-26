@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     "ValoGuess",
   ],
   alternates: {
-    canonical: "/play-third-wheel",
+    canonical: "/third-wheel",
   },
   openGraph: {
     title: "Third Wheel — 3-Player VALORANT Clue & Deduction Game (Beta) | ValoGuess",
     description:
       "One player picks a secret VALORANT agent and drops custom hints or preset clues. The other two race to crack it first — free in browser.",
-    url: `${SITE_URL}/play-third-wheel`,
+    url: `${SITE_URL}/third-wheel`,
     type: "website",
   },
   twitter: {
@@ -41,7 +41,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
   name: "ValoGuess — Third Wheel",
-  url: `${SITE_URL}/play-third-wheel`,
+  url: `${SITE_URL}/third-wheel`,
   genre: ["Multiplayer", "Party Game", "Deduction", "Strategy"],
   gamePlatform: ["Web Browser", "PC", "Mobile"],
   playMode: "MultiPlayer",
@@ -131,7 +131,7 @@ export default function PlayThirdWheelLandingPage() {
               </Link>
 
               <Link
-                href="/play-callouts"
+                href="/callouts"
                 className="token-btn-surface px-4 py-3 font-display text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-105 transition"
               >
                 <span>4–10p Callouts</span>

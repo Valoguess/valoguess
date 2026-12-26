@@ -259,7 +259,7 @@ export default function RootPage() {
               </ul>
 
               <Link
-                href="/play-callouts"
+                href="/callouts"
                 className="inline-flex items-center gap-1.5 text-sm font-display font-bold text-vg-defense hover:underline underline-offset-4 pt-1"
               >
                 <span>See full rules &amp; details</span>

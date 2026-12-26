@@ -31,10 +31,10 @@ export function PublicFooter() {
           <Link href="/guess-agent" className="hover:text-vg-ink transition">
             Guess the Agent
           </Link>
-          <Link href="/play-third-wheel" className="hover:text-vg-ink transition">
+          <Link href="/third-wheel" className="hover:text-vg-ink transition">
             Third Wheel
           </Link>
-          <Link href="/play-callouts" className="hover:text-vg-ink transition">
+          <Link href="/callouts" className="hover:text-vg-ink transition">
             Callouts
           </Link>
           <Link href="/faq" className="hover:text-vg-ink transition">

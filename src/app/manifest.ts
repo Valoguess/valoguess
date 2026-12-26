@@ -43,10 +43,17 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       },
       {
+        name: "Third Wheel",
+        short_name: "Third Wheel",
+        description: "Start a 3-player Third Wheel match",
+        url: "/third-wheel",
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+      },
+      {
         name: "Callouts",
         short_name: "Callouts",
         description: "Start a 4–10 player Callouts match",
-        url: "/play-callouts",
+        url: "/callouts",
         icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       },
     ],

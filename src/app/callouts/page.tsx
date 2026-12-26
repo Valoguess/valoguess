@@ -18,13 +18,13 @@ export const metadata: Metadata = {
     "ValoGuess",
   ],
   alternates: {
-    canonical: "/play-callouts",
+    canonical: "/callouts",
   },
   openGraph: {
     title: "Callouts — 4–10 Player VALORANT 5×5 Word Game | ValoGuess",
     description:
       "Squad up for Attack vs Defense 5×5 word deduction with 245+ VALORANT & VCT words. One IGL gives one-word clues — avoid the Spike.",
-    url: `${SITE_URL}/play-callouts`,
+    url: `${SITE_URL}/callouts`,
     type: "website",
   },
   twitter: {
@@ -39,7 +39,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
   name: "ValoGuess — Callouts",
-  url: `${SITE_URL}/play-callouts`,
+  url: `${SITE_URL}/callouts`,
   genre: ["Multiplayer", "Party Game", "Word Game", "Deduction", "Strategy"],
   gamePlatform: ["Web Browser", "PC", "Mobile"],
   playMode: "MultiPlayer",

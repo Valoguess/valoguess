@@ -96,7 +96,7 @@ export default function GuessAgentLandingPage() {
             Valo<span className="text-vg-accent">Guess</span>
           </Link>
           <Link
-            href="/play-callouts"
+            href="/callouts"
             className="text-xs font-display font-bold uppercase tracking-wider text-vg-ink-muted hover:text-vg-ink transition"
           >
             Callouts (4–10p) →
@@ -128,7 +128,7 @@ export default function GuessAgentLandingPage() {
             </Link>
 
             <Link
-              href="/play-callouts"
+              href="/callouts"
               className="token-btn-surface px-5 py-3 font-display text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-105 transition"
             >
               <span>Try Callouts (4–10p)</span>

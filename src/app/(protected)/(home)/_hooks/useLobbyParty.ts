@@ -102,7 +102,7 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
 
       if (pendingCopyLinkRef.current) {
         pendingCopyLinkRef.current = false;
-        const link = `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
+        const link = `${window.location.origin}/r/${encodeURIComponent(party.id)}`;
         navigator.clipboard.writeText(link);
         setCopied(true);
         toast.success("Party created! Invite link copied to clipboard.");
@@ -215,7 +215,7 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
 
   const getPartyInviteUrl = useCallback(() => {
     if (!party?.id || typeof window === "undefined") return null;
-    return `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
+    return `${window.location.origin}/r/${encodeURIComponent(party.id)}`;
   }, [party?.id]);
 
   const handleCopyInviteLink = useCallback((selectedMode?: PartyGameMode) => {
@@ -225,7 +225,7 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
       createParty(normalizePartyMode(selectedMode));
       return;
     }
-    const link = `${window.location.origin}/join/${encodeURIComponent(party.id)}`;
+    const link = `${window.location.origin}/r/${encodeURIComponent(party.id)}`;
     navigator.clipboard.writeText(link);
     setCopied(true);
     toast.success("Invite link copied to clipboard!");

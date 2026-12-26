@@ -54,7 +54,7 @@ function GameResultContent() {
   useEffect(() => {
     if (game && (game.status === "WAITING" || game.status === "STARTING" || game.status === "PLAYING")) {
       setIsRematching(false);
-      router.replace("/play");
+      router.replace("/p/guess-agent");
     }
   }, [game, router]);
 

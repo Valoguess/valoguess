@@ -69,7 +69,7 @@ export function usePlaySocket({
             useTempResultStore.getState().tempResultGame?.status === "FINISHED");
 
         if (!isFinished) {
-          if (pathname.startsWith("/play")) {
+          if (pathname.startsWith("/p/guess-agent")) {
             toast.error("Game not found. Redirecting to lobby.");
             router.push("/lobby");
           }

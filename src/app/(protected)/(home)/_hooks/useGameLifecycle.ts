@@ -63,7 +63,7 @@ export function useGameLifecycle({
 
     if (game.status === "STARTING" || game.status === "PLAYING") {
       setIsStartingGame(true);
-      router.push("/play");
+      router.push("/p/guess-agent");
     }
   }, [game?.status, game?.id, isHost, router]);
 
@@ -93,7 +93,7 @@ export function useGameLifecycle({
           err?.code === "GAME_ALREADY_STARTED") &&
         game?.id
       ) {
-        router.push("/play");
+        router.push("/p/guess-agent");
         return;
       }
       const msg = err?.message || "An error occurred";

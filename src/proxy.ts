@@ -6,8 +6,8 @@ const authRoutes = ["/login", "/signup", "/register"];
 const publicRoutes = new Set([
   "/",
   "/guess-agent",
-  "/play-third-wheel",
-  "/play-callouts",
+  "/third-wheel",
+  "/callouts",
   "/faq",
   "/privacy",
   "/terms",
@@ -17,9 +17,21 @@ const publicRoutes = new Set([
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+
+  if (path === "/play-callouts") {
+    return NextResponse.redirect(new URL("/callouts", request.url), 308);
+  }
+  if (path === "/play-third-wheel") {
+    return NextResponse.redirect(new URL("/third-wheel", request.url), 308);
+  }
+  if (path.startsWith("/join/")) {
+    const rawCode = path.slice("/join/".length);
+    return NextResponse.redirect(new URL(`/r/${rawCode}`, request.url), 308);
+  }
+
   const isPublicRoute = publicRoutes.has(path);
 
-  if (path.startsWith("/join/")) {
+  if (path.startsWith("/r/")) {
     let session = null;
     try {
       session = await auth.api.getSession({
@@ -30,7 +42,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (!session) {
-      const rawCode = path.slice("/join/".length);
+      const rawCode = path.slice("/r/".length);
       const cleanCode = decodeURIComponent(rawCode)
         .trim()
         .replace(/^#/, "")
@@ -69,7 +81,7 @@ export async function proxy(request: NextRequest) {
     const joinCode = request.nextUrl.searchParams.get("join")?.trim();
     if (joinCode) {
       return NextResponse.redirect(
-        new URL(`/join/${encodeURIComponent(joinCode.toLowerCase())}`, request.url),
+        new URL(`/r/${encodeURIComponent(joinCode.toLowerCase())}`, request.url),
       );
     }
 

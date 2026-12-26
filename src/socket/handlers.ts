@@ -119,9 +119,9 @@ export function handleGameSync(
         syncedGame.status === "STARTING" ||
         syncedGame.status === "PLAYING" ||
         syncedGame.status === "FINISHED") &&
-      context.pathname !== "/third-wheel"
+      context.pathname !== "/p/third-wheel"
     ) {
-      context.router.push("/third-wheel");
+      context.router.push("/p/third-wheel");
     }
     return;
   }
@@ -140,9 +140,9 @@ export function handleGameSync(
         syncedGame.status === "STARTING" ||
         syncedGame.status === "PLAYING" ||
         syncedGame.status === "FINISHED") &&
-      context.pathname !== "/callouts"
+      context.pathname !== "/p/callouts"
     ) {
-      context.router.push("/callouts");
+      context.router.push("/p/callouts");
     }
     return;
   }
@@ -158,11 +158,7 @@ export function handleGameSync(
 
     if (!isFinished) {
       useGameStore.getState().clearGame();
-      if (
-        context.pathname === "/play" ||
-        context.pathname === "/callouts" ||
-        context.pathname === "/third-wheel"
-      ) {
+      if (context.pathname.startsWith("/p/")) {
         toast.error("Game not found. Redirecting to lobby.");
         context.router.push("/lobby");
       }
@@ -210,9 +206,9 @@ export function handleGameSync(
 
   if (
     (guessGame.status === "STARTING" || guessGame.status === "PLAYING") &&
-    context.pathname !== "/play"
+    context.pathname !== "/p/guess-agent"
   ) {
-    context.router.push("/play");
+    context.router.push("/p/guess-agent");
   }
 }
 
@@ -243,7 +239,7 @@ export function handleSocketError(
       useTempResultStore.getState().tempResultGame?.status === "FINISHED";
     if (!isFinished) {
       useGameStore.getState().clearGame();
-      if (context?.pathname === "/play") {
+      if (context?.pathname?.startsWith("/p/")) {
         toast.error(err.message);
       }
     }
