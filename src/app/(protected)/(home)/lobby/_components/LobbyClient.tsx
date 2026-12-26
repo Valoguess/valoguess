@@ -8,6 +8,7 @@ import { LobbySubheader, type LobbySelectedMode } from "./LobbySubheader";
 import { LobbyLeftPanel } from "./LobbyLeftPanel";
 import { LobbyCenterSlots } from "./LobbyCenterSlots";
 import { CalloutsLobbyTray } from "./CalloutsLobbyTray";
+import { ThirdWheelLobbyTray } from "./ThirdWheelLobbyTray";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
 import { InviteFriendsDialog } from "./InviteFriendsDialog";
 import { JoinPartyDialog } from "./JoinPartyDialog";
@@ -20,7 +21,11 @@ export function LobbyClient() {
   const queryMode = searchParams.get("mode")?.toLowerCase();
   const [savedUsername, setSavedUsername] = useState<string>("AGENT");
   const [selectedMode, setSelectedMode] = useState<LobbySelectedMode>(
-    queryMode === "callouts" ? "CALLOUTS" : "GUESS_AGENT",
+    queryMode === "callouts"
+      ? "CALLOUTS"
+      : queryMode === "third-wheel"
+        ? "THIRD_WHEEL"
+        : "GUESS_AGENT",
   );
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
@@ -70,24 +75,34 @@ export function LobbyClient() {
   const effectiveMode: LobbySelectedMode = party?.selectedMode
     ? party.selectedMode === "CALLOUTS"
       ? "CALLOUTS"
-      : "GUESS_AGENT"
+      : party.selectedMode === "THIRD_WHEEL"
+        ? "THIRD_WHEEL"
+        : "GUESS_AGENT"
     : selectedMode;
 
-  const socketMode: "GUESS_AGENT" | "CALLOUTS" =
-    effectiveMode === "CALLOUTS" ? "CALLOUTS" : "GUESS_AGENT";
+  const socketMode: "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS" =
+    effectiveMode === "CALLOUTS"
+      ? "CALLOUTS"
+      : effectiveMode === "THIRD_WHEEL"
+        ? "THIRD_WHEEL"
+        : "GUESS_AGENT";
 
   const handleSelectMode = (mode: LobbySelectedMode) => {
     if (!isHost) return;
     setSelectedMode(mode);
     if (party) {
-      setPartyMode(mode === "CALLOUTS" ? "CALLOUTS" : "GUESS_AGENT");
+      setPartyMode(mode);
     }
   };
 
   useEffect(() => {
     if (party?.selectedMode) {
       setSelectedMode(
-        party.selectedMode === "CALLOUTS" ? "CALLOUTS" : "GUESS_AGENT",
+        party.selectedMode === "CALLOUTS"
+          ? "CALLOUTS"
+          : party.selectedMode === "THIRD_WHEEL"
+            ? "THIRD_WHEEL"
+            : "GUESS_AGENT",
       );
     }
   }, [party?.selectedMode]);
@@ -107,7 +122,24 @@ export function LobbyClient() {
         onSelectMode={handleSelectMode}
       />
 
-      {effectiveMode === "CALLOUTS" ? (
+      {effectiveMode === "THIRD_WHEEL" ? (
+        <div className="relative z-10 flex-1 flex items-center justify-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-3 lg:overflow-y-auto">
+          <ThirdWheelLobbyTray
+            party={party}
+            myId={myId}
+            isHost={isHost}
+            showPartyCode={showPartyCode}
+            onToggleRevealCode={() => handleToggleRevealCode(socketMode)}
+            onCopyCode={() => handleCopyCode(socketMode)}
+            onCopyLink={() => handleCopyInviteLink(socketMode)}
+            copied={copied}
+            onOpenJoinDialog={() => setIsJoinDialogOpen(true)}
+            onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
+            onKickPlayer={(playerId) => handleKickGuest(playerId)}
+            isCreatingOrJoining={isCreatingOrJoining}
+          />
+        </div>
+      ) : effectiveMode === "CALLOUTS" ? (
         <div className="relative z-10 flex-1 flex items-center justify-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-3 lg:overflow-y-auto">
           <CalloutsLobbyTray
             party={party}

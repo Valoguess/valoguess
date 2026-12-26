@@ -3,6 +3,7 @@ import { ClientEvents } from "@/socket/events";
 import { usePartyStore } from "@/store/partyStore";
 import { useGameStore } from "@/store/gameStore";
 import { useCalloutsStore } from "@/store/calloutsStore";
+import { useThirdWheelStore } from "@/store/thirdWheelStore";
 import { useInviteStore } from "@/store/inviteStore";
 import { useAuthStore } from "@/store/authStore";
 import { usePresenceStore, normalizePresenceStatus } from "@/store/presenceStore";
@@ -11,6 +12,7 @@ import { useTempResultStore } from "@/store/tempResultStore";
 import { Party } from "@/types/party";
 import { GuessAgentGameDTO } from "@/types/game";
 import { CalloutsGameDTO } from "@/types/callouts";
+import { ThirdWheelGameDTO } from "@/types/thirdWheel";
 import { DEFAULT_AVATARS } from "@/consts";
 import { toast } from "sonner";
 
@@ -100,9 +102,30 @@ export function handlePartyInviteSync(data: {
 }
 
 export function handleGameSync(
-  syncedGame: GuessAgentGameDTO | CalloutsGameDTO | null,
+  syncedGame: GuessAgentGameDTO | CalloutsGameDTO | ThirdWheelGameDTO | null,
   context: { pathname: string; router: { push: (path: string) => void } }
 ) {
+  if (
+    syncedGame &&
+    typeof syncedGame === "object" &&
+    "mode" in syncedGame &&
+    syncedGame.mode === "THIRD_WHEEL"
+  ) {
+    useGameStore.getState().clearGame();
+    useCalloutsStore.getState().clearGame();
+    useThirdWheelStore.getState().setGame(syncedGame);
+    if (
+      (syncedGame.status === "WAITING" ||
+        syncedGame.status === "STARTING" ||
+        syncedGame.status === "PLAYING" ||
+        syncedGame.status === "FINISHED") &&
+      context.pathname !== "/third-wheel"
+    ) {
+      context.router.push("/third-wheel");
+    }
+    return;
+  }
+
   if (
     syncedGame &&
     typeof syncedGame === "object" &&
@@ -110,6 +133,7 @@ export function handleGameSync(
     syncedGame.mode === "CALLOUTS"
   ) {
     useGameStore.getState().clearGame();
+    useThirdWheelStore.getState().clearGame();
     useCalloutsStore.getState().setGame(syncedGame);
     if (
       (syncedGame.status === "WAITING" ||
@@ -125,6 +149,7 @@ export function handleGameSync(
 
   if (!syncedGame || (typeof syncedGame === "object" && !syncedGame.id)) {
     useCalloutsStore.getState().clearGame();
+    useThirdWheelStore.getState().clearGame();
     const currentGame = useGameStore.getState().game;
     const currentFinishedGame = useTempResultStore.getState().tempResultGame;
     const isFinished =
@@ -133,7 +158,11 @@ export function handleGameSync(
 
     if (!isFinished) {
       useGameStore.getState().clearGame();
-      if (context.pathname === "/play" || context.pathname === "/callouts") {
+      if (
+        context.pathname === "/play" ||
+        context.pathname === "/callouts" ||
+        context.pathname === "/third-wheel"
+      ) {
         toast.error("Game not found. Redirecting to lobby.");
         context.router.push("/lobby");
       }
@@ -176,6 +205,7 @@ export function handleGameSync(
     }
   }
 
+  useThirdWheelStore.getState().clearGame();
   useGameStore.getState().setGame(guessGame);
 
   if (

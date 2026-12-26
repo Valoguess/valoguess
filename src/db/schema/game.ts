@@ -14,6 +14,7 @@ export const gameModeEnum = pgEnum("game_mode", [
   "GUESS_AGENT",
   "IMPOSTER",
   "CALLOUTS",
+  "THIRD_WHEEL",
 ]);
 
 export const game = pgTable(

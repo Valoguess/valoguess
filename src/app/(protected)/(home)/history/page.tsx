@@ -25,11 +25,12 @@ import {
 } from "./_components/MatchHistoryCard";
 import { MatchHistorySkeleton } from "./_components/MatchHistorySkeleton";
 
-type HistoryModeFilter = "ALL" | "GUESS_AGENT" | "CALLOUTS";
+type HistoryModeFilter = "ALL" | "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
 
 const MODE_FILTERS: Array<{ id: HistoryModeFilter; label: string }> = [
   { id: "ALL", label: "All" },
   { id: "GUESS_AGENT", label: "Guess the Agent" },
+  { id: "THIRD_WHEEL", label: "Third Wheel" },
   { id: "CALLOUTS", label: "Callouts" },
 ];
 

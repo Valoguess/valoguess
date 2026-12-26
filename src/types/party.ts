@@ -11,7 +11,7 @@ export interface Party {
   id: string;
   leaderId: string;
   members: PartyMember[];
-  selectedMode?: "GUESS_AGENT" | "CALLOUTS";
+  selectedMode?: "GUESS_AGENT" | "CALLOUTS" | "THIRD_WHEEL";
   seriesScore?: Record<string, number>;
 }
 
