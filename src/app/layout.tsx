@@ -81,9 +81,9 @@ export const metadata: Metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "ValoGuess — VALORANT Guess the Agent & Callouts Party Games",
+    title: "ValoGuess — VALORANT Guess the Agent, Third Wheel & Callouts",
     description:
-      "Play free multiplayer VALORANT games in your browser: 1v1 Guess the Agent and 4–10 player Callouts (5×5 word deduction). Share a private party link and jump straight in.",
+      "Play free multiplayer VALORANT games in your browser: 1v1 Guess the Agent, 3-player Third Wheel, and 4–10 player Callouts (5×5 word deduction). Share a private party link and jump straight in.",
     url: SITE_URL,
     siteName: "ValoGuess",
     locale: "en_US",
@@ -91,9 +91,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ValoGuess — VALORANT Guess the Agent & Callouts Party Games",
+    title: "ValoGuess — VALORANT Guess the Agent, Third Wheel & Callouts",
     description:
-      "1v1 Guess the Agent & 4–10 player Callouts in your browser on valoguess.fun. Instant guest play via private party link.",
+      "1v1 Guess the Agent, 3-player Third Wheel & 4–10 player Callouts in your browser on valoguess.fun. Instant guest play via private party link.",
     creator: "@heyneerav_",
   },
   robots: {
