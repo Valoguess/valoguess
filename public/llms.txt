@@ -1,0 +1,37 @@
+# ValoGuess
+
+> Free, real-time multiplayer VALORANT party games in your browser at https://valoguess.fun. Create a private table, share a link, and jump straight in as a guest with no sign-up required.
+
+## Game Modes
+
+- [Guess the Agent (1v1)](https://valoguess.fun/guess-agent): A real-time VALORANT take on Guess Who? across all 30 agents, featuring Easy, Balanced, and Hard preset question decks, Freeform mode for voice chat, configurable turn timers, live series scoring, and instant rematches.
+- [Callouts (4–10 players)](https://valoguess.fun/play-callouts): A 5×5 Attack vs Defense team word-deduction game built for squads and watch parties, with 245+ VALORANT & VCT words (Agents, Maps, Weapons, Abilities, Terms, VCT), card visuals, server-masked IGL keycards (no peeking), Spike instant-loss, optional turn timers, and rotated-IGL rematches.
+
+## Key Features
+
+- Instant guest play with a nickname and VALORANT player card — no account required.
+- Private party links with hidden room codes by default for streamers.
+- Host-synced lobbies where game mode and settings sync across every player in real time.
+- Optional Google OAuth or email magic link sign-in for match history, unique usernames, custom avatars, friends, and the Table Board community leaderboard (guests are filtered out).
+- Dark and light tabletop themes, responsive desktop/tablet/mobile layout, and installable PWA support.
+- 60-second reconnect grace period and automatic server-restart recovery.
+
+## Pages
+
+- [Home & Quick Play](https://valoguess.fun/): Start or join a table instantly.
+- [Guess the Agent](https://valoguess.fun/guess-agent): 1v1 mode rules, features, and quick launch.
+- [Callouts](https://valoguess.fun/play-callouts): 4–10 player team mode rules, features, and quick launch.
+- [FAQ](https://valoguess.fun/faq): Common questions about guest play, anti-cheat, leaderboard, and reconnects.
+- [Privacy Policy](https://valoguess.fun/privacy): Data practices, essential cookies, third-party services, and deletion requests.
+- [Terms of Service](https://valoguess.fun/terms): Community rules, acceptable conduct, and Riot Games disclaimer.
+
+## Open Source & Community
+
+- [GitHub Organization](https://github.com/valoguess)
+- [Web App (Next.js 16)](https://github.com/Valoguess/valoguess)
+- [Socket Server (Node.js 24 + Socket.IO + Redis)](https://github.com/Valoguess/valoguess-socket-server)
+- [Discord Community](https://discord.gg/tRe56STQd)
+
+## Disclaimer
+
+ValoGuess is a fan-made community project and is not affiliated with, endorsed by, or sponsored by Riot Games. VALORANT and its related assets belong to Riot Games, Inc.

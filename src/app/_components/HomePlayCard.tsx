@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Loader2, Play, Shuffle } from "lucide-react";
 import { useSession, signIn, updateUser as updateAuthUser } from "@/lib/auth-client";
 import { updateUserProfile } from "@/actions/user";
-import { PLAYER_BANNERS } from "@/consts";
+import { PLAYER_BANNERS } from "@/consts/banners";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { cn } from "@/lib/utils";
 
