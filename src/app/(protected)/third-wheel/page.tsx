@@ -44,9 +44,9 @@ export default function ThirdWheelPage() {
 
   if (!game) {
     return (
-      <main className="min-h-dvh bg-tabletop flex flex-col items-center justify-center text-vg-ink">
-        <Loader2 className="h-7 w-7 text-vg-brass animate-spin" />
-        <span className="text-xs text-vg-ink-muted font-medium mt-3">
+      <main className="min-h-dvh bg-third-wheel-stage flex flex-col items-center justify-center text-vg-ink">
+        <Loader2 className="relative z-10 h-7 w-7 text-vg-brass animate-spin" />
+        <span className="relative z-10 text-xs text-vg-ink-muted font-medium mt-3">
           Returning to lobby…
         </span>
       </main>
@@ -65,17 +65,17 @@ export default function ThirdWheelPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-tabletop text-vg-ink font-body">
-        <div className="w-full max-w-[1320px] mx-auto px-3 sm:px-5 pt-2.5 shrink-0">
+      <main className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-third-wheel-stage text-vg-ink font-body">
+        <div className="relative z-10 w-full max-w-[1320px] mx-auto px-3 sm:px-5 pt-2.5 shrink-0">
           <ThirdWheelHeader game={game} myId={myId} onLeave={handleLeave} />
         </div>
 
         {game.status === "WAITING" ? (
-          <div className="flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
+          <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
             <ThirdWheelStaging game={game} myId={myId} onStart={startGame} />
           </div>
         ) : game.status === "FINISHED" ? (
-          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-center">
+          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col justify-center">
             <ThirdWheelResultView
               game={game}
               isHost={isHost}
@@ -84,14 +84,14 @@ export default function ThirdWheelPage() {
             />
           </div>
         ) : roundPhase === "PICKING_AGENT" ? (
-          <div className="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
+          <div className="relative z-10 flex-1 min-h-0 flex flex-col lg:overflow-hidden">
             <ThirdWheelPickStage
               game={game}
               onPickAgent={pickThirdWheelAgent}
             />
           </div>
         ) : roundPhase === "ROUND_END" ? (
-          <div className="flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
+          <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
             <ThirdWheelRoundReveal
               game={game}
               isHost={isHost}
@@ -99,7 +99,7 @@ export default function ThirdWheelPage() {
             />
           </div>
         ) : (
-          <div className="flex-1 min-h-0 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:grid lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px] gap-4 items-stretch lg:overflow-hidden">
+          <div className="relative z-10 flex-1 min-h-0 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:grid lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px] gap-4 items-stretch lg:overflow-hidden">
             <ThirdWheelAgentBoard
               game={game}
               myId={myId}

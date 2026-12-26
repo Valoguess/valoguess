@@ -386,3 +386,47 @@ body {
     @apply font-body;
   }
 }
+
+.bg-third-wheel-stage {
+  position: relative;
+  background-color: #F1F3FA;
+  background-image:
+    radial-gradient(ellipse 70% 58% at 14% 12%, rgba(195, 212, 250, 0.92), transparent 65%),
+    radial-gradient(ellipse 68% 54% at 88% 18%, rgba(182, 194, 250, 0.8), transparent 62%),
+    radial-gradient(ellipse 76% 62% at 62% 92%, rgba(251, 214, 209, 0.9), transparent 66%),
+    radial-gradient(ellipse 56% 48% at 24% 88%, rgba(250, 197, 185, 0.58), transparent 62%);
+}
+
+.dark .bg-third-wheel-stage {
+  background-color: #09081A;
+  background-image:
+    radial-gradient(ellipse 66% 52% at 18% 14%, rgba(64, 46, 102, 0.9), transparent 64%),
+    radial-gradient(ellipse 58% 48% at 84% 18%, rgba(105, 71, 129, 0.52), transparent 62%),
+    radial-gradient(ellipse 72% 46% at 50% 96%, rgba(156, 109, 159, 0.42), transparent 62%),
+    radial-gradient(ellipse 46% 32% at 52% 98%, rgba(248, 203, 208, 0.24), transparent 58%),
+    radial-gradient(ellipse 42% 38% at 94% 86%, rgba(246, 50, 55, 0.16), transparent 62%);
+}
+
+.bg-third-wheel-stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.dark .bg-third-wheel-stage::before {
+  opacity: 0.045;
+}
+
+.third-wheel-tray {
+  background: color-mix(in srgb, var(--vg-surface) 84%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--vg-line-strong) 55%, transparent);
+  border-radius: 1rem;
+  box-shadow: 0 2px 0 var(--vg-edge), 0 18px 40px -20px rgba(0, 0, 0, 0.45);
+}

@@ -81,7 +81,7 @@ export function ThirdWheelHeader({
   const isUrgent = hasTimer && msLeft <= 10_000;
 
   return (
-    <header className="board-tray px-3 py-1.5 text-vg-ink select-none">
+    <header className="third-wheel-tray px-3 py-1.5 text-vg-ink select-none">
       <div className="flex flex-wrap lg:grid lg:grid-cols-[auto_1fr_auto] items-center justify-between gap-2 lg:gap-4">
         <div className="flex items-center gap-2.5 min-w-0 order-1">
           <button

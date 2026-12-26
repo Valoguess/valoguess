@@ -48,7 +48,7 @@ export function ThirdWheelRoundReveal({
 
   return (
     <div className="w-full max-w-2xl mx-auto px-3 sm:px-5 py-4">
-      <div className="board-tray p-4 sm:p-5 flex flex-col gap-4">
+      <div className="third-wheel-tray p-4 sm:p-5 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
           <div className="[perspective:1200px] shrink-0">
             <motion.div

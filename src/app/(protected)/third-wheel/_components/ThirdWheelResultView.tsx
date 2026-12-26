@@ -51,7 +51,7 @@ export function ThirdWheelResultView({
 
   return (
     <div className="w-full max-w-3xl mx-auto px-3 sm:px-5 py-4 flex flex-col gap-3">
-      <div className="board-tray p-4 sm:p-6 flex flex-col gap-5">
+      <div className="third-wheel-tray p-4 sm:p-6 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink">
@@ -197,7 +197,7 @@ export function ThirdWheelResultView({
             transition={{ duration: 0.22 }}
             className="overflow-hidden"
           >
-            <div className="board-tray p-3.5 sm:p-4 flex flex-col gap-2.5 max-h-[260px] overflow-y-auto">
+            <div className="third-wheel-tray p-3.5 sm:p-4 flex flex-col gap-2.5 max-h-[260px] overflow-y-auto">
               {state.roundHistory.map((round) => {
                 const secretAgent = agentMap.get(round.secretAgent);
                 const twName =

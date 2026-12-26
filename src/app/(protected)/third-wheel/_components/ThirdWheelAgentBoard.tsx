@@ -154,7 +154,7 @@ export function ThirdWheelAgentBoard({
           </div>
         )}
 
-      <div className="board-tray p-3 sm:p-4 flex flex-col gap-2.5 flex-1 min-h-0">
+      <div className="third-wheel-tray p-3 sm:p-4 flex flex-col gap-2.5 flex-1 min-h-0">
         {!isThirdWheel && (
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-vg-line shrink-0">
             <span className="font-mono text-xs font-semibold text-vg-ink-muted tabular-nums">

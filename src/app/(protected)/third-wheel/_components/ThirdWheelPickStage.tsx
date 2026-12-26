@@ -42,7 +42,7 @@ export function ThirdWheelPickStage({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4 lg:overflow-hidden">
-      <div className="board-tray w-full max-w-[1160px] p-4 sm:p-5 flex flex-col items-center gap-4">
+      <div className="third-wheel-tray w-full max-w-[1160px] p-4 sm:p-5 flex flex-col items-center gap-4">
         <div className="text-center">
           <h1 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
             {isThirdWheel

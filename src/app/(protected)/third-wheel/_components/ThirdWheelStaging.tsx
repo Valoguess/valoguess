@@ -45,7 +45,7 @@ export function ThirdWheelStaging({
       transition={{ duration: 0.28 }}
       className="w-full max-w-2xl mx-auto px-3 sm:px-5 py-6"
     >
-      <div className="board-tray p-5 sm:p-6 flex flex-col gap-5">
+      <div className="third-wheel-tray p-5 sm:p-6 flex flex-col gap-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink">
