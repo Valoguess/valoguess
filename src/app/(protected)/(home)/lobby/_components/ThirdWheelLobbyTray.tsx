@@ -156,9 +156,14 @@ export function ThirdWheelLobbyTray({
     <div className="w-full max-w-4xl mx-auto flex flex-col gap-4 py-2">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink leading-tight">
-            Third Wheel
-          </h1>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink leading-tight">
+              Third Wheel
+            </h1>
+            <span className="font-mono text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-vg-brass text-[#1D1E20]">
+              Beta
+            </span>
+          </div>
           <p className="text-sm text-vg-ink-muted mt-0.5 max-w-[60ch]">
             One player picks the secret agent and drops preset or custom clues. The other two race to crack it first.
           </p>

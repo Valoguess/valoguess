@@ -97,6 +97,18 @@ export function LobbySubheader({
                 )}
               >
                 <span>{option.label}</span>
+                {option.id === "THIRD_WHEEL" && (
+                  <span
+                    className={cn(
+                      "font-mono text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md",
+                      active
+                        ? "bg-[#1D1E20] text-[#E5A93C]"
+                        : "bg-vg-brass/20 text-vg-brass border border-vg-brass/40",
+                    )}
+                  >
+                    Beta
+                  </span>
+                )}
                 <span
                   className={cn(
                     "font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums",
