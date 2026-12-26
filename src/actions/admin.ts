@@ -1,6 +1,7 @@
 "use server";
 
 import { headers as getHeaders } from "next/headers";
+import { updateTag } from "next/cache";
 import {
   and,
   asc,
@@ -16,7 +17,9 @@ import {
 } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin";
-import { db, user, account, session, game, gamePlayer } from "@/db";
+import { db, user, account, session, game, gamePlayer, gameAward } from "@/db";
+import { redis } from "@/lib/redis";
+import { deleteImageByUrl } from "@/lib/cloudinary";
 import { logger } from "@/lib/logger";
 import ENV from "@/env";
 
@@ -164,10 +167,17 @@ export interface AdminAnalyticsData {
   daily: AdminDailyMetric[];
 }
 
-async function requireAdminSession(): Promise<boolean> {
+async function getAdminSession() {
   const headers = await getHeaders();
   const current = await auth.api.getSession({ headers });
-  return isAdminUser(current?.user);
+  if (!current?.user || !isAdminUser(current.user)) {
+    return null;
+  }
+  return current;
+}
+
+async function requireAdminSession(): Promise<boolean> {
+  return Boolean(await getAdminSession());
 }
 
 function getWebAppStats(): AdminWebAppStats {
@@ -791,6 +801,123 @@ export async function getAdminAnalyticsAction(): Promise<{
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load analytics",
+    };
+  }
+}
+
+export async function deleteAdminAccountAction(
+  targetUserId: string,
+): Promise<{ success: boolean; error?: string }> {
+  const adminSession = await getAdminSession();
+  if (!adminSession) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  const cleanId = targetUserId.trim();
+  if (!cleanId) {
+    return { success: false, error: "Invalid account id" };
+  }
+
+  if (cleanId === adminSession.user.id) {
+    return { success: false, error: "Cannot delete your own admin account" };
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [target] = await tx
+        .select({
+          id: user.id,
+          email: user.email,
+          isAnonymous: user.isAnonymous,
+          image: user.image,
+        })
+        .from(user)
+        .where(eq(user.id, cleanId))
+        .limit(1);
+
+      if (!target) {
+        return { ok: false as const, error: "Account not found" };
+      }
+
+      if (isAdminUser(target)) {
+        return { ok: false as const, error: "Cannot delete an admin account" };
+      }
+
+      const [playerRows, hostedRows, awardRows] = await Promise.all([
+        tx
+          .select({ value: count() })
+          .from(gamePlayer)
+          .where(eq(gamePlayer.userId, cleanId)),
+        tx
+          .select({ value: count() })
+          .from(game)
+          .where(eq(game.hostId, cleanId)),
+        tx
+          .select({ value: count() })
+          .from(gameAward)
+          .where(eq(gameAward.recipientUserId, cleanId)),
+      ]);
+
+      const totalRefs =
+        Number(playerRows[0]?.value ?? 0) +
+        Number(hostedRows[0]?.value ?? 0) +
+        Number(awardRows[0]?.value ?? 0);
+
+      if (totalRefs > 0) {
+        return {
+          ok: false as const,
+          error: "Only accounts with 0 matches can be deleted",
+        };
+      }
+
+      const userSessions = await tx
+        .select({ token: session.token })
+        .from(session)
+        .where(eq(session.userId, cleanId));
+
+      await tx.delete(user).where(eq(user.id, cleanId));
+
+      return {
+        ok: true as const,
+        image: target.image,
+        sessionTokens: userSessions.map((s) => s.token),
+      };
+    });
+
+    if (!result.ok) {
+      return { success: false, error: result.error };
+    }
+
+    try {
+      const redisKeys = [
+        `better-auth:active-sessions-${cleanId}`,
+        ...result.sessionTokens.map((t) => `better-auth:${t}`),
+      ];
+      if (redisKeys.length > 0) {
+        await redis.unlink(...redisKeys);
+      }
+    } catch (redisErr) {
+      logger.warn({ err: redisErr, deletedUserId: cleanId }, "Failed to clear Redis keys for deleted account");
+    }
+
+    if (result.image && result.image.includes("res.cloudinary.com")) {
+      void deleteImageByUrl(result.image).catch(() => {});
+    }
+
+    updateTag("users");
+    updateTag(`user-${cleanId}`);
+
+    logger.info(
+      { adminEmail: adminSession.user.email, deletedUserId: cleanId },
+      "Admin deleted 0-match account",
+    );
+
+    return { success: true };
+  } catch (err) {
+    logger.error({ err, targetUserId: cleanId }, "Admin delete account failed");
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to delete account",
     };
   }
 }

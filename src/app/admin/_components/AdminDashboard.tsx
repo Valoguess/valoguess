@@ -572,6 +572,7 @@ export function AdminDashboard({
 
         {activeTab === "accounts" && (
           <AdminAccountsTab
+            adminEmail={adminEmail}
             data={accounts}
             error={accountsError}
             query={accountsQuery}
@@ -580,6 +581,7 @@ export function AdminDashboard({
               setAccountsQuery(next);
               void refreshAccounts(next);
             }}
+            onAccountDeleted={() => void refreshAccounts()}
             onRetry={() => void refreshAccounts()}
           />
         )}

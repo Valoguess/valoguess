@@ -10,26 +10,32 @@ import {
   Gamepad2,
   Ghost,
   Globe,
+  Loader2,
   Mail,
   Search,
+  Trash2,
   UserCheck,
   Users,
 } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import type {
-  AdminAccountsData,
-  AdminAccountsQuery,
-  AdminAuthType,
-  AdminDateRangeQuery,
+import {
+  deleteAdminAccountAction,
+  type AdminAccountsData,
+  type AdminAccountsQuery,
+  type AdminAuthType,
+  type AdminDateRangeQuery,
 } from "@/actions/admin";
 import { AdminDateRangeBar } from "./AdminDateRangeBar";
 
 interface AdminAccountsTabProps {
+  adminEmail: string;
   data: AdminAccountsData | null;
   error: string | null;
   query: AdminAccountsQuery;
   isLoading: boolean;
   onQueryChange: (next: AdminAccountsQuery) => void;
+  onAccountDeleted: () => void;
   onRetry: () => void;
 }
 
@@ -62,16 +68,38 @@ function formatJoined(iso: string): string {
 }
 
 export function AdminAccountsTab({
+  adminEmail,
   data,
   error,
   query,
   isLoading,
   onQueryChange,
+  onAccountDeleted,
   onRetry,
 }: AdminAccountsTabProps) {
   const [filter, setFilter] = useState<AuthFilter>("all");
   const [playedFilter, setPlayedFilter] = useState<PlayedFilter>("all");
   const [search, setSearch] = useState("");
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleConfirmDelete = async (id: string) => {
+    setDeletingId(id);
+    try {
+      const res = await deleteAdminAccountAction(id);
+      if (!res.success) {
+        toast.error(res.error || "Failed to delete account");
+        return;
+      }
+      toast.success("Account deleted");
+      setConfirmingId(null);
+      onAccountDeleted();
+    } catch {
+      toast.error("Failed to delete account");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const sortBy = query.sortBy ?? "joined";
   const sortDir = query.sortDir ?? "desc";
@@ -311,17 +339,25 @@ export function AdminAccountsTab({
                     <SortIcon active={sortBy === "joined"} dir={sortDir} />
                   </button>
                 </th>
+                <th className="px-4 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-vg-line">
               {filteredAccounts.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-vg-ink-muted font-mono">
+                  <td colSpan={8} className="px-4 py-8 text-center text-vg-ink-muted font-mono">
                     No accounts match this filter
                   </td>
                 </tr>
               ) : (
-                filteredAccounts.map((acc) => (
+                filteredAccounts.map((acc) => {
+                  const canDelete =
+                    acc.matchCount === 0 &&
+                    acc.email.toLowerCase() !== adminEmail.toLowerCase();
+                  const isConfirming = confirmingId === acc.id;
+                  const isDeleting = deletingId === acc.id;
+
+                  return (
                   <tr key={acc.id} className="hover:bg-vg-surface-alt/40 transition">
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <AuthBadge authType={acc.authType} />
@@ -359,8 +395,44 @@ export function AdminAccountsTab({
                     <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
                       {formatJoined(acc.createdAt)}
                     </td>
+                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                      {!canDelete ? (
+                        <span className="text-vg-ink-muted">—</span>
+                      ) : isConfirming ? (
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isDeleting}
+                            onClick={() => void handleConfirmDelete(acc.id)}
+                            className="px-2.5 py-1 rounded-md bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer hover:brightness-105 disabled:opacity-50"
+                          >
+                            {isDeleting && <Loader2 className="h-3 w-3 animate-spin" />}
+                            <span>Confirm</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isDeleting}
+                            onClick={() => setConfirmingId(null)}
+                            className="px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId(acc.id)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-accent hover:border-vg-accent/50 text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition"
+                          title="Delete 0-match account"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          <span>Delete</span>
+                        </button>
+                      )}
+                    </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
