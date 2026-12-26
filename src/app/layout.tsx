@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { AuthInitializer } from "@/components/AuthInitializer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaRegistrar } from "@/components/PwaRegistrar";
+import { VersionWatcher } from "@/components/VersionWatcher";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -226,6 +227,7 @@ export default function RootLayout({
       <body className="font-body antialiased bg-vg-canvas text-vg-ink">
         <ThemeProvider>
           <PwaRegistrar />
+          <VersionWatcher />
           <AuthInitializer>
             {children}
             <Toaster />
