@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Check, Crosshair, Flag, Lock, RotateCcw, X } from "lucide-react";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
 import { AGENTS } from "@/consts/agents";
@@ -88,7 +87,7 @@ export function ThirdWheelAgentBoard({
       ? "grid-cols-5 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 w-full"
       : boardAgents.length > 15
         ? "grid-cols-4 sm:grid-cols-5 lg:grid-cols-5 xl:grid-cols-7 max-w-[880px]"
-        : "grid-cols-3 min-[420px]:grid-cols-5 max-w-[780px]";
+        : "grid-cols-3 min-[420px]:grid-cols-5 max-w-[820px]";
 
   const handleConfirmGuess = () => {
     if (!confirmGuessId) return;
@@ -156,74 +155,19 @@ export function ThirdWheelAgentBoard({
 
       <div className="third-wheel-tray p-3 sm:p-4 flex flex-col gap-2.5 flex-1 min-h-0">
         {!isThirdWheel && (
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-vg-line shrink-0">
-            <span className="font-mono text-xs font-semibold text-vg-ink-muted tabular-nums">
-              {myGuesserState?.guessesRemaining ?? 0} guess
-              {(myGuesserState?.guessesRemaining ?? 0) === 1 ? "" : "es"} left
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              {eliminatedAgents.length > 0 && (
-                <button
-                  type="button"
-                  onClick={onClearEliminated}
-                  className="flex items-center gap-1 px-2.5 py-1 token-btn-surface text-[11px] font-semibold cursor-pointer"
-                >
-                  <RotateCcw className="h-3 w-3 text-vg-ink-muted" />
-                  <span>Reset</span>
-                </button>
-              )}
-              {canGuess && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isGuessing) {
-                        handleCancelGuess();
-                      } else {
-                        setIsGuessing(true);
-                        setConfirmGuessId(null);
-                      }
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-1 token-btn-red text-[11px] font-display font-bold cursor-pointer"
-                  >
-                    <Crosshair className="h-3 w-3" />
-                    <span>{isGuessing ? "Cancel guess" : "Guess agent"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onPassRound}
-                    className="flex items-center gap-1 px-2.5 py-1 token-btn-surface text-[11px] font-semibold hover:border-vg-accent hover:text-vg-accent cursor-pointer"
-                  >
-                    <Flag className="h-3 w-3" />
-                    <span>Pass</span>
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
-        <AnimatePresence initial={false}>
-          {canGuess && isGuessing && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.14 }}
-              className="third-wheel-sub rounded-lg border-vg-accent/60 px-3 py-2 flex items-center justify-between gap-2 shrink-0"
-            >
-              {confirmAgent ? (
+          <div className="min-h-[40px] flex items-center justify-between gap-2 pb-2 border-b border-vg-line/60 shrink-0">
+            {canGuess && isGuessing ? (
+              confirmAgent ? (
                 <>
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="relative h-7 w-7 rounded overflow-hidden bg-vg-well shrink-0">
+                    <div className="relative h-7 w-7 rounded overflow-hidden bg-black/25 shrink-0">
                       <AgentPortrait
                         src={confirmAgent.iconPath}
                         alt={confirmAgent.name}
                         className="object-cover object-top"
                       />
                     </div>
-                    <span className="text-xs font-display font-bold text-vg-ink truncate">
+                    <span className="text-xs sm:text-sm font-display font-bold text-vg-ink truncate">
                       Guess {confirmAgent.name}?
                     </span>
                   </div>
@@ -247,7 +191,7 @@ export function ThirdWheelAgentBoard({
                 </>
               ) : (
                 <>
-                  <span className="text-xs font-semibold text-vg-ink inline-flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-vg-ink inline-flex items-center gap-1.5 truncate">
                     <Crosshair className="h-3.5 w-3.5 text-vg-accent shrink-0" />
                     <span>Click any agent below to lock in your guess</span>
                   </span>
@@ -259,10 +203,53 @@ export function ThirdWheelAgentBoard({
                     Cancel
                   </button>
                 </>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+              )
+            ) : (
+              <>
+                <span className="font-mono text-xs font-semibold text-vg-ink-muted tabular-nums">
+                  {myGuesserState?.guessesRemaining ?? 0} guess
+                  {(myGuesserState?.guessesRemaining ?? 0) === 1 ? "" : "es"} left
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  {eliminatedAgents.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={onClearEliminated}
+                      className="flex items-center gap-1 px-2.5 py-1 token-btn-surface text-[11px] font-semibold cursor-pointer"
+                    >
+                      <RotateCcw className="h-3 w-3 text-vg-ink-muted" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                  {canGuess && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsGuessing(true);
+                          setConfirmGuessId(null);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-1 token-btn-red text-[11px] font-display font-bold cursor-pointer"
+                      >
+                        <Crosshair className="h-3 w-3" />
+                        <span>Guess agent</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onPassRound}
+                        className="flex items-center gap-1 px-2.5 py-1 token-btn-surface text-[11px] font-semibold hover:border-vg-accent hover:text-vg-accent cursor-pointer"
+                      >
+                        <Flag className="h-3 w-3" />
+                        <span>Pass</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
           <div className={cn("grid gap-2 sm:gap-2.5 w-full mx-auto", gridClass)}>

@@ -98,7 +98,12 @@ export function ThirdWheelCluePanel({
   return (
     <aside className="third-wheel-tray p-3.5 flex flex-col gap-3 w-full h-full min-h-0 lg:overflow-hidden">
       {canDropMore && (
-        <div className="h-[52%] min-h-[250px] max-h-[390px] shrink-0 flex flex-col gap-2 pb-2.5 border-b border-vg-line/60">
+        <div
+          className={cn(
+            "shrink-0 flex flex-col gap-2 pb-2.5 border-b border-vg-line/60",
+            tab === "PRESET" && "h-[54%] min-h-[260px] max-h-[400px]",
+          )}
+        >
           {allowPreset && allowCustom && (
             <div className="third-wheel-sub inline-flex p-0.5 rounded-lg gap-0.5 shrink-0">
               <button
@@ -128,7 +133,12 @@ export function ThirdWheelCluePanel({
             </div>
           )}
 
-          <div className="flex-1 min-h-0 flex flex-col">
+          <div
+            className={cn(
+              "flex flex-col",
+              tab === "PRESET" && "flex-1 min-h-0",
+            )}
+          >
             {tab === "PRESET" && allowPreset && (
               <div className="flex-1 min-h-0 flex flex-col gap-1.5">
                 <div className="relative shrink-0">
@@ -319,7 +329,7 @@ export function ThirdWheelCluePanel({
                 className="third-wheel-sub flex items-start justify-between gap-2.5 px-3 py-2 rounded-lg shrink-0"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-vg-ink leading-snug break-words">
+                  <p className="text-sm font-semibold text-vg-ink leading-snug break-words">
                     {clue.text}
                   </p>
                   {clue.kind === "CUSTOM" && (

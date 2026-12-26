@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Crown, Disc3, Home, RotateCcw } from "lucide-react";
+import { ChevronDown, Crown, Home, RotateCcw } from "lucide-react";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
 import { AGENTS } from "@/consts/agents";
 import { getPlayerBanner } from "@/consts";
@@ -38,41 +38,52 @@ export function ThirdWheelResultView({
   );
   const winnerIdSet = new Set(result.winnerIds);
 
-  const podiumSlots = [
-    rankedPlayers[1] ? { player: rankedPlayers[1], rank: 2, height: "sm:pt-8", delay: 0.14 } : null,
-    rankedPlayers[0] ? { player: rankedPlayers[0], rank: 1, height: "sm:pt-0", delay: 0.28 } : null,
-    rankedPlayers[2] ? { player: rankedPlayers[2], rank: 3, height: "sm:pt-12", delay: 0.05 } : null,
-  ].filter(Boolean) as {
-    player: (typeof rankedPlayers)[number];
-    rank: number;
-    height: string;
-    delay: number;
-  }[];
+  const computedRanks = new Map<string, number>();
+  let prevScore: number | null = null;
+  let currentRank = 1;
+  rankedPlayers.forEach((player, idx) => {
+    const score = result.scores[player.id] ?? 0;
+    if (prevScore === null || score < prevScore) {
+      currentRank = idx + 1;
+    }
+    computedRanks.set(player.id, winnerIdSet.has(player.id) ? 1 : currentRank);
+    prevScore = score;
+  });
+
+  const orderedForPodium = [
+    rankedPlayers[1],
+    rankedPlayers[0],
+    rankedPlayers[2],
+  ].filter(Boolean) as (typeof rankedPlayers)[number][];
+
+  const podiumSlots = orderedForPodium.map((player) => {
+    const rank = computedRanks.get(player.id) ?? 1;
+    const isWinner = winnerIdSet.has(player.id);
+    return {
+      player,
+      rank,
+      isWinner,
+      height: isWinner ? "sm:pt-0" : rank === 2 ? "sm:pt-8" : "sm:pt-12",
+      delay: isWinner ? 0.24 : rank === 2 ? 0.14 : 0.05,
+    };
+  });
 
   return (
     <div className="w-full max-w-3xl mx-auto px-3 sm:px-5 py-4 flex flex-col gap-3">
       <div className="third-wheel-tray p-4 sm:p-6 flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink">
-              {result.result === "TIE" ? "Split podium" : "Match complete"}
-            </h1>
-            <p className="text-xs sm:text-sm text-vg-ink-muted mt-0.5">
-              {result.reason === "FORFEIT"
-                ? "Match ended early because a player left the table."
-                : `${state.roundHistory.length} round${state.roundHistory.length === 1 ? "" : "s"} played · ${game.settings.scoringMode === "SPLIT" ? "Split" : "Stump"} scoring`}
-            </p>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-vg-brass/18 border border-vg-brass/45 text-xs font-display font-black text-vg-ink">
-            <Disc3 className="h-3.5 w-3.5 text-vg-brass" />
-            <span>Third Wheel</span>
-          </span>
+        <div className="flex flex-col gap-0.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink">
+            {result.result === "TIE" ? "Split podium" : "Match complete"}
+          </h1>
+          <p className="text-xs sm:text-sm text-vg-ink-muted">
+            {result.reason === "FORFEIT"
+              ? "Match ended early because a player left the table."
+              : `${state.roundHistory.length} round${state.roundHistory.length === 1 ? "" : "s"} played · ${game.settings.scoringMode === "SPLIT" ? "Split" : "Stump"} scoring`}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          {podiumSlots.map(({ player, rank, height, delay }) => {
-            const isWinner = winnerIdSet.has(player.id);
+          {podiumSlots.map(({ player, rank, isWinner, height, delay }) => {
             const score = result.scores[player.id] ?? 0;
             const member = party?.members.find((m) => m.id === player.id);
             const isMe = player.id === user?.id;
@@ -104,7 +115,7 @@ export function ThirdWheelResultView({
                   <img
                     src={bannerSrc}
                     alt=""
-                    className="absolute inset-0 h-full w-full object-cover object-top"
+                    className="absolute inset-0 h-full w-full object-cover object-center"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#181A1C] via-[#181A1C]/55 to-[#181A1C]/20" />
 
