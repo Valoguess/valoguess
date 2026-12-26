@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, Skull } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AgentPortrait } from "@/components/AgentPortrait";
+import { PublicFooter } from "@/components/PublicFooter";
 import { HomePlayCard } from "./_components/HomePlayCard";
 
 const PREVIEW_AGENTS = [
@@ -300,27 +301,7 @@ export default function RootPage() {
         </section>
       </main>
 
-      <footer className="border-t border-vg-line">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-vg-ink-muted">
-          <div className="flex items-center gap-3">
-            <span className="font-display font-black text-vg-ink">
-              Valo<span className="text-vg-accent">Guess</span>
-            </span>
-            <span>Not affiliated with Riot Games.</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/guess-agent" className="hover:text-vg-ink transition">
-              Guess the Agent
-            </Link>
-            <Link href="/play-callouts" className="hover:text-vg-ink transition">
-              Callouts
-            </Link>
-            <Link href="/login" className="hover:text-vg-ink transition">
-              Sign in
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

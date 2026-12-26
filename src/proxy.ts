@@ -7,6 +7,9 @@ const publicRoutes = new Set([
   "/",
   "/guess-agent",
   "/play-callouts",
+  "/faq",
+  "/privacy",
+  "/terms",
   "/opengraph-image",
   "/twitter-image",
 ]);

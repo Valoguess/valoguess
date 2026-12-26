@@ -1,38 +1,68 @@
 "use client";
 
-import React from "react";
-import { HelpCircle, X } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ExternalLink, HelpCircle, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 type HowToPlayModalProps = {
   isOpen: boolean;
   onClose: () => void;
 };
 
-const STEPS = [
+type GuideTab = "guess-agent" | "callouts";
+
+const GUESS_AGENT_STEPS = [
   {
     num: "1",
     title: "Get your secret agent",
-    text: "Both players are dealt a hidden VALORANT agent from the 30-agent roster.",
+    text: "Both players are secretly assigned one agent from the 30-agent VALORANT roster.",
   },
   {
     num: "2",
     title: "Ask yes/no questions",
-    text: "Use the preset question deck or go freeform on voice/chat to probe abilities, roles, and origins.",
+    text: "Pick from Easy, Balanced, or Hard preset decks — or play Freeform on voice chat.",
   },
   {
     num: "3",
     title: "Stamp out suspects",
-    text: "Tap agent cards on your board to eliminate them as you narrow down the possibilities.",
+    text: "Tap cards on your board to stamp them OUT as you narrow down your rival's pick.",
   },
   {
     num: "4",
     title: "Lock in your guess",
-    text: "Guess your opponent's secret agent first to claim the win, then hit Rematch.",
+    text: "Guess your rival's secret agent first to win the round and keep the series going.",
+  },
+];
+
+const CALLOUTS_STEPS = [
+  {
+    num: "1",
+    title: "Pick teams & IGLs",
+    text: "Split into Attack and Defense (4–10 players). Each team picks 1 IGL and 1+ Operatives.",
+  },
+  {
+    num: "2",
+    title: "Give a one-word clue",
+    text: "IGLs see the server-masked keycard colors and give a single clue word + number of matching cards.",
+  },
+  {
+    num: "3",
+    title: "Mark, then Lock",
+    text: "Operatives click cards to discuss/mark them with teammates, then hit Lock to flip the card.",
+  },
+  {
+    num: "4",
+    title: "Dodge the Spike",
+    text: "Find all of your team's cards first to win. Flipping the Spike loses instantly — no second chances.",
   },
 ];
 
 export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
+  const [tab, setTab] = useState<GuideTab>("guess-agent");
+  const steps = tab === "guess-agent" ? GUESS_AGENT_STEPS : CALLOUTS_STEPS;
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
@@ -55,13 +85,45 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
           </button>
         </div>
 
+        <div className="tile-well p-1 border border-vg-line grid grid-cols-2 gap-1 mt-3">
+          <button
+            type="button"
+            onClick={() => setTab("guess-agent")}
+            className={cn(
+              "py-1.5 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
+              tab === "guess-agent"
+                ? "bg-vg-surface text-vg-ink border border-vg-line-strong shadow-xs"
+                : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+            )}
+          >
+            Guess the Agent · 1v1
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("callouts")}
+            className={cn(
+              "py-1.5 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
+              tab === "callouts"
+                ? "bg-vg-surface text-vg-ink border border-vg-line-strong shadow-xs"
+                : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+            )}
+          >
+            Callouts · 4–10p
+          </button>
+        </div>
+
         <div className="space-y-2.5 py-3 text-left">
-          {STEPS.map((step) => (
+          {steps.map((step) => (
             <div
               key={step.num}
               className="tile-well p-3 border border-vg-line flex items-start gap-3"
             >
-              <span className="font-display text-xs font-extrabold text-[#FAF7F0] bg-vg-accent h-6 w-6 flex items-center justify-center rounded-md shrink-0 mt-0.5 shadow-sm">
+              <span
+                className={cn(
+                  "font-display text-xs font-extrabold text-[#FAF7F0] h-6 w-6 flex items-center justify-center rounded-md shrink-0 mt-0.5 shadow-sm",
+                  tab === "guess-agent" ? "bg-vg-accent" : "bg-[#1D4ED8]",
+                )}
+              >
                 {step.num}
               </span>
               <div className="space-y-0.5">
@@ -76,10 +138,38 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
           ))}
         </div>
 
+        <div className="flex items-center justify-center gap-4 text-[11px] font-semibold text-vg-ink-muted pb-3">
+          <Link
+            href="/faq"
+            onClick={onClose}
+            className="hover:text-vg-ink transition"
+          >
+            FAQ
+          </Link>
+          <a
+            href="https://discord.gg/tRe56STQd"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 hover:text-vg-ink transition"
+          >
+            <span>Discord</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
+          </a>
+          <a
+            href="https://github.com/valoguess"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 hover:text-vg-ink transition"
+          >
+            <span>GitHub</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
+          </a>
+        </div>
+
         <button
           type="button"
           onClick={onClose}
-          className="token-btn-red w-full mt-2 py-2.5 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 active:translate-y-0.5 cursor-pointer"
+          className="token-btn-red w-full py-2.5 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 active:translate-y-0.5 cursor-pointer"
         >
           Got It
         </button>
