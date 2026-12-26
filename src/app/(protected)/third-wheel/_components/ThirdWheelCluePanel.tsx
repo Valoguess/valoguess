@@ -97,60 +97,51 @@ export function ThirdWheelCluePanel({
 
   return (
     <aside className="board-tray p-3.5 flex flex-col gap-3 w-full h-full min-h-0 lg:overflow-hidden">
-      <div className="flex items-center justify-between border-b border-vg-line pb-2 shrink-0">
-        <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
-          Clues
-        </h2>
-        <span className="font-mono text-xs font-semibold tabular-nums text-vg-ink-muted">
-          {clues.length}/{cluesPerRound}
-        </span>
-      </div>
-
-      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
-        <AnimatePresence initial={false}>
-          {clues.length === 0 ? (
-            <div className="py-6 text-center text-xs text-vg-ink-muted">
-              No clues yet. Guessers can guess anytime.
-            </div>
-          ) : (
-            clues.map((clue) => (
-              <motion.div
-                key={clue.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-                className="flex items-start justify-between gap-2.5 px-3 py-2 rounded-lg bg-vg-surface-alt/50 border border-vg-line shrink-0"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-vg-ink leading-snug break-words">
-                    {clue.text}
-                  </p>
-                  {clue.kind === "CUSTOM" && (
-                    <span className="text-[10px] text-vg-ink-muted">
-                      Custom
-                    </span>
-                  )}
-                </div>
-
-                <span
-                  className={cn(
-                    "px-2 py-0.5 rounded text-[10px] font-display font-bold uppercase shrink-0",
-                    answerBadgeClass(clue.answer),
-                  )}
-                >
-                  {clue.answer}
-                </span>
-              </motion.div>
-            ))
-          )}
-        </AnimatePresence>
-      </div>
-
       {canDropMore && (
-        <div className="h-[280px] shrink-0 flex flex-col gap-2 pt-2.5 border-t-2 border-vg-line">
+        <div className="h-[280px] shrink-0 flex flex-col gap-2 pb-2.5 border-b-2 border-vg-line">
+          {allowPreset && allowCustom && (
+            <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setTab("PRESET")}
+                className={cn(
+                  "flex-1 py-1.5 rounded text-xs font-display font-bold transition cursor-pointer",
+                  tab === "PRESET"
+                    ? "bg-vg-ink text-vg-canvas"
+                    : "text-vg-ink-muted hover:text-vg-ink",
+                )}
+              >
+                Presets
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("CUSTOM")}
+                className={cn(
+                  "flex-1 py-1.5 rounded text-xs font-display font-bold transition cursor-pointer",
+                  tab === "CUSTOM"
+                    ? "bg-vg-brass text-[#1D1E20]"
+                    : "text-vg-ink-muted hover:text-vg-ink",
+                )}
+              >
+                Custom{customRemaining !== null ? ` (${customRemaining})` : ""}
+              </button>
+            </div>
+          )}
+
           <div className="flex-1 min-h-0 flex flex-col">
             {tab === "PRESET" && allowPreset && (
-              <div className="flex-1 min-h-0 flex flex-col justify-end gap-1.5">
+              <div className="flex-1 min-h-0 flex flex-col gap-1.5">
+                <div className="relative shrink-0">
+                  <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search questions…"
+                    className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
+                  />
+                </div>
+
                 <div className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-0.5">
                   {filteredQuestions.map((q) => {
                     const isUsed = usedQuestionIds.has(q.id);
@@ -215,24 +206,13 @@ export function ThirdWheelCluePanel({
                     );
                   })}
                 </div>
-
-                <div className="relative shrink-0">
-                  <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search questions…"
-                    className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
-                  />
-                </div>
               </div>
             )}
 
             {tab === "CUSTOM" && allowCustom && (
               <form
                 onSubmit={handleDropCustom}
-                className="mt-auto flex flex-col gap-2.5 pb-0.5"
+                className="flex flex-col gap-2.5 pt-1"
               >
                 {!canDropCustom ? (
                   <p className="text-xs text-vg-ink-muted text-center py-2">
@@ -294,37 +274,57 @@ export function ThirdWheelCluePanel({
               </form>
             )}
           </div>
-
-          {allowPreset && allowCustom && (
-            <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setTab("PRESET")}
-                className={cn(
-                  "flex-1 py-1.5 rounded text-xs font-display font-bold transition cursor-pointer",
-                  tab === "PRESET"
-                    ? "bg-vg-ink text-vg-canvas"
-                    : "text-vg-ink-muted hover:text-vg-ink",
-                )}
-              >
-                Presets
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab("CUSTOM")}
-                className={cn(
-                  "flex-1 py-1.5 rounded text-xs font-display font-bold transition cursor-pointer",
-                  tab === "CUSTOM"
-                    ? "bg-vg-brass text-[#1D1E20]"
-                    : "text-vg-ink-muted hover:text-vg-ink",
-                )}
-              >
-                Custom{customRemaining !== null ? ` (${customRemaining})` : ""}
-              </button>
-            </div>
-          )}
         </div>
       )}
+
+      <div className="flex items-center justify-between border-b border-vg-line pb-2 shrink-0">
+        <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
+          Clues
+        </h2>
+        <span className="font-mono text-xs font-semibold tabular-nums text-vg-ink-muted">
+          {clues.length}/{cluesPerRound}
+        </span>
+      </div>
+
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
+        <AnimatePresence initial={false}>
+          {clues.length === 0 ? (
+            <div className="py-6 text-center text-xs text-vg-ink-muted">
+              No clues yet. Guessers can guess anytime.
+            </div>
+          ) : (
+            clues.map((clue) => (
+              <motion.div
+                key={clue.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
+                className="flex items-start justify-between gap-2.5 px-3 py-2 rounded-lg bg-vg-surface-alt/50 border border-vg-line shrink-0"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-vg-ink leading-snug break-words">
+                    {clue.text}
+                  </p>
+                  {clue.kind === "CUSTOM" && (
+                    <span className="text-[10px] text-vg-ink-muted">
+                      Custom
+                    </span>
+                  )}
+                </div>
+
+                <span
+                  className={cn(
+                    "px-2 py-0.5 rounded text-[10px] font-display font-bold uppercase shrink-0",
+                    answerBadgeClass(clue.answer),
+                  )}
+                >
+                  {clue.answer}
+                </span>
+              </motion.div>
+            ))
+          )}
+        </AnimatePresence>
+      </div>
 
       {state.myRole === "THIRD_WHEEL" && clues.length >= cluesPerRound && (
         <p className="text-center text-xs text-vg-ink-muted pt-1 border-t border-vg-line shrink-0">
