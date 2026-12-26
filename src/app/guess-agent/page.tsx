@@ -7,7 +7,7 @@ const SITE_URL = "https://valoguess.fun";
 export const metadata: Metadata = {
   title: "Guess the Agent — 1v1 VALORANT Guess Who",
   description:
-    "Play 1v1 VALORANT Guess Who in your browser with all 30 agents. Ask yes/no questions with Easy, Balanced, or Hard decks or Freeform mode, stamp out suspects, and guess your rival's secret agent first.",
+    "Play 1v1 VALORANT Guess Who online with all 30 agents. Ask preset or freeform yes/no questions, stamp out suspects, and guess your rival's pick first.",
   keywords: [
     "Valorant Guess Who",
     "guess the agent",

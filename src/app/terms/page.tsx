@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Terms of service, community guidelines, and Riot Games disclaimer for ValoGuess.",
+    "Terms of Service for ValoGuess covering free community play, acceptable conduct, guest cleanup, MIT open-source licensing, and Riot Games.",
   alternates: {
     canonical: "/terms",
   },

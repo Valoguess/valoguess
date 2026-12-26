@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How ValoGuess handles account information, guest sessions, match history, cookies, and third-party services.",
+    "How ValoGuess handles guest sessions, Google or email accounts, match history, essential cookies, third-party services, and data deletion.",
   alternates: {
     canonical: "/privacy",
   },

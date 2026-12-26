@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     template: "%s | ValoGuess",
   },
   description:
-    "Play free multiplayer VALORANT browser games with friends. Challenge a rival in 1v1 Guess the Agent (30 agents) or squad up for 4–10 player Callouts (5×5 word deduction with 245+ VALORANT & VCT words). Instant guest play via party link.",
+    "Play free multiplayer VALORANT browser games with friends: 1v1 Guess the Agent and 4–10 player Callouts. Share a party link — no sign-up required.",
   applicationName: "ValoGuess",
   authors: [{ name: "ValoGuess", url: SITE_URL }],
   generator: "Next.js",

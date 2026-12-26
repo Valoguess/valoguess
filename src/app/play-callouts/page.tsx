@@ -7,7 +7,7 @@ const SITE_URL = "https://valoguess.fun";
 export const metadata: Metadata = {
   title: "Callouts — 4–10 Player VALORANT 5×5 Word Game",
   description:
-    "Play Callouts on ValoGuess: a 4–10 player VALORANT 5×5 team word deduction game with 245+ Agents, Maps, Weapons, Abilities, Terms, and optional VCT words. One IGL gives clues, Operatives flip cards, avoid the Spike.",
+    "Play 4–10 player VALORANT Callouts: 5×5 team word deduction with 245+ VALORANT & VCT words, server-masked IGL keycards, and instant-loss Spike cards.",
   keywords: [
     "Valorant Codenames",
     "Valorant Callouts game",
