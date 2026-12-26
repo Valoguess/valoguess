@@ -98,7 +98,7 @@ export function ThirdWheelCluePanel({
   return (
     <aside className="board-tray p-3.5 flex flex-col gap-3 w-full h-full min-h-0 lg:overflow-hidden">
       {canDropMore && (
-        <div className="h-[280px] shrink-0 flex flex-col gap-2 pb-2.5 border-b-2 border-vg-line">
+        <div className="h-[52%] min-h-[250px] max-h-[390px] shrink-0 flex flex-col gap-2 pb-2.5 border-b-2 border-vg-line">
           {allowPreset && allowCustom && (
             <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 shrink-0">
               <button

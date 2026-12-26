@@ -35,27 +35,28 @@ export function ThirdWheelPickStage({
 
   const gridClass =
     boardAgents.length >= 25
-      ? "grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 max-w-[880px]"
+      ? "grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 max-w-[1100px]"
       : boardAgents.length > 15
-        ? "grid-cols-4 sm:grid-cols-5 max-w-[520px]"
-        : "grid-cols-3 min-[420px]:grid-cols-5 max-w-[520px]";
+        ? "grid-cols-4 sm:grid-cols-5 lg:grid-cols-7 max-w-[920px]"
+        : "grid-cols-3 min-[420px]:grid-cols-5 max-w-[820px]";
 
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4 lg:overflow-hidden">
-      <div className="text-center">
-        <h1 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
-          {isThirdWheel
-            ? "Pick your secret agent"
-            : `${thirdWheelPlayer?.name ?? "Third Wheel"} is picking a secret agent…`}
-        </h1>
-        {isThirdWheel && (
-          <p className="text-xs text-vg-ink-muted mt-1">
-            You’ll give clues to keep both guessers off the trail.
-          </p>
-        )}
-      </div>
+      <div className="board-tray w-full max-w-[1160px] p-4 sm:p-5 flex flex-col items-center gap-4">
+        <div className="text-center">
+          <h1 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
+            {isThirdWheel
+              ? "Pick your secret agent"
+              : `${thirdWheelPlayer?.name ?? "Third Wheel"} is picking a secret agent…`}
+          </h1>
+          {isThirdWheel && (
+            <p className="text-xs text-vg-ink-muted mt-1">
+              You’ll give clues to keep both guessers off the trail.
+            </p>
+          )}
+        </div>
 
-      <div className={cn("grid gap-2 w-full mx-auto", gridClass)}>
+        <div className={cn("grid gap-2 sm:gap-2.5 w-full mx-auto", gridClass)}>
         {boardAgents.map((agent, index) => {
           const isSelected = selectedId === agent.id;
           return (
@@ -127,6 +128,7 @@ export function ThirdWheelPickStage({
           </span>
         </button>
       )}
+      </div>
     </div>
   );
 }

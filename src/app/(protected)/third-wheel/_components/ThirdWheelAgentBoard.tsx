@@ -84,10 +84,10 @@ export function ThirdWheelAgentBoard({
 
   const gridClass =
     boardAgents.length >= 25
-      ? "grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 max-w-[940px]"
+      ? "grid-cols-5 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 w-full"
       : boardAgents.length > 15
-        ? "grid-cols-4 sm:grid-cols-5 lg:grid-cols-7 max-w-[740px]"
-        : "grid-cols-3 min-[420px]:grid-cols-5 max-w-[540px]";
+        ? "grid-cols-4 sm:grid-cols-5 lg:grid-cols-5 xl:grid-cols-7 max-w-[880px]"
+        : "grid-cols-3 min-[420px]:grid-cols-5 max-w-[780px]";
 
   const handleConfirmGuess = () => {
     if (!confirmGuessId) return;
@@ -223,7 +223,7 @@ export function ThirdWheelAgentBoard({
         </AnimatePresence>
 
         <div className="flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
-          <div className={cn("grid gap-2 w-full mx-auto", gridClass)}>
+          <div className={cn("grid gap-2 sm:gap-2.5 w-full mx-auto", gridClass)}>
             {boardAgents.map((agent) => {
               const isEliminated =
                 !isThirdWheel && eliminatedAgents.includes(agent.id);
@@ -320,7 +320,7 @@ export function ThirdWheelAgentBoard({
                   <div className="px-1.5 py-1 flex items-center justify-between gap-1 border-t border-vg-card-border/60">
                     <span
                       className={cn(
-                        "truncate font-body text-[11px] font-semibold text-vg-card-ink leading-none",
+                        "truncate font-body text-[11px] sm:text-xs font-semibold text-vg-card-ink leading-none",
                         (isEliminated || isMiss) && "line-through opacity-55",
                       )}
                     >

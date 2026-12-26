@@ -66,7 +66,7 @@ export default function ThirdWheelPage() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-tabletop text-vg-ink font-body">
-        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 pt-2.5 shrink-0">
+        <div className="w-full max-w-[1320px] mx-auto px-3 sm:px-5 pt-2.5 shrink-0">
           <ThirdWheelHeader game={game} myId={myId} onLeave={handleLeave} />
         </div>
 
@@ -99,7 +99,7 @@ export default function ThirdWheelPage() {
             />
           </div>
         ) : (
-          <div className="flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:grid lg:grid-cols-[1fr_320px] gap-4 items-stretch lg:overflow-hidden">
+          <div className="flex-1 min-h-0 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:grid lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px] gap-4 items-stretch lg:overflow-hidden">
             <ThirdWheelAgentBoard
               game={game}
               myId={myId}
