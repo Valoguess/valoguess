@@ -43,11 +43,11 @@ const SITE_URL = "https://valoguess.fun";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ValoGuess — VALORANT Guess the Agent & Callouts Party Games",
+    default: "ValoGuess — VALORANT Guess the Agent, Third Wheel & Callouts",
     template: "%s | ValoGuess",
   },
   description:
-    "Play free multiplayer VALORANT browser games with friends: 1v1 Guess the Agent and 4–10 player Callouts. Share a party link — no sign-up required.",
+    "Play free multiplayer VALORANT browser games: 1v1 Guess the Agent, 3-player Third Wheel, and 4–10 player Callouts. Share a link — no sign-up.",
   applicationName: "ValoGuess",
   authors: [{ name: "ValoGuess", url: SITE_URL }],
   generator: "Next.js",
@@ -58,6 +58,8 @@ export const metadata: Metadata = {
     "Valorant guessing game",
     "Valorant Codenames",
     "Valorant Callouts game",
+    "Valorant 3 player game",
+    "Third Wheel Valorant",
     "Valorant party game",
     "Valorant browser game",
     "Valorant word game",

@@ -7,7 +7,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Frequently asked questions about ValoGuess — guest play, Guess the Agent, Callouts, reconnects, anti-cheat, and community links.",
+    "Frequently asked questions about ValoGuess — guest play, Guess the Agent, Third Wheel, Callouts, reconnects, anti-cheat, and community links.",
   alternates: {
     canonical: "/faq",
   },
@@ -26,7 +26,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "What game modes are available?",
-    a: "ValoGuess currently ships two real-time modes: Guess the Agent (1v1 deduction across all 30 VALORANT agents with preset or freeform questions) and Callouts (4–10 player Attack vs Defense 5×5 word deduction with 245+ words, visuals, and server-masked IGL keycards).",
+    a: "ValoGuess ships three real-time modes: Guess the Agent (1v1 deduction across all 30 VALORANT agents with preset or freeform questions), Third Wheel (Beta, 3-player 1v2 mode where one player drops custom hints or preset clues to stump the other two with Stump & Split scoring), and Callouts (4–10 player Attack vs Defense 5×5 word deduction with 245+ words, visuals, and server-masked IGL keycards).",
   },
   {
     q: "How does Callouts prevent peeking or cheating?",

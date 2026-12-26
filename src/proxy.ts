@@ -6,6 +6,7 @@ const authRoutes = ["/login", "/signup", "/register"];
 const publicRoutes = new Set([
   "/",
   "/guess-agent",
+  "/play-third-wheel",
   "/play-callouts",
   "/faq",
   "/privacy",
