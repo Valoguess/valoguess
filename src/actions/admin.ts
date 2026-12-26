@@ -3,6 +3,7 @@
 import { headers as getHeaders } from "next/headers";
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -10,6 +11,7 @@ import {
   gte,
   inArray,
   isNotNull,
+  lte,
   sql,
 } from "drizzle-orm";
 import { auth } from "@/lib/auth";
@@ -73,6 +75,27 @@ export interface AdminOverviewData {
 
 export type AdminAuthType = "google" | "email" | "guest";
 
+export type AdminDatePreset = "lifetime" | "1d" | "7d" | "30d" | "custom";
+export type AdminSortDir = "asc" | "desc";
+
+export interface AdminDateRangeQuery {
+  preset: AdminDatePreset;
+  from?: string;
+  to?: string;
+}
+
+export interface AdminAccountsQuery {
+  dateRange?: AdminDateRangeQuery;
+  sortBy?: "joined" | "matches";
+  sortDir?: AdminSortDir;
+}
+
+export interface AdminMatchesQuery {
+  dateRange?: AdminDateRangeQuery;
+  sortBy?: "played" | "duration";
+  sortDir?: AdminSortDir;
+}
+
 export interface AdminAccountRow {
   id: string;
   name: string;
@@ -93,6 +116,7 @@ export interface AdminAccountsData {
     new24h: number;
     new7d: number;
     activeSessions: number;
+    playedAtLeastOne: number;
   };
   accounts: AdminAccountRow[];
 }
@@ -209,7 +233,45 @@ export async function getAdminOverviewAction(): Promise<{
   }
 }
 
-export async function getAdminAccountsAction(): Promise<{
+function resolveDateRange(dateRange?: AdminDateRangeQuery): {
+  fromDate?: Date;
+  toDate?: Date;
+} {
+  const preset = dateRange?.preset ?? "lifetime";
+  const now = Date.now();
+
+  if (preset === "1d") {
+    return { fromDate: new Date(now - 86_400_000) };
+  }
+  if (preset === "7d") {
+    return { fromDate: new Date(now - 7 * 86_400_000) };
+  }
+  if (preset === "30d") {
+    return { fromDate: new Date(now - 30 * 86_400_000) };
+  }
+  if (preset === "custom") {
+    const out: { fromDate?: Date; toDate?: Date } = {};
+    if (dateRange?.from) {
+      const parsedFrom = new Date(`${dateRange.from}T00:00:00.000Z`);
+      if (!Number.isNaN(parsedFrom.getTime())) {
+        out.fromDate = parsedFrom;
+      }
+    }
+    if (dateRange?.to) {
+      const parsedTo = new Date(`${dateRange.to}T23:59:59.999Z`);
+      if (!Number.isNaN(parsedTo.getTime())) {
+        out.toDate = parsedTo;
+      }
+    }
+    return out;
+  }
+
+  return {};
+}
+
+export async function getAdminAccountsAction(
+  query?: AdminAccountsQuery,
+): Promise<{
   success: boolean;
   data?: AdminAccountsData;
   error?: string;
@@ -223,6 +285,24 @@ export async function getAdminAccountsAction(): Promise<{
     const dayAgo = new Date(now - 86_400_000);
     const weekAgo = new Date(now - 7 * 86_400_000);
     const nowDate = new Date(now);
+    const { fromDate, toDate } = resolveDateRange(query?.dateRange);
+    const sortBy = query?.sortBy ?? "joined";
+    const sortDir = query?.sortDir ?? "desc";
+
+    const userConditions = [];
+    if (fromDate) userConditions.push(gte(user.createdAt, fromDate));
+    if (toDate) userConditions.push(lte(user.createdAt, toDate));
+    const userWhere = userConditions.length > 0 ? and(...userConditions) : undefined;
+
+    const matchCountExpr = sql<number>`count(${gamePlayer.id})`;
+    const orderExpr =
+      sortBy === "matches"
+        ? sortDir === "asc"
+          ? [asc(matchCountExpr), desc(user.createdAt)]
+          : [desc(matchCountExpr), desc(user.createdAt)]
+        : sortDir === "asc"
+          ? [asc(user.createdAt)]
+          : [desc(user.createdAt)];
 
     const [
       totalRows,
@@ -231,10 +311,20 @@ export async function getAdminAccountsAction(): Promise<{
       new24hRows,
       new7dRows,
       activeSessionRows,
+      playedRows,
       recentUsers,
     ] = await Promise.all([
-      db.select({ value: count() }).from(user),
-      db.select({ value: count() }).from(user).where(eq(user.isAnonymous, true)),
+      userWhere
+        ? db.select({ value: count() }).from(user).where(userWhere)
+        : db.select({ value: count() }).from(user),
+      db
+        .select({ value: count() })
+        .from(user)
+        .where(
+          userWhere
+            ? and(eq(user.isAnonymous, true), userWhere)
+            : eq(user.isAnonymous, true),
+        ),
       db
         .select({
           value: sql<number>`count(distinct ${account.userId})`,
@@ -242,14 +332,33 @@ export async function getAdminAccountsAction(): Promise<{
         .from(account)
         .innerJoin(user, eq(account.userId, user.id))
         .where(
-          and(
-            eq(account.providerId, "google"),
-            sql`NOT COALESCE(${user.isAnonymous}, false)`,
-          ),
+          userWhere
+            ? and(
+                eq(account.providerId, "google"),
+                sql`NOT COALESCE(${user.isAnonymous}, false)`,
+                userWhere,
+              )
+            : and(
+                eq(account.providerId, "google"),
+                sql`NOT COALESCE(${user.isAnonymous}, false)`,
+              ),
         ),
       db.select({ value: count() }).from(user).where(gte(user.createdAt, dayAgo)),
       db.select({ value: count() }).from(user).where(gte(user.createdAt, weekAgo)),
       db.select({ value: count() }).from(session).where(gt(session.expiresAt, nowDate)),
+      userWhere
+        ? db
+            .select({
+              value: sql<number>`count(distinct ${gamePlayer.userId})`,
+            })
+            .from(gamePlayer)
+            .innerJoin(user, eq(gamePlayer.userId, user.id))
+            .where(userWhere)
+        : db
+            .select({
+              value: sql<number>`count(distinct ${gamePlayer.userId})`,
+            })
+            .from(gamePlayer),
       db
         .select({
           id: user.id,
@@ -259,10 +368,22 @@ export async function getAdminAccountsAction(): Promise<{
           emailVerified: user.emailVerified,
           isAnonymous: user.isAnonymous,
           createdAt: user.createdAt,
+          matchCount: matchCountExpr,
         })
         .from(user)
-        .orderBy(desc(user.createdAt))
-        .limit(150),
+        .leftJoin(gamePlayer, eq(gamePlayer.userId, user.id))
+        .where(userWhere)
+        .groupBy(
+          user.id,
+          user.name,
+          user.username,
+          user.email,
+          user.emailVerified,
+          user.isAnonymous,
+          user.createdAt,
+        )
+        .orderBy(...orderExpr)
+        .limit(300),
     ]);
 
     const total = Number(totalRows[0]?.value ?? 0);
@@ -272,38 +393,24 @@ export async function getAdminAccountsAction(): Promise<{
     const new24h = Number(new24hRows[0]?.value ?? 0);
     const new7d = Number(new7dRows[0]?.value ?? 0);
     const activeSessions = Number(activeSessionRows[0]?.value ?? 0);
+    const playedAtLeastOne = Number(playedRows[0]?.value ?? 0);
 
     const userIds = recentUsers.map((row) => row.id);
     const googleIds = new Set<string>();
-    const matchCountMap = new Map<string, number>();
 
     if (userIds.length > 0) {
-      const [accountRows, matchCountRows] = await Promise.all([
-        db
-          .select({
-            userId: account.userId,
-            providerId: account.providerId,
-          })
-          .from(account)
-          .where(inArray(account.userId, userIds)),
-        db
-          .select({
-            userId: gamePlayer.userId,
-            value: count(),
-          })
-          .from(gamePlayer)
-          .where(inArray(gamePlayer.userId, userIds))
-          .groupBy(gamePlayer.userId),
-      ]);
+      const accountRows = await db
+        .select({
+          userId: account.userId,
+          providerId: account.providerId,
+        })
+        .from(account)
+        .where(inArray(account.userId, userIds));
 
       for (const acc of accountRows) {
         if (acc.providerId === "google") {
           googleIds.add(acc.userId);
         }
-      }
-
-      for (const entry of matchCountRows) {
-        matchCountMap.set(entry.userId, Number(entry.value ?? 0));
       }
     }
 
@@ -321,7 +428,7 @@ export async function getAdminAccountsAction(): Promise<{
         email: row.email,
         emailVerified: row.emailVerified,
         authType,
-        matchCount: matchCountMap.get(row.id) ?? 0,
+        matchCount: Number(row.matchCount ?? 0),
         createdAt: row.createdAt.toISOString(),
       };
     });
@@ -337,6 +444,7 @@ export async function getAdminAccountsAction(): Promise<{
           new24h,
           new7d,
           activeSessions,
+          playedAtLeastOne,
         },
         accounts,
       },
@@ -380,7 +488,9 @@ function resolveWinnerLabel(
   return "—";
 }
 
-export async function getAdminMatchesAction(): Promise<{
+export async function getAdminMatchesAction(
+  query?: AdminMatchesQuery,
+): Promise<{
   success: boolean;
   data?: AdminMatchesData;
   error?: string;
@@ -393,6 +503,24 @@ export async function getAdminMatchesAction(): Promise<{
     const now = Date.now();
     const dayAgo = new Date(now - 86_400_000);
     const weekAgo = new Date(now - 7 * 86_400_000);
+    const { fromDate, toDate } = resolveDateRange(query?.dateRange);
+    const sortBy = query?.sortBy ?? "played";
+    const sortDir = query?.sortDir ?? "desc";
+
+    const gameConditions = [];
+    if (fromDate) gameConditions.push(gte(game.createdAt, fromDate));
+    if (toDate) gameConditions.push(lte(game.createdAt, toDate));
+    const gameWhere = gameConditions.length > 0 ? and(...gameConditions) : undefined;
+
+    const durationExpr = sql<number | null>`EXTRACT(EPOCH FROM (${game.endedAt} - ${game.startedAt}))`;
+    const orderExpr =
+      sortBy === "duration"
+        ? sortDir === "asc"
+          ? [sql`${durationExpr} ASC NULLS LAST`, desc(game.createdAt)]
+          : [sql`${durationExpr} DESC NULLS LAST`, desc(game.createdAt)]
+        : sortDir === "asc"
+          ? [asc(game.createdAt)]
+          : [desc(game.createdAt)];
 
     const [
       totalRows,
@@ -403,9 +531,25 @@ export async function getAdminMatchesAction(): Promise<{
       avgDurationRows,
       recentGames,
     ] = await Promise.all([
-      db.select({ value: count() }).from(game),
-      db.select({ value: count() }).from(game).where(eq(game.mode, "GUESS_AGENT")),
-      db.select({ value: count() }).from(game).where(eq(game.mode, "CALLOUTS")),
+      gameWhere
+        ? db.select({ value: count() }).from(game).where(gameWhere)
+        : db.select({ value: count() }).from(game),
+      db
+        .select({ value: count() })
+        .from(game)
+        .where(
+          gameWhere
+            ? and(eq(game.mode, "GUESS_AGENT"), gameWhere)
+            : eq(game.mode, "GUESS_AGENT"),
+        ),
+      db
+        .select({ value: count() })
+        .from(game)
+        .where(
+          gameWhere
+            ? and(eq(game.mode, "CALLOUTS"), gameWhere)
+            : eq(game.mode, "CALLOUTS"),
+        ),
       db.select({ value: count() }).from(game).where(gte(game.createdAt, dayAgo)),
       db.select({ value: count() }).from(game).where(gte(game.createdAt, weekAgo)),
       db
@@ -413,7 +557,11 @@ export async function getAdminMatchesAction(): Promise<{
           value: sql<number | null>`AVG(EXTRACT(EPOCH FROM (${game.endedAt} - ${game.startedAt})))`,
         })
         .from(game)
-        .where(and(isNotNull(game.startedAt), isNotNull(game.endedAt))),
+        .where(
+          gameWhere
+            ? and(isNotNull(game.startedAt), isNotNull(game.endedAt), gameWhere)
+            : and(isNotNull(game.startedAt), isNotNull(game.endedAt)),
+        ),
       db
         .select({
           id: game.id,
@@ -424,8 +572,9 @@ export async function getAdminMatchesAction(): Promise<{
           createdAt: game.createdAt,
         })
         .from(game)
-        .orderBy(desc(game.createdAt))
-        .limit(50),
+        .where(gameWhere)
+        .orderBy(...orderExpr)
+        .limit(200),
     ]);
 
     const gameIds = recentGames.map((row) => row.id);

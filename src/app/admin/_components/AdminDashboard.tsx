@@ -27,7 +27,9 @@ import {
   type AdminOverviewData,
   type AdminWebAppStats,
   type AdminAccountsData,
+  type AdminAccountsQuery,
   type AdminMatchesData,
+  type AdminMatchesQuery,
   type AdminAnalyticsData,
 } from "@/actions/admin";
 import { AdminAccountsTab } from "./AdminAccountsTab";
@@ -88,9 +90,19 @@ export function AdminDashboard({
 
   const [accounts, setAccounts] = useState<AdminAccountsData | null>(initialAccounts);
   const [accountsError, setAccountsError] = useState<string | null>(initialAccountsError);
+  const [accountsQuery, setAccountsQuery] = useState<AdminAccountsQuery>({
+    dateRange: { preset: "lifetime" },
+    sortBy: "joined",
+    sortDir: "desc",
+  });
 
   const [matches, setMatches] = useState<AdminMatchesData | null>(initialMatches);
   const [matchesError, setMatchesError] = useState<string | null>(initialMatchesError);
+  const [matchesQuery, setMatchesQuery] = useState<AdminMatchesQuery>({
+    dateRange: { preset: "lifetime" },
+    sortBy: "played",
+    sortDir: "desc",
+  });
 
   const [analytics, setAnalytics] = useState<AdminAnalyticsData | null>(initialAnalytics);
   const [analyticsError, setAnalyticsError] = useState<string | null>(initialAnalyticsError);
@@ -118,35 +130,43 @@ export function AdminDashboard({
     }
   }, []);
 
-  const refreshAccounts = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      const res = await getAdminAccountsAction();
-      if (res.success && res.data) {
-        setAccounts(res.data);
-        setAccountsError(null);
-      } else {
-        setAccountsError(res.error ?? "Failed to load accounts");
+  const refreshAccounts = useCallback(
+    async (nextQuery?: AdminAccountsQuery) => {
+      const targetQuery = nextQuery ?? accountsQuery;
+      setIsRefreshing(true);
+      try {
+        const res = await getAdminAccountsAction(targetQuery);
+        if (res.success && res.data) {
+          setAccounts(res.data);
+          setAccountsError(null);
+        } else {
+          setAccountsError(res.error ?? "Failed to load accounts");
+        }
+      } finally {
+        setIsRefreshing(false);
       }
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, []);
+    },
+    [accountsQuery],
+  );
 
-  const refreshMatches = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      const res = await getAdminMatchesAction();
-      if (res.success && res.data) {
-        setMatches(res.data);
-        setMatchesError(null);
-      } else {
-        setMatchesError(res.error ?? "Failed to load matches");
+  const refreshMatches = useCallback(
+    async (nextQuery?: AdminMatchesQuery) => {
+      const targetQuery = nextQuery ?? matchesQuery;
+      setIsRefreshing(true);
+      try {
+        const res = await getAdminMatchesAction(targetQuery);
+        if (res.success && res.data) {
+          setMatches(res.data);
+          setMatchesError(null);
+        } else {
+          setMatchesError(res.error ?? "Failed to load matches");
+        }
+      } finally {
+        setIsRefreshing(false);
       }
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, []);
+    },
+    [matchesQuery],
+  );
 
   const refreshAnalytics = useCallback(async () => {
     setIsRefreshing(true);
@@ -554,6 +574,12 @@ export function AdminDashboard({
           <AdminAccountsTab
             data={accounts}
             error={accountsError}
+            query={accountsQuery}
+            isLoading={isRefreshing}
+            onQueryChange={(next) => {
+              setAccountsQuery(next);
+              void refreshAccounts(next);
+            }}
             onRetry={() => void refreshAccounts()}
           />
         )}
@@ -562,6 +588,12 @@ export function AdminDashboard({
           <AdminMatchesTab
             data={matches}
             error={matchesError}
+            query={matchesQuery}
+            isLoading={isRefreshing}
+            onQueryChange={(next) => {
+              setMatchesQuery(next);
+              void refreshMatches(next);
+            }}
             onRetry={() => void refreshMatches()}
           />
         )}

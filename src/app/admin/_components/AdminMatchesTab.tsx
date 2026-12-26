@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   Clock,
   Crosshair,
   Gamepad2,
@@ -10,11 +13,19 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { AdminMatchesData } from "@/actions/admin";
+import type {
+  AdminDateRangeQuery,
+  AdminMatchesData,
+  AdminMatchesQuery,
+} from "@/actions/admin";
+import { AdminDateRangeBar } from "./AdminDateRangeBar";
 
 interface AdminMatchesTabProps {
   data: AdminMatchesData | null;
   error: string | null;
+  query: AdminMatchesQuery;
+  isLoading: boolean;
+  onQueryChange: (next: AdminMatchesQuery) => void;
   onRetry: () => void;
 }
 
@@ -44,14 +55,30 @@ function formatPlayedAt(iso: string): string {
   });
 }
 
-export function AdminMatchesTab({ data, error, onRetry }: AdminMatchesTabProps) {
+export function AdminMatchesTab({
+  data,
+  error,
+  query,
+  isLoading,
+  onQueryChange,
+  onRetry,
+}: AdminMatchesTabProps) {
   const [modeFilter, setModeFilter] = useState<ModeFilter>("all");
   const [search, setSearch] = useState("");
+
+  const sortBy = query.sortBy ?? "played";
+  const sortDir = query.sortDir ?? "desc";
+  const dateRange: AdminDateRangeQuery = query.dateRange ?? { preset: "lifetime" };
+
+  const toggleSort = (column: "played" | "duration") => {
+    const nextDir = sortBy === column ? (sortDir === "desc" ? "asc" : "desc") : "desc";
+    onQueryChange({ ...query, sortBy: column, sortDir: nextDir });
+  };
 
   const filteredMatches = useMemo(() => {
     const rows = data?.matches ?? [];
     const q = search.trim().toLowerCase();
-    return rows.filter((row) => {
+    const filtered = rows.filter((row) => {
       if (modeFilter !== "all" && row.mode !== modeFilter) return false;
       if (!q) return true;
       return (
@@ -60,12 +87,25 @@ export function AdminMatchesTab({ data, error, onRetry }: AdminMatchesTabProps) 
         row.players.some((p) => p.name.toLowerCase().includes(q))
       );
     });
-  }, [data?.matches, modeFilter, search]);
+
+    return [...filtered].sort((a, b) => {
+      const mul = sortDir === "asc" ? 1 : -1;
+      if (sortBy === "duration") {
+        if (a.durationSec == null && b.durationSec == null) {
+          return b.createdAt.localeCompare(a.createdAt);
+        }
+        if (a.durationSec == null) return 1;
+        if (b.durationSec == null) return -1;
+        return (a.durationSec - b.durationSec) * mul;
+      }
+      return a.createdAt.localeCompare(b.createdAt) * mul;
+    });
+  }, [data?.matches, modeFilter, search, sortBy, sortDir]);
 
   const stats = data?.stats;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {error && (
         <div className="board-tray border-vg-accent/50 p-4 text-sm text-vg-accent flex items-center justify-between gap-3">
           <span>{error}</span>
@@ -114,15 +154,30 @@ export function AdminMatchesTab({ data, error, onRetry }: AdminMatchesTabProps) 
       </section>
 
       <section className="board-tray overflow-hidden">
-        <div className="p-4 border-b border-vg-line flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Gamepad2 className="h-4 w-4 text-vg-defense" />
-            <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
-              Recent Matches ({filteredMatches.length})
-            </h2>
+        <div className="p-4 border-b border-vg-line flex flex-col gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Gamepad2 className="h-4 w-4 text-vg-defense" />
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                Matches ({filteredMatches.length})
+              </h2>
+              {stats && stats.total > (data?.matches.length ?? 0) && (
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vg-surface-alt text-vg-ink-muted border border-vg-line">
+                  Showing {data?.matches.length ?? 0} of {stats.total}
+                </span>
+              )}
+            </div>
+
+            <AdminDateRangeBar
+              value={dateRange}
+              isLoading={isLoading}
+              onChange={(nextDateRange) =>
+                onQueryChange({ ...query, dateRange: nextDateRange })
+              }
+            />
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-vg-line/60">
             <div className="flex items-center gap-1 bg-vg-well p-1 rounded-lg border border-vg-line">
               {MODE_OPTIONS.map((option) => (
                 <button
@@ -161,8 +216,50 @@ export function AdminMatchesTab({ data, error, onRetry }: AdminMatchesTabProps) 
                 <th className="px-4 py-2.5">Mode</th>
                 <th className="px-4 py-2.5">Players</th>
                 <th className="px-4 py-2.5">Result</th>
-                <th className="px-4 py-2.5">Duration</th>
-                <th className="px-4 py-2.5">Played</th>
+                <th
+                  className="px-4 py-2.5"
+                  aria-sort={
+                    sortBy === "duration"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("duration")}
+                    className={cn(
+                      "inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer hover:text-vg-ink transition",
+                      sortBy === "duration" && "text-vg-ink",
+                    )}
+                  >
+                    <span>Duration</span>
+                    <SortIcon active={sortBy === "duration"} dir={sortDir} />
+                  </button>
+                </th>
+                <th
+                  className="px-4 py-2.5"
+                  aria-sort={
+                    sortBy === "played"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("played")}
+                    className={cn(
+                      "inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer hover:text-vg-ink transition",
+                      sortBy === "played" && "text-vg-ink",
+                    )}
+                  >
+                    <span>Played</span>
+                    <SortIcon active={sortBy === "played"} dir={sortDir} />
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-vg-line">
@@ -216,6 +313,15 @@ export function AdminMatchesTab({ data, error, onRetry }: AdminMatchesTabProps) 
         </div>
       </section>
     </div>
+  );
+}
+
+function SortIcon({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
+  if (!active) return <ArrowUpDown className="h-3 w-3 opacity-50" />;
+  return dir === "asc" ? (
+    <ArrowUp className="h-3 w-3 text-vg-accent" />
+  ) : (
+    <ArrowDown className="h-3 w-3 text-vg-accent" />
   );
 }
 

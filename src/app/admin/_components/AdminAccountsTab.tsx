@@ -2,31 +2,51 @@
 
 import { useMemo, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   CheckCircle2,
-  Globe,
   Clock,
+  Gamepad2,
   Ghost,
+  Globe,
   Mail,
   Search,
   UserCheck,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { AdminAccountsData, AdminAuthType } from "@/actions/admin";
+import type {
+  AdminAccountsData,
+  AdminAccountsQuery,
+  AdminAuthType,
+  AdminDateRangeQuery,
+} from "@/actions/admin";
+import { AdminDateRangeBar } from "./AdminDateRangeBar";
 
 interface AdminAccountsTabProps {
   data: AdminAccountsData | null;
   error: string | null;
+  query: AdminAccountsQuery;
+  isLoading: boolean;
+  onQueryChange: (next: AdminAccountsQuery) => void;
   onRetry: () => void;
 }
 
 type AuthFilter = "all" | AdminAuthType;
+type PlayedFilter = "all" | "played" | "unplayed";
 
 const FILTER_OPTIONS: Array<{ id: AuthFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "google", label: "Google" },
   { id: "email", label: "Email" },
   { id: "guest", label: "Guest" },
+];
+
+const PLAYED_OPTIONS: Array<{ id: PlayedFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "played", label: "1+ Games" },
+  { id: "unplayed", label: "0 Games" },
 ];
 
 function formatJoined(iso: string): string {
@@ -41,15 +61,34 @@ function formatJoined(iso: string): string {
   });
 }
 
-export function AdminAccountsTab({ data, error, onRetry }: AdminAccountsTabProps) {
+export function AdminAccountsTab({
+  data,
+  error,
+  query,
+  isLoading,
+  onQueryChange,
+  onRetry,
+}: AdminAccountsTabProps) {
   const [filter, setFilter] = useState<AuthFilter>("all");
+  const [playedFilter, setPlayedFilter] = useState<PlayedFilter>("all");
   const [search, setSearch] = useState("");
+
+  const sortBy = query.sortBy ?? "joined";
+  const sortDir = query.sortDir ?? "desc";
+  const dateRange: AdminDateRangeQuery = query.dateRange ?? { preset: "lifetime" };
+
+  const toggleSort = (column: "joined" | "matches") => {
+    const nextDir = sortBy === column ? (sortDir === "desc" ? "asc" : "desc") : "desc";
+    onQueryChange({ ...query, sortBy: column, sortDir: nextDir });
+  };
 
   const filteredAccounts = useMemo(() => {
     const rows = data?.accounts ?? [];
     const q = search.trim().toLowerCase();
-    return rows.filter((row) => {
+    const filtered = rows.filter((row) => {
       if (filter !== "all" && row.authType !== filter) return false;
+      if (playedFilter === "played" && row.matchCount < 1) return false;
+      if (playedFilter === "unplayed" && row.matchCount > 0) return false;
       if (!q) return true;
       return (
         row.name.toLowerCase().includes(q) ||
@@ -58,12 +97,24 @@ export function AdminAccountsTab({ data, error, onRetry }: AdminAccountsTabProps
         row.id.toLowerCase().includes(q)
       );
     });
-  }, [data?.accounts, filter, search]);
+
+    return [...filtered].sort((a, b) => {
+      const mul = sortDir === "asc" ? 1 : -1;
+      if (sortBy === "matches") {
+        return (a.matchCount - b.matchCount) * mul || b.createdAt.localeCompare(a.createdAt);
+      }
+      return a.createdAt.localeCompare(b.createdAt) * mul;
+    });
+  }, [data?.accounts, filter, playedFilter, search, sortBy, sortDir]);
 
   const stats = data?.stats;
+  const playedPct =
+    stats && stats.total > 0
+      ? Math.round((stats.playedAtLeastOne / stats.total) * 100)
+      : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {error && (
         <div className="board-tray border-vg-accent/50 p-4 text-sm text-vg-accent flex items-center justify-between gap-3">
           <span>{error}</span>
@@ -77,13 +128,26 @@ export function AdminAccountsTab({ data, error, onRetry }: AdminAccountsTabProps
         </div>
       )}
 
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         <AccountStatCard
           icon={<Users className="h-4 w-4 text-vg-accent" />}
           label="Total Accounts"
           value={stats ? String(stats.total) : "—"}
-          active={filter === "all"}
-          onClick={() => setFilter("all")}
+          active={filter === "all" && playedFilter === "all"}
+          onClick={() => {
+            setFilter("all");
+            setPlayedFilter("all");
+          }}
+        />
+        <AccountStatCard
+          icon={<Gamepad2 className="h-4 w-4 text-vg-mint" />}
+          label="Played 1+"
+          value={stats ? `${stats.playedAtLeastOne}` : "—"}
+          sub={stats && stats.total > 0 ? `${playedPct}%` : undefined}
+          active={playedFilter === "played"}
+          onClick={() =>
+            setPlayedFilter((prev) => (prev === "played" ? "all" : "played"))
+          }
         />
         <AccountStatCard
           icon={<Globe className="h-4 w-4 text-vg-defense" />}
@@ -119,36 +183,66 @@ export function AdminAccountsTab({ data, error, onRetry }: AdminAccountsTabProps
       </section>
 
       <section className="board-tray overflow-hidden">
-        <div className="p-4 border-b border-vg-line flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Users className="h-4 w-4 text-vg-accent" />
-            <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
-              Accounts ({filteredAccounts.length})
-            </h2>
-            {stats && stats.total > (data?.accounts.length ?? 0) && (
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vg-surface-alt text-vg-ink-muted border border-vg-line">
-                Showing latest {data?.accounts.length ?? 0} of {stats.total} accounts
-              </span>
-            )}
+        <div className="p-4 border-b border-vg-line flex flex-col gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Users className="h-4 w-4 text-vg-accent" />
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
+                Accounts ({filteredAccounts.length})
+              </h2>
+              {stats && stats.total > (data?.accounts.length ?? 0) && (
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vg-surface-alt text-vg-ink-muted border border-vg-line">
+                  Showing {data?.accounts.length ?? 0} of {stats.total}
+                </span>
+              )}
+            </div>
+
+            <AdminDateRangeBar
+              value={dateRange}
+              isLoading={isLoading}
+              onChange={(nextDateRange) =>
+                onQueryChange({ ...query, dateRange: nextDateRange })
+              }
+            />
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1 bg-vg-well p-1 rounded-lg border border-vg-line">
-              {FILTER_OPTIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setFilter(option.id)}
-                  className={cn(
-                    "px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition cursor-pointer",
-                    filter === option.id
-                      ? "bg-vg-accent text-[#FAF7F0]"
-                      : "text-vg-ink-muted hover:text-vg-ink",
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-vg-line/60">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 bg-vg-well p-1 rounded-lg border border-vg-line">
+                {FILTER_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setFilter(option.id)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition cursor-pointer",
+                      filter === option.id
+                        ? "bg-vg-accent text-[#FAF7F0]"
+                        : "text-vg-ink-muted hover:text-vg-ink",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1 bg-vg-well p-1 rounded-lg border border-vg-line">
+                {PLAYED_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setPlayedFilter(option.id)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition cursor-pointer",
+                      playedFilter === option.id
+                        ? "bg-vg-surface text-vg-ink border border-vg-line-strong shadow-xs"
+                        : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="relative">
@@ -173,8 +267,50 @@ export function AdminAccountsTab({ data, error, onRetry }: AdminAccountsTabProps
                 <th className="px-4 py-2.5">Username</th>
                 <th className="px-4 py-2.5">Email</th>
                 <th className="px-4 py-2.5">Verified</th>
-                <th className="px-4 py-2.5">Matches</th>
-                <th className="px-4 py-2.5">Joined</th>
+                <th
+                  className="px-4 py-2.5"
+                  aria-sort={
+                    sortBy === "matches"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("matches")}
+                    className={cn(
+                      "inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer hover:text-vg-ink transition",
+                      sortBy === "matches" && "text-vg-ink",
+                    )}
+                  >
+                    <span>Matches</span>
+                    <SortIcon active={sortBy === "matches"} dir={sortDir} />
+                  </button>
+                </th>
+                <th
+                  className="px-4 py-2.5"
+                  aria-sort={
+                    sortBy === "joined"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("joined")}
+                    className={cn(
+                      "inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer hover:text-vg-ink transition",
+                      sortBy === "joined" && "text-vg-ink",
+                    )}
+                  >
+                    <span>Joined</span>
+                    <SortIcon active={sortBy === "joined"} dir={sortDir} />
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-vg-line">
@@ -234,6 +370,15 @@ export function AdminAccountsTab({ data, error, onRetry }: AdminAccountsTabProps
   );
 }
 
+function SortIcon({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
+  if (!active) return <ArrowUpDown className="h-3 w-3 opacity-50" />;
+  return dir === "asc" ? (
+    <ArrowUp className="h-3 w-3 text-vg-accent" />
+  ) : (
+    <ArrowDown className="h-3 w-3 text-vg-accent" />
+  );
+}
+
 function AuthBadge({ authType }: { authType: AdminAuthType }) {
   if (authType === "google") {
     return (
@@ -260,12 +405,14 @@ function AccountStatCard({
   icon,
   label,
   value,
+  sub,
   active,
   onClick,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
+  sub?: string;
   active?: boolean;
   onClick?: () => void;
 }) {
@@ -275,29 +422,32 @@ function AccountStatCard({
     active && "ring-1 ring-vg-accent border-vg-accent/60",
   );
 
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} className={baseClass}>
-        <div className="flex items-center gap-1.5 text-[10px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
-          {icon}
-          <span>{label}</span>
-        </div>
+  const content = (
+    <>
+      <div className="flex items-center gap-1.5 text-[10px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+        {icon}
+        <span className="truncate">{label}</span>
+      </div>
+      <div className="flex items-baseline gap-1.5">
         <span className="font-mono text-lg font-bold text-vg-ink tabular-nums leading-none">
           {value}
         </span>
+        {sub && (
+          <span className="font-mono text-[11px] font-semibold text-vg-mint tabular-nums">
+            {sub}
+          </span>
+        )}
+      </div>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={baseClass}>
+        {content}
       </button>
     );
   }
 
-  return (
-    <div className={baseClass}>
-      <div className="flex items-center gap-1.5 text-[10px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
-        {icon}
-        <span>{label}</span>
-      </div>
-      <span className="font-mono text-lg font-bold text-vg-ink tabular-nums leading-none">
-        {value}
-      </span>
-    </div>
-  );
+  return <div className={baseClass}>{content}</div>;
 }
