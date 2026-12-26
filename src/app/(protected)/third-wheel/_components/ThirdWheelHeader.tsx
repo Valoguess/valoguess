@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, Disc3, LogOut, Check, X } from "lucide-react";
+import { Check, Clock, Disc3, LogOut } from "lucide-react";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
 import { serverNow } from "@/socket/clock";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -29,7 +29,9 @@ export function ThirdWheelHeader({
   const state = game.state;
   const [now, setNow] = useState(() => serverNow());
   const prevScoresRef = useRef<Record<string, number>>({});
-  const [deltas, setDeltas] = useState<Record<string, { value: number; key: number }>>({});
+  const [deltas, setDeltas] = useState<
+    Record<string, { value: number; key: number }>
+  >({});
 
   useEffect(() => {
     if (!state?.turnEndTime || game.status !== "PLAYING") return;
@@ -66,7 +68,7 @@ export function ThirdWheelHeader({
           }
           return copy;
         });
-      }, 950);
+      }, 900);
       return () => clearTimeout(timeout);
     }
   }, [state?.scores, game.players]);
@@ -79,115 +81,76 @@ export function ThirdWheelHeader({
   const isUrgent = hasTimer && msLeft <= 10_000;
 
   return (
-    <header className="board-tray px-3 py-1.5 sm:py-2 text-vg-ink select-none">
-      <div className="flex flex-wrap lg:grid lg:grid-cols-[auto_1fr_auto] items-center justify-between gap-2 lg:gap-3">
-        <div className="flex items-center gap-2 min-w-0 order-1">
+    <header className="board-tray px-3 py-1.5 text-vg-ink select-none">
+      <div className="flex flex-wrap lg:grid lg:grid-cols-[auto_1fr_auto] items-center justify-between gap-2 lg:gap-4">
+        <div className="flex items-center gap-2.5 min-w-0 order-1">
           <button
             type="button"
             onClick={onLeave}
             className="flex items-center gap-1.5 px-2.5 py-1.5 token-btn-surface hover:bg-vg-accent hover:border-vg-accent hover:text-[#FAF7F0] text-xs font-semibold transition cursor-pointer shrink-0"
-            title="Leave Third Wheel"
+            title="Leave game"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Leave</span>
           </button>
 
           {game.status === "PLAYING" && state && (
-            <span className="inline-flex items-center px-2 py-1 rounded-lg bg-vg-well border border-vg-line text-xs font-mono font-bold tabular-nums text-vg-ink shrink-0">
-              R{state.roundNumber}/{state.totalRounds}
+            <span className="font-mono text-xs font-semibold text-vg-ink-muted tabular-nums shrink-0">
+              Round {state.roundNumber}/{state.totalRounds}
             </span>
           )}
-
-          <span className="hidden md:inline-flex items-center px-2 py-1 rounded-lg bg-vg-brass/18 border border-vg-brass/40 text-[10px] font-display font-black uppercase tracking-wide text-vg-ink shrink-0">
-            {game.settings.scoringMode === "SPLIT" ? "Split" : "Stump"}
-          </span>
         </div>
 
-        <div className="w-full lg:w-auto flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 lg:pb-0 order-3 lg:order-2">
+        <div className="w-full lg:w-auto flex items-center justify-center gap-2 overflow-x-auto pb-0.5 lg:pb-0 order-3 lg:order-2">
           {game.players.map((player) => {
             const isThirdWheel =
               game.status !== "WAITING" && state?.thirdWheelId === player.id;
             const isMe = player.id === myId;
             const gs = state?.guesserStates[player.id];
-            const showStatus =
+            const solved =
               game.status === "PLAYING" &&
               state?.roundPhase === "ACTIVE" &&
               !isThirdWheel &&
-              gs;
+              Boolean(gs?.solved);
             const delta = deltas[player.id];
 
             return (
               <div
                 key={player.id}
                 className={cn(
-                  "group relative flex items-center gap-2 px-2.5 py-1 rounded-xl border transition shrink-0",
+                  "relative flex items-center gap-2 px-2.5 py-1 rounded-lg border shrink-0 transition",
                   isThirdWheel
-                    ? "bg-vg-brass/15 border-vg-brass/65"
-                    : "bg-vg-surface-alt/50 border-vg-line",
-                  isMe && !isThirdWheel && "ring-1 ring-vg-accent/55",
+                    ? "bg-vg-brass/12 border-vg-brass/50"
+                    : "bg-vg-surface-alt/40 border-vg-line",
+                  isMe && !isThirdWheel && "border-vg-accent/50",
                 )}
               >
                 {isThirdWheel && (
-                  <Disc3 className="h-3.5 w-3.5 text-vg-brass shrink-0 transition-transform duration-500 group-hover:rotate-180" />
+                  <Disc3 className="h-3.5 w-3.5 text-vg-brass shrink-0" />
+                )}
+                {solved && (
+                  <Check className="h-3.5 w-3.5 text-vg-mint shrink-0" />
                 )}
 
-                <div className="flex flex-col leading-none min-w-0">
-                  <span className="font-display text-xs font-black text-vg-ink truncate max-w-[84px] sm:max-w-[116px]">
-                    {player.name}
-                    {isMe ? " · You" : ""}
-                  </span>
-                  {showStatus && (
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-0.5 text-[10px] font-semibold mt-0.5",
-                        gs.solved
-                          ? "text-vg-mint"
-                          : gs.passed || gs.guessesRemaining <= 0
-                            ? "text-vg-accent"
-                            : "text-vg-ink-muted",
-                      )}
-                    >
-                      {gs.solved ? (
-                        <>
-                          <Check className="h-2.5 w-2.5" />
-                          <span>Solved</span>
-                        </>
-                      ) : gs.passed ? (
-                        <span>Passed</span>
-                      ) : gs.guessesRemaining <= 0 ? (
-                        <>
-                          <X className="h-2.5 w-2.5" />
-                          <span>Out</span>
-                        </>
-                      ) : (
-                        <span>Thinking</span>
-                      )}
-                    </span>
-                  )}
-                  {game.status === "PLAYING" && isThirdWheel && (
-                    <span className="text-[10px] font-semibold text-vg-brass mt-0.5">
-                      Third Wheel
-                    </span>
-                  )}
-                </div>
+                <span className="font-display text-xs font-bold text-vg-ink truncate max-w-[96px] sm:max-w-[130px]">
+                  {player.name}
+                </span>
 
                 <div className="relative pl-2 border-l border-vg-line">
-                  <span className="font-mono text-sm font-black tabular-nums text-vg-ink">
+                  <span className="font-mono text-xs font-bold tabular-nums text-vg-ink">
                     {state?.scores[player.id] ?? player.score}
                   </span>
                   <AnimatePresence>
                     {delta && (
                       <motion.span
                         key={delta.key}
-                        initial={{ opacity: 1, y: 4, scale: 0.9 }}
-                        animate={{ opacity: 0, y: -18, scale: 1.05 }}
+                        initial={{ opacity: 1, y: 4 }}
+                        animate={{ opacity: 0, y: -14 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
                         className={cn(
-                          "pointer-events-none absolute -top-2 -right-2 font-mono text-[11px] font-black tabular-nums px-1 rounded",
-                          isThirdWheel
-                            ? "text-vg-brass"
-                            : "text-vg-mint",
+                          "pointer-events-none absolute -top-2 -right-2 font-mono text-[10px] font-bold tabular-nums",
+                          isThirdWheel ? "text-vg-brass" : "text-vg-mint",
                         )}
                       >
                         +{delta.value}
@@ -210,7 +173,7 @@ export function ThirdWheelHeader({
                   : "bg-vg-well border-vg-line text-vg-ink",
               )}
             >
-              <Clock className="h-3.5 w-3.5" />
+              <Clock className="h-3 w-3" />
               <span>{formatSeconds(msLeft)}</span>
             </span>
           )}

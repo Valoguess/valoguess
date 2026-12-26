@@ -176,7 +176,7 @@ export function ThirdWheelResultView({
                   >
                     <div className="flex items-center gap-2.5">
                       {secretAgent && (
-                        <div className="h-9 w-9 rounded-lg overflow-hidden bg-vg-well border border-vg-card-border shrink-0">
+                        <div className="relative h-9 w-9 rounded-lg overflow-hidden bg-vg-well border border-vg-card-border shrink-0">
                           <AgentPortrait
                             src={secretAgent.iconPath}
                             alt={secretAgent.name}
