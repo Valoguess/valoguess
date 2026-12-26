@@ -24,6 +24,7 @@ import { ThirdWheelAgentBoard } from "./_components/ThirdWheelAgentBoard";
 import { ThirdWheelCluePanel } from "./_components/ThirdWheelCluePanel";
 import { ThirdWheelRoundReveal } from "./_components/ThirdWheelRoundReveal";
 import { ThirdWheelResultView } from "./_components/ThirdWheelResultView";
+import { ThirdWheelCeremonyOverlay } from "./_components/ThirdWheelCeremonyOverlay";
 
 export default function ThirdWheelPage() {
   const router = useRouter();
@@ -44,7 +45,7 @@ export default function ThirdWheelPage() {
 
   if (!game) {
     return (
-      <main className="min-h-screen bg-tabletop flex flex-col items-center justify-center text-vg-ink">
+      <main className="min-h-dvh bg-tabletop flex flex-col items-center justify-center text-vg-ink">
         <Loader2 className="h-8 w-8 text-vg-brass animate-spin" />
         <span className="text-xs text-vg-ink-muted font-semibold mt-3">
           Returning to lobby…
@@ -55,7 +56,11 @@ export default function ThirdWheelPage() {
 
   const myId = user?.id;
   const isHost = game.hostId === myId;
-  const roundPhase = game.state?.roundPhase;
+  const state = game.state;
+  const roundPhase = state?.roundPhase;
+  const thirdWheelPlayer = game.players.find(
+    (p) => p.id === state?.thirdWheelId,
+  );
 
   const handleLeave = () => {
     leaveGame();
@@ -65,17 +70,27 @@ export default function ThirdWheelPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="min-h-screen flex flex-col bg-tabletop text-vg-ink font-body">
-        <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-2.5 sm:pt-4 shrink-0">
+      <main className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-tabletop text-vg-ink font-body">
+        <div className="w-full max-w-[1560px] mx-auto px-3 sm:px-4 pt-2 sm:pt-2.5 shrink-0">
           <ThirdWheelHeader game={game} myId={myId} onLeave={handleLeave} />
         </div>
 
+        {game.status === "PLAYING" && state && roundPhase === "PICKING_AGENT" && (
+          <ThirdWheelCeremonyOverlay
+            key={`${game.id}-${state.roundNumber}`}
+            roundNumber={state.roundNumber}
+            totalRounds={state.totalRounds}
+            thirdWheelName={thirdWheelPlayer?.name ?? "Player"}
+            isMeThirdWheel={state.myRole === "THIRD_WHEEL"}
+          />
+        )}
+
         {game.status === "WAITING" ? (
-          <div className="flex-1 flex items-center justify-center">
+          <div className="flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
             <ThirdWheelStaging game={game} myId={myId} onStart={startGame} />
           </div>
         ) : game.status === "FINISHED" ? (
-          <div className="flex-1">
+          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-center">
             <ThirdWheelResultView
               game={game}
               isHost={isHost}
@@ -84,14 +99,14 @@ export default function ThirdWheelPage() {
             />
           </div>
         ) : roundPhase === "PICKING_AGENT" ? (
-          <div className="flex-1">
+          <div className="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
             <ThirdWheelPickStage
               game={game}
               onPickAgent={pickThirdWheelAgent}
             />
           </div>
         ) : roundPhase === "ROUND_END" ? (
-          <div className="flex-1 flex items-center justify-center">
+          <div className="flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
             <ThirdWheelRoundReveal
               game={game}
               isHost={isHost}
@@ -99,7 +114,7 @@ export default function ThirdWheelPage() {
             />
           </div>
         ) : (
-          <div className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 pt-3 pb-6 flex flex-col xl:grid xl:grid-cols-[1fr_340px] gap-4 items-start">
+          <div className="flex-1 min-h-0 max-w-[1560px] w-full mx-auto px-3 sm:px-4 py-2.5 flex flex-col lg:grid lg:grid-cols-[1fr_330px] xl:grid-cols-[1fr_350px] gap-3 items-stretch lg:overflow-hidden">
             <ThirdWheelAgentBoard
               game={game}
               myId={myId}
@@ -113,7 +128,7 @@ export default function ThirdWheelPage() {
           </div>
         )}
 
-        <PartyChatOverlay className="bottom-6 left-6" />
+        <PartyChatOverlay className="bottom-4 left-4" />
       </main>
     </MotionConfig>
   );

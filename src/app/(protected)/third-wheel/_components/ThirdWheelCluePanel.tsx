@@ -2,13 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Check,
-  Search,
-  Send,
-  Sparkles,
-  Tag,
-} from "lucide-react";
+import { Check, Search, Send, Sparkles, Tag } from "lucide-react";
 import {
   AddThirdWheelClueInput,
   ThirdWheelClueAnswer,
@@ -121,8 +115,8 @@ export function ThirdWheelCluePanel({
   };
 
   return (
-    <aside className="board-tray p-3.5 sm:p-4 flex flex-col gap-3.5 w-full xl:sticky xl:top-4">
-      <div className="flex flex-col gap-2 border-b border-vg-line pb-3">
+    <aside className="board-tray p-3 sm:p-3.5 flex flex-col gap-2.5 w-full h-full min-h-0 lg:overflow-hidden">
+      <div className="flex flex-col gap-1.5 border-b border-vg-line pb-2.5 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
             Clue feed
@@ -132,12 +126,12 @@ export function ThirdWheelCluePanel({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           {Array.from({ length: cluesPerRound }).map((_, idx) => (
             <div
               key={idx}
               className={cn(
-                "h-1.5 flex-1 rounded-full transition-colors",
+                "h-1.5 flex-1 rounded-full transition-colors duration-300",
                 idx < clues.length ? "bg-[#E5A93C]" : "bg-vg-well",
               )}
             />
@@ -151,7 +145,7 @@ export function ThirdWheelCluePanel({
         )}
       </div>
 
-      <div className="flex flex-col gap-2 max-h-[300px] xl:max-h-[280px] overflow-y-auto pr-0.5">
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
         <AnimatePresence initial={false}>
           {clues.length === 0 ? (
             <div className="tile-well rounded-xl border border-dashed border-vg-line-strong/60 px-3 py-5 text-center">
@@ -166,17 +160,17 @@ export function ThirdWheelCluePanel({
             clues.map((clue) => (
               <motion.div
                 key={clue.id}
-                initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 28 }}
-                className="card-standee px-3 py-2.5 flex items-start justify-between gap-2.5"
+                initial={{ opacity: 0, x: 22, rotate: -2 }}
+                animate={{ opacity: 1, x: 0, rotate: 0 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="card-standee px-2.5 py-2 flex items-start justify-between gap-2 shrink-0"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <span className="font-mono text-[10px] font-bold text-vg-card-muted tabular-nums">
                       #{clue.index + 1}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-vg-card-chip text-[9px] font-display font-black uppercase tracking-wide text-vg-card-muted">
+                    <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-vg-card-chip text-[9px] font-display font-black uppercase tracking-wide text-vg-card-muted">
                       {clue.kind === "CUSTOM" ? (
                         <Sparkles className="h-2.5 w-2.5 text-vg-brass" />
                       ) : (
@@ -190,14 +184,21 @@ export function ThirdWheelCluePanel({
                   </p>
                 </div>
 
-                <span
+                <motion.span
+                  initial={{ scale: 1.9, opacity: 0, rotate: -18 }}
+                  animate={{ scale: 1, opacity: 1, rotate: -4 }}
+                  transition={{
+                    delay: 0.09,
+                    duration: 0.2,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   className={cn(
                     "px-2 py-1 rounded-md text-[10px] font-display font-black uppercase tracking-wider shrink-0",
                     answerBadgeClass(clue.answer),
                   )}
                 >
                   {clue.answer}
-                </span>
+                </motion.span>
               </motion.div>
             ))
           )}
@@ -205,14 +206,14 @@ export function ThirdWheelCluePanel({
       </div>
 
       {canDropMore && (
-        <div className="flex flex-col gap-2.5 pt-3 border-t border-vg-line">
+        <div className="flex flex-col gap-2 pt-2.5 border-t border-vg-line shrink-0">
           {allowPreset && allowCustom && (
             <div className="inline-flex p-1 rounded-xl bg-vg-well border border-vg-line gap-1">
               <button
                 type="button"
                 onClick={() => setTab("PRESET")}
                 className={cn(
-                  "flex-1 py-1.5 rounded-lg text-xs font-display font-extrabold transition cursor-pointer",
+                  "flex-1 py-1 rounded-lg text-xs font-display font-extrabold transition cursor-pointer",
                   tab === "PRESET"
                     ? "bg-vg-ink text-vg-canvas"
                     : "text-vg-ink-muted hover:text-vg-ink",
@@ -224,7 +225,7 @@ export function ThirdWheelCluePanel({
                 type="button"
                 onClick={() => setTab("CUSTOM")}
                 className={cn(
-                  "flex-1 py-1.5 rounded-lg text-xs font-display font-extrabold transition cursor-pointer",
+                  "flex-1 py-1 rounded-lg text-xs font-display font-extrabold transition cursor-pointer",
                   tab === "CUSTOM"
                     ? "bg-vg-brass text-[#1D1E20]"
                     : "text-vg-ink-muted hover:text-vg-ink",
@@ -237,7 +238,7 @@ export function ThirdWheelCluePanel({
           )}
 
           {tab === "PRESET" && allowPreset && (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <div className="relative">
                 <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -245,18 +246,18 @@ export function ThirdWheelCluePanel({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search preset questions…"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-2 focus:ring-vg-brass"
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-2 focus:ring-vg-brass"
                 />
               </div>
 
-              <div className="flex items-center gap-1 overflow-x-auto pb-1">
+              <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => setCategory(cat.id)}
                     className={cn(
-                      "px-2 py-1 rounded-md text-[10px] font-display font-bold whitespace-nowrap transition cursor-pointer",
+                      "px-2 py-0.5 rounded text-[10px] font-display font-bold whitespace-nowrap transition cursor-pointer",
                       category === cat.id
                         ? "bg-vg-ink text-vg-canvas"
                         : "bg-vg-well text-vg-ink-muted hover:text-vg-ink",
@@ -267,7 +268,7 @@ export function ThirdWheelCluePanel({
                 ))}
               </div>
 
-              <div className="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto pr-0.5">
+              <div className="flex flex-col gap-1 max-h-[185px] overflow-y-auto pr-0.5">
                 {filteredQuestions.map((q) => {
                   const isUsed = usedQuestionIds.has(q.id);
                   const isOpen = selectedQuestionId === q.id;
@@ -275,7 +276,7 @@ export function ThirdWheelCluePanel({
                     <div
                       key={q.id}
                       className={cn(
-                        "rounded-xl border transition",
+                        "rounded-lg border transition",
                         isUsed
                           ? "border-vg-line/60 bg-vg-well/40 opacity-55"
                           : isOpen
@@ -290,11 +291,11 @@ export function ThirdWheelCluePanel({
                           setSelectedQuestionId(isOpen ? null : q.id)
                         }
                         className={cn(
-                          "w-full px-2.5 py-2 text-left flex items-center justify-between gap-2",
+                          "w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2",
                           isUsed ? "cursor-not-allowed" : "cursor-pointer",
                         )}
                       >
-                        <span className="text-xs font-semibold text-vg-ink leading-snug">
+                        <span className="text-[11px] font-semibold text-vg-ink leading-snug">
                           {q.label}
                         </span>
                         {isUsed && (
@@ -305,47 +306,45 @@ export function ThirdWheelCluePanel({
                       </button>
 
                       {isOpen && !isUsed && (
-                        <div className="px-2.5 pb-2.5 pt-1 flex flex-col gap-2 border-t border-vg-line/60">
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setPresetAnswer("YES")}
-                              className={cn(
-                                "flex-1 py-1.5 rounded-lg text-xs font-display font-black transition cursor-pointer inline-flex items-center justify-center gap-1",
-                                presetAnswer === "YES"
-                                  ? "bg-[#147555] text-[#FAF7F0]"
-                                  : "bg-vg-well text-vg-ink-muted hover:text-vg-ink",
-                              )}
-                            >
-                              {presetAnswer === "YES" && (
-                                <Check className="h-3 w-3" />
-                              )}
-                              YES
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPresetAnswer("NO")}
-                              className={cn(
-                                "flex-1 py-1.5 rounded-lg text-xs font-display font-black transition cursor-pointer inline-flex items-center justify-center gap-1",
-                                presetAnswer === "NO"
-                                  ? "bg-vg-accent text-[#FAF7F0]"
-                                  : "bg-vg-well text-vg-ink-muted hover:text-vg-ink",
-                              )}
-                            >
-                              {presetAnswer === "NO" && (
-                                <Check className="h-3 w-3" />
-                              )}
-                              NO
-                            </button>
-                          </div>
+                        <div className="px-2 pb-2 pt-1 flex items-center gap-1.5 border-t border-vg-line/60">
+                          <button
+                            type="button"
+                            onClick={() => setPresetAnswer("YES")}
+                            className={cn(
+                              "px-2.5 py-1 rounded text-[11px] font-display font-black transition cursor-pointer inline-flex items-center gap-1",
+                              presetAnswer === "YES"
+                                ? "bg-[#147555] text-[#FAF7F0]"
+                                : "bg-vg-well text-vg-ink-muted hover:text-vg-ink",
+                            )}
+                          >
+                            {presetAnswer === "YES" && (
+                              <Check className="h-3 w-3" />
+                            )}
+                            YES
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPresetAnswer("NO")}
+                            className={cn(
+                              "px-2.5 py-1 rounded text-[11px] font-display font-black transition cursor-pointer inline-flex items-center gap-1",
+                              presetAnswer === "NO"
+                                ? "bg-vg-accent text-[#FAF7F0]"
+                                : "bg-vg-well text-vg-ink-muted hover:text-vg-ink",
+                            )}
+                          >
+                            {presetAnswer === "NO" && (
+                              <Check className="h-3 w-3" />
+                            )}
+                            NO
+                          </button>
 
                           <button
                             type="button"
                             onClick={() => handleDropPreset(q.id)}
-                            className="w-full py-1.5 token-btn-red text-xs font-display font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="ml-auto px-3 py-1 token-btn-red text-[11px] font-display font-black inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Send className="h-3 w-3" />
-                            <span>Drop clue</span>
+                            <span>Drop</span>
                           </button>
                         </div>
                       )}
@@ -357,10 +356,10 @@ export function ThirdWheelCluePanel({
           )}
 
           {tab === "CUSTOM" && allowCustom && (
-            <form onSubmit={handleDropCustom} className="flex flex-col gap-2.5">
+            <form onSubmit={handleDropCustom} className="flex flex-col gap-2">
               {!canDropCustom ? (
-                <div className="rounded-xl bg-vg-well border border-vg-line px-3 py-3 text-xs text-vg-ink-muted text-center">
-                  Custom clue limit reached for this round. Switch to Presets to drop another clue.
+                <div className="rounded-lg bg-vg-well border border-vg-line px-3 py-2.5 text-xs text-vg-ink-muted text-center">
+                  Custom clue limit reached. Switch to Presets.
                 </div>
               ) : (
                 <>
@@ -377,48 +376,48 @@ export function ThirdWheelCluePanel({
                       maxLength={120}
                       rows={2}
                       placeholder="Write a sly hint or custom question…"
-                      className="w-full px-3 py-2 rounded-xl bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-2 focus:ring-vg-brass resize-none"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-2 focus:ring-vg-brass resize-none"
                     />
-                    <div className="flex items-center justify-end">
-                      <span className="font-mono text-[10px] text-vg-ink-muted tabular-nums">
-                        {customText.length}/120
-                      </span>
+                    <span className="self-end font-mono text-[10px] text-vg-ink-muted tabular-nums">
+                      {customText.length}/120
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 flex-1">
+                      {(["HINT", "YES", "NO"] as ThirdWheelClueAnswer[]).map(
+                        (choice) => (
+                          <button
+                            key={choice}
+                            type="button"
+                            onClick={() => setCustomAnswer(choice)}
+                            className={cn(
+                              "flex-1 py-1 rounded text-[10px] font-display font-black transition cursor-pointer",
+                              customAnswer === choice
+                                ? answerBadgeClass(choice)
+                                : "text-vg-ink-muted hover:text-vg-ink",
+                            )}
+                          >
+                            {choice}
+                          </button>
+                        ),
+                      )}
                     </div>
-                  </div>
 
-                  <div className="inline-flex p-1 rounded-xl bg-vg-well border border-vg-line gap-1">
-                    {(["HINT", "YES", "NO"] as ThirdWheelClueAnswer[]).map(
-                      (choice) => (
-                        <button
-                          key={choice}
-                          type="button"
-                          onClick={() => setCustomAnswer(choice)}
-                          className={cn(
-                            "flex-1 py-1.5 rounded-lg text-[11px] font-display font-black transition cursor-pointer",
-                            customAnswer === choice
-                              ? answerBadgeClass(choice)
-                              : "text-vg-ink-muted hover:text-vg-ink",
-                          )}
-                        >
-                          {choice}
-                        </button>
-                      ),
-                    )}
+                    <button
+                      type="submit"
+                      disabled={!customText.trim()}
+                      className={cn(
+                        "px-3 py-1.5 text-[11px] font-display font-black inline-flex items-center gap-1 transition shrink-0",
+                        customText.trim()
+                          ? "token-btn-red cursor-pointer"
+                          : "rounded-lg bg-vg-surface-alt border border-vg-line text-vg-ink-muted cursor-not-allowed",
+                      )}
+                    >
+                      <Send className="h-3 w-3" />
+                      <span>Drop</span>
+                    </button>
                   </div>
-
-                  <button
-                    type="submit"
-                    disabled={!customText.trim()}
-                    className={cn(
-                      "w-full py-2 text-xs font-display font-black inline-flex items-center justify-center gap-1.5 transition",
-                      customText.trim()
-                        ? "token-btn-red cursor-pointer"
-                        : "rounded-xl bg-vg-surface-alt border border-vg-line text-vg-ink-muted cursor-not-allowed",
-                    )}
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    <span>Drop custom clue</span>
-                  </button>
                 </>
               )}
             </form>
@@ -427,7 +426,7 @@ export function ThirdWheelCluePanel({
       )}
 
       {state.myRole === "THIRD_WHEEL" && clues.length >= cluesPerRound && (
-        <div className="rounded-xl bg-vg-well border border-vg-line px-3 py-2.5 text-center text-xs font-semibold text-vg-ink-muted">
+        <div className="rounded-lg bg-vg-well border border-vg-line px-3 py-2 text-center text-xs font-semibold text-vg-ink-muted shrink-0">
           All {cluesPerRound} clues dropped — waiting for guessers.
         </div>
       )}
