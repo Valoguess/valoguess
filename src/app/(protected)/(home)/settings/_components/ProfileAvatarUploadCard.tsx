@@ -4,6 +4,9 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import { Camera, Upload, Trash2, Loader2, Lock } from "lucide-react";
 import { uploadUserAvatar, removeUserAvatar } from "@/actions/user";
+import { useSession, token } from "@/lib/auth-client";
+import { socket } from "@/socket";
+import { refreshAuth } from "@/socket/emitter";
 import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -18,6 +21,7 @@ export function ProfileAvatarUploadCard({
   isAnonymous,
   defaultIconPath,
 }: ProfileAvatarUploadCardProps) {
+  const { refetch } = useSession();
   const { user, setUser } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -72,6 +76,13 @@ export function ProfileAvatarUploadCard({
       }
 
       setPreviewUrl(res.url);
+      await refetch({ query: { disableCookieCache: true } });
+      if (socket.connected) {
+        const { data } = await token();
+        if (data?.token) {
+          refreshAuth(data.token);
+        }
+      }
       toast.success("Avatar updated successfully!");
     } catch (err: any) {
       const msg = err?.message || "Failed to upload avatar. Please try again.";
@@ -99,6 +110,13 @@ export function ProfileAvatarUploadCard({
         });
       }
       setPreviewUrl(null);
+      await refetch({ query: { disableCookieCache: true } });
+      if (socket.connected) {
+        const { data } = await token();
+        if (data?.token) {
+          refreshAuth(data.token);
+        }
+      }
       toast.info("Custom avatar removed. Using default agent icon.");
     } catch (err: any) {
       const msg = err?.message || "Failed to reset avatar.";

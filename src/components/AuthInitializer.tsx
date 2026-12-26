@@ -7,11 +7,11 @@ import { useAuthStore, type StoreUser } from "@/store/authStore";
 export function AuthInitializer({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession();
 
-  const storeUser = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
   useEffect(() => {
     if (!isPending) {
+      const currentStoreUser = useAuthStore.getState().user;
       const sessionUser = session?.user as
         | (StoreUser & { username?: string | null })
         | undefined;
@@ -26,16 +26,16 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
         : null;
 
       if (
-        storeUser?.id !== nextUser?.id ||
-        storeUser?.name !== nextUser?.name ||
-        storeUser?.isAnonymous !== nextUser?.isAnonymous ||
-        storeUser?.banner !== nextUser?.banner ||
-        storeUser?.tagline !== nextUser?.tagline ||
-        storeUser?.image !== nextUser?.image
+        currentStoreUser?.id !== nextUser?.id ||
+        currentStoreUser?.name !== nextUser?.name ||
+        currentStoreUser?.isAnonymous !== nextUser?.isAnonymous ||
+        currentStoreUser?.banner !== nextUser?.banner ||
+        currentStoreUser?.tagline !== nextUser?.tagline ||
+        currentStoreUser?.image !== nextUser?.image
       ) {
         setUser(nextUser);
       }
     }
-  }, [session, isPending, storeUser]);
+  }, [session, isPending, setUser]);
   return <>{children}</>;
 }

@@ -27,7 +27,7 @@ function getDaysRemaining(updatedAt?: Date | string | null): number {
 }
 
 export default function SettingsPage() {
-  const { data: session } = useSession();
+  const { data: session, refetch } = useSession();
   const { user, setUser, clearUser } = useAuthStore();
 
   const isAnonymous = useMemo(() => {
@@ -106,24 +106,21 @@ export default function SettingsPage() {
       const nextTagline = tagline.trim();
       const nextBanner = selectedBannerId;
 
-      if (session?.user?.id) {
-        const { data } = await token();
+      let didMutate = false;
 
+      if (session?.user?.id) {
         if (nextName !== user?.name || nextUsername !== user?.username) {
           const res = await updateUser({
             name: nextName,
             username: nextUsername,
           });
 
-          if (res.success && socket.connected) {
-            data?.token && refreshAuth(data.token);
-          }
-
           if (!res.success) {
             toast.error(res.error || "Failed to update identity");
             setIsSaving(false);
             return;
           }
+          didMutate = true;
         }
 
         if (nextBanner !== user?.banner || nextTagline !== user?.tagline) {
@@ -131,9 +128,13 @@ export default function SettingsPage() {
             banner: nextBanner,
             tagline: nextTagline,
           });
-          if (res.success && socket.connected) {
-            data?.token && refreshAuth(data.token);
+
+          if (!res.success) {
+            toast.error(res.error || "Failed to update profile");
+            setIsSaving(false);
+            return;
           }
+          didMutate = true;
         }
       }
 
@@ -151,6 +152,16 @@ export default function SettingsPage() {
               ? new Date()
               : user.usernameUpdatedAt,
         });
+      }
+
+      if (didMutate) {
+        await refetch({ query: { disableCookieCache: true } });
+        if (socket.connected) {
+          const { data } = await token();
+          if (data?.token) {
+            refreshAuth(data.token);
+          }
+        }
       }
 
       if (nextUsername !== user?.username && usernameCooldownDays === 0) {
