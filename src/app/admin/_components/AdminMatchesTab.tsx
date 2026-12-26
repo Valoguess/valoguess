@@ -29,11 +29,12 @@ interface AdminMatchesTabProps {
   onRetry: () => void;
 }
 
-type ModeFilter = "all" | "GUESS_AGENT" | "CALLOUTS";
+type ModeFilter = "all" | "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
 
 const MODE_OPTIONS: Array<{ id: ModeFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "GUESS_AGENT", label: "Guess Agent" },
+  { id: "THIRD_WHEEL", label: "Third Wheel" },
   { id: "CALLOUTS", label: "Callouts" },
 ];
 
@@ -278,10 +279,16 @@ export function AdminMatchesTab({
                           "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-display font-bold uppercase border",
                           match.mode === "CALLOUTS"
                             ? "bg-vg-defense-bg text-vg-defense border-vg-defense/30"
-                            : "bg-vg-mint-bg text-vg-mint border-vg-mint/30",
+                            : match.mode === "THIRD_WHEEL"
+                              ? "bg-vg-brass/20 text-vg-brass border-vg-brass/40"
+                              : "bg-vg-mint-bg text-vg-mint border-vg-mint/30",
                         )}
                       >
-                        {match.mode === "CALLOUTS" ? "Callouts" : "Guess Agent"}
+                        {match.mode === "CALLOUTS"
+                          ? "Callouts"
+                          : match.mode === "THIRD_WHEEL"
+                            ? "Third Wheel"
+                            : "Guess Agent"}
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-vg-ink max-w-[320px]">

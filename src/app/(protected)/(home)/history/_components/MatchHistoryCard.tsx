@@ -237,12 +237,99 @@ function CalloutsMatchRow({ game, currentUserId }: MatchHistoryCardProps) {
   );
 }
 
+function ThirdWheelMatchRow({
+  game,
+  currentUserId,
+}: MatchHistoryCardProps) {
+  const myPlayer =
+    (currentUserId
+      ? game.players.find((p) => p.userId === currentUserId)
+      : undefined) || game.players[0];
+  const outcome = myPlayer?.outcome || "DRAW";
+  const durationStr = formatDuration(game.startedAt, game.endedAt);
+  const relativeTime = formatRelativeTime(game.endedAt || game.startedAt);
+  const sortedPlayers = [...game.players].sort((a, b) => {
+    const scoreA = typeof a.details?.score === "number" ? a.details.score : 0;
+    const scoreB = typeof b.details?.score === "number" ? b.details.score : 0;
+    return scoreB - scoreA;
+  });
+
+  return (
+    <Link
+      href={`/history/${game.id}`}
+      className={cn(
+        "board-tray group p-3.5 sm:p-4 flex flex-col sm:grid sm:grid-cols-[176px_1fr_116px] sm:items-center gap-3 sm:gap-4 transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-brass",
+        outcome === "WIN"
+          ? "border-vg-mint/35 hover:border-vg-mint/70"
+          : outcome === "LOSS"
+            ? "border-vg-accent/30 hover:border-vg-accent/65"
+            : "border-vg-line hover:border-vg-line-strong",
+      )}
+    >
+      <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+        <div className="flex flex-col items-start gap-1 min-w-0">
+          <OutcomeBadge outcome={outcome} />
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-vg-ink-muted truncate">
+            <span>Third Wheel · 3P</span>
+            <span className="font-mono text-[9px] font-black uppercase px-1 py-px rounded bg-vg-brass/20 text-vg-brass">
+              Beta
+            </span>
+          </span>
+        </div>
+
+        <div className="flex sm:hidden items-center gap-2 text-xs font-mono text-vg-ink-muted shrink-0">
+          <span>{relativeTime}</span>
+          <ChevronRight className="h-4 w-4 text-vg-ink-muted group-hover:text-vg-ink transition" />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-2 min-w-0">
+        {sortedPlayers.map((player) => {
+          const score =
+            typeof player.details?.score === "number"
+              ? player.details.score
+              : 0;
+          const isMe = player.userId === currentUserId;
+          return (
+            <span
+              key={player.userId}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs",
+                isMe
+                  ? "bg-vg-brass/15 border-vg-brass/50 text-vg-ink font-semibold"
+                  : "bg-vg-well border-vg-line text-vg-ink-soft",
+              )}
+            >
+              <span className="truncate max-w-[110px]">{player.name}</span>
+              <span className="font-mono font-bold tabular-nums">{score}</span>
+            </span>
+          );
+        })}
+      </div>
+
+      <div className="hidden sm:flex items-center justify-end gap-3 shrink-0">
+        <div className="text-right text-xs font-mono text-vg-ink-muted tabular-nums">
+          <div className="flex items-center justify-end gap-1 text-vg-ink-soft">
+            <Clock className="h-3 w-3" />
+            <span>{durationStr}</span>
+          </div>
+          <div className="mt-0.5">{relativeTime}</div>
+        </div>
+        <ChevronRight className="h-4 w-4 text-vg-ink-muted group-hover:text-vg-ink group-hover:translate-x-0.5 transition" />
+      </div>
+    </Link>
+  );
+}
+
 export function MatchHistoryCard({
   game,
   currentUserId,
 }: MatchHistoryCardProps) {
   if (game.mode === "CALLOUTS") {
     return <CalloutsMatchRow game={game} currentUserId={currentUserId} />;
+  }
+  if (game.mode === "THIRD_WHEEL") {
+    return <ThirdWheelMatchRow game={game} currentUserId={currentUserId} />;
   }
 
   const myPlayer =
