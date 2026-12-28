@@ -21,6 +21,7 @@ import {
 import { socket } from "@/socket";
 import { useAuthStore } from "@/store/authStore";
 import { useNickname } from "@/hooks/useNickname";
+import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -75,7 +76,8 @@ export function TopNavbar({
 
   const handleSaveNickname = async (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = await updateNickname(nicknameDraft);
+    const cleaned = sanitizeDisplayName(nicknameDraft);
+    const ok = await updateNickname(cleaned);
     if (ok) {
       setIsNicknameOpen(false);
     }
@@ -374,7 +376,7 @@ export function TopNavbar({
               </button>
               <button
                 type="submit"
-                disabled={isUpdating || nicknameDraft.trim().length < 2}
+                disabled={isUpdating || sanitizeDisplayName(nicknameDraft).length < 1}
                 className="flex-1 h-10 token-btn-red font-body font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-45"
               >
                 {isUpdating ? (

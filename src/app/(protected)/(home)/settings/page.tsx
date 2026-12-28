@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useSession, signOut, token } from "@/lib/auth-client";
 import { useAuthStore } from "@/store/authStore";
 import { updateUser, updateUserProfile } from "@/actions/user";
+import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
 import { PLAYER_BANNERS, getPlayerBanner } from "@/consts";
 import { ProfileCardPreview } from "./_components/ProfileCardPreview";
 import { IdentitySettingsTab } from "./_components/IdentitySettingsTab";
@@ -101,7 +102,7 @@ export default function SettingsPage() {
     setIsSaving(true);
 
     try {
-      const nextName = name.trim();
+      const nextName = sanitizeDisplayName(name);
       const nextUsername = username.trim();
       const nextTagline = tagline.trim();
       const nextBanner = selectedBannerId;

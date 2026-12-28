@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { updateUser, token } from "@/lib/auth-client";
 import { refreshAuth, updatePlayerName } from "@/socket/emitter";
 import { useAuthStore } from "@/store/authStore";
+import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
 import { toast } from "sonner";
 
 export function useNickname() {
@@ -12,9 +13,9 @@ export function useNickname() {
 
   const updateNickname = useCallback(
     async (rawName: string) => {
-      const cleanName = rawName.trim();
-      if (cleanName.length < 2 || cleanName.length > 24) {
-        toast.error("Nickname must be between 2 and 24 characters.");
+      const cleanName = sanitizeDisplayName(rawName);
+      if (cleanName.length < 1 || cleanName.length > 24) {
+        toast.error("Nickname must be between 1 and 24 characters.");
         return false;
       }
 

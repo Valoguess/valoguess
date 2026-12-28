@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { token, useSession } from "@/lib/auth-client";
 import { useAuthStore, type StoreUser } from "@/store/authStore";
 import { checkUsername, updateUser } from "@/actions/user";
+import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
 import { socket } from "@/socket";
 import { refreshAuth } from "@/socket/emitter";
 import {
@@ -187,18 +188,19 @@ export default function WelcomePage() {
       return;
     }
 
+    const cleanedDisplayName = sanitizeDisplayName(displayName);
     let finalDisplayName = "";
     let finalUsername = "";
 
     if (isAnonymous) {
-      finalDisplayName = displayName.trim() || sessionUser.name || user?.name || "Agent";
+      finalDisplayName = cleanedDisplayName || sessionUser.name || user?.name || "Agent";
       finalUsername =
         username.trim().toLowerCase() ||
         sessionUser.username ||
         user?.username ||
         "guest";
     } else {
-      finalDisplayName = displayName.trim() || username.trim() || "Agent";
+      finalDisplayName = cleanedDisplayName || username.trim() || "Agent";
       finalUsername = username.trim().toLowerCase();
 
       if (
@@ -252,10 +254,11 @@ export default function WelcomePage() {
     }
   };
 
+  const cleanedDisplayNameLength = sanitizeDisplayName(displayName).length;
   const isFormValid = isAnonymous
-    ? displayName.trim().length >= 2 && displayName.trim().length <= 16
-    : displayName.trim().length >= 2 &&
-      displayName.trim().length <= 16 &&
+    ? cleanedDisplayNameLength >= 1 && cleanedDisplayNameLength <= 16
+    : cleanedDisplayNameLength >= 1 &&
+      cleanedDisplayNameLength <= 16 &&
       username.trim().length >= 3 &&
       usernameStatus === "available";
 

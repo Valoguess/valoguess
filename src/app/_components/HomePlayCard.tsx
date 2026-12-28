@@ -7,6 +7,7 @@ import { useSession, signIn, updateUser as updateAuthUser } from "@/lib/auth-cli
 import { updateUserProfile } from "@/actions/user";
 import { PLAYER_BANNERS } from "@/consts/banners";
 import { AgentPortrait } from "@/components/AgentPortrait";
+import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
 import { cn } from "@/lib/utils";
 
 export type SelectedGameMode = "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
@@ -79,9 +80,10 @@ export function HomePlayCard({
   };
 
   const ensureSessionAndGo = async (targetUrl: string) => {
-    const trimmedName = nickname.trim();
-    if (trimmedName.length === 1) {
-      setError("Nickname must be at least 2 characters.");
+    const rawTrimmed = nickname.trim();
+    const cleanedName = sanitizeDisplayName(nickname);
+    if (rawTrimmed.length > 0 && cleanedName.length === 0) {
+      setError("Display name contains unsupported invisible characters.");
       return;
     }
 
@@ -102,8 +104,8 @@ export function HomePlayCard({
         }
       }
 
-      if (trimmedName.length >= 2 && trimmedName !== currentUser?.name) {
-        const nameRes = await updateAuthUser({ name: trimmedName });
+      if (cleanedName.length >= 1 && cleanedName !== currentUser?.name) {
+        const nameRes = await updateAuthUser({ name: cleanedName });
         if (nameRes?.error) {
           setError(
             nameRes.error.message || "Could not update nickname. Try again.",
