@@ -9,9 +9,19 @@ import { PLAYER_BANNERS } from "@/consts/banners";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { cn } from "@/lib/utils";
 
-type SelectedGameMode = "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
+export type SelectedGameMode = "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
 
-export function HomePlayCard() {
+interface HomePlayCardProps {
+  selectedMode?: SelectedGameMode;
+  onModeChange?: (mode: SelectedGameMode) => void;
+  className?: string;
+}
+
+export function HomePlayCard({
+  selectedMode,
+  onModeChange,
+  className,
+}: HomePlayCardProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session, refetch } = useSession();
@@ -27,13 +37,18 @@ export function HomePlayCard() {
   const [nickname, setNickname] = useState("");
   const [nicknameInitialized, setNicknameInitialized] = useState(false);
   const [bannerIndex, setBannerIndex] = useState(0);
-  const [mode, setMode] = useState<SelectedGameMode>(
+  const [internalMode, setInternalMode] = useState<SelectedGameMode>(
     queryMode === "callouts"
       ? "CALLOUTS"
       : queryMode === "third-wheel"
         ? "THIRD_WHEEL"
         : "GUESS_AGENT",
   );
+  const mode = selectedMode ?? internalMode;
+  const setMode = (nextMode: SelectedGameMode) => {
+    setInternalMode(nextMode);
+    onModeChange?.(nextMode);
+  };
   const [joinCode, setJoinCode] = useState(initialJoinParam);
   const [isInviteView, setIsInviteView] = useState(Boolean(initialJoinParam));
   const [showCodeInput, setShowCodeInput] = useState(false);
@@ -141,7 +156,7 @@ export function HomePlayCard() {
   };
 
   return (
-    <div className="board-tray p-5 w-full max-w-[390px] flex flex-col gap-4">
+    <div className={cn("board-tray p-4 sm:p-5 w-full max-w-[400px] flex flex-col gap-3.5", className)}>
       {isInviteView && initialJoinParam ? (
         <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#E5A93C] text-[#1D1E20]">
           <span className="text-xs font-display font-extrabold tracking-wide">

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Skull } from "lucide-react";
+import { ArrowRight, Check, Disc3, Lock, Skull } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { PublicFooter } from "@/components/PublicFooter";
-import { HomePlayCard } from "./_components/HomePlayCard";
+import { HomeHeroShowcase } from "./_components/HomeHeroShowcase";
 import { HomeStatsStrip } from "./_components/HomeStatsStrip";
 
 const PREVIEW_AGENTS = [
@@ -47,6 +47,12 @@ const GUESS_AGENT_POINTS = [
   "All 30 VALORANT agents",
   "Easy, Balanced, Hard decks or Freeform",
   "Live series score across rematches",
+];
+
+const THIRD_WHEEL_POINTS = [
+  "Custom hints & preset clue tags (YES, NO, HINT)",
+  "Stump & Split scoring modes for trios",
+  "Server-redacted guesses for fair play",
 ];
 
 const CALLOUTS_POINTS = [
@@ -107,45 +113,32 @@ export default function RootPage() {
       </header>
 
       <main className="flex-1 w-full">
-        <section className="min-h-[calc(100dvh-4rem)] flex flex-col items-center justify-center px-4 py-10">
-          <h1 className="font-display text-3xl sm:text-5xl font-black tracking-[-0.03em] text-center text-vg-ink leading-tight">
-            VALORANT <span className="text-vg-accent">game night.</span>
-          </h1>
-          <p className="text-sm text-vg-ink-muted text-center mt-2.5 mb-7 max-w-sm leading-relaxed">
-            1v1 Guess the Agent &amp; 4–10p Callouts. No sign-up needed.
-          </p>
-
-          <Suspense
-            fallback={
-              <div className="board-tray p-5 w-full max-w-[390px] h-[230px] animate-pulse" />
+        <Suspense
+          fallback={
+            <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 min-h-[calc(100dvh-4rem)] flex items-center py-6">
+              <div className="w-full h-[380px] rounded-2xl border border-vg-line bg-vg-surface/40 animate-pulse" />
+            </section>
+          }
+        >
+          <HomeHeroShowcase
+            statsSlot={
+              <Suspense
+                fallback={
+                  <div className="w-full max-w-[400px] mt-3 h-[56px] rounded-xl border border-vg-line bg-vg-surface/60 animate-pulse" />
+                }
+              >
+                <HomeStatsStrip />
+              </Suspense>
             }
-          >
-            <HomePlayCard />
-          </Suspense>
-
-          <Suspense
-            fallback={
-              <div className="w-full max-w-[390px] mt-3.5 h-[56px] rounded-xl border border-vg-line bg-vg-surface/60 animate-pulse" />
-            }
-          >
-            <HomeStatsStrip />
-          </Suspense>
-
-          <a
-            href="#modes"
-            className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-vg-ink-muted hover:text-vg-ink transition"
-          >
-            <span>New here? See how both games work</span>
-            <ChevronDown className="h-3.5 w-3.5" />
-          </a>
-        </section>
+          />
+        </Suspense>
 
         <section
           id="modes"
           className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-12 sm:space-y-16 border-t border-vg-line"
         >
           <h2 className="font-display text-2xl sm:text-4xl font-black tracking-[-0.02em] text-vg-ink">
-            Two games, one table.
+            Three games, one table.
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1.05fr] gap-8 items-center">
@@ -274,6 +267,70 @@ export default function RootPage() {
                 <span>See full rules &amp; details</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1.05fr] gap-8 items-center">
+            <div className="flex flex-col items-start gap-4">
+              <div className="flex items-center gap-3 flex-wrap">
+                <h3 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink">
+                  Third Wheel
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#E5A93C] text-[#1D1E20] text-xs font-display font-extrabold">
+                  3 players
+                </span>
+                <span className="font-mono text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-vg-surface border border-vg-brass/50 text-vg-brass">
+                  Beta
+                </span>
+              </div>
+
+              <p className="text-sm sm:text-base text-vg-ink-soft leading-relaxed max-w-[52ch]">
+                A 1v2 mindgame for trios. One player picks a secret agent and drops custom hints or preset clues — the other two race to crack it first.
+              </p>
+
+              <ul className="space-y-2 text-sm text-vg-ink-soft">
+                {THIRD_WHEEL_POINTS.map((point) => (
+                  <li key={point} className="flex items-center gap-2.5">
+                    <Check className="h-4 w-4 text-vg-brass shrink-0" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href="/third-wheel"
+                className="inline-flex items-center gap-1.5 text-sm font-display font-bold text-vg-brass hover:underline underline-offset-4 pt-1"
+              >
+                <span>See full rules &amp; details</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="rounded-2xl bg-third-wheel-stage border border-[#3190C8]/35 p-4 flex flex-col gap-3 select-none">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-display font-black text-[#F3EFE6]">
+                  <Disc3 className="h-4 w-4 text-[#E5A93C]" />
+                  <span>Secret Agent Locked</span>
+                  <Lock className="h-3.5 w-3.5 text-[#E5A93C]" />
+                </div>
+                <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#14161A]">
+                  1v2
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="third-wheel-sub rounded-xl p-3">
+                  <p className="text-xs font-semibold text-[#F3EFE6]">&ldquo;bottom frag&rdquo;</p>
+                  <span className="inline-block mt-1.5 font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#14161A]">
+                    Hint
+                  </span>
+                </div>
+                <div className="third-wheel-sub rounded-xl p-3">
+                  <p className="text-xs font-semibold text-[#F3EFE6]">Has a Smoke</p>
+                  <span className="inline-block mt-1.5 font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E8454E] text-[#FAF7F0]">
+                    No
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </section>

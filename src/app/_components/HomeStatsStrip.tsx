@@ -11,7 +11,7 @@ export async function HomeStatsStrip() {
   return (
     <div
       aria-label="Community stats"
-      className="w-full max-w-[390px] mt-3.5 rounded-xl border border-vg-line bg-vg-surface/85 px-4 py-2.5 grid grid-cols-2 divide-x divide-vg-line shadow-[0_3px_0_var(--vg-card-edge)]"
+      className="w-full max-w-[400px] mt-3 rounded-xl border border-vg-line bg-vg-surface/85 px-4 py-2.5 grid grid-cols-2 divide-x divide-vg-line shadow-[0_3px_0_var(--vg-card-edge)]"
     >
       <div className="flex items-center justify-center gap-2.5 pr-3">
         <div className="h-8 w-8 rounded-lg bg-vg-accent/12 border border-vg-accent/25 flex items-center justify-center shrink-0">
