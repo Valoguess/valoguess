@@ -16,6 +16,7 @@ import {
   Circle,
   UserRound,
   BarChart3,
+  MessageSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -24,6 +25,7 @@ import {
   getAdminAccountsAction,
   getAdminMatchesAction,
   getAdminAnalyticsAction,
+  getAdminFeedbackAction,
   type AdminOverviewData,
   type AdminWebAppStats,
   type AdminAccountsData,
@@ -31,10 +33,12 @@ import {
   type AdminMatchesData,
   type AdminMatchesQuery,
   type AdminAnalyticsData,
+  type AdminFeedbackData,
 } from "@/actions/admin";
 import { AdminAccountsTab } from "./AdminAccountsTab";
 import { AdminMatchesTab } from "./AdminMatchesTab";
 import { AdminAnalyticsTab } from "./AdminAnalyticsTab";
+import { AdminFeedbackTab } from "./AdminFeedbackTab";
 
 interface AdminDashboardProps {
   adminEmail: string;
@@ -47,9 +51,11 @@ interface AdminDashboardProps {
   initialMatchesError: string | null;
   initialAnalytics: AdminAnalyticsData | null;
   initialAnalyticsError: string | null;
+  initialFeedback: AdminFeedbackData | null;
+  initialFeedbackError: string | null;
 }
 
-type AdminTab = "live" | "accounts" | "matches" | "analytics";
+type AdminTab = "live" | "accounts" | "matches" | "analytics" | "feedback";
 
 function formatUptime(sec: number): string {
   const days = Math.floor(sec / 86400);
@@ -81,6 +87,8 @@ export function AdminDashboard({
   initialMatchesError,
   initialAnalytics,
   initialAnalyticsError,
+  initialFeedback,
+  initialFeedbackError,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>("live");
 
@@ -106,6 +114,9 @@ export function AdminDashboard({
 
   const [analytics, setAnalytics] = useState<AdminAnalyticsData | null>(initialAnalytics);
   const [analyticsError, setAnalyticsError] = useState<string | null>(initialAnalyticsError);
+
+  const [feedback, setFeedback] = useState<AdminFeedbackData | null>(initialFeedback);
+  const [feedbackError, setFeedbackError] = useState<string | null>(initialFeedbackError);
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
@@ -183,6 +194,21 @@ export function AdminDashboard({
     }
   }, []);
 
+  const refreshFeedback = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await getAdminFeedbackAction();
+      if (res.success && res.data) {
+        setFeedback(res.data);
+        setFeedbackError(null);
+      } else {
+        setFeedbackError(res.error ?? "Failed to load feedback");
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
   const refreshActiveTab = useCallback(() => {
     if (activeTab === "live") {
       void refreshOverview();
@@ -196,8 +222,12 @@ export function AdminDashboard({
       void refreshMatches();
       return;
     }
+    if (activeTab === "feedback") {
+      void refreshFeedback();
+      return;
+    }
     void refreshAnalytics();
-  }, [activeTab, refreshOverview, refreshAccounts, refreshMatches, refreshAnalytics]);
+  }, [activeTab, refreshOverview, refreshAccounts, refreshMatches, refreshFeedback, refreshAnalytics]);
 
   useEffect(() => {
     if (!autoRefresh || activeTab !== "live") return;
@@ -313,6 +343,13 @@ export function AdminDashboard({
             icon={<BarChart3 className="h-3.5 w-3.5" />}
             label="Analytics"
             badge={analytics ? `${analytics.summary.wau7d} 7d` : undefined}
+          />
+          <TabButton
+            active={activeTab === "feedback"}
+            onClick={() => setActiveTab("feedback")}
+            icon={<MessageSquare className="h-3.5 w-3.5" />}
+            label="Feedback"
+            badge={feedback ? String(feedback.total) : undefined}
           />
         </div>
 
@@ -613,6 +650,14 @@ export function AdminDashboard({
             data={analytics}
             error={analyticsError}
             onRetry={() => void refreshAnalytics()}
+          />
+        )}
+
+        {activeTab === "feedback" && (
+          <AdminFeedbackTab
+            data={feedback}
+            error={feedbackError}
+            onRetry={() => void refreshFeedback()}
           />
         )}
       </main>

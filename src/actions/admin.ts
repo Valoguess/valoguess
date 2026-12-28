@@ -17,7 +17,7 @@ import {
 } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin";
-import { db, user, account, session, game, gamePlayer, gameAward } from "@/db";
+import { db, user, account, session, game, gamePlayer, gameAward, feedback } from "@/db";
 import { redis } from "@/lib/redis";
 import { deleteImageByUrl } from "@/lib/cloudinary";
 import { logger } from "@/lib/logger";
@@ -918,6 +918,101 @@ export async function deleteAdminAccountAction(
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to delete account",
+    };
+  }
+}
+
+export interface AdminFeedbackItem {
+  id: string;
+  userId: string | null;
+  userName: string;
+  enjoyed: "YES" | "OKAY" | "NO";
+  wouldReturn: "YES" | "MAYBE" | "NO";
+  message: string | null;
+  createdAt: string;
+}
+
+export interface AdminFeedbackData {
+  total: number;
+  enjoyedCounts: {
+    YES: number;
+    OKAY: number;
+    NO: number;
+  };
+  returnCounts: {
+    YES: number;
+    MAYBE: number;
+    NO: number;
+  };
+  items: AdminFeedbackItem[];
+}
+
+export async function getAdminFeedbackAction(): Promise<{
+  success: boolean;
+  data?: AdminFeedbackData;
+  error?: string;
+}> {
+  const isAllowed = await requireAdminSession();
+  if (!isAllowed) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  try {
+    const rows = await db
+      .select({
+        id: feedback.id,
+        userId: feedback.userId,
+        userName: feedback.userName,
+        enjoyed: feedback.enjoyed,
+        wouldReturn: feedback.wouldReturn,
+        message: feedback.message,
+        createdAt: feedback.createdAt,
+      })
+      .from(feedback)
+      .orderBy(desc(feedback.createdAt))
+      .limit(100);
+
+    const enjoyedCounts = { YES: 0, OKAY: 0, NO: 0 };
+    const returnCounts = { YES: 0, MAYBE: 0, NO: 0 };
+    const items: AdminFeedbackItem[] = rows.map((row) => {
+      const enjoyed: AdminFeedbackItem["enjoyed"] =
+        row.enjoyed === "YES" || row.enjoyed === "NO" ? row.enjoyed : "OKAY";
+      const wouldReturn: AdminFeedbackItem["wouldReturn"] =
+        row.wouldReturn === "YES" || row.wouldReturn === "NO"
+          ? row.wouldReturn
+          : "MAYBE";
+      enjoyedCounts[enjoyed]++;
+      returnCounts[wouldReturn]++;
+      return {
+        id: row.id,
+        userId: row.userId,
+        userName: row.userName || "Guest",
+        enjoyed,
+        wouldReturn,
+        message: row.message,
+        createdAt: row.createdAt.toISOString(),
+      };
+    });
+
+    return {
+      success: true,
+      data: {
+        total: items.length,
+        enjoyedCounts,
+        returnCounts,
+        items,
+      },
+    };
+  } catch (err) {
+    logger.warn({ err }, "Feedback table not ready or query failed");
+    return {
+      success: true,
+      data: {
+        total: 0,
+        enjoyedCounts: { YES: 0, OKAY: 0, NO: 0 },
+        returnCounts: { YES: 0, MAYBE: 0, NO: 0 },
+        items: [],
+      },
     };
   }
 }

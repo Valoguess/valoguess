@@ -7,6 +7,7 @@ import {
   getAdminAccountsAction,
   getAdminMatchesAction,
   getAdminAnalyticsAction,
+  getAdminFeedbackAction,
 } from "@/actions/admin";
 import { AdminDashboard } from "./_components/AdminDashboard";
 
@@ -20,13 +21,19 @@ export default async function AdminPage() {
     notFound();
   }
 
-  const [overviewResult, accountsResult, matchesResult, analyticsResult] =
-    await Promise.all([
-      getAdminOverviewAction(),
-      getAdminAccountsAction(),
-      getAdminMatchesAction(),
-      getAdminAnalyticsAction(),
-    ]);
+  const [
+    overviewResult,
+    accountsResult,
+    matchesResult,
+    analyticsResult,
+    feedbackResult,
+  ] = await Promise.all([
+    getAdminOverviewAction(),
+    getAdminAccountsAction(),
+    getAdminMatchesAction(),
+    getAdminAnalyticsAction(),
+    getAdminFeedbackAction(),
+  ]);
 
   return (
     <AdminDashboard
@@ -49,6 +56,12 @@ export default async function AdminPage() {
         analyticsResult.success
           ? null
           : (analyticsResult.error ?? "Failed to load analytics")
+      }
+      initialFeedback={feedbackResult.data ?? null}
+      initialFeedbackError={
+        feedbackResult.success
+          ? null
+          : (feedbackResult.error ?? "Failed to load feedback")
       }
     />
   );

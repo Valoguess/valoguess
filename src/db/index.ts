@@ -5,6 +5,7 @@ import { user } from "./schema/user";
 import { account } from "./schema/account";
 import { session } from "./schema/session";
 import { game, gameModeEnum } from "./schema/game";
+import { feedback } from "./schema/feedback";
 import { userSettings } from "./schema/userSettings";
 import { verification } from "./schema/verification";
 import { gameTeam, gameOutcomeEnum } from "./schema/gameTeam";
@@ -33,6 +34,7 @@ export const schema = {
   gameOutcomeEnum,
   gameAward,
   gameAwardTypeEnum,
+  feedback,
   jwks
 }
 
@@ -52,5 +54,6 @@ export {
   gameOutcomeEnum,
   gameAward,
   gameAwardTypeEnum,
+  feedback,
   jwks
 }

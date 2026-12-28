@@ -14,6 +14,7 @@ import { GuessAgentGameDTO } from "@/types/game";
 import { CalloutsGameDTO } from "@/types/callouts";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
 import { DEFAULT_AVATARS } from "@/consts";
+import { markGameCompleted } from "@/lib/feedbackTrigger";
 import { toast } from "sonner";
 
 let lastHeartbeatSentAt = 0;
@@ -114,6 +115,9 @@ export function handleGameSync(
     useGameStore.getState().clearGame();
     useCalloutsStore.getState().clearGame();
     useThirdWheelStore.getState().setGame(syncedGame);
+    if (syncedGame.status === "FINISHED") {
+      markGameCompleted();
+    }
     if (
       (syncedGame.status === "WAITING" ||
         syncedGame.status === "STARTING" ||
@@ -135,6 +139,9 @@ export function handleGameSync(
     useGameStore.getState().clearGame();
     useThirdWheelStore.getState().clearGame();
     useCalloutsStore.getState().setGame(syncedGame);
+    if (syncedGame.status === "FINISHED") {
+      markGameCompleted();
+    }
     if (
       (syncedGame.status === "WAITING" ||
         syncedGame.status === "STARTING" ||
@@ -169,6 +176,7 @@ export function handleGameSync(
   const guessGame = syncedGame as GuessAgentGameDTO;
 
   if (guessGame.status === "FINISHED") {
+    markGameCompleted();
     useTempResultStore.getState().setTempResultGame(guessGame);
   } else if (
     guessGame.status === "STARTING" ||
