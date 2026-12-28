@@ -5,9 +5,12 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Loader2, ArrowRight, Flame } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
-import { useAuthStore } from "@/store/authStore";
+import { toast } from "sonner";
+import { token, useSession } from "@/lib/auth-client";
+import { useAuthStore, type StoreUser } from "@/store/authStore";
 import { checkUsername, updateUser } from "@/actions/user";
+import { socket } from "@/socket";
+import { refreshAuth } from "@/socket/emitter";
 import {
   RANDOM_ADJECTIVES,
   RANDOM_NOUNS,
@@ -19,21 +22,25 @@ import { TacticalUsernameField } from "./_components/TacticalUsernameField";
 
 export default function WelcomePage() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, isPending, refetch } = useSession();
   const { user, setUser } = useAuthStore();
 
+  const sessionUser = session?.user as
+    | (StoreUser & { username?: string | null })
+    | undefined;
+
   const isAnonymous = useMemo(() => {
+    if (typeof sessionUser?.isAnonymous === "boolean") {
+      return sessionUser.isAnonymous;
+    }
     if (typeof user?.isAnonymous === "boolean") {
       return user.isAnonymous;
     }
-    if (typeof (session?.user as any)?.isAnonymous === "boolean") {
-      return Boolean((session?.user as any).isAnonymous);
-    }
     return false;
-  }, [user, session]);
+  }, [sessionUser?.isAnonymous, user?.isAnonymous]);
 
   const [displayName, setDisplayName] = useState("");
-  const initializedRef = useRef(false);
+  const initializedUserIdRef = useRef<string | null>(null);
 
   const [username, setUsername] = useState("");
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
@@ -42,26 +49,23 @@ export default function WelcomePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (initializedRef.current) return;
-    const initialDisplayName = session?.user?.name || user?.name || "";
-    const initialHandle =
-      user?.username ||
-      session?.user?.email
+    if (isPending || !sessionUser?.id) return;
+    if (initializedUserIdRef.current === sessionUser.id) return;
+
+    const initialDisplayName = (sessionUser.name || "").slice(0, 16);
+    const initialHandle = (
+      sessionUser.username ||
+      sessionUser.email
         ?.split("@")[0]
         ?.replace(/[^a-zA-Z0-9_]/g, "")
         .toLowerCase() ||
-      "";
+      ""
+    ).slice(0, 16);
 
-    if (initialDisplayName || initialHandle) {
-      if (initialDisplayName) {
-        setDisplayName(initialDisplayName);
-      }
-      if (initialHandle) {
-        setUsername(initialHandle);
-      }
-      initializedRef.current = true;
-    }
-  }, [session, user]);
+    setDisplayName(initialDisplayName);
+    setUsername(initialHandle);
+    initializedUserIdRef.current = sessionUser.id;
+  }, [isPending, sessionUser]);
 
   useEffect(() => {
     if (isAnonymous) {
@@ -103,6 +107,16 @@ export default function WelcomePage() {
       return;
     }
 
+    if (
+      sessionUser?.username &&
+      cleaned === sessionUser.username.toLowerCase()
+    ) {
+      setUsernameStatus("available");
+      setStatusMessage("Current username");
+      setSuggestions([]);
+      return;
+    }
+
     let cancelled = false;
 
     setUsernameStatus("checking");
@@ -137,7 +151,7 @@ export default function WelcomePage() {
       cancelled = true;
       clearTimeout(timeout)
     };
-  }, [username, isAnonymous]);
+  }, [username, isAnonymous, sessionUser?.username]);
 
   const handleRandomizeUsername = () => {
     if (isAnonymous) return;
@@ -168,13 +182,19 @@ export default function WelcomePage() {
   const handleCompleteOnboarding = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!sessionUser?.id) {
+      toast.error("Session is still loading. Please try again.");
+      return;
+    }
+
     let finalDisplayName = "";
     let finalUsername = "";
 
     if (isAnonymous) {
-      finalDisplayName = displayName.trim() || session?.user?.name || user?.name || "Agent";
+      finalDisplayName = displayName.trim() || sessionUser.name || user?.name || "Agent";
       finalUsername =
         username.trim().toLowerCase() ||
+        sessionUser.username ||
         user?.username ||
         "guest";
     } else {
@@ -192,32 +212,50 @@ export default function WelcomePage() {
 
     setIsSubmitting(true);
 
-    const playerId = session?.user?.id || user?.id || crypto.randomUUID();
-
     try {
-      if (session?.user?.id) {
-        await updateUser({ name: finalDisplayName, username: finalUsername });
+      const res = await updateUser(
+        isAnonymous
+          ? { name: finalDisplayName }
+          : { name: finalDisplayName, username: finalUsername },
+      );
+
+      if (!res?.success) {
+        toast.error(res?.error || "Failed to update profile");
+        setIsSubmitting(false);
+        return;
       }
-    } catch {
-    }
 
-    setUser({
-      id: playerId,
-      name: finalDisplayName,
-      username: finalUsername,
-      email: session?.user?.email || user?.email || undefined,
-      image: session?.user?.image || user?.image || null,
-      isAnonymous,
-    });
+      await refetch({ query: { disableCookieCache: true } });
 
-    setTimeout(() => {
+      if (socket.connected) {
+        const { data } = await token();
+        if (data?.token) {
+          refreshAuth(data.token);
+        }
+      }
+
+      setUser({
+        id: sessionUser.id,
+        name: finalDisplayName,
+        username: finalUsername,
+        email: sessionUser.email || user?.email || undefined,
+        image: sessionUser.image || user?.image || null,
+        banner: sessionUser.banner ?? user?.banner ?? undefined,
+        tagline: sessionUser.tagline ?? user?.tagline ?? undefined,
+        isAnonymous,
+      });
+
       router.push("/lobby");
-    }, 400);
+    } catch {
+      toast.error("Failed to update profile. Please try again.");
+      setIsSubmitting(false);
+    }
   };
 
   const isFormValid = isAnonymous
-    ? displayName.trim().length >= 2
+    ? displayName.trim().length >= 2 && displayName.trim().length <= 16
     : displayName.trim().length >= 2 &&
+      displayName.trim().length <= 16 &&
       username.trim().length >= 3 &&
       usernameStatus === "available";
 

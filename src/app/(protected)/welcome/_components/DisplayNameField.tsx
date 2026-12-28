@@ -32,7 +32,7 @@ export function DisplayNameField({
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="e.g. TenZ or Ace Duelist"
-            maxLength={30}
+            maxLength={16}
             className="w-full h-12 bg-vg-canvas border border-vg-line rounded-xl px-4 text-sm text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:border-vg-accent transition-colors"
             required
           />

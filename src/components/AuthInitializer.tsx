@@ -28,6 +28,7 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
       if (
         currentStoreUser?.id !== nextUser?.id ||
         currentStoreUser?.name !== nextUser?.name ||
+        currentStoreUser?.username !== nextUser?.username ||
         currentStoreUser?.isAnonymous !== nextUser?.isAnonymous ||
         currentStoreUser?.banner !== nextUser?.banner ||
         currentStoreUser?.tagline !== nextUser?.tagline ||
