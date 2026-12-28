@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { PublicFooter } from "@/components/PublicFooter";
 import { HomePlayCard } from "./_components/HomePlayCard";
+import { HomeStatsStrip } from "./_components/HomeStatsStrip";
 
 const PREVIEW_AGENTS = [
   { id: "jett", name: "Jett", out: false },
@@ -122,9 +123,17 @@ export default function RootPage() {
             <HomePlayCard />
           </Suspense>
 
+          <Suspense
+            fallback={
+              <div className="w-full max-w-[390px] mt-3.5 h-[56px] rounded-xl border border-vg-line bg-vg-surface/60 animate-pulse" />
+            }
+          >
+            <HomeStatsStrip />
+          </Suspense>
+
           <a
             href="#modes"
-            className="mt-8 inline-flex items-center gap-1.5 text-xs font-medium text-vg-ink-muted hover:text-vg-ink transition"
+            className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-vg-ink-muted hover:text-vg-ink transition"
           >
             <span>New here? See how both games work</span>
             <ChevronDown className="h-3.5 w-3.5" />
