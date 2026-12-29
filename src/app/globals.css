@@ -389,11 +389,12 @@ body {
 
 .bg-third-wheel-stage {
   position: relative;
-  background-color: #EEF6FB;
+  background-color: #FBF6EE;
   background-image:
-    radial-gradient(ellipse 72% 58% at 14% 12%, rgba(123, 200, 231, 0.52), transparent 64%),
-    radial-gradient(ellipse 64% 52% at 88% 16%, rgba(49, 144, 200, 0.24), transparent 62%),
-    radial-gradient(ellipse 78% 58% at 58% 96%, rgba(123, 200, 231, 0.45), transparent 66%);
+    radial-gradient(ellipse 74% 52% at 84% 12%, rgba(233, 94, 20, 0.22), transparent 64%),
+    radial-gradient(ellipse 68% 48% at 62% 22%, rgba(240, 232, 206, 0.72), transparent 62%),
+    radial-gradient(ellipse 76% 56% at 14% 92%, rgba(244, 184, 134, 0.42), transparent 66%),
+    radial-gradient(ellipse 62% 46% at 92% 86%, rgba(199, 71, 14, 0.14), transparent 64%);
 }
 
 .dark .bg-third-wheel-stage {
@@ -422,11 +423,11 @@ body {
 }
 
 .third-wheel-tray {
-  background: rgba(255, 255, 255, 0.58);
+  background: rgba(255, 252, 246, 0.68);
   backdrop-filter: blur(20px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(199, 71, 14, 0.16);
   border-radius: 1rem;
-  box-shadow: 0 12px 32px -16px rgba(12, 18, 32, 0.16);
+  box-shadow: 0 12px 32px -16px rgba(104, 29, 6, 0.16);
 }
 
 .dark .third-wheel-tray {
@@ -437,8 +438,8 @@ body {
 }
 
 .third-wheel-sub {
-  background: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(12, 18, 32, 0.1);
+  background: rgba(255, 250, 242, 0.62);
+  border: 1px solid rgba(104, 29, 6, 0.12);
 }
 
 .dark .third-wheel-sub {
