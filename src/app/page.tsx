@@ -306,7 +306,7 @@ export default function RootPage() {
               </Link>
             </div>
 
-            <div className="rounded-2xl bg-third-wheel-stage border border-[#3190C8]/35 p-4 flex flex-col gap-3 select-none">
+            <div className="rounded-2xl bg-third-wheel-stage border border-[#E95E14]/35 p-4 flex flex-col gap-3 select-none">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-display font-black text-[#F3EFE6]">
                   <Disc3 className="h-4 w-4 text-[#E5A93C]" />
