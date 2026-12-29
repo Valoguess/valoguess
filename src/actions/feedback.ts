@@ -23,10 +23,11 @@ export async function submitSiteFeedback(input: SiteFeedbackInput) {
 
   const headers = await getHeaders();
   const session = await auth.api.getSession({ headers });
-  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const actorKey = session?.user?.id ?? ip;
+  if (!session?.user?.id) {
+    return { success: false, error: "Sign in or play as a guest first." };
+  }
 
-  const rateLimit = await attempt(`ratelimit:nextjs:feedback:${actorKey}`, {
+  const rateLimit = await attempt(`ratelimit:nextjs:feedback:${session.user.id}`, {
     maxRequests: 5,
     windowSeconds: 600,
   });
@@ -40,8 +41,8 @@ export async function submitSiteFeedback(input: SiteFeedbackInput) {
 
   try {
     await db.insert(feedback).values({
-      userId: session?.user?.id ?? null,
-      userName: session?.user?.name ?? "Guest",
+      userId: session.user.id,
+      userName: session.user.name ?? "Guest",
       enjoyed: parsed.data.enjoyed,
       wouldReturn: parsed.data.wouldReturn,
       message: parsed.data.message || null,

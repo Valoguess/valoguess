@@ -9,6 +9,7 @@ import { db, user } from "@/db";
 import { auth } from "@/lib/auth";
 import { logger } from "@/lib/logger";
 import { attempt } from "@/lib/rateLimit";
+import { getClientIp } from "@/lib/clientIp";
 import { deleteImageByUrl, uploadAvatarToCloudinary } from "@/lib/cloudinary";
 
 import { uploadAvatar } from "@/schemas/uploadAvatar";
@@ -22,7 +23,7 @@ import {
 
 export async function checkUsername(username: string) {
   const headers = await getHeaders();
-  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(headers);
   const rateLimit = await attempt(
     `ratelimit:nextjs:checkUsername:${ip}`,
     { maxRequests: 25, windowSeconds: 60 },

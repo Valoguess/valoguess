@@ -157,7 +157,7 @@ export async function sendFriendRequest(targetUsername: string) {
     logger.error({ err, targetUsername }, "Failed to send friend request");
     return {
       success: false,
-      error: err?.message || "Failed to send friend request",
+      error: "Failed to send friend request",
     };
   }
 }
@@ -216,7 +216,7 @@ export async function acceptFriendRequest(targetIdOrFriendshipId: string) {
     logger.error({ err, targetIdOrFriendshipId }, "Failed to accept friend request");
     return {
       success: false,
-      error: err?.message || "Failed to accept friend request",
+      error: "Failed to accept friend request",
     };
   }
 }
@@ -272,7 +272,7 @@ export async function declineFriendRequest(targetIdOrFriendshipId: string) {
     logger.error({ err, targetIdOrFriendshipId }, "Failed to decline friend request");
     return {
       success: false,
-      error: err?.message || "Failed to decline friend request",
+      error: "Failed to decline friend request",
     };
   }
 }
@@ -323,7 +323,7 @@ export async function cancelFriendRequest(targetIdOrFriendshipId: string) {
     logger.error({ err, targetIdOrFriendshipId }, "Failed to cancel friend request");
     return {
       success: false,
-      error: err?.message || "Failed to cancel friend request",
+      error: "Failed to cancel friend request",
     };
   }
 }
@@ -376,6 +376,6 @@ export async function removeFriend(targetId: string) {
     return { success: true, message: "Friend removed" };
   } catch (err: any) {
     logger.error({ err, targetId }, "Failed to remove friend");
-    return { success: false, error: err?.message || "Failed to remove friend" };
+    return { success: false, error: "Failed to remove friend" };
   }
 }

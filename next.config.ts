@@ -1,6 +1,46 @@
 import type { NextConfig } from "next";
 
+function buildConnectSrc(): string {
+  const sources = new Set<string>([
+    "'self'",
+    "https://res.cloudinary.com",
+    "https://valoguess.fun",
+  ]);
+  const rawSocketUrl = process.env.NEXT_PUBLIC_SOCKET_SERVER_URL?.trim();
+  if (rawSocketUrl) {
+    try {
+      const parsed = new URL(rawSocketUrl);
+      sources.add(parsed.origin);
+      if (parsed.protocol === "https:") {
+        sources.add(`wss://${parsed.host}`);
+      } else if (parsed.protocol === "http:") {
+        sources.add(`ws://${parsed.host}`);
+      }
+    } catch {
+    }
+  }
+  return Array.from(sources).join(" ");
+}
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://lh3.googleusercontent.com",
+  "font-src 'self' data:",
+  "media-src 'self' data: blob:",
+  `connect-src ${buildConnectSrc()}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy,
+  },
   {
     key: "X-Content-Type-Options",
     value: "nosniff",

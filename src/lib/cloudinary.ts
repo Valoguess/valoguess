@@ -15,9 +15,13 @@ const getPublicIdFromUrl = (url: string) => {
 
 export async function deleteImageByUrl(url: string) {
   try {
+    if (!url.startsWith("https://res.cloudinary.com/")) {
+      return;
+    }
+
     const publicId = getPublicIdFromUrl(url);
 
-    if (!publicId) {
+    if (!publicId || !publicId.startsWith("valoguess/users_avatars/")) {
       return;
     }
     

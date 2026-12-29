@@ -57,7 +57,7 @@ export async function getMatchHistoryAction(
     logger.error({ err }, "Failed to fetch match history");
     return {
       success: false,
-      error: err?.message || "Failed to fetch match history",
+      error: "Failed to fetch match history",
     };
   }
 }
@@ -75,7 +75,7 @@ export async function revalidateMatchHistoryAction() {
     return { success: false, error: "Unauthorized" };
   } catch (err: any) {
     logger.error({ err }, "Failed to revalidate match history cache");
-    return { success: false, error: err?.message };
+    return { success: false, error: "Failed to revalidate match history" };
   }
 }
 
