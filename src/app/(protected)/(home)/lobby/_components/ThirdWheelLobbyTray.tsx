@@ -203,7 +203,7 @@ export function ThirdWheelLobbyTray({
                     Seat {seatIndex + 1} open
                   </div>
                   <p className="text-xs text-vg-ink-muted mt-0.5">
-                    Bring a third for 1v2 clues
+                    Bring a third for 3p clues
                   </p>
                 </div>
                 <button

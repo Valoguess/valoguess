@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Third Wheel — 3-Player VALORANT Clue & Deduction Game | ValoGuess",
     description:
-      "3-player 1v2 VALORANT mindgame on valoguess.fun. Custom hints, preset decks, Stump & Split scoring, and instant rematches.",
+      "3-player VALORANT mindgame on valoguess.fun. Custom hints, preset decks, Stump & Split scoring, and instant rematches.",
   },
 };
 
@@ -98,7 +98,7 @@ export default function PlayThirdWheelLandingPage() {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5A93C] text-[#1D1E20] text-xs font-display font-extrabold uppercase tracking-wider">
                 <Disc3 className="h-3.5 w-3.5" />
-                3 Players · 1v2 Mindgame
+                3 Players · Clue Mindgame
               </span>
               <span className="font-mono text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#1D1E20] text-[#E5A93C] border border-[#E5A93C]/50">
                 Beta

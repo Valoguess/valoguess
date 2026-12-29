@@ -285,7 +285,7 @@ export default function RootPage() {
               </div>
 
               <p className="text-sm sm:text-base text-vg-ink-soft leading-relaxed max-w-[52ch]">
-                A 1v2 mindgame for trios. One player picks a secret agent and drops custom hints or preset clues — the other two race to crack it first.
+                A 3-player mindgame for trios. One player picks a secret agent and drops custom hints or preset clues — the other two race to crack it first.
               </p>
 
               <ul className="space-y-2 text-sm text-vg-ink-soft">
@@ -314,7 +314,7 @@ export default function RootPage() {
                   <Lock className="h-3.5 w-3.5 text-[#E5A93C]" />
                 </div>
                 <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#14161A]">
-                  1v2
+                  3p
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">

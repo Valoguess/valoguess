@@ -243,7 +243,7 @@ export function HomePlayCard({
                   Beta
                 </span>
               </span>
-              <span className="font-mono text-[9px] opacity-65">1v2</span>
+              <span className="font-mono text-[9px] opacity-65">3p</span>
             </button>
 
             <button

@@ -59,7 +59,7 @@ export function LobbySubheader({
       : memberCount >= 2;
 
   const targetLabel = isThirdWheel
-    ? `1v2 mindgame · ${memberCount}/3 seated`
+    ? `3p mindgame · ${memberCount}/3 seated`
     : isCallouts
       ? `4–10 players · ${memberCount}/10 seated`
       : `1v1 duel · ${memberCount}/2 seated`;
