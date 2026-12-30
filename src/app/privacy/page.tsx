@@ -112,6 +112,12 @@ export default function PrivacyPage() {
           >
             GitHub
           </a>
+          <a
+            href="mailto:playvaloguess@gmail.com"
+            className="text-vg-ink underline underline-offset-2"
+          >
+            playvaloguess@gmail.com
+          </a>
         </div>
       </main>
 

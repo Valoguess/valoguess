@@ -88,7 +88,14 @@ export default function FaqPage() {
               Still need help?
             </h2>
             <p className="text-xs sm:text-sm text-vg-ink-muted">
-              Ask in Discord, open an issue on GitHub, or read our{" "}
+              Ask in Discord, email{" "}
+              <a
+                href="mailto:playvaloguess@gmail.com"
+                className="text-vg-ink underline underline-offset-2"
+              >
+                playvaloguess@gmail.com
+              </a>
+              , open an issue on GitHub, or read our{" "}
               <Link href="/privacy" className="text-vg-ink underline underline-offset-2">
                 Privacy Policy
               </Link>{" "}
@@ -99,7 +106,7 @@ export default function FaqPage() {
               .
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <a
               href="https://discord.gg/tRe56STQd"
               target="_blank"
@@ -107,6 +114,13 @@ export default function FaqPage() {
               className="token-btn-red px-4 py-2 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 hover:brightness-105 transition"
             >
               <span>Discord</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href="mailto:playvaloguess@gmail.com"
+              className="token-btn-surface px-4 py-2 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 hover:brightness-105 transition"
+            >
+              <span>Email</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
             <a

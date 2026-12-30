@@ -33,6 +33,9 @@
 - [Web App (Next.js 16)](https://github.com/Valoguess/valoguess)
 - [Socket Server (Node.js 24 + Socket.IO + Redis)](https://github.com/Valoguess/valoguess-socket-server)
 - [Discord Community](https://discord.gg/tRe56STQd)
+- [X (@playvaloguess)](https://x.com/playvaloguess)
+- [YouTube (@playvaloguess)](https://youtube.com/@playvaloguess)
+- Contact: playvaloguess@gmail.com
 
 ## Disclaimer
 

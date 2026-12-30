@@ -164,6 +164,24 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
             <span>GitHub</span>
             <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
+          <a
+            href="https://x.com/playvaloguess"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 hover:text-vg-ink transition"
+          >
+            <span>X</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
+          </a>
+          <a
+            href="https://youtube.com/@playvaloguess"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 hover:text-vg-ink transition"
+          >
+            <span>YouTube</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
+          </a>
         </div>
 
         <button

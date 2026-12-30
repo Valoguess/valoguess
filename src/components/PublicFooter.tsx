@@ -3,6 +3,8 @@ import { ExternalLink } from "lucide-react";
 
 const DISCORD_URL = "https://discord.gg/tRe56STQd";
 const GITHUB_URL = "https://github.com/valoguess";
+const X_URL = "https://x.com/playvaloguess";
+const YOUTUBE_URL = "https://youtube.com/@playvaloguess";
 
 export function PublicFooter() {
   return (
@@ -62,6 +64,24 @@ export function PublicFooter() {
             className="inline-flex items-center gap-1 font-semibold text-vg-ink-soft hover:text-vg-ink transition"
           >
             <span>GitHub</span>
+            <ExternalLink className="h-3 w-3 opacity-65" />
+          </a>
+          <a
+            href={X_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-vg-ink-soft hover:text-vg-ink transition"
+          >
+            <span>X</span>
+            <ExternalLink className="h-3 w-3 opacity-65" />
+          </a>
+          <a
+            href={YOUTUBE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-vg-ink-soft hover:text-vg-ink transition"
+          >
+            <span>YouTube</span>
             <ExternalLink className="h-3 w-3 opacity-65" />
           </a>
         </nav>
