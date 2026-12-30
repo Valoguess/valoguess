@@ -1,13 +1,14 @@
 import { count } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, game, user } from "@/db";
+import { logger } from "@/lib/logger";
 
 export interface PublicStats {
   totalUsers: number;
   totalGames: number;
 }
 
-export async function getPublicStats(): Promise<PublicStats | null> {
+export async function getPublicStats(): Promise<PublicStats> {
   "use cache";
   cacheTag("public-stats");
   cacheLife("minutes");
@@ -22,7 +23,8 @@ export async function getPublicStats(): Promise<PublicStats | null> {
       totalUsers: Number(usersRow[0]?.count ?? 0),
       totalGames: Number(gamesRow[0]?.count ?? 0),
     };
-  } catch {
-    return null;
+  } catch (err) {
+    logger.error({ err }, "Failed to fetch public stats");
+    throw err;
   }
 }

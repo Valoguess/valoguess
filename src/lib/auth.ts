@@ -12,6 +12,7 @@ import { redis } from "./redis";
 import { logger } from "./logger";
 import { db, schema, user as userTable } from "@/db";
 import { sendMagicLinkEmail } from "./resend";
+import { isOwnedCloudinaryAvatarUrl } from "./cloudinary";
 import { migrateAnonUser } from "@/services/user";
 import { PLAYER_BANNERS } from "@/consts/banners";
 import { welcomeSchema } from "@/schemas/welcomeSchema";
@@ -20,16 +21,18 @@ import { usernameSchema } from "@/schemas/usernameSchema";
 const VALID_BANNER_IDS = new Set(PLAYER_BANNERS.map((b) => b.id));
 const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 
-function isAllowedImageUrl(raw: string): boolean {
+function isAllowedImageUrl(raw: string, userId: string): boolean {
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== "https:") return false;
     const host = parsed.hostname.toLowerCase();
-    return (
-      host === "res.cloudinary.com" ||
+    if (
       host === "lh3.googleusercontent.com" ||
       host.endsWith(".googleusercontent.com")
-    );
+    ) {
+      return true;
+    }
+    return isOwnedCloudinaryAvatarUrl(raw, userId);
   } catch {
     return false;
   }
@@ -147,12 +150,11 @@ export const auth = betterAuth({
         before: async (user, ctx) => {
           const randomValue = crypto.randomBytes(3).toString("hex");
           
-          if (ctx?.path == "/sign-in/anonymous") {
+          if (ctx?.path === "/sign-in/anonymous") {
             user.username = `guest-${randomValue}`;
             user.name = `Guest.${randomValue}`;
             user.email = `guest.${randomValue}@valoguess.fun`;
-          }
-          else if (ctx?.path == "/magic-link/verify") { 
+          } else if (ctx?.path === "/magic-link/verify") {
             const emailPrefix = user.email.split("@")[0]
             user.username = emailPrefix.replace(/[^a-zA-Z0-9_]/g, "_").toLowerCase() + `_${randomValue}`;
             user.name = emailPrefix;
@@ -266,7 +268,7 @@ export const auth = betterAuth({
           if (next.image !== undefined && next.image !== null) {
             if (
               typeof next.image !== "string" ||
-              !isAllowedImageUrl(next.image)
+              !isAllowedImageUrl(next.image, sessionUserId)
             ) {
               throw new APIError("BAD_REQUEST", {
                 message: "Invalid image URL",

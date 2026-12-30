@@ -37,7 +37,9 @@ export async function getMyNotificationsAction(limit = 30): Promise<{
     return { success: false, unreadCount: 0, items: [], error: "Unauthorized" };
   }
 
-  const safeLimit = Math.min(50, Math.max(1, Math.trunc(limit)));
+  const safeLimit = Number.isFinite(limit)
+    ? Math.min(50, Math.max(1, Math.trunc(limit)))
+    : 30;
   const now = new Date();
   const activeFilter = and(
     eq(notification.userId, userId),

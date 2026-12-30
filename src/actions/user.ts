@@ -1,7 +1,8 @@
 "use server";
 
 import z from "zod";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { APIError } from "better-auth/api";
 import { headers as getHeaders } from "next/headers";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 
@@ -22,45 +23,53 @@ import {
 } from "@/schemas/updateProfile";
 
 export async function checkUsername(username: string) {
-  const headers = await getHeaders();
-  const ip = getClientIp(headers);
-  const rateLimit = await attempt(
-    `ratelimit:nextjs:checkUsername:${ip}`,
-    { maxRequests: 25, windowSeconds: 60 },
-  );
+  try {
+    const headers = await getHeaders();
+    const ip = getClientIp(headers);
+    const rateLimit = await attempt(
+      `ratelimit:nextjs:checkUsername:${ip}`,
+      { maxRequests: 25, windowSeconds: 60 },
+    );
 
-  if (!rateLimit.allowed) {
+    if (!rateLimit.allowed) {
+      return {
+        available: false,
+        message: "Too many requests, please slow down",
+      };
+    }
+
+    const parsed = usernameSchema.safeParse(username);
+
+    if (!parsed.success) {
+      return {
+        available: false,
+        message: parsed.error.issues[0]?.message ?? "Invalid username",
+      };
+    }
+
+    if (!parsed.data) {
+      return {
+        available: false,
+        message: "Username cannot be empty",
+      };
+    }
+
+    const [existingUser] = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(sql`lower(${user.username}) = lower(${parsed.data})`)
+      .limit(1);
+
+    return existingUser
+      ? { available: false, message: "Username is already taken" }
+      : { available: true, message: "Username is available" };
+  } catch (err) {
+    logger.error({ err }, "Failed to check username availability");
     return {
       available: false,
-      message: "Too many requests, please slow down",
+      message: "Unable to check username right now",
     };
   }
-
-  const parsed = usernameSchema.safeParse(username);
-
-  if (!parsed.success) {
-    return {
-      available: false,
-      message: parsed.error.issues[0]?.message ?? "Invalid username",
-    };
-  }
-  
-  if (!parsed.data) {
-    return {
-      available: false,
-      message: "Username cannot be empty",
-    };
-  }
-
-  const [existingUser] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.username, parsed.data))
-    .limit(1);
-
-  return existingUser
-    ? { available: false, message: "Username is already taken" }
-    : { available: true, message: "Username is available" };
 }
 
 export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
@@ -70,6 +79,14 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
 
   if (!currUser) {
     return { success: false, error: "User not authenticated" };
+  }
+
+  const rl = await attempt(`ratelimit:nextjs:updateUser:${currUser.id}`, {
+    maxRequests: 10,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return { success: false, error: "Too many requests, please slow down" };
   }
 
   try {
@@ -116,7 +133,7 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
           error: "Anonymous users cannot change their username",
         };
       }
-      
+
       if (!canUpdate(existing.usernameUpdatedAt)) {
         return {
           success: false,
@@ -124,12 +141,16 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
         };
       }
 
-      const usernameCheck = await checkUsername(nextUsername);
+      const [existingOwner] = await db
+        .select({ id: user.id })
+        .from(user)
+        .where(sql`lower(${user.username}) = lower(${nextUsername})`)
+        .limit(1);
 
-      if (!usernameCheck.available) {
+      if (existingOwner && existingOwner.id !== currUser.id) {
         return {
           success: false,
-          error: usernameCheck.message,
+          error: "Username is already taken",
         };
       }
 
@@ -147,6 +168,7 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
 
     updateTag("users");
     updateTag(`user-${currUser.id}`);
+    updateTag("leaderboard");
 
     return { success: true };
   } catch (error) {
@@ -154,6 +176,13 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
       return {
         success: false,
         error: "Invalid input data",
+      };
+    }
+
+    if (error instanceof APIError) {
+      return {
+        success: false,
+        error: error.message || "Failed to update user",
       };
     }
 
@@ -175,8 +204,13 @@ export async function uploadUserAvatar(formData: FormData) {
   const currUser = session?.user;
 
   if (!currUser) {
-    throw new Error("User not authenticated");
+    return { success: false, error: "User not authenticated" };
   }
+
+  if (currUser.isAnonymous) {
+    return { success: false, error: "Guest accounts cannot upload avatars" };
+  }
+
   const result = await attempt(
     `ratelimit:nextjs:uploadUserAvatar:${currUser.id}`,
     { maxRequests: 5, windowSeconds: 60 },
@@ -196,11 +230,12 @@ export async function uploadUserAvatar(formData: FormData) {
 
     await auth.api.updateUser({
       body: { image: secureUrl },
-      headers: await getHeaders(),
+      headers,
     });
 
     updateTag("users");
     updateTag(`user-${userId}`);
+    updateTag("leaderboard");
 
     return {
       success: true,
@@ -224,28 +259,43 @@ export async function removeUserAvatar() {
   const currUser = session?.user;
 
   if (!currUser) {
-    throw new Error("User not authenticated");
+    return { success: false, error: "User not authenticated" };
   }
 
-  if (!currUser.image) {
-    return {
-      success: true,
-    };
+  if (currUser.isAnonymous) {
+    return { success: false, error: "Guest accounts cannot modify avatars" };
   }
 
-  await deleteImageByUrl(currUser.image);
+  const rl = await attempt(
+    `ratelimit:nextjs:removeUserAvatar:${currUser.id}`,
+    { maxRequests: 5, windowSeconds: 60 },
+  );
+  if (!rl.allowed) {
+    return { success: false, error: "Too many requests" };
+  }
 
-  await auth.api.updateUser({
-    body: { image: null },
-    headers,
-  });
+  const previousImage = currUser.image;
+  if (!previousImage) {
+    return { success: true };
+  }
 
-  updateTag("users");
-  updateTag(`user-${currUser.id}`);
+  try {
+    await auth.api.updateUser({
+      body: { image: null },
+      headers,
+    });
 
-  return {
-    success: true,
-  };
+    await deleteImageByUrl(previousImage, currUser.id);
+
+    updateTag("users");
+    updateTag(`user-${currUser.id}`);
+    updateTag("leaderboard");
+
+    return { success: true };
+  } catch (err) {
+    logger.error({ err, userId: currUser.id }, "Failed to remove avatar");
+    return { success: false, error: "Failed to remove avatar" };
+  }
 }
 
 export async function updateUserProfile(formData: UpdateProfileSchema) {
@@ -255,6 +305,14 @@ export async function updateUserProfile(formData: UpdateProfileSchema) {
 
   if (!currUser) {
     return { success: false, error: "User not authenticated" };
+  }
+
+  const rl = await attempt(
+    `ratelimit:nextjs:updateUserProfile:${currUser.id}`,
+    { maxRequests: 15, windowSeconds: 60 },
+  );
+  if (!rl.allowed) {
+    return { success: false, error: "Too many requests, please slow down" };
   }
 
   try {
@@ -274,6 +332,7 @@ export async function updateUserProfile(formData: UpdateProfileSchema) {
 
     updateTag("users");
     updateTag(`user-${currUser.id}`);
+    updateTag("leaderboard");
 
     return { success: true };
   } catch (error) {
@@ -293,6 +352,16 @@ async function getUserById(userId: string) {
   cacheTag("users", `user-${userId}`);
   cacheLife("hours");
 
-  const userData = await db.select().from(user).where(eq(user.id, userId));
-  return userData[0] || null;
+  const [found] = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      nameUpdatedAt: user.nameUpdatedAt,
+      usernameUpdatedAt: user.usernameUpdatedAt,
+    })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+  return found ?? null;
 }

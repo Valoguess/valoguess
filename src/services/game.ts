@@ -25,6 +25,7 @@ export async function getPlayerGameHistory(
       ? {
           AND: [
             { players: { userId } },
+            { endedAt: { isNotNull: true } },
             {
               OR: [
                 { endedAt: { lt: cursor.endedAt } },
@@ -39,7 +40,10 @@ export async function getPlayerGameHistory(
           ],
         }
       : {
-          players: { userId },
+          AND: [
+            { players: { userId } },
+            { endedAt: { isNotNull: true } },
+          ],
         },
 
     columns: {

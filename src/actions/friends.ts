@@ -16,6 +16,12 @@ import { logger } from "@/lib/logger";
 const isUuid = (str: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
 
+function isUniqueViolation(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const record = err as { code?: unknown; cause?: { code?: unknown } };
+  return record.code === "23505" || record.cause?.code === "23505";
+}
+
 export async function getFriendships() {
   try {
     const session = await auth.api.getSession({
@@ -28,7 +34,8 @@ export async function getFriendships() {
     }
 
     return await getFriendshipsService(currUser.id);
-  } catch {
+  } catch (err) {
+    logger.warn({ err }, "Failed to fetch friendships");
     return [];
   }
 }
@@ -63,7 +70,7 @@ export async function sendFriendRequest(targetUsername: string) {
       return { success: false, error: "Too many requests" };
     }
 
-    const clean = targetUsername.trim();
+    const clean = typeof targetUsername === "string" ? targetUsername.trim() : "";
     if (!clean) {
       return { success: false, error: "Please enter a username" };
     }
@@ -108,20 +115,32 @@ export async function sendFriendRequest(targetUsername: string) {
             success: false,
             error: `Friend request to ${displayName} is already pending`,
           };
-        } else {
-          await db
-            .update(friendship)
-            .set({ status: "ACCEPTED" })
-            .where(eq(friendship.id, existing.id));
+        }
+        const accepted = await db
+          .update(friendship)
+          .set({ status: "ACCEPTED" })
+          .where(
+            and(
+              eq(friendship.id, existing.id),
+              eq(friendship.status, "PENDING"),
+            ),
+          )
+          .returning({ id: friendship.id });
 
+        if (!accepted.length) {
           return {
-            success: true,
-            message: `Accepted incoming request from ${displayName}! You are now friends.`,
-            receiverId: targetUser.id,
-            autoAccepted: true,
-            targetUser: targetUserData,
+            success: false,
+            error: "Friend request was already processed",
           };
         }
+
+        return {
+          success: true,
+          message: `Accepted incoming request from ${displayName}! You are now friends.`,
+          receiverId: targetUser.id,
+          autoAccepted: true,
+          targetUser: targetUserData,
+        };
       }
 
       await db
@@ -153,7 +172,13 @@ export async function sendFriendRequest(targetUsername: string) {
       receiverId: targetUser.id,
       targetUser: targetUserData,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
+    if (isUniqueViolation(err)) {
+      return {
+        success: false,
+        error: "Friend request already exists",
+      };
+    }
     logger.error({ err, targetUsername }, "Failed to send friend request");
     return {
       success: false,
@@ -173,23 +198,43 @@ export async function acceptFriendRequest(targetIdOrFriendshipId: string) {
       return { success: false, error: "User not authenticated" };
     }
 
-    const validUuid = isUuid(targetIdOrFriendshipId);
+    if (currUser.isAnonymous) {
+      return { success: false, error: "Guest accounts cannot manage friends" };
+    }
+
+    const rl = await attempt(`ratelimit:nextjs:friendAction:${currUser.id}`, {
+      maxRequests: 20,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return { success: false, error: "Too many requests" };
+    }
+
+    const cleanTarget =
+      typeof targetIdOrFriendshipId === "string"
+        ? targetIdOrFriendshipId.trim()
+        : "";
+    if (!cleanTarget) {
+      return { success: false, error: "Invalid request id" };
+    }
+
+    const validUuid = isUuid(cleanTarget);
 
     const whereCondition = validUuid
       ? or(
           and(
-            eq(friendship.requesterId, targetIdOrFriendshipId),
+            eq(friendship.requesterId, cleanTarget),
             eq(friendship.receiverId, currUser.id),
             eq(friendship.status, "PENDING"),
           ),
           and(
-            eq(friendship.id, targetIdOrFriendshipId),
+            eq(friendship.id, cleanTarget),
             eq(friendship.receiverId, currUser.id),
             eq(friendship.status, "PENDING"),
           ),
         )
       : and(
-          eq(friendship.requesterId, targetIdOrFriendshipId),
+          eq(friendship.requesterId, cleanTarget),
           eq(friendship.receiverId, currUser.id),
           eq(friendship.status, "PENDING"),
         );
@@ -210,10 +255,13 @@ export async function acceptFriendRequest(targetIdOrFriendshipId: string) {
     return {
       success: true,
       message: "Friend request accepted!",
-      requesterId: updated[0].requesterId,
+      requesterId: updated[0]!.requesterId,
     };
-  } catch (err: any) {
-    logger.error({ err, targetIdOrFriendshipId }, "Failed to accept friend request");
+  } catch (err: unknown) {
+    logger.error(
+      { err, targetIdOrFriendshipId },
+      "Failed to accept friend request",
+    );
     return {
       success: false,
       error: "Failed to accept friend request",
@@ -232,23 +280,43 @@ export async function declineFriendRequest(targetIdOrFriendshipId: string) {
       return { success: false, error: "User not authenticated" };
     }
 
-    const validUuid = isUuid(targetIdOrFriendshipId);
+    if (currUser.isAnonymous) {
+      return { success: false, error: "Guest accounts cannot manage friends" };
+    }
+
+    const rl = await attempt(`ratelimit:nextjs:friendAction:${currUser.id}`, {
+      maxRequests: 20,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return { success: false, error: "Too many requests" };
+    }
+
+    const cleanTarget =
+      typeof targetIdOrFriendshipId === "string"
+        ? targetIdOrFriendshipId.trim()
+        : "";
+    if (!cleanTarget) {
+      return { success: false, error: "Invalid request id" };
+    }
+
+    const validUuid = isUuid(cleanTarget);
 
     const whereCondition = validUuid
       ? or(
           and(
-            eq(friendship.requesterId, targetIdOrFriendshipId),
+            eq(friendship.requesterId, cleanTarget),
             eq(friendship.receiverId, currUser.id),
             eq(friendship.status, "PENDING"),
           ),
           and(
-            eq(friendship.id, targetIdOrFriendshipId),
+            eq(friendship.id, cleanTarget),
             eq(friendship.receiverId, currUser.id),
             eq(friendship.status, "PENDING"),
           ),
         )
       : and(
-          eq(friendship.requesterId, targetIdOrFriendshipId),
+          eq(friendship.requesterId, cleanTarget),
           eq(friendship.receiverId, currUser.id),
           eq(friendship.status, "PENDING"),
         );
@@ -266,10 +334,13 @@ export async function declineFriendRequest(targetIdOrFriendshipId: string) {
     return {
       success: true,
       message: "Friend request declined",
-      requesterId: updated[0].requesterId,
+      requesterId: updated[0]!.requesterId,
     };
-  } catch (err: any) {
-    logger.error({ err, targetIdOrFriendshipId }, "Failed to decline friend request");
+  } catch (err: unknown) {
+    logger.error(
+      { err, targetIdOrFriendshipId },
+      "Failed to decline friend request",
+    );
     return {
       success: false,
       error: "Failed to decline friend request",
@@ -288,24 +359,44 @@ export async function cancelFriendRequest(targetIdOrFriendshipId: string) {
       return { success: false, error: "User not authenticated" };
     }
 
-    const validUuid = isUuid(targetIdOrFriendshipId);
+    if (currUser.isAnonymous) {
+      return { success: false, error: "Guest accounts cannot manage friends" };
+    }
+
+    const rl = await attempt(`ratelimit:nextjs:friendAction:${currUser.id}`, {
+      maxRequests: 20,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return { success: false, error: "Too many requests" };
+    }
+
+    const cleanTarget =
+      typeof targetIdOrFriendshipId === "string"
+        ? targetIdOrFriendshipId.trim()
+        : "";
+    if (!cleanTarget) {
+      return { success: false, error: "Invalid request id" };
+    }
+
+    const validUuid = isUuid(cleanTarget);
 
     const whereCondition = validUuid
       ? or(
           and(
             eq(friendship.requesterId, currUser.id),
-            eq(friendship.receiverId, targetIdOrFriendshipId),
+            eq(friendship.receiverId, cleanTarget),
             eq(friendship.status, "PENDING"),
           ),
           and(
-            eq(friendship.id, targetIdOrFriendshipId),
+            eq(friendship.id, cleanTarget),
             eq(friendship.requesterId, currUser.id),
             eq(friendship.status, "PENDING"),
           ),
         )
       : and(
           eq(friendship.requesterId, currUser.id),
-          eq(friendship.receiverId, targetIdOrFriendshipId),
+          eq(friendship.receiverId, cleanTarget),
           eq(friendship.status, "PENDING"),
         );
 
@@ -319,8 +410,11 @@ export async function cancelFriendRequest(targetIdOrFriendshipId: string) {
     }
 
     return { success: true, message: "Friend request cancelled" };
-  } catch (err: any) {
-    logger.error({ err, targetIdOrFriendshipId }, "Failed to cancel friend request");
+  } catch (err: unknown) {
+    logger.error(
+      { err, targetIdOrFriendshipId },
+      "Failed to cancel friend request",
+    );
     return {
       success: false,
       error: "Failed to cancel friend request",
@@ -339,23 +433,40 @@ export async function removeFriend(targetId: string) {
       return { success: false, error: "User not authenticated" };
     }
 
-    const validUuid = isUuid(targetId);
+    if (currUser.isAnonymous) {
+      return { success: false, error: "Guest accounts cannot manage friends" };
+    }
+
+    const rl = await attempt(`ratelimit:nextjs:friendAction:${currUser.id}`, {
+      maxRequests: 20,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return { success: false, error: "Too many requests" };
+    }
+
+    const cleanTarget = typeof targetId === "string" ? targetId.trim() : "";
+    if (!cleanTarget) {
+      return { success: false, error: "Invalid friend id" };
+    }
+
+    const validUuid = isUuid(cleanTarget);
 
     const userConditions = [
       and(
-        eq(friendship.requesterId, targetId),
+        eq(friendship.requesterId, cleanTarget),
         eq(friendship.receiverId, currUser.id),
       ),
       and(
         eq(friendship.requesterId, currUser.id),
-        eq(friendship.receiverId, targetId),
+        eq(friendship.receiverId, cleanTarget),
       ),
     ];
 
     if (validUuid) {
       userConditions.push(
         and(
-          eq(friendship.id, targetId),
+          eq(friendship.id, cleanTarget),
           or(
             eq(friendship.requesterId, currUser.id),
             eq(friendship.receiverId, currUser.id),
@@ -374,7 +485,7 @@ export async function removeFriend(targetId: string) {
     }
 
     return { success: true, message: "Friend removed" };
-  } catch (err: any) {
+  } catch (err: unknown) {
     logger.error({ err, targetId }, "Failed to remove friend");
     return { success: false, error: "Failed to remove friend" };
   }

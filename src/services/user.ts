@@ -1,5 +1,5 @@
 import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import { updateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import {
   db,
   feedback,
@@ -102,10 +102,12 @@ export async function migrateAnonUser(guestId: string, userId: string) {
   });
 
   try {
-    updateTag("users");
-    updateTag(`user-${userId}`);
-    updateTag(`user-match-history-${userId}`);
-    updateTag("leaderboard");
+    revalidateTag("users", { expire: 0 });
+    revalidateTag(`user-${userId}`, { expire: 0 });
+    revalidateTag(`user-${guestId}`, { expire: 0 });
+    revalidateTag(`user-match-history-${userId}`, { expire: 0 });
+    revalidateTag("leaderboard", { expire: 0 });
+    revalidateTag("public-stats", { expire: 0 });
   } catch {
   }
 }

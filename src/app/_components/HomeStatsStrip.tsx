@@ -2,7 +2,12 @@ import { Swords, Users } from "lucide-react";
 import { getPublicStats } from "@/services/stats";
 
 export async function HomeStatsStrip() {
-  const stats = await getPublicStats();
+  let stats = null;
+  try {
+    stats = await getPublicStats();
+  } catch {
+    return null;
+  }
 
   if (!stats) {
     return null;

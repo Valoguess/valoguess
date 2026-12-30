@@ -241,6 +241,7 @@ async function loadAdminOverview(): Promise<{
         authorization: `Bearer ${secret}`,
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!res.ok) {
@@ -346,26 +347,20 @@ async function loadAdminAccounts(
           : [desc(user.createdAt)];
 
     const [
-      totalRows,
-      guestRows,
+      userCountRows,
       googleRows,
-      new24hRows,
-      new7dRows,
+      recentNewUserRows,
       activeSessionRows,
       playedRows,
       recentUsers,
     ] = await Promise.all([
-      userWhere
-        ? db.select({ value: count() }).from(user).where(userWhere)
-        : db.select({ value: count() }).from(user),
       db
-        .select({ value: count() })
+        .select({
+          total: count(),
+          guest: sql<number>`count(*) filter (where ${user.isAnonymous} = true)`,
+        })
         .from(user)
-        .where(
-          userWhere
-            ? and(eq(user.isAnonymous, true), userWhere)
-            : eq(user.isAnonymous, true),
-        ),
+        .where(userWhere),
       db
         .select({
           value: sql<number>`count(distinct ${account.userId})`,
@@ -384,8 +379,13 @@ async function loadAdminAccounts(
                 sql`NOT COALESCE(${user.isAnonymous}, false)`,
               ),
         ),
-      db.select({ value: count() }).from(user).where(gte(user.createdAt, dayAgo)),
-      db.select({ value: count() }).from(user).where(gte(user.createdAt, weekAgo)),
+      db
+        .select({
+          new24h: sql<number>`count(*) filter (where ${user.createdAt} >= ${dayAgo})`,
+          new7d: sql<number>`count(*) filter (where ${user.createdAt} >= ${weekAgo})`,
+        })
+        .from(user)
+        .where(gte(user.createdAt, weekAgo)),
       db.select({ value: count() }).from(session).where(gt(session.expiresAt, nowDate)),
       userWhere
         ? db
@@ -427,12 +427,12 @@ async function loadAdminAccounts(
         .limit(300),
     ]);
 
-    const total = Number(totalRows[0]?.value ?? 0);
-    const guest = Number(guestRows[0]?.value ?? 0);
+    const total = Number(userCountRows[0]?.total ?? 0);
+    const guest = Number(userCountRows[0]?.guest ?? 0);
     const google = Number(googleRows[0]?.value ?? 0);
     const email = Math.max(0, total - guest - google);
-    const new24h = Number(new24hRows[0]?.value ?? 0);
-    const new7d = Number(new7dRows[0]?.value ?? 0);
+    const new24h = Number(recentNewUserRows[0]?.new24h ?? 0);
+    const new7d = Number(recentNewUserRows[0]?.new7d ?? 0);
     const activeSessions = Number(activeSessionRows[0]?.value ?? 0);
     const playedAtLeastOne = Number(playedRows[0]?.value ?? 0);
 
@@ -495,7 +495,7 @@ async function loadAdminAccounts(
     logger.error({ err }, "Admin accounts query failed");
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to load accounts",
+      error: "Failed to load accounts",
     };
   }
 }
@@ -574,55 +574,24 @@ async function loadAdminMatches(
           ? [asc(game.createdAt)]
           : [desc(game.createdAt)];
 
-    const [
-      totalRows,
-      guessAgentRows,
-      thirdWheelRows,
-      calloutsRows,
-      last24hRows,
-      last7dRows,
-      avgDurationRows,
-      recentGames,
-    ] = await Promise.all([
-      gameWhere
-        ? db.select({ value: count() }).from(game).where(gameWhere)
-        : db.select({ value: count() }).from(game),
-      db
-        .select({ value: count() })
-        .from(game)
-        .where(
-          gameWhere
-            ? and(eq(game.mode, "GUESS_AGENT"), gameWhere)
-            : eq(game.mode, "GUESS_AGENT"),
-        ),
-      db
-        .select({ value: count() })
-        .from(game)
-        .where(
-          gameWhere
-            ? and(eq(game.mode, "THIRD_WHEEL"), gameWhere)
-            : eq(game.mode, "THIRD_WHEEL"),
-        ),
-      db
-        .select({ value: count() })
-        .from(game)
-        .where(
-          gameWhere
-            ? and(eq(game.mode, "CALLOUTS"), gameWhere)
-            : eq(game.mode, "CALLOUTS"),
-        ),
-      db.select({ value: count() }).from(game).where(gte(game.createdAt, dayAgo)),
-      db.select({ value: count() }).from(game).where(gte(game.createdAt, weekAgo)),
+    const [matchStatsRows, recentMatchCountRows, recentGames] = await Promise.all([
       db
         .select({
-          value: sql<number | null>`AVG(EXTRACT(EPOCH FROM (${game.endedAt} - ${game.startedAt})))`,
+          total: count(),
+          guessAgent: sql<number>`count(*) filter (where ${game.mode} = 'GUESS_AGENT')`,
+          thirdWheel: sql<number>`count(*) filter (where ${game.mode} = 'THIRD_WHEEL')`,
+          callouts: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS')`,
+          avgDuration: sql<number | null>`AVG(EXTRACT(EPOCH FROM (${game.endedAt} - ${game.startedAt}))) filter (where ${game.startedAt} is not null and ${game.endedAt} is not null)`,
         })
         .from(game)
-        .where(
-          gameWhere
-            ? and(isNotNull(game.startedAt), isNotNull(game.endedAt), gameWhere)
-            : and(isNotNull(game.startedAt), isNotNull(game.endedAt)),
-        ),
+        .where(gameWhere),
+      db
+        .select({
+          last24h: sql<number>`count(*) filter (where ${game.createdAt} >= ${dayAgo})`,
+          last7d: sql<number>`count(*) filter (where ${game.createdAt} >= ${weekAgo})`,
+        })
+        .from(game)
+        .where(gte(game.createdAt, weekAgo)),
       db
         .select({
           id: game.id,
@@ -661,7 +630,7 @@ async function loadAdminMatches(
       }
     }
 
-    const avgRaw = avgDurationRows[0]?.value;
+    const avgRaw = matchStatsRows[0]?.avgDuration;
     const avgDurationSec =
       avgRaw != null && Number.isFinite(Number(avgRaw))
         ? Math.max(0, Math.round(Number(avgRaw)))
@@ -689,12 +658,12 @@ async function loadAdminMatches(
       success: true,
       data: {
         stats: {
-          total: Number(totalRows[0]?.value ?? 0),
-          guessAgent: Number(guessAgentRows[0]?.value ?? 0),
-          thirdWheel: Number(thirdWheelRows[0]?.value ?? 0),
-          callouts: Number(calloutsRows[0]?.value ?? 0),
-          last24h: Number(last24hRows[0]?.value ?? 0),
-          last7d: Number(last7dRows[0]?.value ?? 0),
+          total: Number(matchStatsRows[0]?.total ?? 0),
+          guessAgent: Number(matchStatsRows[0]?.guessAgent ?? 0),
+          thirdWheel: Number(matchStatsRows[0]?.thirdWheel ?? 0),
+          callouts: Number(matchStatsRows[0]?.callouts ?? 0),
+          last24h: Number(recentMatchCountRows[0]?.last24h ?? 0),
+          last7d: Number(recentMatchCountRows[0]?.last7d ?? 0),
           avgDurationSec,
         },
         matches,
@@ -705,7 +674,7 @@ async function loadAdminMatches(
     logger.error({ err }, "Admin matches query failed");
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to load matches",
+      error: "Failed to load matches",
     };
   }
 }
@@ -738,49 +707,40 @@ async function loadAdminAnalytics(): Promise<{
     );
 
     const [
-      dauRows,
-      wauRows,
-      totalActiveRows,
+      activeStatsRows,
       returningRows,
-      totalUsersRows,
-      signedUpUsersRows,
-      signups7dRows,
-      totalMatchesRows,
-      matches7dRows,
-      modeTotalsRows,
+      userStatsRows,
+      gameStatsRows,
       dailySignupsRows,
       dailyMatchesRows,
       dailyActiveRows,
     ] = await Promise.all([
       db
-        .select({ value: sql<number>`count(distinct ${gamePlayer.userId})` })
-        .from(gamePlayer)
-        .where(gte(gamePlayer.createdAt, dayAgo)),
-      db
-        .select({ value: sql<number>`count(distinct ${gamePlayer.userId})` })
-        .from(gamePlayer)
-        .where(gte(gamePlayer.createdAt, weekAgo)),
-      db
-        .select({ value: sql<number>`count(distinct ${gamePlayer.userId})` })
+        .select({
+          dau24h: sql<number>`count(distinct ${gamePlayer.userId}) filter (where ${gamePlayer.createdAt} >= ${dayAgo})`,
+          wau7d: sql<number>`count(distinct ${gamePlayer.userId}) filter (where ${gamePlayer.createdAt} >= ${weekAgo})`,
+          totalActive: sql<number>`count(distinct ${gamePlayer.userId})`,
+        })
         .from(gamePlayer),
       db.execute(
         sql`SELECT count(*)::int AS value FROM (SELECT user_id FROM game_player GROUP BY user_id HAVING count(DISTINCT DATE_TRUNC('day', created_at AT TIME ZONE 'UTC')) >= 2) t`,
       ),
-      db.select({ value: count() }).from(user),
-      db
-        .select({ value: count() })
-        .from(user)
-        .where(sql`NOT COALESCE(${user.isAnonymous}, false)`),
-      db.select({ value: count() }).from(user).where(gte(user.createdAt, weekAgo)),
-      db.select({ value: count() }).from(game),
-      db.select({ value: count() }).from(game).where(gte(game.createdAt, weekAgo)),
       db
         .select({
-          mode: game.mode,
-          value: count(),
+          totalUsers: count(),
+          signedUpUsers: sql<number>`count(*) filter (where NOT COALESCE(${user.isAnonymous}, false))`,
+          signups7d: sql<number>`count(*) filter (where ${user.createdAt} >= ${weekAgo})`,
         })
-        .from(game)
-        .groupBy(game.mode),
+        .from(user),
+      db
+        .select({
+          totalMatches: count(),
+          matches7d: sql<number>`count(*) filter (where ${game.createdAt} >= ${weekAgo})`,
+          guessAgent: sql<number>`count(*) filter (where ${game.mode} = 'GUESS_AGENT')`,
+          thirdWheel: sql<number>`count(*) filter (where ${game.mode} = 'THIRD_WHEEL')`,
+          callouts: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS')`,
+        })
+        .from(game),
       db
         .select({
           day: sql<string>`to_char(DATE_TRUNC('day', ${user.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
@@ -808,28 +768,22 @@ async function loadAdminAnalytics(): Promise<{
         .groupBy(sql`1`),
     ]);
 
-    const dau24h = Number(dauRows[0]?.value ?? 0);
-    const wau7d = Number(wauRows[0]?.value ?? 0);
-    const totalActivePlayers = Number(totalActiveRows[0]?.value ?? 0);
+    const dau24h = Number(activeStatsRows[0]?.dau24h ?? 0);
+    const wau7d = Number(activeStatsRows[0]?.wau7d ?? 0);
+    const totalActivePlayers = Number(activeStatsRows[0]?.totalActive ?? 0);
     const returningRaw = (returningRows as unknown as { rows?: Array<{ value: number }> }).rows;
     const returningPlayers = Number(returningRaw?.[0]?.value ?? 0);
-    const totalUsers = Number(totalUsersRows[0]?.value ?? 0);
-    const signedUpUsers = Number(signedUpUsersRows[0]?.value ?? 0);
-    const signups7d = Number(signups7dRows[0]?.value ?? 0);
-    const totalMatches = Number(totalMatchesRows[0]?.value ?? 0);
-    const matches7d = Number(matches7dRows[0]?.value ?? 0);
+    const totalUsers = Number(userStatsRows[0]?.totalUsers ?? 0);
+    const signedUpUsers = Number(userStatsRows[0]?.signedUpUsers ?? 0);
+    const signups7d = Number(userStatsRows[0]?.signups7d ?? 0);
+    const totalMatches = Number(gameStatsRows[0]?.totalMatches ?? 0);
+    const matches7d = Number(gameStatsRows[0]?.matches7d ?? 0);
 
     const modeTotals = {
-      guessAgent: 0,
-      thirdWheel: 0,
-      callouts: 0,
+      guessAgent: Number(gameStatsRows[0]?.guessAgent ?? 0),
+      thirdWheel: Number(gameStatsRows[0]?.thirdWheel ?? 0),
+      callouts: Number(gameStatsRows[0]?.callouts ?? 0),
     };
-    for (const row of modeTotalsRows) {
-      const value = Number(row.value ?? 0);
-      if (row.mode === "GUESS_AGENT") modeTotals.guessAgent = value;
-      if (row.mode === "THIRD_WHEEL") modeTotals.thirdWheel = value;
-      if (row.mode === "CALLOUTS") modeTotals.callouts = value;
-    }
 
     const signedUpConversionPct =
       totalUsers > 0 ? Math.round((signedUpUsers / totalUsers) * 100) : 0;
@@ -897,7 +851,7 @@ async function loadAdminAnalytics(): Promise<{
     logger.error({ err }, "Admin analytics query failed");
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to load analytics",
+      error: "Failed to load analytics",
     };
   }
 }
@@ -998,9 +952,37 @@ export async function deleteAdminAccountAction(
     }
 
     try {
+      const activeSessionsKey = `better-auth:active-sessions-${cleanId}`;
+      const rawActiveSessions = await redis.get(activeSessionsKey);
+      const redisSessionTokens: string[] = [];
+      if (rawActiveSessions) {
+        try {
+          const parsed = JSON.parse(rawActiveSessions) as unknown;
+          if (Array.isArray(parsed)) {
+            for (const item of parsed) {
+              if (typeof item === "string" && item) {
+                redisSessionTokens.push(item);
+              } else if (
+                item &&
+                typeof item === "object" &&
+                "token" in item &&
+                typeof (item as { token?: unknown }).token === "string"
+              ) {
+                redisSessionTokens.push((item as { token: string }).token);
+              }
+            }
+          }
+        } catch {
+        }
+      }
+
+      const tokenSet = new Set([
+        ...result.sessionTokens,
+        ...redisSessionTokens,
+      ]);
       const redisKeys = [
-        `better-auth:active-sessions-${cleanId}`,
-        ...result.sessionTokens.map((t) => `better-auth:${t}`),
+        activeSessionsKey,
+        ...Array.from(tokenSet, (t) => `better-auth:${t}`),
       ];
       if (redisKeys.length > 0) {
         await redis.unlink(...redisKeys);
@@ -1010,11 +992,13 @@ export async function deleteAdminAccountAction(
     }
 
     if (result.image && result.image.includes("res.cloudinary.com")) {
-      void deleteImageByUrl(result.image).catch(() => {});
+      void deleteImageByUrl(result.image, cleanId).catch(() => {});
     }
 
     updateTag("users");
     updateTag(`user-${cleanId}`);
+    updateTag("public-stats");
+    updateTag("leaderboard");
 
     logger.info(
       { adminEmail: adminSession.user.email, deletedUserId: cleanId },
@@ -1027,7 +1011,7 @@ export async function deleteAdminAccountAction(
     logger.error({ err, targetUserId: cleanId }, "Admin delete account failed");
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to delete account",
+      error: "Failed to delete account",
     };
   }
 }
@@ -1067,27 +1051,38 @@ async function loadAdminFeedback(): Promise<{
   error?: string;
 }> {
   try {
-    const rows = await db
-      .select({
-        id: feedback.id,
-        userId: feedback.userId,
-        userName: feedback.userName,
-        category: feedback.category,
-        enjoyed: feedback.enjoyed,
-        wouldReturn: feedback.wouldReturn,
-        message: feedback.message,
-        seenAt: feedback.seenAt,
-        repliedAt: feedback.repliedAt,
-        createdAt: feedback.createdAt,
-      })
-      .from(feedback)
-      .orderBy(desc(feedback.createdAt))
-      .limit(100);
+    const [rows, aggregateRows] = await Promise.all([
+      db
+        .select({
+          id: feedback.id,
+          userId: feedback.userId,
+          userName: feedback.userName,
+          category: feedback.category,
+          enjoyed: feedback.enjoyed,
+          wouldReturn: feedback.wouldReturn,
+          message: feedback.message,
+          seenAt: feedback.seenAt,
+          repliedAt: feedback.repliedAt,
+          createdAt: feedback.createdAt,
+        })
+        .from(feedback)
+        .orderBy(desc(feedback.createdAt))
+        .limit(100),
+      db
+        .select({
+          total: sql<number>`count(*)::int`,
+          unreadCount: sql<number>`count(*) filter (where ${feedback.seenAt} is null)::int`,
+          enjoyedYes: sql<number>`count(*) filter (where ${feedback.enjoyed} = 'YES')::int`,
+          enjoyedOkay: sql<number>`count(*) filter (where ${feedback.enjoyed} = 'OKAY')::int`,
+          enjoyedNo: sql<number>`count(*) filter (where ${feedback.enjoyed} = 'NO')::int`,
+          returnYes: sql<number>`count(*) filter (where ${feedback.wouldReturn} = 'YES')::int`,
+          returnMaybe: sql<number>`count(*) filter (where ${feedback.wouldReturn} = 'MAYBE')::int`,
+          returnNo: sql<number>`count(*) filter (where ${feedback.wouldReturn} = 'NO')::int`,
+        })
+        .from(feedback),
+    ]);
 
-    const enjoyedCounts = { YES: 0, OKAY: 0, NO: 0 };
-    const returnCounts = { YES: 0, MAYBE: 0, NO: 0 };
-    let unreadCount = 0;
-
+    const agg = aggregateRows[0];
     const items: AdminFeedbackItem[] = rows.map((row) => {
       const category: AdminFeedbackItem["category"] =
         row.category === "BUG" ||
@@ -1105,9 +1100,6 @@ async function loadAdminFeedback(): Promise<{
         row.wouldReturn === "NO"
           ? row.wouldReturn
           : null;
-      if (enjoyed) enjoyedCounts[enjoyed]++;
-      if (wouldReturn) returnCounts[wouldReturn]++;
-      if (!row.seenAt) unreadCount++;
       return {
         id: row.id,
         userId: row.userId,
@@ -1125,10 +1117,18 @@ async function loadAdminFeedback(): Promise<{
     return {
       success: true,
       data: {
-        total: items.length,
-        unreadCount,
-        enjoyedCounts,
-        returnCounts,
+        total: Number(agg?.total ?? items.length),
+        unreadCount: Number(agg?.unreadCount ?? 0),
+        enjoyedCounts: {
+          YES: Number(agg?.enjoyedYes ?? 0),
+          OKAY: Number(agg?.enjoyedOkay ?? 0),
+          NO: Number(agg?.enjoyedNo ?? 0),
+        },
+        returnCounts: {
+          YES: Number(agg?.returnYes ?? 0),
+          MAYBE: Number(agg?.returnMaybe ?? 0),
+          NO: Number(agg?.returnNo ?? 0),
+        },
         items,
       },
     };
