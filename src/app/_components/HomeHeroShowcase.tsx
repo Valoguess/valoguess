@@ -223,8 +223,8 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
           )}
 
           {mode === "THIRD_WHEEL" && (
-            <div className="rounded-2xl overflow-hidden bg-third-wheel-stage border border-[#E95E14]/35 p-4 sm:p-5 flex flex-col gap-3.5 select-none shadow-lg">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+            <div className="board-tray p-4 sm:p-5 flex flex-col gap-3.5 select-none border-vg-brass/45">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-vg-line">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="relative h-9 w-9 rounded-lg overflow-hidden border-2 border-[#E5A93C] bg-[#1D1E20] shrink-0">
                     <AgentPortrait
@@ -236,34 +236,34 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-display text-sm font-black text-[#F3EFE6]">Jett</span>
-                      <Lock className="h-3 w-3 text-[#E5A93C]" />
+                      <span className="font-display text-sm font-black text-vg-ink">Jett</span>
+                      <Lock className="h-3 w-3 text-vg-brass" />
                     </div>
-                    <span className="text-[11px] text-[#C9B8A6] block truncate">
+                    <span className="text-[11px] text-vg-ink-muted block truncate">
                       Secret agent picked by the Third Wheel
                     </span>
                   </div>
                 </div>
 
-                <span className="font-mono text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#E5A93C] text-[#14161A] shrink-0">
+                <span className="font-mono text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#E5A93C] text-[#1D1E20] shrink-0">
                   3p · Beta
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div className="third-wheel-sub rounded-xl p-3 flex items-start justify-between gap-2">
+                <div className="tile-well border border-vg-line rounded-xl p-3 flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#F3EFE6]">&ldquo;bottom frag energy&rdquo;</p>
-                    <p className="text-[11px] text-[#C9B8A6] mt-0.5">Custom clue</p>
+                    <p className="text-xs font-semibold text-vg-ink">&ldquo;bottom frag energy&rdquo;</p>
+                    <p className="text-[11px] text-vg-ink-muted mt-0.5">Custom clue</p>
                   </div>
-                  <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#14161A] shrink-0">
+                  <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#1D1E20] shrink-0">
                     Hint
                   </span>
                 </div>
-                <div className="third-wheel-sub rounded-xl p-3 flex items-start justify-between gap-2">
+                <div className="tile-well border border-vg-line rounded-xl p-3 flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#F3EFE6]">Can Jump or Fly High</p>
-                    <p className="text-[11px] text-[#C9B8A6] mt-0.5">Preset clue</p>
+                    <p className="text-xs font-semibold text-vg-ink">Can Jump or Fly High</p>
+                    <p className="text-[11px] text-vg-ink-muted mt-0.5">Preset clue</p>
                   </div>
                   <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#147555] text-[#FAF7F0] shrink-0">
                     Yes
@@ -276,13 +276,13 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
                   <div
                     key={agent.id}
                     className={cn(
-                      "rounded-lg overflow-hidden border bg-[#180E0A] flex flex-col",
+                      "rounded-lg overflow-hidden border bg-vg-card-frame flex flex-col",
                       agent.state === "secret"
-                        ? "border-[#E5A93C] shadow-[0_0_0_1px_rgba(229,169,60,0.4)]"
-                        : "border-white/10",
+                        ? "border-[#E5A93C] ring-1 ring-[#E5A93C]"
+                        : "border-vg-card-border",
                     )}
                   >
-                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#100906]">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#1D1E20]">
                       <AgentPortrait
                         src={`/agents/icon/${agent.id}.webp`}
                         alt={agent.name}
@@ -295,21 +295,21 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
                       />
                       {agent.state === "out" && (
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="px-1.5 py-0.5 border border-[#E8454E] bg-[#180E0A]/95 text-[#E8454E] font-display text-[9px] font-black uppercase rounded-sm">
+                          <span className="px-1.5 py-0.5 border border-[#E8454E] bg-vg-card-frame/95 text-[#E8454E] font-display text-[9px] font-black uppercase rounded-sm">
                             OUT
                           </span>
                         </div>
                       )}
                     </div>
-                    <div className="px-1 py-1 text-center">
+                    <div className="px-1 py-1 text-center border-t border-vg-card-border/70">
                       <span
                         className={cn(
                           "text-[10px] font-bold block truncate",
                           agent.state === "out"
-                            ? "text-[#8C7766] line-through"
+                            ? "text-vg-card-muted line-through"
                             : agent.state === "secret"
-                              ? "text-[#E5A93C]"
-                              : "text-[#E7EFF7]",
+                              ? "text-vg-brass"
+                              : "text-vg-card-ink",
                         )}
                       >
                         {agent.name}
@@ -321,16 +321,16 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="px-2.5 py-1 rounded-full bg-white/8 border border-white/12 text-[#E7EFF7] font-semibold">
+                  <span className="px-2.5 py-1 rounded-full bg-vg-canvas border border-vg-line text-vg-ink font-semibold">
                     Player 1 · 1 guess left
                   </span>
-                  <span className="px-2.5 py-1 rounded-full bg-white/8 border border-white/12 text-[#C9B8A6] font-semibold">
+                  <span className="px-2.5 py-1 rounded-full bg-vg-canvas border border-vg-line text-vg-ink-muted font-semibold">
                     Player 2 · thinking
                   </span>
                 </div>
                 <Link
                   href="/third-wheel"
-                  className="inline-flex items-center gap-1 text-xs font-display font-bold text-[#E5A93C] hover:underline underline-offset-4 shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-display font-bold text-vg-brass hover:underline underline-offset-4 shrink-0"
                 >
                   <span>Full rules</span>
                   <ArrowRight className="h-3.5 w-3.5" />

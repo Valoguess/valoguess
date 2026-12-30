@@ -306,26 +306,26 @@ export default function RootPage() {
               </Link>
             </div>
 
-            <div className="rounded-2xl bg-third-wheel-stage border border-[#E95E14]/35 p-4 flex flex-col gap-3 select-none">
+            <div className="board-tray p-4 flex flex-col gap-3 select-none border-vg-brass/45">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-display font-black text-[#F3EFE6]">
-                  <Disc3 className="h-4 w-4 text-[#E5A93C]" />
+                <div className="flex items-center gap-2 text-xs font-display font-black text-vg-ink">
+                  <Disc3 className="h-4 w-4 text-vg-brass" />
                   <span>Secret Agent Locked</span>
-                  <Lock className="h-3.5 w-3.5 text-[#E5A93C]" />
+                  <Lock className="h-3.5 w-3.5 text-vg-brass" />
                 </div>
-                <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#14161A]">
+                <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#1D1E20]">
                   3p
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="third-wheel-sub rounded-xl p-3">
-                  <p className="text-xs font-semibold text-[#F3EFE6]">&ldquo;bottom frag&rdquo;</p>
-                  <span className="inline-block mt-1.5 font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#14161A]">
+                <div className="tile-well border border-vg-line rounded-xl p-3">
+                  <p className="text-xs font-semibold text-vg-ink">&ldquo;bottom frag&rdquo;</p>
+                  <span className="inline-block mt-1.5 font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E5A93C] text-[#1D1E20]">
                     Hint
                   </span>
                 </div>
-                <div className="third-wheel-sub rounded-xl p-3">
-                  <p className="text-xs font-semibold text-[#F3EFE6]">Has a Smoke</p>
+                <div className="tile-well border border-vg-line rounded-xl p-3">
+                  <p className="text-xs font-semibold text-vg-ink">Has a Smoke</p>
                   <span className="inline-block mt-1.5 font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#E8454E] text-[#FAF7F0]">
                     No
                   </span>
