@@ -114,13 +114,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for:
-     * - api routes
-     * - _next/static, _next/image
-     * - all static media, fonts, and assets (.png, .jpg, .svg, .ttf, etc.)
-     * - metadata files (favicon, sitemap, robots, webmanifest)
-     */
     "/((?!api|_next/static|_next/image|.*\\.(?:png|avif|jpg|jpeg|gif|webp|svg|ico|ttf|woff|woff2|mp3|wav|webmanifest)$|favicon\\.ico|sitemap\\.xml|robots\\.txt|llms\\.txt|sw\\.js).*)",
   ],
 };

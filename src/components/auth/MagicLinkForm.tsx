@@ -22,7 +22,6 @@ export function MagicLinkForm({
   const [errorMessage, setErrorMessage] = useState("");
   const [cooldown, setCooldown] = useState(0);
 
-  // Cooldown countdown effect
   useEffect(() => {
     if (cooldown <= 0) return;
     const timer = setInterval(() => {

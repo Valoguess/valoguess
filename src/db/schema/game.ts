@@ -43,5 +43,7 @@ export const game = pgTable(
   (table) => [
     index("game_created_at_idx").on(table.createdAt),
     index("game_mode_ended_at_idx").on(table.mode, table.endedAt),
+    index("game_host_idx").on(table.hostId),
+    index("game_ended_at_id_idx").on(table.endedAt, table.id),
   ],
 );

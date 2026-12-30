@@ -12,19 +12,19 @@ import { VersionWatcher } from "@/components/VersionWatcher";
 const archivo = Archivo({
   subsets: ["latin"],
   weight: ["600", "700", "800", "900"],
-  variable: "--font-display",
+  variable: "--font-archivo",
 });
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-inter",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   weight: ["500", "600", "700"],
   display: "swap",
   subsets: ["latin"],
-  variable: "--font-mono-code",
+  variable: "--font-jetbrains-mono",
 });
 
 export const viewport: Viewport = {

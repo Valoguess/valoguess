@@ -30,6 +30,25 @@ local remaining = math.max(0, math.floor(max_requests - new_estimate))
 return { 1, remaining, new_count }
 `;
 
+type RedisWithRateLimit = typeof redis & {
+  slidingWindowAttempt?: (
+    currentKey: string,
+    previousKey: string,
+    maxRequests: string,
+    windowSeconds: string,
+    elapsed: string,
+  ) => Promise<number[]>;
+};
+
+const redisWithCommand = redis as RedisWithRateLimit;
+
+if (typeof redisWithCommand.slidingWindowAttempt !== "function") {
+  redis.defineCommand("slidingWindowAttempt", {
+    numberOfKeys: 2,
+    lua: LUA_SCRIPT,
+  });
+}
+
 export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
@@ -64,15 +83,13 @@ export async function attempt(
 
     const elapsed = (now % windowSeconds) / windowSeconds;
 
-    const result = (await redis.eval(
-      LUA_SCRIPT,
-      2,
+    const result = await redisWithCommand.slidingWindowAttempt!(
       currentKey,
       previousKey,
       maxRequests.toString(),
       windowSeconds.toString(),
       elapsed.toString(),
-    )) as number[];
+    );
 
     const allowed = result[0] === 1;
     const remaining = result[1];

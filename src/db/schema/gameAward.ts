@@ -34,17 +34,16 @@ export const gameAward = pgTable(
 
     type: gameAwardTypeEnum("type").notNull(),
 
-    // At least one recipient can be set.
-    // Both null can represent a match-wide accolade.
     recipientUserId: text("recipient_user_id").references(() => user.id),
 
-    recipientTeamId: uuid("recipient_team_id").references(() => gameTeam.id),
+    recipientTeamId: uuid("recipient_team_id").references(() => gameTeam.id, {
+      onDelete: "set null",
+    }),
 
     title: text("title").notNull(),
 
     description: text("description").notNull(),
 
-    // Optional supporting stats, e.g. { questionsAsked: 8 }.
     details: jsonb("details").$type<Record<string, unknown>>(),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -52,5 +51,6 @@ export const gameAward = pgTable(
   (table) => [
     index("game_award_game_idx").on(table.gameId),
     index("game_award_user_idx").on(table.recipientUserId),
+    index("game_award_team_idx").on(table.recipientTeamId),
   ],
 );

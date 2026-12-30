@@ -4,6 +4,7 @@ import {
   timestamp,
   boolean,
   varchar,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
@@ -39,6 +40,8 @@ export const user = pgTable("user", {
     .defaultNow()
     .$onUpdate(() => new Date())
     .notNull(),
-});
+  },
+  (table) => [index("user_created_at_idx").on(table.createdAt)],
+);
 
 export type User = typeof user.$inferSelect;

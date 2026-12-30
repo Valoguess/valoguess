@@ -211,7 +211,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
 
   if (!isInitialSyncDone) {
     return (
-      <main className="min-h-screen w-full bg-protocol-grid flex flex-col items-center justify-center text-vg-ink select-none font-body">
+      <main className="min-h-screen w-full bg-tabletop flex flex-col items-center justify-center text-vg-ink select-none font-body">
         <div className="flex flex-col items-center gap-4">
           <div className="relative flex items-center justify-center w-12 h-12">
             <Image

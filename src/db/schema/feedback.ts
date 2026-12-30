@@ -18,5 +18,8 @@ export const feedback = pgTable(
     repliedAt: timestamp("replied_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => [index("feedback_created_at_idx").on(table.createdAt)],
+  (table) => [
+    index("feedback_created_at_idx").on(table.createdAt),
+    index("feedback_user_idx").on(table.userId),
+  ],
 );

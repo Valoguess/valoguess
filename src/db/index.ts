@@ -1,4 +1,6 @@
-import { drizzle } from 'drizzle-orm/node-postgres';
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import { logger } from "@/lib/logger";
 
 import { jwks } from "./schema/jwks";
 import { user } from "./schema/user";
@@ -15,9 +17,32 @@ import { friendship, friendshipStatusEnum } from "./schema/friendship";
 import { gamePlayer, gamePlayerOutcomeEnum } from "./schema/gamePlayer";
 
 import { relations } from "./relations";
-import ENV from '@/env';
+import ENV from "@/env";
 
-export const db = drizzle(ENV.DATABASE_URL!, { relations });
+const globalForDb = globalThis as typeof globalThis & {
+  pgPool?: Pool;
+};
+
+export const pool =
+  globalForDb.pgPool ??
+  new Pool({
+    connectionString: ENV.DATABASE_URL!,
+    max: 10,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 5_000,
+  });
+
+if (!globalForDb.pgPool) {
+  pool.on("error", (err) => {
+    logger.error({ err }, "Unexpected Postgres pool error");
+  });
+}
+
+if (ENV.NODE_ENV !== "production") {
+  globalForDb.pgPool = pool;
+}
+
+export const db = drizzle({ client: pool, relations });
 
 export const schema = {
   user,

@@ -133,8 +133,8 @@ export const relations = defineRelations(
       }),
 
       awards: r.many.gameAward({
-        from: r.gamePlayer.userId,
-        to: r.gameAward.recipientUserId,
+        from: [r.gamePlayer.gameId, r.gamePlayer.userId],
+        to: [r.gameAward.gameId, r.gameAward.recipientUserId],
       }),
     },
 

@@ -2,14 +2,21 @@ import { Resend } from "resend";
 import ENV from "@/env";
 import { logger } from "@/lib/logger";
 
+let resendClient: Resend | null = null;
+
 const getResend = () => {
+  if (resendClient) {
+    return resendClient;
+  }
+
   const apiKey = ENV.RESEND_API_KEY;
 
   if (!apiKey) {
     throw new Error("RESEND_API_KEY is not configured");
   }
 
-  return new Resend(apiKey);
+  resendClient = new Resend(apiKey);
+  return resendClient;
 };
 
 export const sendMagicLinkEmail = async (email: string, url: string) => {
