@@ -97,14 +97,20 @@ export function PartyChatOverlay({
     }
   }, [partyMessages, isOpen, hasRecentMessages]);
 
-  // Global hotkeys: [Enter] or [T] to open and focus, [ESC] to close
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       const target = e.target as HTMLElement | null;
       const isInputFocused =
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
         target?.isContentEditable;
+      const isInteractiveFocused = Boolean(
+        target?.closest(
+          'button, a, select, summary, [role="button"], [role="menuitem"], [role="tab"]',
+        ),
+      );
 
       if (e.key === "Escape" && isOpen) {
         e.preventDefault();
@@ -112,7 +118,13 @@ export function PartyChatOverlay({
         return;
       }
 
-      if ((e.key === "Enter" || e.key === "t" || e.key === "T") && !isInputFocused && !isOpen) {
+      if (
+        ((e.key === "Enter" && !isInteractiveFocused) ||
+          e.key === "t" ||
+          e.key === "T") &&
+        !isInputFocused &&
+        !isOpen
+      ) {
         if (document.querySelector('[role="dialog"]')) return;
         e.preventDefault();
         setIsOpen(true);
@@ -122,6 +134,14 @@ export function PartyChatOverlay({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, partyMessages.length]);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current) {
+        clearTimeout(hideTimerRef.current);
+      }
+    };
+  }, []);
 
   // Close when clicking outside while chat is active
   useEffect(() => {

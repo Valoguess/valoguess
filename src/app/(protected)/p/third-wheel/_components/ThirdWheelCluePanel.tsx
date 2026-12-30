@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Disc3, Pencil, Search, Send } from "lucide-react";
 import {
@@ -63,6 +63,15 @@ export function ThirdWheelCluePanel({
     "All" | ThirdWheelIdeaCategory
   >("All");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const openIdeaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!selectedItemId) return;
+    openIdeaRef.current?.scrollIntoView({
+      block: "nearest",
+      behavior: "smooth",
+    });
+  }, [selectedItemId]);
   const [customText, setCustomText] = useState("");
   const [customAnswer, setCustomAnswer] =
     useState<ThirdWheelClueAnswer>("HINT");
@@ -234,14 +243,7 @@ export function ThirdWheelCluePanel({
                         return (
                           <div
                             key={idea.id}
-                            ref={(el) => {
-                              if (isOpen && el) {
-                                el.scrollIntoView({
-                                  block: "nearest",
-                                  behavior: "smooth",
-                                });
-                              }
-                            }}
+                            ref={isOpen ? openIdeaRef : undefined}
                             className={cn(
                               "rounded-lg transition shrink-0",
                               isUsed

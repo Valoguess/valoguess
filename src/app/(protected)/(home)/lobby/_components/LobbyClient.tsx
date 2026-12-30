@@ -127,6 +127,7 @@ export function LobbyClient() {
         isHost={isHost}
         selectedMode={effectiveMode}
         onSelectMode={handleSelectMode}
+        onLeaveParty={handleLeaveParty}
       />
 
       {effectiveMode === "THIRD_WHEEL" ? (
@@ -158,6 +159,7 @@ export function LobbyClient() {
             onCopyLink={() => handleCopyInviteLink(socketMode)}
             copied={copied}
             onOpenJoinDialog={() => setIsJoinDialogOpen(true)}
+            onOpenInviteDialog={() => setIsInviteDialogOpen(true)}
             onKickPlayer={(playerId) => handleKickGuest(playerId)}
             isCreatingOrJoining={isCreatingOrJoining}
           />

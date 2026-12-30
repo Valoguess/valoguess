@@ -12,6 +12,7 @@ import {
   Loader2,
   Play,
   Timer,
+  UserPlus,
   Users,
   X,
 } from "lucide-react";
@@ -25,7 +26,6 @@ import { createCalloutsGame } from "@/socket/emitter";
 import { cn } from "@/lib/utils";
 import { getPlayerBanner } from "@/consts";
 import { toast } from "sonner";
-import { AgentPortrait } from "@/components/AgentPortrait";
 
 const CATEGORY_OPTIONS: {
   id: CalloutsWordCategory;
@@ -56,6 +56,7 @@ interface CalloutsLobbyTrayProps {
   onCopyLink: () => void;
   copied: boolean;
   onOpenJoinDialog: () => void;
+  onOpenInviteDialog: () => void;
   onKickPlayer: (playerId: string) => void;
   isCreatingOrJoining: boolean;
 }
@@ -70,6 +71,7 @@ export function CalloutsLobbyTray({
   onCopyLink,
   copied,
   onOpenJoinDialog,
+  onOpenInviteDialog,
   onKickPlayer,
   isCreatingOrJoining,
 }: CalloutsLobbyTrayProps) {
@@ -249,7 +251,7 @@ export function CalloutsLobbyTray({
                 {copied ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Link2 className="h-3.5 w-3.5 shrink-0" />}
                 <span>{copied ? "Invite link copied" : "Copy invite link"}</span>
               </button>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={onCopyCode}
@@ -259,6 +261,15 @@ export function CalloutsLobbyTray({
                 >
                   <Copy className="h-3.5 w-3.5 text-vg-ink-muted shrink-0" />
                   <span>Copy</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenInviteDialog}
+                  title="Invite a friend"
+                  className="w-full min-h-[40px] sm:min-h-0 py-2 px-2.5 token-btn-surface hover:bg-vg-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <UserPlus className="h-3.5 w-3.5 text-vg-mint shrink-0" />
+                  <span>Invite</span>
                 </button>
                 <button
                   type="button"

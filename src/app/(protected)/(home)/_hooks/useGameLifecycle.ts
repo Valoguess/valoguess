@@ -9,7 +9,6 @@ import { useTempResultStore } from "@/store/tempResultStore";
 import { createGame, startGame, leaveGame, requestRematch } from "@/socket/emitter";
 import { Party } from "@/types/party";
 import { useGameSettingsStore } from "@/store/gameSettingsStore";
-import { toast } from "sonner";
 
 interface UseGameLifecycleProps {
   party: Party | null;
@@ -97,7 +96,6 @@ export function useGameLifecycle({
         return;
       }
       const msg = err?.message || "An error occurred";
-      toast.error(msg);
       onSetErrorMsg?.(msg);
       setTimeout(() => onSetErrorMsg?.(""), 4000);
     };

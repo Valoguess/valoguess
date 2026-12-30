@@ -49,12 +49,16 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const onPartySync = (data: any) => {
       handlePartySync(data);
-      setIsInitialSyncDone(true);
+      if (!pathnameRef.current.startsWith("/p/")) {
+        setIsInitialSyncDone(true);
+      }
     };
 
     const onFriendsSync = (data: any) => {
       handleFriendsSync(data);
-      setIsInitialSyncDone(true);
+      if (!pathnameRef.current.startsWith("/p/")) {
+        setIsInitialSyncDone(true);
+      }
     };
 
     const onGameSync = (data: any) => {
@@ -62,6 +66,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
         pathname: pathnameRef.current,
         router: routerRef.current,
       });
+      setIsInitialSyncDone(true);
     };
 
     const onError = (err: any) => {
@@ -102,9 +107,19 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
       syncServerClock(socket);
       sendHeartbeat();
     };
+
+    const onConnectError = () => {
+      if (!navigator.onLine) {
+        setReconnectState("offline");
+        return;
+      }
+      setReconnectState((prev) => prev ?? "reconnecting");
+    };
+
     socket.on(ServerEvents.SERVER_RESTARTING, onServerRestarting);
     socket.on("disconnect", onDisconnect);
     socket.on("connect", onConnect);
+    socket.on("connect_error", onConnectError);
 
     if (!navigator.onLine) {
       setReconnectState("offline");
@@ -180,6 +195,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
       socket.off(ServerEvents.SERVER_RESTARTING, onServerRestarting);
       socket.off("disconnect", onDisconnect);
       socket.off("connect", onConnect);
+      socket.off("connect_error", onConnectError);
 
       clearInterval(heartbeatInterval);
       clearInterval(clockSyncInterval);

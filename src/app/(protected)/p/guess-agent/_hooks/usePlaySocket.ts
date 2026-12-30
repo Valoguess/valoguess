@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { socket } from "@/socket";
 import { ServerEvents } from "@/socket/events";
 import { useGameStore } from "@/store/gameStore";
-import { useTempResultStore } from "@/store/tempResultStore";
 import {
   askQuestion as sendAskQuestion,
   answerQuestion as sendAnswerQuestion,
@@ -13,7 +12,6 @@ import {
 } from "@/socket/emitter";
 import { GuessAgentGameDTO, GuessAgentPlayerDTO, PendingQuestion } from "@/types/game";
 import { QuestionItem } from "@/lib/data";
-import { toast } from "sonner";
 
 interface UsePlaySocketProps {
   game: GuessAgentGameDTO | null;
@@ -39,62 +37,15 @@ export function usePlaySocket({
   const [isAnswering, setIsAnswering] = useState(false);
   const [isConsumingNo, setIsConsumingNo] = useState(false);
 
-  const pathname = usePathname();
-
   useEffect(() => {
     setIsAsking(false);
     setIsAnswering(false);
   }, [game?.state?.turnNumber, game?.state?.pendingQuestion]);
 
   useEffect(() => {
-    const handleGameEnd = (endedGame: GuessAgentGameDTO) => {
-      if (endedGame) {
-        useGameStore.getState().setGame(endedGame);
-        useTempResultStore.getState().setTempResultGame(endedGame);
-      }
-    };
-    socket.on(ServerEvents.GAME_END, handleGameEnd);
-    return () => {
-      socket.off(ServerEvents.GAME_END, handleGameEnd);
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleGameSync = (syncedGame: GuessAgentGameDTO | null) => {
-      if (!syncedGame || (typeof syncedGame === "object" && !syncedGame.id)) {
-        const currentGame = useGameStore.getState().game;
-        const isFinished =
-          currentGame?.status === "FINISHED" ||
-          (!currentGame &&
-            useTempResultStore.getState().tempResultGame?.status === "FINISHED");
-
-        if (!isFinished) {
-          if (pathname.startsWith("/p/guess-agent")) {
-            toast.error("Game not found. Redirecting to lobby.");
-            router.push("/lobby");
-          }
-          clearGame();
-        }
-      }
-    };
-    socket.on(ServerEvents.GAME_SYNC, handleGameSync);
-    return () => {
-      socket.off(ServerEvents.GAME_SYNC, handleGameSync);
-    };
-  }, [router, pathname, clearGame]);
-
-  useEffect(() => {
-    const onError = (err: any) => {
+    const onError = () => {
       setIsAsking(false);
       setIsAnswering(false);
-      if (
-        err?.message === "Player is not in a game" ||
-        err?.errorCode === "PLAYER_NOT_IN_GAME"
-      ) {
-        return;
-      }
-      const msg = err?.message || "An error occurred";
-      toast.error(msg);
     };
     socket.on(ServerEvents.ERROR, onError);
     return () => {

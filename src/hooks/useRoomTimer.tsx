@@ -49,7 +49,7 @@ export const useRoomTimer = ({ game }: UseRoomTimerProps) => {
   }, [turnEndTime, turnNumber, isPlaying, isInfinite, timePerRound]);
 
   useEffect(() => {
-    if (!isPlaying || isInfinite || timeLeft < 0) return;
+    if (!isPlaying || isInfinite) return;
 
     const intervalId = setInterval(() => {
       const remaining = calcRef.current();
@@ -61,7 +61,7 @@ export const useRoomTimer = ({ game }: UseRoomTimerProps) => {
     }, 1000);
 
     return () => clearInterval(intervalId);
-  }, [timeLeft, isPlaying, isInfinite]);
+  }, [isPlaying, isInfinite, turnEndTime, turnNumber]);
 
   const formatTime = (seconds: number): string => {
     if (isInfinite || seconds === -1 || seconds < 0) return "∞";

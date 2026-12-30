@@ -7,12 +7,16 @@ interface LeaveGameDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirmLeave: () => void;
+  description?: string;
+  confirmLabel?: string;
 }
 
 export function LeaveGameDialog({
   isOpen,
   onOpenChange,
   onConfirmLeave,
+  description = "Exiting now forfeits this duel and sends you back to the lobby.",
+  confirmLabel = "Forfeit",
 }: LeaveGameDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -26,7 +30,7 @@ export function LeaveGameDialog({
             Leave Match?
           </h3>
           <p className="text-xs text-vg-ink-muted mb-6 font-body leading-relaxed">
-            Exiting now forfeits this duel and sends you back to the lobby.
+            {description}
           </p>
           <div className="flex items-center justify-center gap-3 w-full">
             <button
@@ -41,7 +45,7 @@ export function LeaveGameDialog({
               onClick={onConfirmLeave}
               className="token-btn-red flex-1 py-2.5 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 cursor-pointer"
             >
-              Forfeit
+              {confirmLabel}
             </button>
           </div>
         </div>

@@ -7,11 +7,12 @@ import { HowToPlayModal } from "./HowToPlayModal";
 import { LogoutConfirmationModal } from "./LogoutConfirmationModal";
 import { useAuthStore } from "@/store/authStore";
 import { usePartyStore } from "@/store/partyStore";
+import { useTempResultStore } from "@/store/tempResultStore";
 import { useFriends } from "@/hooks/useFriends";
 import { useLobbyParty } from "../_hooks/useLobbyParty";
 import { useGameLifecycle } from "../_hooks/useGameLifecycle";
 import { signOut } from "@/lib/auth-client";
-import { socket } from "@/socket";
+import { socket, clearCachedSocketToken } from "@/socket";
 import { toast } from "sonner";
 import { HomeContext, HomeContextValue } from "./HomeContext";
 
@@ -45,15 +46,15 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
     } catch (err) {
       console.error("Signout error:", err);
     } finally {
+      clearCachedSocketToken();
+      useTempResultStore.getState().clearTempResultGame();
       clearUser();
       toast.dismiss("logout-toast");
       window.location.href = "/login";
     }
   };
 
-  const isAnonymous = Boolean(
-    user?.isAnonymous || user?.name?.startsWith("Guest")
-  );
+  const isAnonymous = Boolean(user?.isAnonymous);
 
   const contextValue: HomeContextValue = {
     friendsList: friends.friendsList,

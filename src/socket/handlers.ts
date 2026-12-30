@@ -1,4 +1,4 @@
-import { socket } from "@/socket";
+import { socket, clearCachedSocketToken } from "@/socket";
 import { ClientEvents } from "@/socket/events";
 import { usePartyStore } from "@/store/partyStore";
 import { useGameStore } from "@/store/gameStore";
@@ -155,16 +155,17 @@ export function handleGameSync(
   }
 
   if (!syncedGame || (typeof syncedGame === "object" && !syncedGame.id)) {
-    useCalloutsStore.getState().clearGame();
-    useThirdWheelStore.getState().clearGame();
-    const currentGame = useGameStore.getState().game;
-    const currentFinishedGame = useTempResultStore.getState().tempResultGame;
     const isFinished =
-      currentGame?.status === "FINISHED" ||
-      (!currentGame && currentFinishedGame?.status === "FINISHED");
+      useGameStore.getState().game?.status === "FINISHED" ||
+      useCalloutsStore.getState().game?.status === "FINISHED" ||
+      useThirdWheelStore.getState().game?.status === "FINISHED" ||
+      (!useGameStore.getState().game &&
+        useTempResultStore.getState().tempResultGame?.status === "FINISHED");
 
     if (!isFinished) {
       useGameStore.getState().clearGame();
+      useCalloutsStore.getState().clearGame();
+      useThirdWheelStore.getState().clearGame();
       if (context.pathname.startsWith("/p/")) {
         toast.error("Game not found. Redirecting to lobby.");
         context.router.push("/lobby");
@@ -209,6 +210,7 @@ export function handleGameSync(
     }
   }
 
+  useCalloutsStore.getState().clearGame();
   useThirdWheelStore.getState().clearGame();
   useGameStore.getState().setGame(guessGame);
 
@@ -219,6 +221,9 @@ export function handleGameSync(
     context.router.push("/p/guess-agent");
   }
 }
+
+let playerNotFoundRetries = 0;
+let lastPlayerNotFoundAt = 0;
 
 export function handleSocketError(
   err: any,
@@ -231,8 +236,20 @@ export function handleSocketError(
     return;
   }
   if (err?.message === "Player not found") {
-    socket.disconnect();
-    socket.connect();
+    const now = Date.now();
+    if (now - lastPlayerNotFoundAt > 30_000) {
+      playerNotFoundRetries = 0;
+    }
+    lastPlayerNotFoundAt = now;
+    playerNotFoundRetries += 1;
+    clearCachedSocketToken();
+    if (playerNotFoundRetries <= 2) {
+      socket.disconnect();
+      socket.connect();
+    } else {
+      toast.error("Session expired. Please refresh the page.");
+    }
+    return;
   }
   if (
     err?.errorCode === "USER_NOT_IN_PARTY" ||
@@ -240,18 +257,25 @@ export function handleSocketError(
   ) {
     usePartyStore.getState().clearParty();
     toast.error(err.message);
+    return;
   }
   if (err?.message === "Game not found") {
     const isFinished =
       useGameStore.getState().game?.status === "FINISHED" ||
+      useCalloutsStore.getState().game?.status === "FINISHED" ||
+      useThirdWheelStore.getState().game?.status === "FINISHED" ||
       useTempResultStore.getState().tempResultGame?.status === "FINISHED";
     if (!isFinished) {
       useGameStore.getState().clearGame();
+      useCalloutsStore.getState().clearGame();
+      useThirdWheelStore.getState().clearGame();
       if (context?.pathname?.startsWith("/p/")) {
         toast.error(err.message);
       }
     }
+    return;
   }
+  toast.error(err?.message || "An error occurred");
 }
 
 export function handleFriendsSync(data: any) {

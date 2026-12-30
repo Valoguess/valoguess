@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { GuessAgentGameDTO } from "@/types/game";
 import { StoreUser } from "@/store/authStore";
 import {
@@ -53,21 +53,24 @@ export function usePlayState({ game, user }: UsePlayStateProps) {
         (p) => p.state && p.state.secretAgent !== null
       );
       if (withRevealedAgent) {
-        if (typeof window !== "undefined" && game.id) {
-          sessionStorage.setItem(`my_player_id_${game.id}`, withRevealedAgent.id);
-          if (withRevealedAgent.state?.secretAgent) {
-            sessionStorage.setItem(
-              `secret_agent_${game.id}`,
-              withRevealedAgent.state.secretAgent
-            );
-          }
-        }
         return withRevealedAgent;
       }
     }
 
     return game.players[0];
   }, [game?.players, game?.status, game?.id, user?.id, cachedPlayerId, cachedSecretAgent]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !game?.id || !myPlayer?.id) return;
+    if (game.status === "FINISHED") return;
+    sessionStorage.setItem(`my_player_id_${game.id}`, myPlayer.id);
+    if (myPlayer.state?.secretAgent) {
+      sessionStorage.setItem(
+        `secret_agent_${game.id}`,
+        myPlayer.state.secretAgent
+      );
+    }
+  }, [game?.id, game?.status, myPlayer?.id, myPlayer?.state?.secretAgent]);
 
   const opponentPlayer = useMemo(() => {
     return (

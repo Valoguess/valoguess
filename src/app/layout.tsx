@@ -185,35 +185,6 @@ const jsonLd = {
       },
       playMode: "MultiPlayer",
     },
-    {
-      "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "What games can you play on ValoGuess?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "ValoGuess offers three real-time multiplayer VALORANT browser games: 1v1 Guess the Agent with all 30 agents, 3-player Third Wheel where the Third Wheel picks a secret agent and the other two guess who it is from their clues, and 4–10 player Callouts (5×5 team word deduction with 245+ VALORANT and VCT words).",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Do I need an account to play ValoGuess?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "No. You can jump straight in as a guest and share a private party link or room code with friends. Signing in with Google or email is optional for saving match history and customizing your username.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "How many players can play Callouts?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Callouts supports 4 to 10 players split into Attack and Defense teams. Each team has 1 IGL who sees the secret keycard and gives one-word clues, while Operatives flip cards on the 5×5 board and try to avoid the Spike.",
-          },
-        },
-      ],
-    },
   ],
 };
 

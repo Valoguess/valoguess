@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
@@ -20,11 +20,13 @@ import { CalloutsBoard } from "./_components/CalloutsBoard";
 import { CalloutsClueBar } from "./_components/CalloutsClueBar";
 import { CalloutsScorepad } from "./_components/CalloutsScorepad";
 import { CalloutsResultBanner } from "./_components/CalloutsResultBanner";
+import { LeaveGameDialog } from "../guess-agent/_components/LeaveGameDialog";
 
 export default function CalloutsPage() {
   const router = useRouter();
   const { user } = useAuthStore();
   const { game, clearGame } = useCalloutsStore();
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
 
   useEffect(() => {
     if (!game) {
@@ -55,9 +57,18 @@ export default function CalloutsPage() {
     !isIgl;
 
   const handleLeave = () => {
+    setShowLeaveDialog(false);
     leaveGame();
     clearGame();
     router.replace("/lobby");
+  };
+
+  const handleRequestLeave = () => {
+    if (game.status === "FINISHED") {
+      handleLeave();
+      return;
+    }
+    setShowLeaveDialog(true);
   };
 
   const handleRematch = () => {
@@ -67,7 +78,7 @@ export default function CalloutsPage() {
   return (
     <main className="min-h-screen flex flex-col bg-tabletop text-vg-ink font-body">
       <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-2.5 sm:pt-4 shrink-0">
-        <CalloutsHeader game={game} myId={myId} onLeave={handleLeave} />
+        <CalloutsHeader game={game} myId={myId} onLeave={handleRequestLeave} />
       </div>
 
       {game.status === "WAITING" ? (
@@ -115,6 +126,14 @@ export default function CalloutsPage() {
       )}
 
       <PartyChatOverlay className="bottom-6 left-6" />
+
+      <LeaveGameDialog
+        isOpen={showLeaveDialog}
+        onOpenChange={setShowLeaveDialog}
+        onConfirmLeave={handleLeave}
+        description="Exiting now leaves this match and sends you back to the lobby."
+        confirmLabel="Leave"
+      />
     </main>
   );
 }

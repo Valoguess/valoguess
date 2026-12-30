@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { Party } from "@/types/party";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ interface LobbySubheaderProps {
   isHost: boolean;
   selectedMode: LobbySelectedMode;
   onSelectMode: (mode: LobbySelectedMode) => void;
+  onLeaveParty?: () => void;
 }
 
 const MODE_OPTIONS: {
@@ -47,6 +49,7 @@ export function LobbySubheader({
   isHost,
   selectedMode,
   onSelectMode,
+  onLeaveParty,
 }: LobbySubheaderProps) {
   const memberCount = party?.members?.length || 1;
   const isCallouts = selectedMode === "CALLOUTS";
@@ -145,15 +148,29 @@ export function LobbySubheader({
         </span>
       </div>
 
-      <span
-        className={
-          ready
-            ? "text-xs font-semibold text-vg-mint bg-vg-mint-bg px-2.5 py-1 rounded-full"
-            : "text-xs font-semibold text-vg-ink-muted bg-vg-surface px-2.5 py-1 rounded-full border border-vg-line"
-        }
-      >
-        {statusText}
-      </span>
+      <div className="flex items-center gap-2 shrink-0">
+        <span
+          className={
+            ready
+              ? "text-xs font-semibold text-vg-mint bg-vg-mint-bg px-2.5 py-1 rounded-full"
+              : "text-xs font-semibold text-vg-ink-muted bg-vg-surface px-2.5 py-1 rounded-full border border-vg-line"
+          }
+        >
+          {statusText}
+        </span>
+
+        {party?.id && onLeaveParty && (
+          <button
+            type="button"
+            onClick={onLeaveParty}
+            title="Leave party"
+            className="px-2.5 py-1 rounded-full border border-vg-accent/35 bg-vg-accent/10 text-vg-accent hover:bg-vg-accent hover:text-[#FAF7F0] text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Leave</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

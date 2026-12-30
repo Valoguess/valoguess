@@ -3,6 +3,8 @@ import { Party } from "@/types/party";
 import { Friend } from "@/types/friends";
 import { usePartyStore } from "@/store/partyStore";
 import { useGameStore } from "@/store/gameStore";
+import { useCalloutsStore } from "@/store/calloutsStore";
+import { useThirdWheelStore } from "@/store/thirdWheelStore";
 import { useInviteStore } from "@/store/inviteStore";
 import { socket } from "@/socket";
 import {
@@ -119,13 +121,13 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     }
   }, [party?.id, friendsList]);
 
-  // Handle declined party invites from friends
   useEffect(() => {
     if (!lastDeclinedInvite) return;
     const { otherPlayerId } = lastDeclinedInvite;
     const friend = friendsList.find((f) => f.id === otherPlayerId);
     const friendName = friend?.name || "Friend";
     toast.warning(`${friendName} declined the party invite.`);
+    useInviteStore.getState().setLastDeclinedInvite(null);
   }, [lastDeclinedInvite, friendsList]);
 
   // Enrich incoming invites with known friend info
@@ -178,6 +180,8 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     leaveParty();
     clearParty();
     clearGame();
+    useCalloutsStore.getState().clearGame();
+    useThirdWheelStore.getState().clearGame();
     setIsCreatingOrJoining(false);
     setShowPartyCode(false);
     pendingCopyRef.current = false;

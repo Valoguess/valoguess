@@ -87,18 +87,8 @@ export function CalloutsBoard({
           return (
             <div
               key={card.index}
-              role={clickable ? "button" : undefined}
-              tabIndex={clickable ? 0 : undefined}
-              onClick={() => clickable && onToggleMark(card.index)}
-              onKeyDown={(e) => {
-                if (!clickable) return;
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onToggleMark(card.index);
-                }
-              }}
               className={cn(
-                "relative overflow-hidden min-h-[82px] sm:min-h-[98px] lg:min-h-[108px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+                "relative overflow-hidden min-h-[82px] sm:min-h-[98px] lg:min-h-[108px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-150",
                 isRevealed
                   ? revealedStyle
                   : cn(
@@ -106,8 +96,7 @@ export function CalloutsBoard({
                       keycardHintStyle,
                       markRingStyle,
                       clickable &&
-                        "cursor-pointer hover:-translate-y-0.5 hover:border-vg-accent/80 active:translate-y-0.5",
-                      !clickable && "cursor-default",
+                        "hover:-translate-y-0.5 hover:border-vg-accent/80 active:translate-y-0.5",
                     ),
               )}
               title={
@@ -118,6 +107,14 @@ export function CalloutsBoard({
                     : `${card.word} (${card.category})`
               }
             >
+              {clickable && (
+                <button
+                  type="button"
+                  aria-label={`Toggle mark on ${card.word}`}
+                  onClick={() => onToggleMark(card.index)}
+                  className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent"
+                />
+              )}
               {asset?.kind === "map" && (
                 <>
                   <img
@@ -141,7 +138,7 @@ export function CalloutsBoard({
                 </>
               )}
 
-              <div className="relative z-10 w-full flex items-center justify-between gap-1 min-h-[16px]">
+              <div className="relative z-10 w-full flex items-center justify-between gap-1 min-h-[16px] pointer-events-none">
                 <div className="flex items-center gap-0.5 min-w-0 flex-wrap">
                   {color === "SPIKE" && (isRevealed || isIgl) && (
                     <Skull className="h-3.5 w-3.5 text-[#E8454E] shrink-0" />
@@ -176,7 +173,7 @@ export function CalloutsBoard({
 
               </div>
 
-              <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full my-auto py-0.5">
+              <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full my-auto py-0.5 pointer-events-none">
                 {asset?.kind === "agent" && (
                   <img
                     src={asset.src}
@@ -224,14 +221,11 @@ export function CalloutsBoard({
                 </span>
               </div>
 
-              <div className="relative z-10 w-full flex items-center justify-center min-h-[20px]">
+              <div className="relative z-20 w-full flex items-center justify-center min-h-[20px]">
                 {clickable && hasMarks ? (
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onRevealCard(card.index);
-                    }}
+                    onClick={() => onRevealCard(card.index)}
                     className={cn(
                       "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-display font-black uppercase tracking-wider cursor-pointer transition hover:brightness-110 active:scale-95 shadow-sm",
                       isActiveAttack

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { Loader2 } from "lucide-react";
@@ -26,10 +26,12 @@ import { ThirdWheelAgentBoard } from "./_components/ThirdWheelAgentBoard";
 import { ThirdWheelCluePanel } from "./_components/ThirdWheelCluePanel";
 import { ThirdWheelRoundReveal } from "./_components/ThirdWheelRoundReveal";
 import { ThirdWheelResultView } from "./_components/ThirdWheelResultView";
+import { LeaveGameDialog } from "../guess-agent/_components/LeaveGameDialog";
 
 export default function ThirdWheelPage() {
   const router = useRouter();
   const { user } = useAuthStore();
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
   const {
     game,
     eliminatedAgents,
@@ -60,16 +62,25 @@ export default function ThirdWheelPage() {
   const roundPhase = game.state?.roundPhase;
 
   const handleLeave = () => {
+    setShowLeaveDialog(false);
     leaveGame();
     clearGame();
     router.replace("/lobby");
+  };
+
+  const handleRequestLeave = () => {
+    if (game.status === "FINISHED") {
+      handleLeave();
+      return;
+    }
+    setShowLeaveDialog(true);
   };
 
   return (
     <MotionConfig reducedMotion="user">
       <main className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-third-wheel-stage text-vg-ink font-body">
         <div className="relative z-20 max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-3 sm:pt-4 shrink-0">
-          <ThirdWheelHeader game={game} myId={myId} onLeave={handleLeave} />
+          <ThirdWheelHeader game={game} myId={myId} onLeave={handleRequestLeave} />
         </div>
 
         {game.status === "WAITING" ? (
@@ -137,6 +148,14 @@ export default function ThirdWheelPage() {
         )}
 
         <PartyChatOverlay className="bottom-4 left-4" />
+
+        <LeaveGameDialog
+          isOpen={showLeaveDialog}
+          onOpenChange={setShowLeaveDialog}
+          onConfirmLeave={handleLeave}
+          description="Exiting now leaves this match and sends you back to the lobby."
+          confirmLabel="Leave"
+        />
       </main>
     </MotionConfig>
   );
