@@ -151,6 +151,7 @@ export interface AdminMatchesData {
   stats: {
     total: number;
     guessAgent: number;
+    thirdWheel: number;
     callouts: number;
     last24h: number;
     last7d: number;
@@ -164,18 +165,28 @@ export interface AdminDailyMetric {
   signups: number;
   matches: number;
   guessAgent: number;
+  thirdWheel: number;
   callouts: number;
   activePlayers: number;
 }
 
 export interface AdminAnalyticsData {
   summary: {
+    totalUsers: number;
+    totalMatches: number;
+    matches7d: number;
+    signups7d: number;
     dau24h: number;
     wau7d: number;
     returningPlayers: number;
     totalActivePlayers: number;
     signedUpConversionPct: number;
     avgMatchesPerActivePlayer7d: number;
+    modeTotals: {
+      guessAgent: number;
+      thirdWheel: number;
+      callouts: number;
+    };
   };
   daily: AdminDailyMetric[];
 }
@@ -548,6 +559,7 @@ export async function getAdminMatchesAction(
     const [
       totalRows,
       guessAgentRows,
+      thirdWheelRows,
       calloutsRows,
       last24hRows,
       last7dRows,
@@ -564,6 +576,14 @@ export async function getAdminMatchesAction(
           gameWhere
             ? and(eq(game.mode, "GUESS_AGENT"), gameWhere)
             : eq(game.mode, "GUESS_AGENT"),
+        ),
+      db
+        .select({ value: count() })
+        .from(game)
+        .where(
+          gameWhere
+            ? and(eq(game.mode, "THIRD_WHEEL"), gameWhere)
+            : eq(game.mode, "THIRD_WHEEL"),
         ),
       db
         .select({ value: count() })
@@ -653,6 +673,7 @@ export async function getAdminMatchesAction(
         stats: {
           total: Number(totalRows[0]?.value ?? 0),
           guessAgent: Number(guessAgentRows[0]?.value ?? 0),
+          thirdWheel: Number(thirdWheelRows[0]?.value ?? 0),
           callouts: Number(calloutsRows[0]?.value ?? 0),
           last24h: Number(last24hRows[0]?.value ?? 0),
           last7d: Number(last7dRows[0]?.value ?? 0),
@@ -694,7 +715,10 @@ export async function getAdminAnalyticsAction(): Promise<{
       returningRows,
       totalUsersRows,
       signedUpUsersRows,
+      signups7dRows,
+      totalMatchesRows,
       matches7dRows,
+      modeTotalsRows,
       dailySignupsRows,
       dailyMatchesRows,
       dailyActiveRows,
@@ -718,7 +742,16 @@ export async function getAdminAnalyticsAction(): Promise<{
         .select({ value: count() })
         .from(user)
         .where(sql`NOT COALESCE(${user.isAnonymous}, false)`),
+      db.select({ value: count() }).from(user).where(gte(user.createdAt, weekAgo)),
+      db.select({ value: count() }).from(game),
       db.select({ value: count() }).from(game).where(gte(game.createdAt, weekAgo)),
+      db
+        .select({
+          mode: game.mode,
+          value: count(),
+        })
+        .from(game)
+        .groupBy(game.mode),
       db
         .select({
           day: sql<string>`to_char(DATE_TRUNC('day', ${user.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
@@ -753,7 +786,21 @@ export async function getAdminAnalyticsAction(): Promise<{
     const returningPlayers = Number(returningRaw?.[0]?.value ?? 0);
     const totalUsers = Number(totalUsersRows[0]?.value ?? 0);
     const signedUpUsers = Number(signedUpUsersRows[0]?.value ?? 0);
+    const signups7d = Number(signups7dRows[0]?.value ?? 0);
+    const totalMatches = Number(totalMatchesRows[0]?.value ?? 0);
     const matches7d = Number(matches7dRows[0]?.value ?? 0);
+
+    const modeTotals = {
+      guessAgent: 0,
+      thirdWheel: 0,
+      callouts: 0,
+    };
+    for (const row of modeTotalsRows) {
+      const value = Number(row.value ?? 0);
+      if (row.mode === "GUESS_AGENT") modeTotals.guessAgent = value;
+      if (row.mode === "THIRD_WHEEL") modeTotals.thirdWheel = value;
+      if (row.mode === "CALLOUTS") modeTotals.callouts = value;
+    }
 
     const signedUpConversionPct =
       totalUsers > 0 ? Math.round((signedUpUsers / totalUsers) * 100) : 0;
@@ -771,6 +818,7 @@ export async function getAdminAnalyticsAction(): Promise<{
         signups: 0,
         matches: 0,
         guessAgent: 0,
+        thirdWheel: 0,
         callouts: 0,
         activePlayers: 0,
       });
@@ -787,6 +835,7 @@ export async function getAdminAnalyticsAction(): Promise<{
       const value = Number(row.value ?? 0);
       bucket.matches += value;
       if (row.mode === "GUESS_AGENT") bucket.guessAgent += value;
+      if (row.mode === "THIRD_WHEEL") bucket.thirdWheel += value;
       if (row.mode === "CALLOUTS") bucket.callouts += value;
     }
 
@@ -799,12 +848,17 @@ export async function getAdminAnalyticsAction(): Promise<{
       success: true,
       data: {
         summary: {
+          totalUsers,
+          totalMatches,
+          matches7d,
+          signups7d,
           dau24h,
           wau7d,
           returningPlayers,
           totalActivePlayers,
           signedUpConversionPct,
           avgMatchesPerActivePlayer7d,
+          modeTotals,
         },
         daily: Array.from(dailyMap.values()),
       },

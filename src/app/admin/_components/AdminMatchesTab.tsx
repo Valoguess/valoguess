@@ -7,6 +7,7 @@ import {
   ArrowUpDown,
   Clock,
   Crosshair,
+  Disc3,
   Gamepad2,
   Search,
   Timer,
@@ -120,7 +121,7 @@ export function AdminMatchesTab({
         </div>
       )}
 
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <MatchStatCard
           icon={<Gamepad2 className="h-4 w-4 text-vg-accent" />}
           label="Total Matches"
@@ -134,6 +135,13 @@ export function AdminMatchesTab({
           value={stats ? String(stats.guessAgent) : "—"}
           active={modeFilter === "GUESS_AGENT"}
           onClick={() => setModeFilter("GUESS_AGENT")}
+        />
+        <MatchStatCard
+          icon={<Disc3 className="h-4 w-4 text-vg-brass" />}
+          label="Third Wheel"
+          value={stats ? String(stats.thirdWheel) : "—"}
+          active={modeFilter === "THIRD_WHEEL"}
+          onClick={() => setModeFilter("THIRD_WHEEL")}
         />
         <MatchStatCard
           icon={<Users className="h-4 w-4 text-vg-defense" />}
@@ -178,15 +186,15 @@ export function AdminMatchesTab({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-vg-line/60">
-            <div className="flex items-center gap-1 bg-vg-well p-1 rounded-lg border border-vg-line">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-vg-line/60">
+            <div className="flex items-center gap-1 bg-vg-well p-1 rounded-lg border border-vg-line overflow-x-auto max-w-full">
               {MODE_OPTIONS.map((option) => (
                 <button
                   key={option.id}
                   type="button"
                   onClick={() => setModeFilter(option.id)}
                   className={cn(
-                    "px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition cursor-pointer",
+                    "px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition cursor-pointer whitespace-nowrap shrink-0",
                     modeFilter === option.id
                       ? "bg-vg-accent text-[#FAF7F0]"
                       : "text-vg-ink-muted hover:text-vg-ink",
@@ -197,14 +205,14 @@ export function AdminMatchesTab({
               ))}
             </div>
 
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search player or match id..."
-                className="pl-8 pr-3 h-8 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted outline-none focus:border-vg-accent w-48 sm:w-60"
+                className="pl-8 pr-3 h-8 rounded-lg bg-vg-well border border-vg-line text-xs text-vg-ink placeholder:text-vg-ink-muted outline-none focus:border-vg-accent w-full sm:w-60"
               />
             </div>
           </div>

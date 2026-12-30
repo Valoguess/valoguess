@@ -1,20 +1,25 @@
 "use client";
 
+import { useState } from "react";
 import {
   Activity,
-  BarChart3,
+  Camera,
   Gamepad2,
+  LayoutGrid,
   Repeat,
   UserCheck,
   Users,
 } from "lucide-react";
 import type { AdminAnalyticsData } from "@/actions/admin";
+import { cn } from "@/lib/utils";
 
 interface AdminAnalyticsTabProps {
   data: AdminAnalyticsData | null;
   error: string | null;
   onRetry: () => void;
 }
+
+type ModeWindow = "all" | "7d";
 
 function formatDayLabel(isoDay: string): string {
   const date = new Date(`${isoDay}T00:00:00Z`);
@@ -27,18 +32,177 @@ function formatDayLabel(isoDay: string): string {
   });
 }
 
+function formatAxisDay(isoDay: string): string {
+  const date = new Date(`${isoDay}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return isoDay;
+  const weekday = date.toLocaleDateString(undefined, {
+    weekday: "short",
+    timeZone: "UTC",
+  });
+  const day = date.toLocaleDateString(undefined, {
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  return `${weekday} ${day}`;
+}
+
+function formatRangeLabel(daily: AdminAnalyticsData["daily"]): string {
+  if (daily.length === 0) return "Last 7 days · UTC";
+  const first = new Date(`${daily[0].day}T00:00:00Z`);
+  const last = new Date(`${daily[daily.length - 1].day}T00:00:00Z`);
+  if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) {
+    return "Last 7 days · UTC";
+  }
+  const fmt = (d: Date) =>
+    d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+  return `${fmt(first)} – ${fmt(last)} · UTC`;
+}
+
+function formatSnapshotDate(daily: AdminAnalyticsData["daily"]): string {
+  const lastDay = daily.length > 0 ? daily[daily.length - 1].day : null;
+  const date = lastDay ? new Date(`${lastDay}T00:00:00Z`) : new Date();
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export function AdminAnalyticsTab({
   data,
   error,
   onRetry,
 }: AdminAnalyticsTabProps) {
+  const [screenshotMode, setScreenshotMode] = useState(false);
+  const [modeWindow, setModeWindow] = useState<ModeWindow>("all");
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
   const summary = data?.summary;
   const daily = data?.daily ?? [];
-  const maxMatches = Math.max(1, ...daily.map((d) => d.matches));
-  const maxActive = Math.max(1, ...daily.map((d) => d.activePlayers));
+
+  const allTimeModeTotals = summary?.modeTotals ?? {
+    guessAgent: 0,
+    thirdWheel: 0,
+    callouts: 0,
+  };
+  const weekModeTotals = daily.reduce(
+    (acc, row) => ({
+      guessAgent: acc.guessAgent + row.guessAgent,
+      thirdWheel: acc.thirdWheel + row.thirdWheel,
+      callouts: acc.callouts + row.callouts,
+    }),
+    { guessAgent: 0, thirdWheel: 0, callouts: 0 },
+  );
+
+  const activeModeTotals =
+    modeWindow === "all" ? allTimeModeTotals : weekModeTotals;
+  const activeModeSum =
+    activeModeTotals.guessAgent +
+    activeModeTotals.thirdWheel +
+    activeModeTotals.callouts;
+  const allTimeModeSum =
+    allTimeModeTotals.guessAgent +
+    allTimeModeTotals.thirdWheel +
+    allTimeModeTotals.callouts;
+
+  const modeRows = [
+    {
+      label: "Guess the Agent",
+      count: activeModeTotals.guessAgent,
+      allTimeCount: allTimeModeTotals.guessAgent,
+      barClass: "bg-vg-mint",
+      dotClass: "bg-vg-mint",
+      textClass: "text-vg-mint",
+    },
+    {
+      label: "Third Wheel",
+      count: activeModeTotals.thirdWheel,
+      allTimeCount: allTimeModeTotals.thirdWheel,
+      barClass: "bg-vg-brass",
+      dotClass: "bg-vg-brass",
+      textClass: "text-vg-brass",
+    },
+    {
+      label: "Callouts",
+      count: activeModeTotals.callouts,
+      allTimeCount: allTimeModeTotals.callouts,
+      barClass: "bg-vg-defense",
+      dotClass: "bg-vg-defense",
+      textClass: "text-vg-defense",
+    },
+  ];
+
+  const playersMeta = summary
+    ? summary.signups7d > 0
+      ? {
+          text: `+${summary.signups7d.toLocaleString()} this week`,
+          className: "text-vg-mint",
+        }
+      : {
+          text: `${summary.signedUpConversionPct}% signed-up accounts`,
+          className: "text-vg-ink-muted",
+        }
+    : { text: "—", className: "text-vg-ink-muted" };
+
+  const matchesMeta = summary
+    ? summary.matches7d > 0
+      ? {
+          text: `+${summary.matches7d.toLocaleString()} this week`,
+          className: "text-vg-accent",
+        }
+      : {
+          text: `${summary.returningPlayers.toLocaleString()} returning players`,
+          className: "text-vg-ink-muted",
+        }
+    : { text: "—", className: "text-vg-ink-muted" };
+
+  const maxYValue = Math.max(
+    1,
+    ...daily.map((d) => Math.max(d.matches, d.activePlayers)),
+  );
+  const hasChartData = daily.some((d) => d.matches > 0 || d.activePlayers > 0);
+  const yCeiling = hasChartData ? Math.max(4, Math.ceil(maxYValue / 2) * 2) : 4;
+
+  const svgWidth = 680;
+  const svgHeight = 220;
+  const padLeft = 36;
+  const padRight = 22;
+  const padTop = 18;
+  const padBottom = 38;
+  const plotW = svgWidth - padLeft - padRight;
+  const plotH = svgHeight - padTop - padBottom;
+  const plotBottom = padTop + plotH;
+
+  const xFor = (idx: number) => {
+    if (daily.length <= 1) return padLeft + plotW / 2;
+    return padLeft + (plotW / (daily.length - 1)) * idx;
+  };
+  const yFor = (val: number) => plotBottom - (val / yCeiling) * plotH;
+
+  const matchesPoints = daily
+    .map((row, i) => `${xFor(i)},${yFor(row.matches)}`)
+    .join(" ");
+  const activePoints = daily
+    .map((row, i) => `${xFor(i)},${yFor(row.activePlayers)}`)
+    .join(" ");
+  const areaPoints =
+    daily.length > 0
+      ? `${xFor(0)},${plotBottom} ${matchesPoints} ${xFor(daily.length - 1)},${plotBottom}`
+      : "";
+
+  const hoveredRow =
+    hoveredIdx !== null && hoveredIdx >= 0 && hoveredIdx < daily.length
+      ? daily[hoveredIdx]
+      : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {error && (
         <div className="board-tray border-vg-accent/50 p-4 text-sm text-vg-accent flex items-center justify-between gap-3">
           <span>{error}</span>
@@ -52,157 +216,599 @@ export function AdminAnalyticsTab({
         </div>
       )}
 
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <AnalyticsStatCard
-          icon={<Activity className="h-4 w-4 text-vg-mint" />}
-          label="Active (24h)"
-          value={summary ? String(summary.dau24h) : "—"}
-        />
-        <AnalyticsStatCard
-          icon={<Users className="h-4 w-4 text-vg-defense" />}
-          label="Active (7d)"
-          value={summary ? String(summary.wau7d) : "—"}
-        />
-        <AnalyticsStatCard
-          icon={<Repeat className="h-4 w-4 text-vg-accent" />}
-          label="Returning (2+ days)"
-          value={
-            summary
-              ? `${summary.returningPlayers} / ${summary.totalActivePlayers}`
-              : "—"
-          }
-        />
-        <AnalyticsStatCard
-          icon={<UserCheck className="h-4 w-4 text-vg-brass" />}
-          label="Account Conv."
-          value={summary ? `${summary.signedUpConversionPct}%` : "—"}
-        />
-        <AnalyticsStatCard
-          icon={<Gamepad2 className="h-4 w-4 text-vg-ink-soft" />}
-          label="Matches / Player"
-          value={summary ? String(summary.avgMatchesPerActivePlayer7d) : "—"}
-        />
-      </section>
-
-      <section className="board-tray overflow-hidden">
-        <div className="p-4 border-b border-vg-line flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-vg-accent" />
-            <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-vg-ink">
-              7-Day Activity (UTC)
-            </h2>
-          </div>
-          <div className="flex items-center gap-3 text-[11px] font-medium text-vg-ink-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-vg-defense" />
-              Active Players
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-vg-accent" />
-              Matches
-            </span>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="text-sm font-semibold text-vg-ink">Analytics</h2>
+          <span className="font-mono text-xs text-vg-ink-muted">
+            {formatRangeLabel(daily)}
+          </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-vg-rail/80 border-b border-vg-line text-vg-ink-muted font-display uppercase tracking-wider text-[10px]">
-              <tr>
-                <th className="px-4 py-2.5">Day</th>
-                <th className="px-4 py-2.5">Signups</th>
-                <th className="px-4 py-2.5 min-w-[160px]">Active Players</th>
-                <th className="px-4 py-2.5">Guess Agent</th>
-                <th className="px-4 py-2.5">Callouts</th>
-                <th className="px-4 py-2.5 min-w-[160px]">Total Matches</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-vg-line">
-              {daily.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-8 text-center text-vg-ink-muted font-mono"
+        <button
+          type="button"
+          onClick={() => setScreenshotMode((prev) => !prev)}
+          className={cn(
+            "px-3.5 py-2 rounded-lg border text-xs font-semibold inline-flex items-center gap-2 transition cursor-pointer",
+            screenshotMode
+              ? "bg-vg-accent border-vg-accent text-[#FAF7F0]"
+              : "bg-vg-surface border-vg-line text-vg-ink hover:border-vg-line-strong",
+          )}
+        >
+          {screenshotMode ? (
+            <>
+              <LayoutGrid className="h-3.5 w-3.5" />
+              <span>Analytics</span>
+            </>
+          ) : (
+            <>
+              <Camera className="h-3.5 w-3.5" />
+              <span>Screenshot View</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {screenshotMode ? (
+        <div className="py-4 space-y-3">
+          <section className="board-tray bg-vg-surface p-7 sm:p-9 mx-auto max-w-2xl">
+            <div className="flex items-center justify-between gap-3 pb-6 border-b border-vg-line">
+              <div className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 rounded-[2px] bg-vg-accent shrink-0" />
+                <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink leading-none">
+                  Valo<span className="text-vg-accent">Guess</span>
+                </h2>
+              </div>
+              <span className="font-mono text-xs text-vg-ink-muted">
+                valoguess.fun
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-0 py-7 border-b border-vg-line">
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <span className="text-xs font-medium text-vg-ink-muted">
+                  Players
+                </span>
+                <span className="font-display text-5xl sm:text-6xl font-black tracking-tight text-vg-ink tabular-nums leading-none">
+                  {summary ? summary.totalUsers.toLocaleString() : "—"}
+                </span>
+                <span
+                  className={cn(
+                    "font-mono text-xs font-medium tabular-nums pt-1",
+                    playersMeta.className,
+                  )}
+                >
+                  {playersMeta.text}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0 sm:pl-8 sm:border-l sm:border-vg-line">
+                <span className="text-xs font-medium text-vg-ink-muted">
+                  Matches Played
+                </span>
+                <span className="font-display text-5xl sm:text-6xl font-black tracking-tight text-vg-ink tabular-nums leading-none">
+                  {summary ? summary.totalMatches.toLocaleString() : "—"}
+                </span>
+                <span
+                  className={cn(
+                    "font-mono text-xs font-medium tabular-nums pt-1",
+                    matchesMeta.className,
+                  )}
+                >
+                  {matchesMeta.text}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-6 border-b border-vg-line">
+              {modeRows.map((mode) => {
+                const pct =
+                  allTimeModeSum > 0
+                    ? Math.round((mode.allTimeCount / allTimeModeSum) * 100)
+                    : 0;
+                return (
+                  <div
+                    key={mode.label}
+                    className="tile-well p-4 border border-vg-line flex flex-col gap-2"
                   >
-                    No activity data yet
-                  </td>
-                </tr>
+                    <div className="flex items-center gap-2 text-xs font-medium text-vg-ink-soft">
+                      <span
+                        className={cn(
+                          "h-2 w-2 rounded-full shrink-0",
+                          mode.dotClass,
+                        )}
+                      />
+                      <span className="truncate">{mode.label}</span>
+                    </div>
+                    <span className="font-mono text-2xl font-bold text-vg-ink tabular-nums leading-none">
+                      {summary ? mode.allTimeCount.toLocaleString() : "—"}
+                    </span>
+                    <span className="font-mono text-[11px] text-vg-ink-muted tabular-nums">
+                      {summary ? `${pct}% of matches` : "—"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[11px] font-mono text-vg-ink-muted tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>
+                  {summary ? `${summary.wau7d.toLocaleString()} active (7d)` : "—"}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {summary
+                    ? `${summary.returningPlayers.toLocaleString()} returning`
+                    : "—"}
+                </span>
+              </div>
+              <span>{formatSnapshotDate(daily)}</span>
+            </div>
+          </section>
+
+          <p className="text-center text-xs text-vg-ink-muted">
+            Crop the card above to share on X
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <KpiCard
+              icon={<Users className="h-4 w-4 text-vg-mint" />}
+              label="Total Players"
+              value={summary ? summary.totalUsers.toLocaleString() : "—"}
+              sub={
+                summary && summary.signups7d > 0
+                  ? `+${summary.signups7d.toLocaleString()} 7d`
+                  : undefined
+              }
+              subClass="text-vg-mint"
+            />
+            <KpiCard
+              icon={<Gamepad2 className="h-4 w-4 text-vg-accent" />}
+              label="Total Matches"
+              value={summary ? summary.totalMatches.toLocaleString() : "—"}
+              sub={
+                summary && summary.matches7d > 0
+                  ? `+${summary.matches7d.toLocaleString()} 7d`
+                  : undefined
+              }
+              subClass="text-vg-accent"
+            />
+            <KpiCard
+              icon={<Activity className="h-4 w-4 text-vg-mint" />}
+              label="Active (24h)"
+              value={summary ? summary.dau24h.toLocaleString() : "—"}
+            />
+            <KpiCard
+              icon={<Users className="h-4 w-4 text-vg-defense" />}
+              label="Active (7d)"
+              value={summary ? summary.wau7d.toLocaleString() : "—"}
+            />
+            <KpiCard
+              icon={<Repeat className="h-4 w-4 text-vg-brass" />}
+              label="Returning (2+d)"
+              value={summary ? summary.returningPlayers.toLocaleString() : "—"}
+              sub={
+                summary
+                  ? `of ${summary.totalActivePlayers.toLocaleString()}`
+                  : undefined
+              }
+              subClass="text-vg-ink-muted"
+            />
+            <KpiCard
+              icon={<UserCheck className="h-4 w-4 text-vg-ink-soft" />}
+              label="Account Conv."
+              value={summary ? `${summary.signedUpConversionPct}%` : "—"}
+              sub={
+                summary
+                  ? `${summary.avgMatchesPerActivePlayer7d} avg/7d`
+                  : undefined
+              }
+              subClass="text-vg-ink-muted"
+            />
+          </section>
+
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-8 board-tray p-5 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-vg-ink">
+                  7-Day Activity (UTC)
+                </h3>
+                <div className="flex items-center gap-4 text-[11px] font-medium text-vg-ink-muted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-vg-accent" />
+                    Matches
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-vg-defense" />
+                    Active Players
+                  </span>
+                </div>
+              </div>
+
+              <div className="min-h-[20px] font-mono text-[11px] text-vg-ink-muted tabular-nums">
+                {hoveredRow ? (
+                  <span>
+                    <strong className="text-vg-ink font-semibold">
+                      {formatDayLabel(hoveredRow.day)}
+                    </strong>{" "}
+                    · {hoveredRow.matches} matches ({hoveredRow.guessAgent}{" "}
+                    Guess Agent · {hoveredRow.thirdWheel} Third Wheel ·{" "}
+                    {hoveredRow.callouts} Callouts) · {hoveredRow.activePlayers}{" "}
+                    active · {hoveredRow.signups} signups
+                  </span>
+                ) : (
+                  <span>Hover a day to inspect match and player counts</span>
+                )}
+              </div>
+
+              {daily.length === 0 ? (
+                <div className="h-52 flex items-center justify-center text-xs font-mono text-vg-ink-muted">
+                  No activity data yet
+                </div>
               ) : (
-                daily.map((row) => {
-                  const activePct = Math.round((row.activePlayers / maxActive) * 100);
-                  const matchesPct = Math.round((row.matches / maxMatches) * 100);
-                  return (
-                    <tr
-                      key={row.day}
-                      className="hover:bg-vg-surface-alt/40 transition"
+                <div className="w-full">
+                  <svg
+                    viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+                    className="w-full h-auto block"
+                    role="img"
+                    aria-label="7-day line graph showing matches played and active players"
+                    onMouseLeave={() => setHoveredIdx(null)}
+                  >
+                    <line
+                      x1={padLeft}
+                      y1={padTop}
+                      x2={svgWidth - padRight}
+                      y2={padTop}
+                      stroke="var(--vg-line)"
+                      strokeDasharray="4 4"
+                      strokeWidth={1}
+                    />
+                    <text
+                      x={padLeft - 10}
+                      y={padTop + 4}
+                      textAnchor="end"
+                      fill="var(--vg-ink-muted)"
+                      fontSize={11}
+                      fontFamily="var(--font-mono)"
                     >
-                      <td className="px-4 py-2.5 font-display font-bold text-vg-ink whitespace-nowrap">
-                        {formatDayLabel(row.day)}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-ink-soft tabular-nums whitespace-nowrap">
-                        {row.signups}
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-vg-defense tabular-nums w-8">
-                            {row.activePlayers}
-                          </span>
-                          <div className="flex-1 h-2 rounded-full bg-vg-well overflow-hidden min-w-[72px]">
-                            <div
-                              className="h-full rounded-full bg-vg-defense transition-all"
-                              style={{ width: `${activePct}%` }}
+                      {yCeiling}
+                    </text>
+
+                    <line
+                      x1={padLeft}
+                      y1={padTop + plotH / 2}
+                      x2={svgWidth - padRight}
+                      y2={padTop + plotH / 2}
+                      stroke="var(--vg-line)"
+                      strokeDasharray="4 4"
+                      strokeWidth={1}
+                    />
+                    <text
+                      x={padLeft - 10}
+                      y={padTop + plotH / 2 + 4}
+                      textAnchor="end"
+                      fill="var(--vg-ink-muted)"
+                      fontSize={11}
+                      fontFamily="var(--font-mono)"
+                    >
+                      {Math.round(yCeiling / 2)}
+                    </text>
+
+                    <line
+                      x1={padLeft}
+                      y1={plotBottom}
+                      x2={svgWidth - padRight}
+                      y2={plotBottom}
+                      stroke="var(--vg-line-strong)"
+                      strokeWidth={1}
+                    />
+                    <text
+                      x={padLeft - 10}
+                      y={plotBottom + 4}
+                      textAnchor="end"
+                      fill="var(--vg-ink-muted)"
+                      fontSize={11}
+                      fontFamily="var(--font-mono)"
+                    >
+                      0
+                    </text>
+
+                    {areaPoints && (
+                      <polygon
+                        points={areaPoints}
+                        fill="var(--vg-accent)"
+                        fillOpacity="0.09"
+                      />
+                    )}
+
+                    {hoveredIdx !== null && daily[hoveredIdx] && (
+                      <line
+                        x1={xFor(hoveredIdx)}
+                        y1={padTop}
+                        x2={xFor(hoveredIdx)}
+                        y2={plotBottom}
+                        stroke="var(--vg-line-strong)"
+                        strokeDasharray="3 3"
+                        strokeWidth={1}
+                      />
+                    )}
+
+                    <polyline
+                      points={activePoints}
+                      fill="none"
+                      stroke="var(--vg-defense)"
+                      strokeWidth={2}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
+
+                    <polyline
+                      points={matchesPoints}
+                      fill="none"
+                      stroke="var(--vg-accent)"
+                      strokeWidth={2.5}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
+
+                    {daily.map((row, idx) => {
+                      const cx = xFor(idx);
+                      const isHovered = hoveredIdx === idx;
+                      const slotW =
+                        daily.length > 1 ? plotW / (daily.length - 1) : plotW;
+                      return (
+                        <g key={row.day}>
+                          <circle
+                            cx={cx}
+                            cy={yFor(row.activePlayers)}
+                            r={isHovered ? 5 : 3.5}
+                            fill="var(--vg-defense)"
+                            stroke="var(--vg-surface)"
+                            strokeWidth={2}
+                          />
+                          <circle
+                            cx={cx}
+                            cy={yFor(row.matches)}
+                            r={isHovered ? 5.5 : 4}
+                            fill="var(--vg-accent)"
+                            stroke="var(--vg-surface)"
+                            strokeWidth={2}
+                          />
+                          <text
+                            x={cx}
+                            y={plotBottom + 22}
+                            textAnchor="middle"
+                            fill={
+                              isHovered
+                                ? "var(--vg-ink)"
+                                : "var(--vg-ink-muted)"
+                            }
+                            fontSize={11}
+                            fontWeight={isHovered ? 700 : 500}
+                            fontFamily="var(--font-sans)"
+                          >
+                            {formatAxisDay(row.day)}
+                          </text>
+                          <rect
+                            x={cx - slotW / 2}
+                            y={padTop}
+                            width={slotW}
+                            height={plotH + padBottom}
+                            fill="transparent"
+                            onMouseEnter={() => setHoveredIdx(idx)}
+                          />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-4 board-tray p-5 flex flex-col justify-between gap-5">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-vg-ink">
+                    Mode Split
+                  </h3>
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-vg-well border border-vg-line">
+                    <button
+                      type="button"
+                      onClick={() => setModeWindow("all")}
+                      className={cn(
+                        "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
+                        modeWindow === "all"
+                          ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
+                          : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+                      )}
+                    >
+                      All-time
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModeWindow("7d")}
+                      className={cn(
+                        "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
+                        modeWindow === "7d"
+                          ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
+                          : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+                      )}
+                    >
+                      7d
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  {modeRows.map((mode) => {
+                    const pct =
+                      activeModeSum > 0
+                        ? Math.round((mode.count / activeModeSum) * 100)
+                        : 0;
+                    return (
+                      <div key={mode.label} className="space-y-1.5">
+                        <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <span className="inline-flex items-center gap-2 font-medium text-vg-ink">
+                            <span
+                              className={cn(
+                                "h-2 w-2 rounded-full shrink-0",
+                                mode.dotClass,
+                              )}
                             />
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-mint tabular-nums whitespace-nowrap">
-                        {row.guessAgent}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-vg-defense tabular-nums whitespace-nowrap">
-                        {row.callouts}
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-vg-accent tabular-nums w-8">
-                            {row.matches}
+                            <span>{mode.label}</span>
                           </span>
-                          <div className="flex-1 h-2 rounded-full bg-vg-well overflow-hidden min-w-[72px]">
-                            <div
-                              className="h-full rounded-full bg-vg-accent transition-all"
-                              style={{ width: `${matchesPct}%` }}
-                            />
-                          </div>
+                          <span className="font-mono tabular-nums text-vg-ink-muted">
+                            <strong
+                              className={cn("font-bold", mode.textClass)}
+                            >
+                              {mode.count.toLocaleString()}
+                            </strong>{" "}
+                            <span>{pct}%</span>
+                          </span>
                         </div>
+                        <div className="h-2 rounded-full bg-vg-well overflow-hidden">
+                          <div
+                            className={cn(
+                              "h-full rounded-full transition-all",
+                              mode.barClass,
+                            )}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-vg-line space-y-2 text-xs">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-vg-ink-muted">Matches / Active (7d)</span>
+                  <span className="font-mono font-bold text-vg-ink tabular-nums">
+                    {summary ? summary.avgMatchesPerActivePlayer7d : "—"}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-vg-ink-muted">Returning players</span>
+                  <span className="font-mono font-bold text-vg-ink tabular-nums">
+                    {summary
+                      ? `${summary.returningPlayers.toLocaleString()} / ${summary.totalActivePlayers.toLocaleString()}`
+                      : "—"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="board-tray overflow-hidden">
+            <div className="p-4 border-b border-vg-line flex items-center justify-between gap-3 flex-wrap">
+              <h3 className="text-sm font-semibold text-vg-ink">
+                Daily Breakdown (UTC)
+              </h3>
+              <span className="font-mono text-[11px] text-vg-ink-muted">
+                Last 7 days
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-vg-rail/80 border-b border-vg-line text-vg-ink-muted font-semibold text-[11px]">
+                  <tr>
+                    <th className="px-4 py-2.5">Day</th>
+                    <th className="px-4 py-2.5 text-right">Signups</th>
+                    <th className="px-4 py-2.5 text-right">Active</th>
+                    <th className="px-4 py-2.5 text-right">Guess Agent</th>
+                    <th className="px-4 py-2.5 text-right">Third Wheel</th>
+                    <th className="px-4 py-2.5 text-right">Callouts</th>
+                    <th className="px-4 py-2.5 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-vg-line">
+                  {daily.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="px-4 py-8 text-center text-vg-ink-muted font-mono"
+                      >
+                        No activity data yet
                       </td>
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                  ) : (
+                    daily.map((row) => (
+                      <tr
+                        key={row.day}
+                        className="hover:bg-vg-surface-alt/40 transition"
+                      >
+                        <td className="px-4 py-2.5 font-semibold text-vg-ink whitespace-nowrap">
+                          {formatDayLabel(row.day)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono text-vg-ink-soft tabular-nums whitespace-nowrap">
+                          {row.signups}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono font-bold text-vg-defense tabular-nums whitespace-nowrap">
+                          {row.activePlayers}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono text-vg-mint tabular-nums whitespace-nowrap">
+                          {row.guessAgent}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono text-vg-brass tabular-nums whitespace-nowrap">
+                          {row.thirdWheel}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono text-vg-defense tabular-nums whitespace-nowrap">
+                          {row.callouts}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono font-bold text-vg-ink tabular-nums whitespace-nowrap">
+                          {row.matches}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
-      </section>
+      )}
     </div>
   );
 }
 
-function AnalyticsStatCard({
+function KpiCard({
   icon,
   label,
   value,
+  sub,
+  subClass,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
+  sub?: string;
+  subClass?: string;
 }) {
   return (
-    <div className="board-tray p-3.5 flex flex-col gap-1.5">
+    <div className="board-tray p-3.5 flex flex-col gap-1.5 min-w-0">
       <div className="flex items-center gap-1.5 text-[10px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
         {icon}
-        <span>{label}</span>
+        <span className="truncate">{label}</span>
       </div>
-      <span className="font-mono text-lg font-bold text-vg-ink tabular-nums leading-none">
-        {value}
-      </span>
+      <div className="flex items-baseline gap-2 min-w-0">
+        <span className="font-mono text-lg font-bold text-vg-ink tabular-nums leading-none">
+          {value}
+        </span>
+        {sub && (
+          <span
+            className={cn(
+              "font-mono text-[10px] font-medium tabular-nums truncate",
+              subClass ?? "text-vg-ink-muted",
+            )}
+          >
+            {sub}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
