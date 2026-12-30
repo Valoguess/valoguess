@@ -187,3 +187,66 @@ export async function getLeaderboardData(): Promise<LeaderboardData> {
     totalTrackedPlayers: entries.length,
   };
 }
+
+export async function getGuestLeaderboardEntry(
+  userId: string,
+): Promise<LeaderboardEntry | null> {
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  const [row] = await db
+    .select({
+      userId: user.id,
+      name: user.name,
+      username: user.username,
+      image: user.image,
+      banner: user.banner,
+      tagline: user.tagline,
+      totalGames: sql<number>`count(*)`,
+      totalWins: sql<number>`count(*) filter (where ${gamePlayer.outcome} = 'WIN')`,
+      guessAgentGames: sql<number>`count(*) filter (where ${game.mode} = 'GUESS_AGENT')`,
+      guessAgentWins: sql<number>`count(*) filter (where ${game.mode} = 'GUESS_AGENT' and ${gamePlayer.outcome} = 'WIN')`,
+      calloutsGames: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS')`,
+      calloutsWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN')`,
+      iglWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN' and ${gamePlayer.details}->>'role' = 'IGL')`,
+      operativeWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN' and ${gamePlayer.details}->>'role' = 'OPERATIVE')`,
+      weeklyGames: sql<number>`count(*) filter (where ${game.endedAt} >= ${weekAgo})`,
+      weeklyWins: sql<number>`count(*) filter (where ${game.endedAt} >= ${weekAgo} and ${gamePlayer.outcome} = 'WIN')`,
+    })
+    .from(gamePlayer)
+    .innerJoin(user, eq(gamePlayer.userId, user.id))
+    .innerJoin(game, eq(gamePlayer.gameId, game.id))
+    .where(eq(user.id, userId))
+    .groupBy(
+      user.id,
+      user.name,
+      user.username,
+      user.image,
+      user.banner,
+      user.tagline,
+    )
+    .limit(1);
+
+  if (!row) return null;
+
+  const totalGames = toInt(row.totalGames);
+  if (totalGames <= 0) return null;
+
+  return {
+    userId: row.userId,
+    name: row.name,
+    username: row.username,
+    image: row.image ?? null,
+    banner: row.banner ?? null,
+    tagline: row.tagline ?? null,
+    totalGames,
+    totalWins: toInt(row.totalWins),
+    guessAgentGames: toInt(row.guessAgentGames),
+    guessAgentWins: toInt(row.guessAgentWins),
+    calloutsGames: toInt(row.calloutsGames),
+    calloutsWins: toInt(row.calloutsWins),
+    iglWins: toInt(row.iglWins),
+    operativeWins: toInt(row.operativeWins),
+    weeklyGames: toInt(row.weeklyGames),
+    weeklyWins: toInt(row.weeklyWins),
+  };
+}

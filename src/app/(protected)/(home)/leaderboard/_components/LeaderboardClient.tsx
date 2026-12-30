@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   Crown,
   Flame,
   Shield,
@@ -14,6 +15,10 @@ import {
 } from "lucide-react";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { getPlayerBanner } from "@/consts";
+import {
+  computeProjectedRank,
+  type LeaderboardTabId,
+} from "@/lib/leaderboardPreview";
 import { cn } from "@/lib/utils";
 import type {
   LeaderboardData,
@@ -21,15 +26,14 @@ import type {
   LeaderboardSpotlight,
 } from "@/services/leaderboard";
 
-type TabId = "regulars" | "guessAgent" | "callouts" | "weekly";
-
 interface LeaderboardClientProps {
   data: LeaderboardData;
   currentUserId?: string;
   isAnonymous: boolean;
+  guestEntry?: LeaderboardEntry | null;
 }
 
-const TABS: { id: TabId; label: string }[] = [
+const TABS: { id: LeaderboardTabId; label: string }[] = [
   { id: "regulars", label: "Table Regulars" },
   { id: "guessAgent", label: "Guess the Agent" },
   { id: "callouts", label: "Callouts" },
@@ -37,7 +41,10 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 function getAvatarSrc(entry: LeaderboardEntry): string {
-  if (entry.image && (entry.image.startsWith("https://") || entry.image.startsWith("/"))) {
+  if (
+    entry.image &&
+    (entry.image.startsWith("https://") || entry.image.startsWith("/"))
+  ) {
     return entry.image;
   }
   return getPlayerBanner(entry.banner).cardPath;
@@ -85,12 +92,50 @@ function RankBadge({ rank }: { rank: number }) {
   );
 }
 
+function renderTabStats(entry: LeaderboardEntry, tab: LeaderboardTabId) {
+  if (tab === "regulars") {
+    return (
+      <>
+        <StatChip label="Games" value={entry.totalGames} accent />
+        <StatChip label="Wins" value={entry.totalWins} />
+        <span className="text-[11px] font-mono text-vg-ink-muted tabular-nums">
+          {entry.guessAgentGames} 1v1 · {entry.calloutsGames} CO
+        </span>
+      </>
+    );
+  }
+  if (tab === "guessAgent") {
+    return (
+      <>
+        <StatChip label="Games" value={entry.guessAgentGames} accent />
+        <StatChip label="Wins" value={entry.guessAgentWins} />
+      </>
+    );
+  }
+  if (tab === "callouts") {
+    return (
+      <>
+        <StatChip label="Games" value={entry.calloutsGames} accent />
+        <StatChip label="IGL" value={entry.iglWins} />
+        <StatChip label="Op" value={entry.operativeWins} />
+      </>
+    );
+  }
+  return (
+    <>
+      <StatChip label="7d Games" value={entry.weeklyGames} accent />
+      <StatChip label="Wins" value={entry.weeklyWins} />
+    </>
+  );
+}
+
 export function LeaderboardClient({
   data,
   currentUserId,
   isAnonymous,
+  guestEntry = null,
 }: LeaderboardClientProps) {
-  const [activeTab, setActiveTab] = useState<TabId>("regulars");
+  const [activeTab, setActiveTab] = useState<LeaderboardTabId>("regulars");
 
   const rows =
     activeTab === "regulars"
@@ -101,10 +146,42 @@ export function LeaderboardClient({
           ? data.callouts
           : data.weekly;
 
+  const activeTabLabel =
+    TABS.find((tab) => tab.id === activeTab)?.label ?? "Table Regulars";
+
   const myRankIndex =
     currentUserId && !isAnonymous
       ? rows.findIndex((entry) => entry.userId === currentUserId)
       : -1;
+
+  const guestProjection = isAnonymous
+    ? computeProjectedRank(rows, guestEntry, activeTab)
+    : null;
+  const overallProjection = isAnonymous
+    ? computeProjectedRank(data.regulars, guestEntry, "regulars")
+    : null;
+  const cardProjection = guestProjection ?? overallProjection;
+
+  const displayRows: Array<{
+    key: string;
+    rank: number;
+    entry: LeaderboardEntry;
+    isGuestPreview: boolean;
+  }> = rows.map((entry, idx) => ({
+    key: entry.userId,
+    rank: guestProjection && idx >= guestProjection.insertIndex ? idx + 2 : idx + 1,
+    entry,
+    isGuestPreview: false,
+  }));
+
+  if (isAnonymous && guestEntry && guestProjection) {
+    displayRows.splice(guestProjection.insertIndex, 0, {
+      key: `guest-preview-${guestEntry.userId}`,
+      rank: guestProjection.rank,
+      entry: guestEntry,
+      isGuestPreview: true,
+    });
+  }
 
   return (
     <div className="relative min-h-full w-full bg-tabletop text-vg-ink font-body">
@@ -120,30 +197,88 @@ export function LeaderboardClient({
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-vg-surface border border-vg-line text-xs font-semibold text-vg-ink-soft self-start sm:self-auto shrink-0">
             <Users className="h-3.5 w-3.5 text-vg-ink-muted" />
-            <span className="font-mono tabular-nums">{data.totalTrackedPlayers}</span>
-            <span>{data.totalTrackedPlayers === 1 ? "player" : "players"} on the board</span>
+            <span className="font-mono tabular-nums">
+              {data.totalTrackedPlayers}
+            </span>
+            <span>
+              {data.totalTrackedPlayers === 1 ? "player" : "players"} on the board
+            </span>
           </div>
         </header>
 
-        {isAnonymous && (
-          <div className="board-tray p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[#E5A93C]/50">
-            <div className="min-w-0">
-              <p className="font-display text-sm font-black text-vg-ink">
-                Playing as Guest
-              </p>
-              <p className="text-xs text-vg-ink-muted mt-0.5">
-                Incognito and guest sessions stay off the board. Sign in to save your matches and claim a spot.
-              </p>
+        {isAnonymous &&
+          (guestEntry && cardProjection ? (
+            <div className="card-standee p-4 sm:p-5 border border-vg-brass/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="h-14 w-14 rounded-xl bg-[#E5A93C] text-[#1D1E20] flex flex-col items-center justify-center shrink-0 shadow-[0_3px_0_rgba(0,0,0,0.28)]">
+                  <span className="text-[9px] font-display font-black uppercase tracking-wider leading-none opacity-80">
+                    Rank
+                  </span>
+                  <span className="font-mono text-2xl font-black leading-tight tabular-nums">
+                    #{cardProjection.rank}
+                  </span>
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative h-6 w-6 rounded-md overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
+                      <AgentPortrait
+                        src={getAvatarSrc(guestEntry)}
+                        alt={guestEntry.name}
+                        sizes="24px"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                    <p className="font-display text-sm sm:text-base font-black text-vg-card-ink leading-tight">
+                      {guestProjection
+                        ? `You'd rank #${cardProjection.rank} on ${activeTabLabel}`
+                        : `You'd rank #${cardProjection.rank} overall`}
+                    </p>
+                    <span className="px-1.5 py-0.5 rounded bg-vg-brass/18 border border-vg-brass/45 text-vg-brass text-[9px] font-display font-extrabold uppercase tracking-wide">
+                      Preview
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-vg-card-muted mt-1 leading-relaxed">
+                    {cardProjection.rank === 1
+                      ? "Your guest stats are enough to take the top spot right now. Sign in to lock it in."
+                      : `Just ${cardProjection.gamesToNextRank} ${cardProjection.gamesToNextRank === 1 ? "game" : "games"} behind #${cardProjection.nextRank}. Sign in to keep your matches and show up on the board.`}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                    <StatChip label="Games" value={guestEntry.totalGames} accent />
+                    <StatChip label="Wins" value={guestEntry.totalWins} />
+                  </div>
+                </div>
+              </div>
+
+              <Link
+                href="/signup"
+                className="token-btn-red px-4 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shrink-0 hover:brightness-105 transition"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Claim #{cardProjection.rank} Spot</span>
+              </Link>
             </div>
-            <Link
-              href="/signup"
-              className="token-btn-red px-4 py-2 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shrink-0 hover:brightness-105 transition"
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              <span>Save Progress</span>
-            </Link>
-          </div>
-        )}
+          ) : (
+            <div className="board-tray p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-vg-brass/50">
+              <div className="min-w-0">
+                <p className="font-display text-sm font-black text-vg-ink">
+                  Preview your rank
+                </p>
+                <p className="text-xs text-vg-ink-muted mt-0.5">
+                  Play a match as Guest to see where you&apos;d land, or sign in now to save your progress and claim a spot.
+                </p>
+              </div>
+              <Link
+                href="/signup"
+                className="token-btn-red px-4 py-2 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shrink-0 hover:brightness-105 transition"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Save Progress</span>
+              </Link>
+            </div>
+          ))}
 
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {data.spotlights.map((spotlight) => (
@@ -224,7 +359,7 @@ export function LeaderboardClient({
           </div>
 
           <div className="board-tray overflow-hidden">
-            {rows.length === 0 ? (
+            {displayRows.length === 0 ? (
               <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
                 <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
                   <Trophy className="h-6 w-6" />
@@ -261,21 +396,38 @@ export function LeaderboardClient({
                   </span>
                 </div>
 
-                {rows.map((entry, idx) => {
-                  const isMe = entry.userId === currentUserId;
+                {displayRows.map(({ key, rank, entry, isGuestPreview }) => {
+                  const isMe = !isGuestPreview && entry.userId === currentUserId;
                   return (
                     <div
-                      key={entry.userId}
+                      key={key}
                       className={cn(
                         "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
-                        isMe ? "bg-vg-accent/8" : "hover:bg-vg-surface-alt/35",
+                        isGuestPreview
+                          ? "bg-vg-brass/12 border-y border-dashed border-vg-brass/65"
+                          : isMe
+                            ? "bg-vg-accent/8"
+                            : "hover:bg-vg-surface-alt/35",
                       )}
                     >
                       <div className="flex items-center gap-3 min-w-0 sm:contents">
-                        <RankBadge rank={idx + 1} />
+                        {isGuestPreview ? (
+                          <span className="h-7 w-7 rounded-md bg-vg-brass/20 border border-dashed border-vg-brass text-vg-brass font-mono text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
+                            {rank}
+                          </span>
+                        ) : (
+                          <RankBadge rank={rank} />
+                        )}
 
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
+                          <div
+                            className={cn(
+                              "relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border shrink-0",
+                              isGuestPreview
+                                ? "border-vg-brass"
+                                : "border-vg-card-border",
+                            )}
+                          >
                             <AgentPortrait
                               src={getAvatarSrc(entry)}
                               alt={entry.name}
@@ -285,10 +437,15 @@ export function LeaderboardClient({
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 min-w-0">
+                            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                               <span className="font-display text-sm font-black text-vg-ink truncate">
                                 {entry.name}
                               </span>
+                              {isGuestPreview && (
+                                <span className="px-1.5 py-0.5 rounded bg-vg-brass/20 border border-vg-brass/45 text-vg-brass text-[9px] font-display font-extrabold uppercase tracking-wide shrink-0">
+                                  Preview · You
+                                </span>
+                              )}
                               {isMe && (
                                 <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
                                   You
@@ -296,45 +453,27 @@ export function LeaderboardClient({
                               )}
                             </div>
                             <p className="text-[11px] text-vg-ink-muted truncate">
-                              @{entry.username}
-                              {entry.tagline ? ` · ${entry.tagline}` : ""}
+                              {isGuestPreview ? (
+                                <Link
+                                  href="/signup"
+                                  className="inline-flex items-center gap-1 text-vg-brass font-semibold hover:underline underline-offset-2"
+                                >
+                                  <span>Sign in to claim this spot</span>
+                                  <ArrowRight className="h-3 w-3" />
+                                </Link>
+                              ) : (
+                                <>
+                                  @{entry.username}
+                                  {entry.tagline ? ` · ${entry.tagline}` : ""}
+                                </>
+                              )}
                             </p>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
-                        {activeTab === "regulars" && (
-                          <>
-                            <StatChip label="Games" value={entry.totalGames} accent />
-                            <StatChip label="Wins" value={entry.totalWins} />
-                            <span className="text-[11px] font-mono text-vg-ink-muted tabular-nums">
-                              {entry.guessAgentGames} 1v1 · {entry.calloutsGames} CO
-                            </span>
-                          </>
-                        )}
-
-                        {activeTab === "guessAgent" && (
-                          <>
-                            <StatChip label="Games" value={entry.guessAgentGames} accent />
-                            <StatChip label="Wins" value={entry.guessAgentWins} />
-                          </>
-                        )}
-
-                        {activeTab === "callouts" && (
-                          <>
-                            <StatChip label="Games" value={entry.calloutsGames} accent />
-                            <StatChip label="IGL" value={entry.iglWins} />
-                            <StatChip label="Op" value={entry.operativeWins} />
-                          </>
-                        )}
-
-                        {activeTab === "weekly" && (
-                          <>
-                            <StatChip label="7d Games" value={entry.weeklyGames} accent />
-                            <StatChip label="Wins" value={entry.weeklyWins} />
-                          </>
-                        )}
+                        {renderTabStats(entry, activeTab)}
                       </div>
                     </div>
                   );

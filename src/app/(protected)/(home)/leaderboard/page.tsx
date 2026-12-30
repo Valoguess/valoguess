@@ -1,6 +1,9 @@
 import { headers as getHeaders } from "next/headers";
 import { auth } from "@/lib/auth";
-import { getLeaderboardData } from "@/services/leaderboard";
+import {
+  getGuestLeaderboardEntry,
+  getLeaderboardData,
+} from "@/services/leaderboard";
 import { LeaderboardClient } from "./_components/LeaderboardClient";
 
 export default async function LeaderboardPage() {
@@ -9,11 +12,18 @@ export default async function LeaderboardPage() {
     getLeaderboardData(),
   ]);
 
+  const isAnonymous = Boolean(session?.user?.isAnonymous);
+  const guestEntry =
+    isAnonymous && session?.user?.id
+      ? await getGuestLeaderboardEntry(session.user.id)
+      : null;
+
   return (
     <LeaderboardClient
       data={data}
       currentUserId={session?.user?.id}
-      isAnonymous={Boolean(session?.user?.isAnonymous)}
+      isAnonymous={isAnonymous}
+      guestEntry={guestEntry}
     />
   );
 }
