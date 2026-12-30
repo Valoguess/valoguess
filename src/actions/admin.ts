@@ -2,6 +2,7 @@
 
 import { headers as getHeaders } from "next/headers";
 import { updateTag } from "next/cache";
+import { z } from "zod";
 import {
   and,
   asc,
@@ -12,12 +13,24 @@ import {
   gte,
   inArray,
   isNotNull,
+  isNull,
   lte,
   sql,
 } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin";
-import { db, user, account, session, game, gamePlayer, gameAward, feedback } from "@/db";
+import {
+  db,
+  user,
+  account,
+  session,
+  game,
+  gamePlayer,
+  gameAward,
+  feedback,
+} from "@/db";
+import { sanitizeActionUrl } from "@/lib/notifications";
+import { createUserNotification } from "@/services/notifications";
 import { redis } from "@/lib/redis";
 import { deleteImageByUrl } from "@/lib/cloudinary";
 import { logger } from "@/lib/logger";
@@ -929,11 +942,14 @@ export interface AdminFeedbackItem {
   enjoyed: "YES" | "OKAY" | "NO";
   wouldReturn: "YES" | "MAYBE" | "NO";
   message: string | null;
+  seenAt: string | null;
+  repliedAt: string | null;
   createdAt: string;
 }
 
 export interface AdminFeedbackData {
   total: number;
+  unreadCount: number;
   enjoyedCounts: {
     YES: number;
     OKAY: number;
@@ -966,6 +982,8 @@ export async function getAdminFeedbackAction(): Promise<{
         enjoyed: feedback.enjoyed,
         wouldReturn: feedback.wouldReturn,
         message: feedback.message,
+        seenAt: feedback.seenAt,
+        repliedAt: feedback.repliedAt,
         createdAt: feedback.createdAt,
       })
       .from(feedback)
@@ -974,6 +992,8 @@ export async function getAdminFeedbackAction(): Promise<{
 
     const enjoyedCounts = { YES: 0, OKAY: 0, NO: 0 };
     const returnCounts = { YES: 0, MAYBE: 0, NO: 0 };
+    let unreadCount = 0;
+
     const items: AdminFeedbackItem[] = rows.map((row) => {
       const enjoyed: AdminFeedbackItem["enjoyed"] =
         row.enjoyed === "YES" || row.enjoyed === "NO" ? row.enjoyed : "OKAY";
@@ -983,6 +1003,7 @@ export async function getAdminFeedbackAction(): Promise<{
           : "MAYBE";
       enjoyedCounts[enjoyed]++;
       returnCounts[wouldReturn]++;
+      if (!row.seenAt) unreadCount++;
       return {
         id: row.id,
         userId: row.userId,
@@ -990,6 +1011,8 @@ export async function getAdminFeedbackAction(): Promise<{
         enjoyed,
         wouldReturn,
         message: row.message,
+        seenAt: row.seenAt ? row.seenAt.toISOString() : null,
+        repliedAt: row.repliedAt ? row.repliedAt.toISOString() : null,
         createdAt: row.createdAt.toISOString(),
       };
     });
@@ -998,6 +1021,7 @@ export async function getAdminFeedbackAction(): Promise<{
       success: true,
       data: {
         total: items.length,
+        unreadCount,
         enjoyedCounts,
         returnCounts,
         items,
@@ -1009,10 +1033,163 @@ export async function getAdminFeedbackAction(): Promise<{
       success: true,
       data: {
         total: 0,
+        unreadCount: 0,
         enjoyedCounts: { YES: 0, OKAY: 0, NO: 0 },
         returnCounts: { YES: 0, MAYBE: 0, NO: 0 },
         items: [],
       },
     };
+  }
+}
+
+const sendAdminNotificationSchema = z.object({
+  userId: z.string().trim().min(1),
+  title: z.string().trim().min(1).max(80),
+  body: z.string().trim().min(1).max(400),
+  actionUrl: z.string().trim().max(200).optional(),
+  feedbackId: z.string().uuid().optional(),
+});
+
+export async function sendAdminNotificationAction(input: {
+  userId: string;
+  title: string;
+  body: string;
+  actionUrl?: string;
+  feedbackId?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  const adminSession = await getAdminSession();
+  if (!adminSession) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  const parsed = sendAdminNotificationSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid notification payload" };
+  }
+
+  const safeActionUrl = sanitizeActionUrl(parsed.data.actionUrl);
+  if (parsed.data.actionUrl && parsed.data.actionUrl.trim() && !safeActionUrl) {
+    return {
+      success: false,
+      error: "Action URL must be a relative path starting with /",
+    };
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [recipient] = await tx
+        .select({ id: user.id })
+        .from(user)
+        .where(eq(user.id, parsed.data.userId))
+        .limit(1);
+
+      if (!recipient) {
+        return { ok: false as const, error: "User not found" };
+      }
+
+      await createUserNotification(
+        {
+          userId: recipient.id,
+          type: "MESSAGE",
+          title: parsed.data.title,
+          body: parsed.data.body,
+          actionUrl: safeActionUrl,
+          meta: {
+            sentBy: "admin",
+            ...(parsed.data.feedbackId
+              ? { feedbackId: parsed.data.feedbackId }
+              : {}),
+          },
+        },
+        tx,
+      );
+
+      if (parsed.data.feedbackId) {
+        const now = new Date();
+        await tx
+          .update(feedback)
+          .set({
+            seenAt: sql`COALESCE(${feedback.seenAt}, ${now})`,
+            repliedAt: now,
+          })
+          .where(eq(feedback.id, parsed.data.feedbackId));
+      }
+
+      return { ok: true as const };
+    });
+
+    if (!result.ok) {
+      return { success: false, error: result.error };
+    }
+
+    logger.info(
+      {
+        adminEmail: adminSession.user.email,
+        recipientUserId: parsed.data.userId,
+        feedbackId: parsed.data.feedbackId ?? null,
+      },
+      "Admin sent message notification",
+    );
+
+    return { success: true };
+  } catch (err) {
+    logger.error(
+      { err, recipientUserId: parsed.data.userId },
+      "Admin message notification failed",
+    );
+    return { success: false, error: "Failed to send notification" };
+  }
+}
+
+const feedbackIdSchema = z.string().uuid();
+
+export async function markAdminFeedbackReadAction(
+  feedbackId: string,
+): Promise<{ success: boolean; error?: string }> {
+  const adminSession = await getAdminSession();
+  if (!adminSession) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  const parsed = feedbackIdSchema.safeParse(feedbackId);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid feedback id" };
+  }
+
+  try {
+    await db
+      .update(feedback)
+      .set({ seenAt: new Date() })
+      .where(and(eq(feedback.id, parsed.data), isNull(feedback.seenAt)));
+
+    return { success: true };
+  } catch (err) {
+    logger.error(
+      { err, feedbackId: parsed.data },
+      "Failed to mark feedback as read",
+    );
+    return { success: false, error: "Failed to mark feedback as read" };
+  }
+}
+
+export async function markAllAdminFeedbackReadAction(): Promise<{
+  success: boolean;
+  error?: string;
+}> {
+  const adminSession = await getAdminSession();
+  if (!adminSession) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  try {
+    await db
+      .update(feedback)
+      .set({ seenAt: new Date() })
+      .where(isNull(feedback.seenAt));
+
+    return { success: true };
+  } catch (err) {
+    logger.error({ err }, "Failed to mark all feedback as read");
+    return { success: false, error: "Failed to mark all feedback as read" };
   }
 }
