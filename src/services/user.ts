@@ -1,5 +1,15 @@
-import { and, eq, sql } from "drizzle-orm";
-import { db, game, gamePlayer, user, userSettings } from "@/db";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { updateTag } from "next/cache";
+import {
+  db,
+  feedback,
+  game,
+  gameAward,
+  gamePlayer,
+  notification,
+  user,
+  userSettings,
+} from "@/db";
 
 export async function migrateAnonUser(guestId: string, userId: string) {
   await db.transaction(async (tx) => {
@@ -23,35 +33,56 @@ export async function migrateAnonUser(guestId: string, userId: string) {
       .set({ hostId: userId })
       .where(eq(game.hostId, guestId));
 
-    const guestGames = await tx
-      .select({ gameId: gamePlayer.gameId })
-      .from(gamePlayer)
-      .where(eq(gamePlayer.userId, guestId));
+    await tx
+      .update(gameAward)
+      .set({ recipientUserId: userId })
+      .where(eq(gameAward.recipientUserId, guestId));
 
-    for (const { gameId } of guestGames) {
-      const [existingParticipation] = await tx
-        .select({ gameId: gamePlayer.gameId })
-        .from(gamePlayer)
+    await tx
+      .update(feedback)
+      .set({ userId })
+      .where(eq(feedback.userId, guestId));
+
+    const existingDedupeRows = await tx
+      .select({ dedupeKey: notification.dedupeKey })
+      .from(notification)
+      .where(
+        and(eq(notification.userId, userId), isNotNull(notification.dedupeKey)),
+      );
+
+    const existingDedupeKeys = existingDedupeRows
+      .map((row) => row.dedupeKey)
+      .filter((key): key is string => Boolean(key));
+
+    if (existingDedupeKeys.length > 0) {
+      await tx
+        .delete(notification)
         .where(
-          and(eq(gamePlayer.gameId, gameId), eq(gamePlayer.userId, userId)),
-        )
-        .limit(1);
-
-      if (existingParticipation) {
-        await tx
-          .delete(gamePlayer)
-          .where(
-            and(eq(gamePlayer.gameId, gameId), eq(gamePlayer.userId, guestId)),
-          );
-      } else {
-        await tx
-          .update(gamePlayer)
-          .set({ userId })
-          .where(
-            and(eq(gamePlayer.gameId, gameId), eq(gamePlayer.userId, guestId)),
-          );
-      }
+          and(
+            eq(notification.userId, guestId),
+            inArray(notification.dedupeKey, existingDedupeKeys),
+          ),
+        );
     }
+
+    await tx
+      .update(notification)
+      .set({ userId })
+      .where(eq(notification.userId, guestId));
+
+    await tx
+      .delete(gamePlayer)
+      .where(
+        and(
+          eq(gamePlayer.userId, guestId),
+          sql`EXISTS (SELECT 1 FROM game_player gp2 WHERE gp2.game_id = ${gamePlayer.gameId} AND gp2.user_id = ${userId})`,
+        ),
+      );
+
+    await tx
+      .update(gamePlayer)
+      .set({ userId })
+      .where(eq(gamePlayer.userId, guestId));
 
     await tx
       .update(game)
@@ -69,4 +100,12 @@ export async function migrateAnonUser(guestId: string, userId: string) {
 
     await tx.delete(user).where(eq(user.id, guestId));
   });
+
+  try {
+    updateTag("users");
+    updateTag(`user-${userId}`);
+    updateTag(`user-match-history-${userId}`);
+    updateTag("leaderboard");
+  } catch {
+  }
 }

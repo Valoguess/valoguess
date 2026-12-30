@@ -1,67 +1,51 @@
-import { headers as getHeaders } from "next/headers";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { isAdminUser } from "@/lib/admin";
-import {
-  getAdminOverviewAction,
-  getAdminAccountsAction,
-  getAdminMatchesAction,
-  getAdminAnalyticsAction,
-  getAdminFeedbackAction,
-} from "@/actions/admin";
+import { getAdminInitialDataAction } from "@/actions/admin";
 import { AdminDashboard } from "./_components/AdminDashboard";
 
 export const instant = false;
 
 export default async function AdminPage() {
-  const headers = await getHeaders();
-  const session = await auth.api.getSession({ headers });
+  await connection();
 
-  if (!isAdminUser(session?.user)) {
+  const initial = await getAdminInitialDataAction();
+  if (!initial.authorized) {
     notFound();
   }
 
-  const [
-    overviewResult,
-    accountsResult,
-    matchesResult,
-    analyticsResult,
-    feedbackResult,
-  ] = await Promise.all([
-    getAdminOverviewAction(),
-    getAdminAccountsAction(),
-    getAdminMatchesAction(),
-    getAdminAnalyticsAction(),
-    getAdminFeedbackAction(),
-  ]);
-
   return (
     <AdminDashboard
-      adminEmail={session?.user?.email ?? ""}
-      initialOverview={overviewResult.data ?? null}
+      adminEmail={initial.adminEmail}
+      initialOverview={initial.overview.data ?? null}
       initialOverviewError={
-        overviewResult.success ? null : (overviewResult.error ?? "Failed to load")
+        initial.overview.success
+          ? null
+          : (initial.overview.error ?? "Failed to load")
       }
-      initialWebApp={overviewResult.webApp ?? null}
-      initialAccounts={accountsResult.data ?? null}
+      initialWebApp={initial.overview.webApp ?? null}
+      initialAccounts={initial.accounts.data ?? null}
       initialAccountsError={
-        accountsResult.success ? null : (accountsResult.error ?? "Failed to load accounts")
+        initial.accounts.success
+          ? null
+          : (initial.accounts.error ?? "Failed to load accounts")
       }
-      initialMatches={matchesResult.data ?? null}
+      initialMatches={initial.matches.data ?? null}
       initialMatchesError={
-        matchesResult.success ? null : (matchesResult.error ?? "Failed to load matches")
+        initial.matches.success
+          ? null
+          : (initial.matches.error ?? "Failed to load matches")
       }
-      initialAnalytics={analyticsResult.data ?? null}
+      initialAnalytics={initial.analytics.data ?? null}
       initialAnalyticsError={
-        analyticsResult.success
+        initial.analytics.success
           ? null
-          : (analyticsResult.error ?? "Failed to load analytics")
+          : (initial.analytics.error ?? "Failed to load analytics")
       }
-      initialFeedback={feedbackResult.data ?? null}
+      initialFeedback={initial.feedback.data ?? null}
       initialFeedbackError={
-        feedbackResult.success
+        initial.feedback.success
           ? null
-          : (feedbackResult.error ?? "Failed to load feedback")
+          : (initial.feedback.error ?? "Failed to load feedback")
       }
     />
   );

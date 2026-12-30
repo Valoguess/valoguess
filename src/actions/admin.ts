@@ -1,6 +1,7 @@
 "use server";
 
 import { headers as getHeaders } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import {
@@ -214,16 +215,12 @@ function getWebAppStats(): AdminWebAppStats {
   };
 }
 
-export async function getAdminOverviewAction(): Promise<{
+async function loadAdminOverview(): Promise<{
   success: boolean;
   data?: AdminOverviewData;
   webApp?: AdminWebAppStats;
   error?: string;
 }> {
-  if (!(await requireAdminSession())) {
-    return { success: false, error: "Forbidden" };
-  }
-
   const webApp = getWebAppStats();
 
   const secret = ENV.ADMIN_SECRET;
@@ -258,6 +255,7 @@ export async function getAdminOverviewAction(): Promise<{
     const data = (await res.json()) as AdminOverviewData;
     return { success: true, data, webApp };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error({ err }, "Admin overview request failed");
     return {
       success: false,
@@ -265,6 +263,19 @@ export async function getAdminOverviewAction(): Promise<{
       error: err instanceof Error ? err.message : "Failed to reach socket server",
     };
   }
+}
+
+export async function getAdminOverviewAction(): Promise<{
+  success: boolean;
+  data?: AdminOverviewData;
+  webApp?: AdminWebAppStats;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  return loadAdminOverview();
 }
 
 function resolveDateRange(dateRange?: AdminDateRangeQuery): {
@@ -303,17 +314,13 @@ function resolveDateRange(dateRange?: AdminDateRangeQuery): {
   return {};
 }
 
-export async function getAdminAccountsAction(
+async function loadAdminAccounts(
   query?: AdminAccountsQuery,
 ): Promise<{
   success: boolean;
   data?: AdminAccountsData;
   error?: string;
 }> {
-  if (!(await requireAdminSession())) {
-    return { success: false, error: "Forbidden" };
-  }
-
   try {
     const now = Date.now();
     const dayAgo = new Date(now - 86_400_000);
@@ -484,12 +491,27 @@ export async function getAdminAccountsAction(
       },
     };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error({ err }, "Admin accounts query failed");
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load accounts",
     };
   }
+}
+
+export async function getAdminAccountsAction(
+  query?: AdminAccountsQuery,
+): Promise<{
+  success: boolean;
+  data?: AdminAccountsData;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  return loadAdminAccounts(query);
 }
 
 function formatWinReason(reason: unknown): string | null {
@@ -522,17 +544,13 @@ function resolveWinnerLabel(
   return "—";
 }
 
-export async function getAdminMatchesAction(
+async function loadAdminMatches(
   query?: AdminMatchesQuery,
 ): Promise<{
   success: boolean;
   data?: AdminMatchesData;
   error?: string;
 }> {
-  if (!(await requireAdminSession())) {
-    return { success: false, error: "Forbidden" };
-  }
-
   try {
     const now = Date.now();
     const dayAgo = new Date(now - 86_400_000);
@@ -683,6 +701,7 @@ export async function getAdminMatchesAction(
       },
     };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error({ err }, "Admin matches query failed");
     return {
       success: false,
@@ -691,15 +710,25 @@ export async function getAdminMatchesAction(
   }
 }
 
-export async function getAdminAnalyticsAction(): Promise<{
+export async function getAdminMatchesAction(
+  query?: AdminMatchesQuery,
+): Promise<{
   success: boolean;
-  data?: AdminAnalyticsData;
+  data?: AdminMatchesData;
   error?: string;
 }> {
   if (!(await requireAdminSession())) {
     return { success: false, error: "Forbidden" };
   }
 
+  return loadAdminMatches(query);
+}
+
+async function loadAdminAnalytics(): Promise<{
+  success: boolean;
+  data?: AdminAnalyticsData;
+  error?: string;
+}> {
   try {
     const now = new Date();
     const dayAgo = new Date(now.getTime() - 86_400_000);
@@ -864,12 +893,25 @@ export async function getAdminAnalyticsAction(): Promise<{
       },
     };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error({ err }, "Admin analytics query failed");
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load analytics",
     };
   }
+}
+
+export async function getAdminAnalyticsAction(): Promise<{
+  success: boolean;
+  data?: AdminAnalyticsData;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  return loadAdminAnalytics();
 }
 
 export async function deleteAdminAccountAction(
@@ -981,6 +1023,7 @@ export async function deleteAdminAccountAction(
 
     return { success: true };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error({ err, targetUserId: cleanId }, "Admin delete account failed");
     return {
       success: false,
@@ -1018,16 +1061,11 @@ export interface AdminFeedbackData {
   items: AdminFeedbackItem[];
 }
 
-export async function getAdminFeedbackAction(): Promise<{
+async function loadAdminFeedback(): Promise<{
   success: boolean;
   data?: AdminFeedbackData;
   error?: string;
 }> {
-  const isAllowed = await requireAdminSession();
-  if (!isAllowed) {
-    return { success: false, error: "Forbidden" };
-  }
-
   try {
     const rows = await db
       .select({
@@ -1095,6 +1133,7 @@ export async function getAdminFeedbackAction(): Promise<{
       },
     };
   } catch (err) {
+    unstable_rethrow(err);
     logger.warn({ err }, "Feedback table not ready or query failed");
     return {
       success: true,
@@ -1107,6 +1146,55 @@ export async function getAdminFeedbackAction(): Promise<{
       },
     };
   }
+}
+
+export async function getAdminFeedbackAction(): Promise<{
+  success: boolean;
+  data?: AdminFeedbackData;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  return loadAdminFeedback();
+}
+
+export async function getAdminInitialDataAction(): Promise<
+  | { authorized: false }
+  | {
+      authorized: true;
+      adminEmail: string;
+      overview: Awaited<ReturnType<typeof loadAdminOverview>>;
+      accounts: Awaited<ReturnType<typeof loadAdminAccounts>>;
+      matches: Awaited<ReturnType<typeof loadAdminMatches>>;
+      analytics: Awaited<ReturnType<typeof loadAdminAnalytics>>;
+      feedback: Awaited<ReturnType<typeof loadAdminFeedback>>;
+    }
+> {
+  const adminSession = await getAdminSession();
+  if (!adminSession) {
+    return { authorized: false };
+  }
+
+  const [overview, accounts, matches, analytics, feedbackData] =
+    await Promise.all([
+      loadAdminOverview(),
+      loadAdminAccounts(),
+      loadAdminMatches(),
+      loadAdminAnalytics(),
+      loadAdminFeedback(),
+    ]);
+
+  return {
+    authorized: true,
+    adminEmail: adminSession.user.email ?? "",
+    overview,
+    accounts,
+    matches,
+    analytics,
+    feedback: feedbackData,
+  };
 }
 
 const sendAdminNotificationSchema = z.object({
@@ -1200,6 +1288,7 @@ export async function sendAdminNotificationAction(input: {
 
     return { success: true };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error(
       { err, recipientUserId: parsed.data.userId },
       "Admin message notification failed",
@@ -1231,6 +1320,7 @@ export async function markAdminFeedbackReadAction(
 
     return { success: true };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error(
       { err, feedbackId: parsed.data },
       "Failed to mark feedback as read",
@@ -1256,6 +1346,7 @@ export async function markAllAdminFeedbackReadAction(): Promise<{
 
     return { success: true };
   } catch (err) {
+    unstable_rethrow(err);
     logger.error({ err }, "Failed to mark all feedback as read");
     return { success: false, error: "Failed to mark all feedback as read" };
   }
