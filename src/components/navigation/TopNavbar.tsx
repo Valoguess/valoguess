@@ -17,6 +17,7 @@ import {
   Pencil,
   Check,
   Loader2,
+  MessageSquarePlus,
 } from "lucide-react";
 import { socket } from "@/socket";
 import { useAuthStore } from "@/store/authStore";
@@ -24,6 +25,8 @@ import { useNickname } from "@/hooks/useNickname";
 import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NotificationsBell } from "@/components/notifications/NotificationsPanel";
+import { FeedbackNoteModal } from "@/components/feedback/FeedbackNoteModal";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 interface TopNavbarProps {
@@ -47,6 +50,7 @@ export function TopNavbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isConnected, setIsConnected] = useState<boolean>(socket.connected);
   const [isNicknameOpen, setIsNicknameOpen] = useState(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [nicknameDraft, setNicknameDraft] = useState("");
 
   useEffect(() => {
@@ -85,7 +89,7 @@ export function TopNavbar({
 
   return (
     <>
-      <header className="relative z-30 w-full h-14 sm:h-16 bg-vg-rail border-b border-vg-line px-4 sm:px-6 flex items-center justify-between shrink-0 select-none text-vg-ink">
+      <header className="relative z-30 w-full h-14 sm:h-16 bg-vg-rail border-b border-vg-line px-3 sm:px-6 flex items-center justify-between shrink-0 select-none text-vg-ink">
         <div className="flex items-center gap-6 lg:gap-10 h-full">
           <Link
             href="/lobby"
@@ -160,7 +164,19 @@ export function TopNavbar({
             </button>
           )}
 
+          <NotificationsBell />
+
           <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setIsFeedbackOpen(true)}
+            className="h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt border border-transparent hover:border-vg-line transition cursor-pointer"
+            title="Send feedback"
+            aria-label="Send feedback"
+          >
+            <MessageSquarePlus className="h-4 w-4" />
+          </button>
 
           {onOpenHowToPlay && (
             <button
@@ -209,18 +225,20 @@ export function TopNavbar({
         <div className="flex md:hidden items-center gap-1.5 shrink-0">
           <span
             className={cn(
-              "h-2.5 w-2.5 rounded-full mr-0.5",
+              "hidden sm:inline-block h-2.5 w-2.5 rounded-full mr-0.5",
               isConnected ? "bg-vg-mint" : "bg-vg-brass animate-pulse",
             )}
             title={isConnected ? "Connected" : "Reconnecting"}
           />
+
+          <NotificationsBell />
 
           <ThemeToggle className="border border-vg-line bg-vg-surface" />
 
           <button
             type="button"
             onClick={openNicknameEditor}
-            className="h-9 px-2.5 flex items-center gap-1.5 rounded-lg border border-vg-line bg-vg-surface text-xs font-semibold text-vg-ink max-w-[120px]"
+            className="h-9 px-2 sm:px-2.5 flex items-center gap-1.5 rounded-lg border border-vg-line bg-vg-surface text-xs font-semibold text-vg-ink max-w-[88px] sm:max-w-[120px]"
           >
             <span className="truncate">{displayName}</span>
             <Pencil className="h-3 w-3 shrink-0 text-vg-ink-muted" />
@@ -290,6 +308,18 @@ export function TopNavbar({
                     </Link>
                   );
                 })}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenu();
+                    setIsFeedbackOpen(true);
+                  }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-body text-sm font-semibold text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt transition cursor-pointer text-left"
+                >
+                  <MessageSquarePlus className="h-4 w-4" />
+                  <span>Send feedback</span>
+                </button>
 
                 {onOpenHowToPlay && (
                   <button
@@ -390,6 +420,10 @@ export function TopNavbar({
           </form>
         </DialogContent>
       </Dialog>
+      <FeedbackNoteModal
+        isOpen={isFeedbackOpen}
+        onOpenChange={setIsFeedbackOpen}
+      />
     </>
   );
 }
