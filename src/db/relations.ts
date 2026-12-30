@@ -8,7 +8,8 @@ import {
   game,
   gamePlayer,
   gameTeam,
-  gameAward
+  gameAward,
+  notification,
 } from ".";
 
 
@@ -22,7 +23,8 @@ export const relations = defineRelations(
     game,
     gamePlayer,
     gameTeam,
-    gameAward
+    gameAward,
+    notification,
   },
 
   (r) => ({
@@ -56,6 +58,11 @@ export const relations = defineRelations(
       games: r.many.gamePlayer({
         from: r.user.id,
         to: r.gamePlayer.userId,
+      }),
+
+      notifications: r.many.notification({
+        from: r.user.id,
+        to: r.notification.userId,
       }),
     },
 
@@ -146,6 +153,13 @@ export const relations = defineRelations(
         from: r.gameTeam.id,
         to: r.gameAward.recipientTeamId,
       }),
-    }
+    },
+
+    notification: {
+      user: r.one.user({
+        from: r.notification.userId,
+        to: r.user.id,
+      }),
+    },
   }),
 );
