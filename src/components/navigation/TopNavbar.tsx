@@ -114,7 +114,7 @@ export function TopNavbar({
             {[
               { href: "/lobby", label: "Play", active: isLobby },
               { href: "/history", label: "Career", active: isHistory },
-              { href: "/leaderboard", label: "Ranks", active: isLeaderboard },
+              { href: "/leaderboard", label: "Leaderboard", active: isLeaderboard },
               { href: "/settings", label: "Settings", active: isSettings },
             ].map((item) => (
               <Link
@@ -287,7 +287,7 @@ export function TopNavbar({
                 {[
                   { href: "/lobby", label: "Play", active: isLobby, icon: Play },
                   { href: "/history", label: "Career", active: isHistory, icon: Swords },
-                  { href: "/leaderboard", label: "Ranks", active: isLeaderboard, icon: Trophy },
+                  { href: "/leaderboard", label: "Leaderboard", active: isLeaderboard, icon: Trophy },
                   { href: "/settings", label: "Settings", active: isSettings, icon: SettingsIcon },
                 ].map((item) => {
                   const Icon = item.icon;
