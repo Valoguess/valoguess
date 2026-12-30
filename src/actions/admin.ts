@@ -939,8 +939,9 @@ export interface AdminFeedbackItem {
   id: string;
   userId: string | null;
   userName: string;
-  enjoyed: "YES" | "OKAY" | "NO";
-  wouldReturn: "YES" | "MAYBE" | "NO";
+  category: "BUG" | "IDEA" | "OTHER" | null;
+  enjoyed: "YES" | "OKAY" | "NO" | null;
+  wouldReturn: "YES" | "MAYBE" | "NO" | null;
   message: string | null;
   seenAt: string | null;
   repliedAt: string | null;
@@ -979,6 +980,7 @@ export async function getAdminFeedbackAction(): Promise<{
         id: feedback.id,
         userId: feedback.userId,
         userName: feedback.userName,
+        category: feedback.category,
         enjoyed: feedback.enjoyed,
         wouldReturn: feedback.wouldReturn,
         message: feedback.message,
@@ -995,19 +997,30 @@ export async function getAdminFeedbackAction(): Promise<{
     let unreadCount = 0;
 
     const items: AdminFeedbackItem[] = rows.map((row) => {
+      const category: AdminFeedbackItem["category"] =
+        row.category === "BUG" ||
+        row.category === "IDEA" ||
+        row.category === "OTHER"
+          ? row.category
+          : null;
       const enjoyed: AdminFeedbackItem["enjoyed"] =
-        row.enjoyed === "YES" || row.enjoyed === "NO" ? row.enjoyed : "OKAY";
+        row.enjoyed === "YES" || row.enjoyed === "OKAY" || row.enjoyed === "NO"
+          ? row.enjoyed
+          : null;
       const wouldReturn: AdminFeedbackItem["wouldReturn"] =
-        row.wouldReturn === "YES" || row.wouldReturn === "NO"
+        row.wouldReturn === "YES" ||
+        row.wouldReturn === "MAYBE" ||
+        row.wouldReturn === "NO"
           ? row.wouldReturn
-          : "MAYBE";
-      enjoyedCounts[enjoyed]++;
-      returnCounts[wouldReturn]++;
+          : null;
+      if (enjoyed) enjoyedCounts[enjoyed]++;
+      if (wouldReturn) returnCounts[wouldReturn]++;
       if (!row.seenAt) unreadCount++;
       return {
         id: row.id,
         userId: row.userId,
         userName: row.userName || "Guest",
+        category,
         enjoyed,
         wouldReturn,
         message: row.message,
