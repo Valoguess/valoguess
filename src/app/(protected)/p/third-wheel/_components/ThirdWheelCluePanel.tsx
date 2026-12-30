@@ -2,13 +2,18 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Disc3, Search, Send } from "lucide-react";
+import { Disc3, Pencil, Search, Send } from "lucide-react";
 import {
   AddThirdWheelClueInput,
   ThirdWheelClueAnswer,
   ThirdWheelGameDTO,
 } from "@/types/thirdWheel";
 import { ALL_QUESTIONS } from "@/lib/data";
+import {
+  THIRD_WHEEL_CLUE_IDEAS,
+  THIRD_WHEEL_IDEA_CATEGORIES,
+  ThirdWheelIdeaCategory,
+} from "@/consts/thirdWheelIdeas";
 import { cn } from "@/lib/utils";
 
 interface ThirdWheelCluePanelProps {
@@ -36,6 +41,10 @@ function answerBorderClass(answer: ThirdWheelClueAnswer): string {
   return "border-l-[#E5A93C]";
 }
 
+function normalizeClueText(text: string): string {
+  return text.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
 export function ThirdWheelCluePanel({
   game,
   onAddClue,
@@ -43,16 +52,17 @@ export function ThirdWheelCluePanel({
   const state = game.state;
   const { clueSource, cluesPerRound, maxCustomClues } = game.settings;
 
-  const allowPreset = clueSource !== "CUSTOM_ONLY";
   const allowCustom = clueSource !== "PRESET_ONLY";
+  const allowPreset = clueSource !== "CUSTOM_ONLY";
 
-  const [tab, setTab] = useState<"PRESET" | "CUSTOM">(
-    allowCustom ? "CUSTOM" : "PRESET",
+  const [tab, setTab] = useState<"CUSTOM" | "IDEAS">(
+    allowCustom ? "CUSTOM" : "IDEAS",
   );
   const [search, setSearch] = useState("");
-  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(
-    null,
-  );
+  const [ideaCategory, setIdeaCategory] = useState<
+    "All" | ThirdWheelIdeaCategory
+  >("All");
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [customText, setCustomText] = useState("");
   const [customAnswer, setCustomAnswer] =
     useState<ThirdWheelClueAnswer>("HINT");
@@ -65,6 +75,10 @@ export function ThirdWheelCluePanel({
           .filter((c) => c.kind === "PRESET" && c.questionId)
           .map((c) => c.questionId as string),
       ),
+    [clues],
+  );
+  const usedClueTexts = useMemo(
+    () => new Set(clues.map((c) => normalizeClueText(c.text))),
     [clues],
   );
 
@@ -81,7 +95,18 @@ export function ThirdWheelCluePanel({
     state.roundPhase === "ACTIVE" &&
     clues.length < cluesPerRound;
 
-  const filteredQuestions = useMemo(() => {
+  const filteredIdeas = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return THIRD_WHEEL_CLUE_IDEAS.filter((idea) => {
+      if (ideaCategory !== "All" && idea.category !== ideaCategory) {
+        return false;
+      }
+      if (!query) return true;
+      return idea.text.toLowerCase().includes(query);
+    });
+  }, [search, ideaCategory]);
+
+  const filteredLegacyQuestions = useMemo(() => {
     const query = search.trim().toLowerCase();
     return ALL_QUESTIONS.filter((q) => {
       if (!query) return true;
@@ -91,10 +116,24 @@ export function ThirdWheelCluePanel({
 
   if (!state) return null;
 
-  const handleDropPreset = (questionId: string, answer: "YES" | "NO") => {
+  const handleDropIdea = (text: string, answer: ThirdWheelClueAnswer) => {
+    if (!canDropMore || !canDropCustom) return;
+    if (usedClueTexts.has(normalizeClueText(text))) return;
+    onAddClue({ kind: "CUSTOM", text, answer });
+    setSelectedItemId(null);
+  };
+
+  const handleEditIdea = (text: string, defaultAnswer: ThirdWheelClueAnswer) => {
+    setCustomText(text);
+    setCustomAnswer(defaultAnswer);
+    setSelectedItemId(null);
+    setTab("CUSTOM");
+  };
+
+  const handleDropLegacyPreset = (questionId: string, answer: "YES" | "NO") => {
     if (!canDropMore || usedQuestionIds.has(questionId)) return;
     onAddClue({ kind: "PRESET", questionId, answer });
-    setSelectedQuestionId(null);
+    setSelectedItemId(null);
   };
 
   const handleDropCustom = (e: React.FormEvent) => {
@@ -111,10 +150,10 @@ export function ThirdWheelCluePanel({
         <div
           className={cn(
             "shrink-0 flex flex-col gap-2 pb-2.5 border-b border-vg-line/60",
-            tab === "PRESET" && "h-[54%] min-h-[260px] max-h-[400px]",
+            tab === "IDEAS" && "h-[54%] min-h-[260px] max-h-[400px]",
           )}
         >
-          {allowPreset && allowCustom && (
+          {allowCustom && allowPreset && (
             <div className="third-wheel-sub inline-flex p-0.5 rounded-lg gap-0.5 shrink-0">
               <button
                 type="button"
@@ -126,30 +165,28 @@ export function ThirdWheelCluePanel({
                     : "text-vg-ink-muted hover:text-vg-ink",
                 )}
               >
-                Custom{customRemaining !== null ? ` (${customRemaining})` : ""}
+                Write clue
+                {customRemaining !== null ? ` (${customRemaining})` : ""}
               </button>
               <button
                 type="button"
-                onClick={() => setTab("PRESET")}
+                onClick={() => setTab("IDEAS")}
                 className={cn(
                   "flex-1 py-1.5 rounded text-xs font-display font-bold transition cursor-pointer",
-                  tab === "PRESET"
+                  tab === "IDEAS"
                     ? "bg-vg-ink text-vg-canvas"
                     : "text-vg-ink-muted hover:text-vg-ink",
                 )}
               >
-                Presets
+                Clue ideas
               </button>
             </div>
           )}
 
           <div
-            className={cn(
-              "flex flex-col",
-              tab === "PRESET" && "flex-1 min-h-0",
-            )}
+            className={cn("flex flex-col", tab === "IDEAS" && "flex-1 min-h-0")}
           >
-            {tab === "PRESET" && allowPreset && (
+            {tab === "IDEAS" && (
               <div className="flex-1 min-h-0 flex flex-col gap-1.5">
                 <div className="relative shrink-0">
                   <Search className="h-3.5 w-3.5 text-vg-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -157,74 +194,194 @@ export function ThirdWheelCluePanel({
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search questions…"
+                    placeholder={
+                      allowCustom ? "Search clue ideas…" : "Search questions…"
+                    }
                     className="third-wheel-sub w-full pl-8 pr-2.5 py-1.5 rounded-lg text-xs text-vg-ink placeholder:text-vg-ink-muted focus:outline-none focus:ring-1 focus:ring-vg-brass"
                   />
                 </div>
 
-                <div className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-0.5">
-                  {filteredQuestions.map((q) => {
-                    const isUsed = usedQuestionIds.has(q.id);
-                    const isOpen = selectedQuestionId === q.id;
-                    return (
-                      <div
-                        key={q.id}
-                        ref={(el) => {
-                          if (isOpen && el) {
-                            el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-                          }
-                        }}
-                        className={cn(
-                          "rounded-lg transition shrink-0",
-                          isUsed
-                            ? "third-wheel-sub opacity-45"
-                            : isOpen
-                              ? "border border-vg-brass bg-vg-brass/15"
-                              : "third-wheel-sub hover:border-vg-line-strong",
-                        )}
-                      >
+                {allowCustom && (
+                  <div className="flex items-center gap-1 overflow-x-auto pb-0.5 shrink-0">
+                    {THIRD_WHEEL_IDEA_CATEGORIES.map((category) => {
+                      const active = ideaCategory === category;
+                      return (
                         <button
+                          key={category}
                           type="button"
-                          disabled={isUsed}
-                          onClick={() =>
-                            setSelectedQuestionId(isOpen ? null : q.id)
-                          }
+                          onClick={() => setIdeaCategory(category)}
                           className={cn(
-                            "w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2",
-                            isUsed ? "cursor-not-allowed" : "cursor-pointer",
+                            "px-2 py-0.5 rounded-md text-[10px] font-display font-bold transition cursor-pointer shrink-0 border",
+                            active
+                              ? "bg-vg-brass/20 border-vg-brass/50 text-vg-brass"
+                              : "bg-vg-well border-vg-line text-vg-ink-muted hover:text-vg-ink",
                           )}
                         >
-                          <span className="text-[11px] font-medium text-vg-ink leading-snug">
-                            {q.label}
-                          </span>
-                          {isUsed && (
-                            <span className="text-[10px] text-vg-ink-muted shrink-0">
-                              Used
-                            </span>
-                          )}
+                          {category}
                         </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-                        {isOpen && !isUsed && (
-                          <div className="px-2 pb-2 pt-1 flex items-center gap-1.5">
+                <div className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-0.5">
+                  {allowCustom
+                    ? filteredIdeas.map((idea) => {
+                        const isUsed = usedClueTexts.has(
+                          normalizeClueText(idea.text),
+                        );
+                        const isOpen = selectedItemId === idea.id;
+                        return (
+                          <div
+                            key={idea.id}
+                            ref={(el) => {
+                              if (isOpen && el) {
+                                el.scrollIntoView({
+                                  block: "nearest",
+                                  behavior: "smooth",
+                                });
+                              }
+                            }}
+                            className={cn(
+                              "rounded-lg transition shrink-0",
+                              isUsed
+                                ? "third-wheel-sub opacity-45"
+                                : isOpen
+                                  ? "border border-vg-brass bg-vg-brass/15"
+                                  : "third-wheel-sub hover:border-vg-line-strong",
+                            )}
+                          >
                             <button
                               type="button"
-                              onClick={() => handleDropPreset(q.id, "YES")}
-                              className="flex-1 py-1 rounded bg-[#147555] text-[#FAF7F0] text-[11px] font-display font-bold hover:opacity-90 cursor-pointer"
+                              disabled={isUsed}
+                              onClick={() =>
+                                setSelectedItemId(isOpen ? null : idea.id)
+                              }
+                              className={cn(
+                                "w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2",
+                                isUsed ? "cursor-not-allowed" : "cursor-pointer",
+                              )}
                             >
-                              Drop YES
+                              <span className="text-[11px] font-medium text-vg-ink leading-snug">
+                                {idea.text}
+                              </span>
+                              <span className="text-[9px] font-display font-bold uppercase tracking-wide text-vg-ink-muted shrink-0">
+                                {isUsed ? "Used" : idea.category}
+                              </span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDropPreset(q.id, "NO")}
-                              className="flex-1 py-1 rounded bg-vg-accent text-[#FAF7F0] text-[11px] font-display font-bold hover:opacity-90 cursor-pointer"
-                            >
-                              Drop NO
-                            </button>
+
+                            {isOpen && !isUsed && (
+                              <div className="px-2 pb-2 pt-1 flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={!canDropCustom}
+                                  onClick={() =>
+                                    handleDropIdea(idea.text, "HINT")
+                                  }
+                                  className="flex-1 py-1 rounded bg-[#E5A93C] text-[#1D1E20] text-[10px] font-display font-bold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                                >
+                                  Hint
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={!canDropCustom}
+                                  onClick={() =>
+                                    handleDropIdea(idea.text, "YES")
+                                  }
+                                  className="flex-1 py-1 rounded bg-[#147555] text-[#FAF7F0] text-[10px] font-display font-bold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                                >
+                                  Yes
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={!canDropCustom}
+                                  onClick={() =>
+                                    handleDropIdea(idea.text, "NO")
+                                  }
+                                  className="flex-1 py-1 rounded bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-bold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                                >
+                                  No
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleEditIdea(
+                                      idea.text,
+                                      idea.defaultAnswer,
+                                    )
+                                  }
+                                  className="px-2 py-1 rounded bg-vg-surface border border-vg-line text-vg-ink text-[10px] font-display font-bold inline-flex items-center gap-1 hover:border-vg-line-strong cursor-pointer"
+                                  title="Edit before sending"
+                                >
+                                  <Pencil className="h-2.5 w-2.5" />
+                                  <span>Edit</span>
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                        );
+                      })
+                    : filteredLegacyQuestions.map((q) => {
+                        const isUsed = usedQuestionIds.has(q.id);
+                        const isOpen = selectedItemId === q.id;
+                        return (
+                          <div
+                            key={q.id}
+                            className={cn(
+                              "rounded-lg transition shrink-0",
+                              isUsed
+                                ? "third-wheel-sub opacity-45"
+                                : isOpen
+                                  ? "border border-vg-brass bg-vg-brass/15"
+                                  : "third-wheel-sub hover:border-vg-line-strong",
+                            )}
+                          >
+                            <button
+                              type="button"
+                              disabled={isUsed}
+                              onClick={() =>
+                                setSelectedItemId(isOpen ? null : q.id)
+                              }
+                              className={cn(
+                                "w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2",
+                                isUsed ? "cursor-not-allowed" : "cursor-pointer",
+                              )}
+                            >
+                              <span className="text-[11px] font-medium text-vg-ink leading-snug">
+                                {q.label}
+                              </span>
+                              {isUsed && (
+                                <span className="text-[10px] text-vg-ink-muted shrink-0">
+                                  Used
+                                </span>
+                              )}
+                            </button>
+
+                            {isOpen && !isUsed && (
+                              <div className="px-2 pb-2 pt-1 flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDropLegacyPreset(q.id, "YES")
+                                  }
+                                  className="flex-1 py-1 rounded bg-[#147555] text-[#FAF7F0] text-[11px] font-display font-bold hover:opacity-90 cursor-pointer"
+                                >
+                                  Drop YES
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDropLegacyPreset(q.id, "NO")
+                                  }
+                                  className="flex-1 py-1 rounded bg-vg-accent text-[#FAF7F0] text-[11px] font-display font-bold hover:opacity-90 cursor-pointer"
+                                >
+                                  Drop NO
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                 </div>
               </div>
             )}
@@ -239,15 +396,6 @@ export function ThirdWheelCluePanel({
                     <p className="text-xs text-vg-ink-muted text-center">
                       Custom clue limit reached.
                     </p>
-                    {allowPreset && (
-                      <button
-                        type="button"
-                        onClick={() => setTab("PRESET")}
-                        className="px-3 py-1.5 rounded-lg third-wheel-sub text-xs font-display font-bold text-vg-ink cursor-pointer"
-                      >
-                        Use Presets
-                      </button>
-                    )}
                   </div>
                 ) : (
                   <>
@@ -338,7 +486,7 @@ export function ThirdWheelCluePanel({
                 </p>
                 <p className="text-xs text-vg-ink-muted max-w-[230px]">
                   {state.myRole === "THIRD_WHEEL"
-                    ? "Write a custom hint or drop a preset above."
+                    ? "Write a clue above or pick from Clue ideas."
                     : "Cross off agents or take a bold guess anytime."}
                 </p>
               </div>
@@ -362,11 +510,6 @@ export function ThirdWheelCluePanel({
                   <p className="text-sm font-semibold text-vg-card-ink leading-snug break-words">
                     {clue.text}
                   </p>
-                  {clue.kind === "CUSTOM" && (
-                    <span className="text-[10px] text-vg-card-muted">
-                      Custom clue
-                    </span>
-                  )}
                 </div>
 
                 <span
@@ -391,12 +534,14 @@ export function ThirdWheelCluePanel({
 
       <div className="rounded-xl bg-vg-well border border-vg-line px-3 py-2 flex flex-col gap-0.5 text-[11px] text-vg-ink-muted shrink-0">
         <span className="font-display font-extrabold text-vg-brass">
-          {game.settings.scoringMode === "SPLIT" ? "Split scoring" : "Stump scoring"}
+          {game.settings.scoringMode === "SPLIT"
+            ? "Split scoring"
+            : "Stump scoring"}
         </span>
         <span className="font-medium text-vg-ink-soft leading-snug">
           {game.settings.scoringMode === "SPLIT"
-            ? "Third Wheel gets +2 if only 1 guesser solves"
-            : "Third Wheel gets +2 if both miss · Guessers get +2 / +1"}
+            ? "Third Wheel gets +3 if only 1 guesser solves"
+            : "Third Wheel gets +2 per miss + 1 per clue survived"}
         </span>
       </div>
     </aside>

@@ -3,7 +3,9 @@
 import { motion } from "framer-motion";
 import { Crown, Disc3, Play } from "lucide-react";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
-import { cn } from "@/lib/utils";
+import { usePartyStore } from "@/store/partyStore";
+import { useAuthStore } from "@/store/authStore";
+import { getPlayerBanner } from "@/consts";
 
 interface ThirdWheelStagingProps {
   game: ThirdWheelGameDTO;
@@ -11,31 +13,28 @@ interface ThirdWheelStagingProps {
   onStart: () => void;
 }
 
-const CLUE_LABELS: Record<string, string> = {
-  HYBRID: "Hybrid (Presets + Custom)",
-  PRESET_ONLY: "Presets only",
-  CUSTOM_ONLY: "Custom only",
-};
-
 export function ThirdWheelStaging({
   game,
   myId,
   onStart,
 }: ThirdWheelStagingProps) {
+  const { party } = usePartyStore();
+  const { user } = useAuthStore();
   const isHost = game.hostId === myId;
   const s = game.settings;
 
-  const summaryItems = [
-    { label: "Rounds", value: `${s.rounds}` },
-    { label: "Scoring", value: s.scoringMode === "SPLIT" ? "Split" : "Stump" },
-    { label: "Clue deck", value: CLUE_LABELS[s.clueSource] ?? s.clueSource },
-    { label: "Board", value: `${s.boardSize} agents` },
-    { label: "Clues / round", value: `${s.cluesPerRound}` },
-    { label: "Guesses / round", value: `${s.guessesPerRound}` },
-    {
-      label: "Timer",
-      value: s.turnTimeSec > 0 ? `${s.turnTimeSec}s` : "Off",
-    },
+  const pickedPlayer = s.startingThirdWheelId
+    ? game.players.find((p) => p.id === s.startingThirdWheelId) ?? null
+    : null;
+
+  const ruleChips = [
+    `${s.rounds} ${s.rounds === 1 ? "Round" : "Rounds"}`,
+    s.scoringMode === "SPLIT" ? "Split scoring" : "Stump scoring",
+    `${s.boardSize} Agents`,
+    `${s.cluesPerRound} Clues`,
+    `${s.guessesPerRound} ${s.guessesPerRound === 1 ? "Guess" : "Guesses"}`,
+    s.turnTimeSec > 0 ? `${s.turnTimeSec}s Timer` : "Timer Off",
+    pickedPlayer ? `Third Wheel: ${pickedPlayer.name}` : "Third Wheel: Random",
   ];
 
   return (
@@ -43,16 +42,18 @@ export function ThirdWheelStaging({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28 }}
-      className="w-full max-w-2xl mx-auto px-3 sm:px-5 py-6"
+      className="my-auto w-full max-w-2xl mx-auto px-3 sm:px-5 py-4 pb-16 lg:pb-6"
     >
-      <div className="third-wheel-tray p-5 sm:p-6 flex flex-col gap-5">
+      <div className="board-tray p-5 sm:p-6 flex flex-col gap-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink">
               Ready to deal
             </h1>
-            <p className="text-sm text-vg-ink-muted mt-1">
-              Everyone gets an equal turn as Third Wheel. Pick sharp clues, bait the wrong guesses, and stay one step ahead.
+            <p className="text-sm text-vg-ink-muted mt-1 max-w-[48ch]">
+              {pickedPlayer
+                ? `${pickedPlayer.name} is locked as Third Wheel. The other two race to crack the secret agent.`
+                : "Everyone gets a turn as Third Wheel. Write sharp clues and keep both guessers off the trail."}
             </p>
           </div>
           <span className="h-11 w-11 rounded-2xl bg-vg-brass/18 border border-vg-brass/45 flex items-center justify-center shrink-0">
@@ -64,56 +65,70 @@ export function ThirdWheelStaging({
           {game.players.map((player) => {
             const isMe = player.id === myId;
             const isLeader = player.id === game.hostId;
+            const isPickedTw = s.startingThirdWheelId === player.id;
+            const member = party?.members.find((m) => m.id === player.id);
+            const bannerObj = getPlayerBanner(
+              member?.banner ?? (isMe ? user?.banner : undefined),
+            );
+            const avatarSrc =
+              member?.image ||
+              (isMe ? user?.image : undefined) ||
+              bannerObj.cardPath;
+
             return (
               <div
                 key={player.id}
-                className={cn(
-                  "card-standee px-3.5 py-3 flex items-center justify-between gap-2",
-                  isMe ? "ring-2 ring-vg-accent" : "ring-1 ring-vg-card-border",
-                )}
+                className="card-standee px-3 py-3 flex items-center gap-2.5"
               >
-                <div className="min-w-0">
-                  <div className="font-display text-sm font-black text-vg-card-ink truncate">
+                <div className="h-10 w-10 rounded-full overflow-hidden border border-vg-card-border bg-[#1D1E20] shrink-0">
+                  <img
+                    src={avatarSrc}
+                    alt={player.name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-display text-sm font-black text-vg-card-ink truncate leading-tight">
                     {player.name}
                   </div>
-                  <div className="flex items-center gap-1 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1 mt-1">
+                    {isPickedTw && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide leading-none border bg-vg-brass/15 text-vg-brass border-vg-brass/35">
+                        <Disc3 className="h-2.5 w-2.5" />
+                        Third Wheel
+                      </span>
+                    )}
                     {isMe && (
-                      <span className="text-[10px] font-display font-black uppercase text-vg-accent">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide leading-none border bg-vg-mint-bg text-vg-mint border-vg-mint/35">
                         You
                       </span>
                     )}
                     {isLeader && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-display font-black uppercase text-vg-brass">
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide leading-none border bg-vg-brass/15 text-vg-brass border-vg-brass/35">
                         <Crown className="h-2.5 w-2.5" />
                         Host
                       </span>
                     )}
-                    {!isMe && !isLeader && (
-                      <span className="text-[10px] font-semibold text-vg-card-muted">
-                        Seated
+                    {!isMe && !isLeader && !isPickedTw && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide leading-none border bg-vg-defense-bg text-vg-defense border-vg-defense/35">
+                        Guesser
                       </span>
                     )}
                   </div>
                 </div>
-                <span className="h-2 w-2 rounded-full bg-vg-mint shrink-0" />
               </div>
             );
           })}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-vg-line">
-          {summaryItems.map((item) => (
-            <div
-              key={item.label}
-              className="rounded-xl bg-vg-well border border-vg-line px-3 py-2"
+        <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-vg-line">
+          {ruleChips.map((chip) => (
+            <span
+              key={chip}
+              className="px-2.5 py-1 rounded-lg bg-vg-well border border-vg-line text-[11px] font-semibold text-vg-ink-soft"
             >
-              <div className="text-[10px] font-semibold text-vg-ink-muted uppercase tracking-wide">
-                {item.label}
-              </div>
-              <div className="font-display text-xs font-black text-vg-ink mt-0.5">
-                {item.value}
-              </div>
-            </div>
+              {chip}
+            </span>
           ))}
         </div>
 

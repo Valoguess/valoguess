@@ -73,32 +73,36 @@ export default function ThirdWheelPage() {
         </div>
 
         {game.status === "WAITING" ? (
-          <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
+          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col">
             <ThirdWheelStaging game={game} myId={myId} onStart={startGame} />
           </div>
         ) : game.status === "FINISHED" ? (
-          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col justify-center">
-            <ThirdWheelResultView
-              game={game}
-              isHost={isHost}
-              onRematch={requestRematch}
-              onBackToLobby={handleLeave}
-            />
+          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col">
+            <div className="my-auto w-full">
+              <ThirdWheelResultView
+                game={game}
+                isHost={isHost}
+                onRematch={requestRematch}
+                onBackToLobby={handleLeave}
+              />
+            </div>
           </div>
         ) : roundPhase === "PICKING_AGENT" ? (
-          <div className="relative z-10 flex-1 min-h-0 flex flex-col lg:overflow-hidden">
+          <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
             <ThirdWheelPickStage
               game={game}
               onPickAgent={pickThirdWheelAgent}
             />
           </div>
         ) : roundPhase === "ROUND_END" ? (
-          <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
-            <ThirdWheelRoundReveal
-              game={game}
-              isHost={isHost}
-              onNextRound={advanceThirdWheelRound}
-            />
+          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col">
+            <div className="my-auto w-full">
+              <ThirdWheelRoundReveal
+                game={game}
+                isHost={isHost}
+                onNextRound={advanceThirdWheelRound}
+              />
+            </div>
           </div>
         ) : (
           <div className="relative z-10 flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-3 pb-16 lg:pb-3 flex flex-col lg:grid lg:grid-cols-[264px_1fr_336px] xl:grid-cols-[288px_1fr_364px] gap-3 sm:gap-4 items-stretch lg:overflow-hidden">
