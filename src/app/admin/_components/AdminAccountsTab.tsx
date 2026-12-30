@@ -13,6 +13,7 @@ import {
   Loader2,
   Mail,
   Search,
+  Send,
   Trash2,
   UserCheck,
   Users,
@@ -27,6 +28,10 @@ import {
   type AdminDateRangeQuery,
 } from "@/actions/admin";
 import { AdminDateRangeBar } from "./AdminDateRangeBar";
+import {
+  AdminSendMessageModal,
+  type AdminMessageRecipient,
+} from "./AdminSendMessageModal";
 
 interface AdminAccountsTabProps {
   adminEmail: string;
@@ -82,6 +87,8 @@ export function AdminAccountsTab({
   const [search, setSearch] = useState("");
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [messageRecipient, setMessageRecipient] =
+    useState<AdminMessageRecipient | null>(null);
 
   const handleConfirmDelete = async (id: string) => {
     setDeletingId(id);
@@ -396,39 +403,59 @@ export function AdminAccountsTab({
                       {formatJoined(acc.createdAt)}
                     </td>
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                      {!canDelete ? (
-                        <span className="text-vg-ink-muted">—</span>
-                      ) : isConfirming ? (
-                        <div className="inline-flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => void handleConfirmDelete(acc.id)}
-                            className="px-2.5 py-1 rounded-md bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer hover:brightness-105 disabled:opacity-50"
-                          >
-                            {isDeleting && <Loader2 className="h-3 w-3 animate-spin" />}
-                            <span>Confirm</span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => setConfirmingId(null)}
-                            className="px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmingId(acc.id)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-accent hover:border-vg-accent/50 text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition"
-                          title="Delete 0-match account"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                          <span>Delete</span>
-                        </button>
-                      )}
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        {isConfirming ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isDeleting}
+                              onClick={() => void handleConfirmDelete(acc.id)}
+                              className="px-2.5 py-1 rounded-md bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer hover:brightness-105 disabled:opacity-50"
+                            >
+                              {isDeleting && (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              )}
+                              <span>Confirm</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isDeleting}
+                              onClick={() => setConfirmingId(null)}
+                              className="px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setMessageRecipient({
+                                  userId: acc.id,
+                                  userName: acc.name,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink hover:border-vg-brass/60 text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition"
+                              title={`Send notification to ${acc.name}`}
+                            >
+                              <Send className="h-3 w-3" />
+                              <span>Message</span>
+                            </button>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmingId(acc.id)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-accent hover:border-vg-accent/50 text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition"
+                                title="Delete 0-match account"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                <span>Delete</span>
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                   );
@@ -438,6 +465,11 @@ export function AdminAccountsTab({
           </table>
         </div>
       </section>
+
+      <AdminSendMessageModal
+        recipient={messageRecipient}
+        onClose={() => setMessageRecipient(null)}
+      />
     </div>
   );
 }
