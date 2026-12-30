@@ -8,10 +8,14 @@ export default async function JoinPartyPage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  const cleanCode = decodeURIComponent(code)
-    .trim()
-    .replace(/^#/, "")
-    .toLowerCase();
+  let decoded = "";
+  try {
+    decoded = decodeURIComponent(code);
+  } catch {
+    redirect("/lobby");
+  }
+
+  const cleanCode = decoded.trim().replace(/^#/, "").toLowerCase();
 
   if (!cleanCode) {
     redirect("/lobby");

@@ -23,14 +23,26 @@ export async function getMatchHistoryAction(
       return { success: false, error: "Unauthorized" };
     }
 
-    const parsedCursor = cursor
-      ? {
-          endedAt: new Date(cursor.endedAt),
-          gameId: cursor.gameId,
-        }
-      : undefined;
+    const safeLimit = Number.isFinite(limit)
+      ? Math.min(Math.max(Math.trunc(limit), 1), 50)
+      : 10;
 
-    const data = await getPlayerGameHistory(currUser.id, limit, parsedCursor);
+    let parsedCursor: { endedAt: Date; gameId: string } | undefined;
+    if (cursor) {
+      if (typeof cursor.gameId !== "string" || !cursor.gameId.trim()) {
+        return { success: false, error: "Invalid cursor" };
+      }
+      const endedAt = new Date(cursor.endedAt);
+      if (Number.isNaN(endedAt.getTime())) {
+        return { success: false, error: "Invalid cursor" };
+      }
+      parsedCursor = {
+        endedAt,
+        gameId: cursor.gameId.trim(),
+      };
+    }
+
+    const data = await getPlayerGameHistory(currUser.id, safeLimit, parsedCursor);
 
     const serializedItems = data.items.map((item) => ({
       ...item,

@@ -96,8 +96,6 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
     const updates: {
       name?: string;
       username?: string;
-      nameUpdatedAt?: Date;
-      usernameUpdatedAt?: Date;
     } = {};
 
     if (nextName && nextName !== existing.name) {
@@ -109,7 +107,6 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
       }
 
       updates.name = nextName;
-      updates.nameUpdatedAt = now;
     }
 
     if (nextUsername && nextUsername !== existing.username) {
@@ -137,7 +134,6 @@ export async function updateUser(formData: z.infer<typeof welcomeSchema>) {
       }
 
       updates.username = nextUsername;
-      updates.usernameUpdatedAt = now;
     }
 
     if (Object.keys(updates).length === 0) {
@@ -264,7 +260,7 @@ export async function updateUserProfile(formData: UpdateProfileSchema) {
   try {
     const { banner, tagline } = updateProfileSchema.parse(formData);
 
-    if (!banner && !tagline) {
+    if (banner === undefined && tagline === undefined) {
       return { success: true };
     }
 

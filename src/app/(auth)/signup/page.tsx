@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, ArrowRight, CheckCircle2, Users } from "lucide-react";
 
 import { signIn, googleSignIn, useSession } from "@/lib/auth-client";
+import { getSafeRedirectPath } from "@/lib/safeRedirect";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthHeader } from "@/components/auth/AuthHeader";
 import { MagicLinkForm } from "@/components/auth/MagicLinkForm";
@@ -15,7 +16,10 @@ import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 function SignupContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get("redirect") || "/welcome";
+  const redirectUrl = getSafeRedirectPath(
+    searchParams.get("redirect"),
+    "/welcome",
+  );
 
   const { data: session } = useSession();
 
@@ -24,7 +28,7 @@ function SignupContent() {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    if (session?.user) {
+    if (session?.user && !session.user.isAnonymous) {
       router.replace(redirectUrl);
     }
   }, [session, router, redirectUrl]);
@@ -47,7 +51,13 @@ function SignupContent() {
     setErrorMessage("");
 
     try {
-      await signIn.anonymous();
+      const res = await signIn.anonymous();
+      if (res?.error) {
+        setErrorMessage(
+          res.error.message || "Failed to initialize guest session.",
+        );
+        return;
+      }
       router.replace("/welcome");
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to initialize guest session.");

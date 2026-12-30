@@ -6,6 +6,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { signIn, googleSignIn, useSession } from "@/lib/auth-client";
+import { getSafeRedirectPath } from "@/lib/safeRedirect";
 
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthHeader } from "@/components/auth/AuthHeader";
@@ -16,7 +17,10 @@ import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get("redirect") || "/lobby";
+  const redirectUrl = getSafeRedirectPath(
+    searchParams.get("redirect"),
+    "/lobby",
+  );
 
   const { data: session } = useSession();
 
@@ -48,7 +52,13 @@ function LoginContent() {
     setErrorMessage("");
 
     try {
-      await signIn.anonymous();
+      const res = await signIn.anonymous();
+      if (res?.error) {
+        setErrorMessage(
+          res.error.message || "Failed to initialize guest session.",
+        );
+        return;
+      }
       router.replace(redirectUrl);
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to initialize guest session.");

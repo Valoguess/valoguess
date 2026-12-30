@@ -1,15 +1,39 @@
 import crypto from "crypto";
+import { eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { redisStorage } from "@better-auth/redis-storage";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { anonymous, username, jwt, magicLink } from "better-auth/plugins"
+import { anonymous, username, jwt, magicLink } from "better-auth/plugins";
 
 import ENV from "@/env";
 import { redis } from "./redis";
-import { db, schema } from "@/db";
+import { logger } from "./logger";
+import { db, schema, user as userTable } from "@/db";
 import { sendMagicLinkEmail } from "./resend";
 import { migrateAnonUser } from "@/services/user";
+import { PLAYER_BANNERS } from "@/consts/banners";
+import { welcomeSchema } from "@/schemas/welcomeSchema";
+import { usernameSchema } from "@/schemas/usernameSchema";
+
+const VALID_BANNER_IDS = new Set(PLAYER_BANNERS.map((b) => b.id));
+const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+
+function isAllowedImageUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === "res.cloudinary.com" ||
+      host === "lh3.googleusercontent.com" ||
+      host.endsWith(".googleusercontent.com")
+    );
+  } catch {
+    return false;
+  }
+}
 
 export const auth = betterAuth({
   baseURL: ENV.BETTER_AUTH_URL,
@@ -19,11 +43,23 @@ export const auth = betterAuth({
   }),
   user: {
     additionalFields: {
-      usernameUpdatedAt: { type: "date"},
-      nameUpdatedAt: { type: "date"},
+      usernameUpdatedAt: { type: "date", input: false },
+      nameUpdatedAt: { type: "date", input: false },
       tagline: { type: "string", defaultValue: "New Player" },
       banner: { type: "string" },
     }
+  },
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ["cf-connecting-ip", "x-real-ip", "x-forwarded-for"],
+      trustedProxies: [
+        "127.0.0.1/32",
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "::1/128",
+      ],
+    },
   },
   secondaryStorage: redisStorage({
 		client: redis,
@@ -64,10 +100,15 @@ export const auth = betterAuth({
 
   },
   plugins: [
-    magicLink({ 
-      sendMagicLink: async ({ email, url }) => { 
-        void sendMagicLinkEmail(email, url);
-      }
+    magicLink({
+      sendMagicLink: async ({ email, url }) => {
+        try {
+          await sendMagicLinkEmail(email, url);
+        } catch (err) {
+          logger.error({ err, email }, "Magic link delivery failed");
+          throw err;
+        }
+      },
     }),
     anonymous({
       disableDeleteAnonymousUser: true,
@@ -117,7 +158,125 @@ export const auth = betterAuth({
             user.name = emailPrefix;
           }
         }
-      }
+      },
+      update: {
+        before: async (data, ctx) => {
+          if (ctx?.path !== "/update-user") {
+            return { data };
+          }
+
+          const sessionUserId = ctx.context?.session?.user?.id;
+          if (!sessionUserId) {
+            throw new APIError("UNAUTHORIZED", {
+              message: "User not authenticated",
+            });
+          }
+
+          const [existing] = await db
+            .select({
+              id: userTable.id,
+              name: userTable.name,
+              username: userTable.username,
+              isAnonymous: userTable.isAnonymous,
+              nameUpdatedAt: userTable.nameUpdatedAt,
+              usernameUpdatedAt: userTable.usernameUpdatedAt,
+            })
+            .from(userTable)
+            .where(eq(userTable.id, sessionUserId))
+            .limit(1);
+
+          if (!existing) {
+            throw new APIError("NOT_FOUND", { message: "User not found" });
+          }
+
+          const next = { ...data } as Record<string, unknown>;
+          delete next.nameUpdatedAt;
+          delete next.usernameUpdatedAt;
+
+          const now = new Date();
+          const canUpdate = (lastUpdatedAt: Date | null | undefined) =>
+            !lastUpdatedAt ||
+            now.getTime() - new Date(lastUpdatedAt).getTime() >= COOLDOWN_MS;
+
+          if (next.name !== undefined) {
+            const parsedName = welcomeSchema.shape.name.safeParse(next.name);
+            if (!parsedName.success) {
+              throw new APIError("BAD_REQUEST", {
+                message: parsedName.error.issues[0]?.message ?? "Invalid name",
+              });
+            }
+            next.name = parsedName.data;
+            if (parsedName.data !== existing.name) {
+              if (!canUpdate(existing.nameUpdatedAt)) {
+                throw new APIError("BAD_REQUEST", {
+                  message: "You can change your name only once every 30 days",
+                });
+              }
+              next.nameUpdatedAt = now;
+            }
+          }
+
+          if (next.username !== undefined) {
+            const parsedUsername = usernameSchema.safeParse(next.username);
+            if (!parsedUsername.success) {
+              throw new APIError("BAD_REQUEST", {
+                message:
+                  parsedUsername.error.issues[0]?.message ?? "Invalid username",
+              });
+            }
+            next.username = parsedUsername.data;
+            if (parsedUsername.data !== existing.username) {
+              if (existing.isAnonymous) {
+                throw new APIError("FORBIDDEN", {
+                  message: "Anonymous users cannot change their username",
+                });
+              }
+              if (!canUpdate(existing.usernameUpdatedAt)) {
+                throw new APIError("BAD_REQUEST", {
+                  message:
+                    "You can change your username only once every 30 days",
+                });
+              }
+              next.usernameUpdatedAt = now;
+            }
+          }
+
+          if (next.banner !== undefined && next.banner !== null) {
+            if (
+              typeof next.banner !== "string" ||
+              !VALID_BANNER_IDS.has(next.banner)
+            ) {
+              throw new APIError("BAD_REQUEST", { message: "Invalid banner" });
+            }
+          }
+
+          if (next.tagline !== undefined && next.tagline !== null) {
+            if (typeof next.tagline !== "string") {
+              throw new APIError("BAD_REQUEST", { message: "Invalid tagline" });
+            }
+            const trimmed = next.tagline.trim();
+            if (trimmed.length > 60) {
+              throw new APIError("BAD_REQUEST", {
+                message: "Tagline must be 60 characters or fewer",
+              });
+            }
+            next.tagline = trimmed;
+          }
+
+          if (next.image !== undefined && next.image !== null) {
+            if (
+              typeof next.image !== "string" ||
+              !isAllowedImageUrl(next.image)
+            ) {
+              throw new APIError("BAD_REQUEST", {
+                message: "Invalid image URL",
+              });
+            }
+          }
+
+          return { data: next };
+        },
+      },
     }
   },
   

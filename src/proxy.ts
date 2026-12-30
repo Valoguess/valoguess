@@ -15,6 +15,14 @@ const publicRoutes = new Set([
   "/twitter-image",
 ]);
 
+function safeDecodeSegment(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return "";
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
@@ -31,6 +39,10 @@ export async function proxy(request: NextRequest) {
 
   const isPublicRoute = publicRoutes.has(path);
 
+  if (isPublicRoute && path !== "/") {
+    return NextResponse.next();
+  }
+
   if (path.startsWith("/r/")) {
     let session = null;
     try {
@@ -43,7 +55,7 @@ export async function proxy(request: NextRequest) {
 
     if (!session) {
       const rawCode = path.slice("/r/".length);
-      const cleanCode = decodeURIComponent(rawCode)
+      const cleanCode = safeDecodeSegment(rawCode)
         .trim()
         .replace(/^#/, "")
         .toLowerCase();
