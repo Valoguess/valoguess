@@ -30,18 +30,17 @@ import { AgentPortrait } from "@/components/AgentPortrait";
 const CATEGORY_OPTIONS: {
   id: CalloutsWordCategory;
   label: string;
-  hint: string;
 }[] = [
-  { id: "AGENTS", label: "Agents", hint: "30" },
-  { id: "MAPS", label: "Maps", hint: "18" },
-  { id: "WEAPONS", label: "Weapons", hint: "20" },
-  { id: "ABILITIES", label: "Abilities", hint: "65" },
-  { id: "TERMS", label: "Terms", hint: "61" },
-  { id: "VCT", label: "VCT", hint: "51" },
+  { id: "AGENTS", label: "Agents" },
+  { id: "MAPS", label: "Maps" },
+  { id: "WEAPONS", label: "Weapons" },
+  { id: "ABILITIES", label: "Abilities" },
+  { id: "TERMS", label: "Terms" },
+  { id: "VCT", label: "VCT" },
 ];
 
 const TIMER_OPTIONS = [
-  { value: -1, label: "No timer" },
+  { value: -1, label: "Off" },
   { value: 60, label: "60s" },
   { value: 90, label: "90s" },
   { value: 120, label: "120s" },
@@ -304,9 +303,9 @@ export function CalloutsLobbyTray({
                     )}
                   >
                     <span className="text-xs font-bold">{opt.label}</span>
-                    <span className="text-[11px] font-mono opacity-75">
-                      {opt.hint}
-                    </span>
+                    {active && (
+                      <Check className="h-3.5 w-3.5 text-vg-accent shrink-0" />
+                    )}
                   </button>
                 );
               })}
@@ -321,7 +320,7 @@ export function CalloutsLobbyTray({
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="inline-flex w-full p-1 rounded-xl bg-vg-well border border-vg-line gap-1">
               {TIMER_OPTIONS.map((opt) => {
                 const active = turnTimeSec === opt.value;
                 return (
@@ -331,11 +330,11 @@ export function CalloutsLobbyTray({
                     disabled={!isHost}
                     onClick={() => isHost && setTurnTimeSec(opt.value)}
                     className={cn(
-                      "py-1.5 rounded-lg text-xs font-semibold border transition",
-                      isHost ? "cursor-pointer" : "cursor-not-allowed opacity-70",
+                      "flex-1 py-1.5 rounded-lg text-xs font-display font-bold transition",
+                      isHost ? "cursor-pointer" : "cursor-not-allowed opacity-60",
                       active
-                        ? "bg-vg-ink text-vg-canvas border-vg-ink"
-                        : "bg-vg-canvas border-vg-line text-vg-ink-muted hover:text-vg-ink disabled:hover:text-vg-ink-muted",
+                        ? "bg-vg-ink text-vg-canvas"
+                        : "text-vg-ink-muted hover:text-vg-ink",
                     )}
                   >
                     {opt.label}
