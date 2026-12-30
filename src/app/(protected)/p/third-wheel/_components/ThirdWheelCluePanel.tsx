@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Send } from "lucide-react";
+import { Disc3, Search, Send } from "lucide-react";
 import {
   AddThirdWheelClueInput,
   ThirdWheelClueAnswer,
@@ -24,6 +24,16 @@ function answerBadgeClass(answer: ThirdWheelClueAnswer): string {
     return "bg-vg-accent text-[#FAF7F0]";
   }
   return "bg-[#E5A93C] text-[#1D1E20]";
+}
+
+function answerBorderClass(answer: ThirdWheelClueAnswer): string {
+  if (answer === "YES") {
+    return "border-l-[#147555]";
+  }
+  if (answer === "NO") {
+    return "border-l-[#E8454E]";
+  }
+  return "border-l-[#E5A93C]";
 }
 
 export function ThirdWheelCluePanel({
@@ -96,7 +106,7 @@ export function ThirdWheelCluePanel({
   };
 
   return (
-    <aside className="third-wheel-tray p-3.5 flex flex-col gap-3 w-full h-full min-h-0 lg:overflow-hidden">
+    <aside className="board-tray p-3.5 sm:p-4 flex flex-col gap-3 w-full h-full min-h-0 max-h-[420px] lg:max-h-none lg:overflow-hidden">
       {canDropMore && (
         <div
           className={cn(
@@ -304,37 +314,57 @@ export function ThirdWheelCluePanel({
         </div>
       )}
 
-      <div className="flex items-center justify-between border-b border-vg-line pb-2 shrink-0">
+      <div className="flex items-center justify-between gap-2 pb-1 shrink-0">
         <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
-          Clues
+          Clue Pad
         </h2>
-        <span className="font-mono text-xs font-semibold tabular-nums text-vg-ink-muted">
+        <span className="px-2 py-0.5 rounded-md bg-vg-brass/15 border border-vg-brass/45 font-mono text-[11px] font-bold tabular-nums text-vg-brass">
           {clues.length}/{cluesPerRound}
         </span>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
+      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl bg-notepad border border-vg-line p-2.5 flex flex-col gap-2">
         <AnimatePresence initial={false}>
           {clues.length === 0 ? (
-            <div className="py-6 text-center text-xs text-vg-ink-muted">
-              No clues yet. Guessers can guess anytime.
+            <div className="flex-1 min-h-[140px] flex flex-col items-center justify-center text-center px-4 py-6 gap-2.5">
+              <div className="h-10 w-10 rounded-full bg-vg-brass/15 border border-vg-brass/45 flex items-center justify-center text-vg-brass">
+                <Disc3 className="h-5 w-5" />
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <p className="font-display text-sm font-black text-vg-ink">
+                  {state.myRole === "THIRD_WHEEL"
+                    ? "Ready for clue #1"
+                    : "Waiting for the first clue"}
+                </p>
+                <p className="text-xs text-vg-ink-muted max-w-[230px]">
+                  {state.myRole === "THIRD_WHEEL"
+                    ? "Write a custom hint or drop a preset above."
+                    : "Cross off agents or take a bold guess anytime."}
+                </p>
+              </div>
             </div>
           ) : (
-            clues.map((clue) => (
+            clues.map((clue, idx) => (
               <motion.div
                 key={clue.id}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-                className="third-wheel-sub flex items-start justify-between gap-2.5 px-3 py-2 rounded-lg shrink-0"
+                className={cn(
+                  "rounded-xl bg-vg-card-frame border border-vg-card-border border-l-4 flex items-start justify-between gap-2.5 px-3 py-2.5 shrink-0 shadow-sm",
+                  answerBorderClass(clue.answer),
+                )}
               >
+                <span className="font-mono text-[10px] font-bold text-vg-card-muted tabular-nums mt-0.5 shrink-0">
+                  #{idx + 1}
+                </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-vg-ink leading-snug break-words">
+                  <p className="text-sm font-semibold text-vg-card-ink leading-snug break-words">
                     {clue.text}
                   </p>
                   {clue.kind === "CUSTOM" && (
-                    <span className="text-[10px] text-vg-ink-muted">
-                      Custom
+                    <span className="text-[10px] text-vg-card-muted">
+                      Custom clue
                     </span>
                   )}
                 </div>
@@ -354,10 +384,21 @@ export function ThirdWheelCluePanel({
       </div>
 
       {state.myRole === "THIRD_WHEEL" && clues.length >= cluesPerRound && (
-        <p className="text-center text-xs text-vg-ink-muted pt-1 border-t border-vg-line shrink-0">
+        <p className="text-center text-xs text-vg-ink-muted pt-0.5 shrink-0">
           All clues sent — waiting for guessers.
         </p>
       )}
+
+      <div className="rounded-xl bg-vg-well border border-vg-line px-3 py-2 flex flex-col gap-0.5 text-[11px] text-vg-ink-muted shrink-0">
+        <span className="font-display font-extrabold text-vg-brass">
+          {game.settings.scoringMode === "SPLIT" ? "Split scoring" : "Stump scoring"}
+        </span>
+        <span className="font-medium text-vg-ink-soft leading-snug">
+          {game.settings.scoringMode === "SPLIT"
+            ? "Third Wheel gets +2 if only 1 guesser solves"
+            : "Third Wheel gets +2 if both miss · Guessers get +2 / +1"}
+        </span>
+      </div>
     </aside>
   );
 }

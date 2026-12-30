@@ -36,6 +36,9 @@ export function ThirdWheelAgentBoard({
 
   const isThirdWheel = state.myRole === "THIRD_WHEEL";
   const myGuesserState = myId ? state.guesserStates[myId] : undefined;
+  const maxGuesses = game.settings.guessesPerRound;
+  const remainingGuesses = myGuesserState?.guessesRemaining ?? 0;
+
   const otherGuesserEntry = Object.entries(state.guesserStates).find(
     ([id]) => id !== myId,
   );
@@ -54,10 +57,6 @@ export function ThirdWheelAgentBoard({
     .map((id) => agentMap.get(id))
     .filter((agent): agent is (typeof AGENTS)[number] => Boolean(agent));
 
-  const secretAgent = state.secretAgent
-    ? agentMap.get(state.secretAgent)
-    : undefined;
-
   const myWrongGuesses = new Set(
     (myGuesserState?.guesses ?? [])
       .filter((g) => !g.correct && g.agentId)
@@ -70,10 +69,13 @@ export function ThirdWheelAgentBoard({
     string,
     { name: string; correct: boolean }[]
   >();
+  let totalGuessesMade = 0;
   if (isThirdWheel) {
     for (const [guesserId, gs] of Object.entries(state.guesserStates)) {
-      const name = game.players.find((p) => p.id === guesserId)?.name ?? "Guesser";
+      const name =
+        game.players.find((p) => p.id === guesserId)?.name ?? "Guesser";
       for (const entry of gs.guesses) {
+        totalGuessesMade += 1;
         if (!entry.agentId) continue;
         const list = guessesByAgentForThirdWheel.get(entry.agentId) ?? [];
         list.push({ name, correct: entry.correct });
@@ -84,10 +86,10 @@ export function ThirdWheelAgentBoard({
 
   const gridClass =
     boardAgents.length >= 25
-      ? "grid-cols-5 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 w-full"
+      ? "grid-cols-5 sm:grid-cols-6 xl:grid-cols-7"
       : boardAgents.length > 15
-        ? "grid-cols-4 sm:grid-cols-5 lg:grid-cols-5 xl:grid-cols-7 max-w-[880px]"
-        : "grid-cols-3 min-[420px]:grid-cols-5 max-w-[820px]";
+        ? "grid-cols-4 sm:grid-cols-5 xl:grid-cols-6"
+        : "grid-cols-3 min-[420px]:grid-cols-5";
 
   const handleConfirmGuess = () => {
     if (!confirmGuessId) return;
@@ -103,35 +105,12 @@ export function ThirdWheelAgentBoard({
 
   return (
     <div className="flex flex-col gap-2.5 min-w-0 min-h-0 h-full">
-      {isThirdWheel && secretAgent && (
-        <div className="third-wheel-tray flex items-center gap-3 px-3.5 py-2.5 shrink-0">
-          <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-vg-well border border-[#E5A93C] shrink-0">
-            <AgentPortrait
-              src={secretAgent.iconPath}
-              alt={secretAgent.name}
-              className="object-cover object-top"
-            />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="font-display text-sm font-black text-vg-ink leading-none">
-                {secretAgent.name}
-              </span>
-              <Lock className="h-3 w-3 text-vg-brass shrink-0" />
-            </div>
-            <p className="text-xs text-vg-ink-muted truncate mt-0.5">
-              {secretAgent.role} · {secretAgent.origin} ·{" "}
-              {secretAgent.powerSource} · {secretAgent.releaseYear}
-            </p>
-          </div>
-        </div>
-      )}
-
       {!isThirdWheel && myGuesserState?.solved && (
         <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-vg-mint/50 bg-vg-mint-bg shrink-0">
           <span className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-vg-mint">
             <Check className="h-3.5 w-3.5 stroke-[3]" />
-            Solved on clue {myGuesserState.solvedAtClueCount ?? state.clues.length}
+            Solved on clue{" "}
+            {myGuesserState.solvedAtClueCount ?? state.clues.length}
           </span>
           <span className="text-xs text-vg-ink-muted">
             Waiting for {otherGuesserName}…
@@ -153,14 +132,41 @@ export function ThirdWheelAgentBoard({
           </div>
         )}
 
-      <div className="third-wheel-tray p-3 sm:p-4 flex flex-col gap-2.5 flex-1 min-h-0">
-        {!isThirdWheel && (
-          <div className="min-h-[40px] flex items-center justify-between gap-2 pb-2 border-b border-vg-line/60 shrink-0">
+      <div className="board-tray p-3 sm:p-4 flex flex-col gap-2.5 flex-1 min-h-0">
+        {isThirdWheel ? (
+          <div className="min-h-[40px] flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-vg-line/60 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
+                Agent Board
+              </h2>
+              <span className="px-2 py-0.5 rounded-md bg-vg-brass/15 border border-vg-brass/50 font-mono text-[10px] font-bold text-vg-brass tabular-nums shrink-0">
+                {boardAgents.length} agents
+              </span>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-vg-well border border-vg-line text-[11px] font-semibold text-vg-ink-soft shrink-0">
+              <Lock className="h-3 w-3 text-vg-brass" />
+              <span>
+                {totalGuessesMade > 0
+                  ? `${totalGuessesMade} guess${totalGuessesMade === 1 ? "" : "es"} made`
+                  : "Secret locked on board"}
+              </span>
+            </span>
+          </div>
+        ) : (
+          <div
+            className={cn(
+              "min-h-[42px] flex flex-wrap items-center justify-between gap-2 shrink-0",
+              canGuess && isGuessing
+                ? "rounded-xl px-3 py-1.5 bg-vg-accent/12 border border-vg-accent/45"
+                : "pb-2 border-b border-vg-line/60",
+            )}
+          >
             {canGuess && isGuessing ? (
               confirmAgent ? (
                 <>
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="relative h-7 w-7 rounded overflow-hidden bg-black/25 shrink-0">
+                    <div className="relative h-7 w-7 rounded overflow-hidden bg-black/25 border border-vg-accent shrink-0">
                       <AgentPortrait
                         src={confirmAgent.iconPath}
                         alt={confirmAgent.name}
@@ -193,7 +199,7 @@ export function ThirdWheelAgentBoard({
                 <>
                   <span className="text-xs font-semibold text-vg-ink inline-flex items-center gap-1.5 truncate">
                     <Crosshair className="h-3.5 w-3.5 text-vg-accent shrink-0" />
-                    <span>Click any agent below to lock in your guess</span>
+                    <span>Pick the secret agent below</span>
                   </span>
                   <button
                     type="button"
@@ -206,10 +212,30 @@ export function ThirdWheelAgentBoard({
               )
             ) : (
               <>
-                <span className="font-mono text-xs font-semibold text-vg-ink-muted tabular-nums">
-                  {myGuesserState?.guessesRemaining ?? 0} guess
-                  {(myGuesserState?.guessesRemaining ?? 0) === 1 ? "" : "es"} left
-                </span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="flex items-center gap-1">
+                      {Array.from({ length: maxGuesses }).map((_, idx) => (
+                        <span
+                          key={idx}
+                          className={cn(
+                            "h-2 w-2 rounded-full",
+                            idx < remainingGuesses
+                              ? "bg-vg-mint"
+                              : "bg-vg-line-strong",
+                          )}
+                        />
+                      ))}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-vg-ink tabular-nums">
+                      {remainingGuesses}{" "}
+                      {remainingGuesses === 1 ? "guess" : "guesses"} left
+                    </span>
+                  </div>
+                  <span className="hidden sm:inline text-[11px] font-medium text-vg-ink-muted truncate">
+                    Click tiles to cross out
+                  </span>
+                </div>
 
                 <div className="flex items-center gap-1.5">
                   {eliminatedAgents.length > 0 && (
@@ -251,8 +277,8 @@ export function ThirdWheelAgentBoard({
           </div>
         )}
 
-        <div className="flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
-          <div className={cn("grid gap-2 sm:gap-2.5 w-full mx-auto", gridClass)}>
+        <div className="tile-well p-2.5 sm:p-3 flex-1 min-h-0 flex items-center justify-center overflow-y-auto">
+          <div className={cn("grid gap-2 sm:gap-2.5 w-full", gridClass)}>
             {boardAgents.map((agent) => {
               const isEliminated =
                 !isThirdWheel && eliminatedAgents.includes(agent.id);
@@ -265,14 +291,16 @@ export function ThirdWheelAgentBoard({
                 <div
                   key={agent.id}
                   className={cn(
-                    "group relative overflow-hidden rounded-lg third-wheel-sub transition",
+                    "group guess-tile-face relative overflow-hidden rounded-lg border bg-vg-card-frame transition",
                     isSecret
                       ? "border-[#E5A93C] ring-2 ring-[#E5A93C]"
                       : isConfirming
                         ? "border-vg-accent ring-2 ring-vg-accent"
-                        : isGuessing && canGuess && !isMiss
-                          ? "hover:border-vg-accent"
-                          : "",
+                        : isEliminated || isMiss
+                          ? "guess-tile-down border-vg-line"
+                          : isGuessing && canGuess
+                            ? "border-vg-card-border hover:border-vg-accent"
+                            : "border-vg-card-border hover:border-vg-line-strong",
                   )}
                 >
                   <button
@@ -331,8 +359,9 @@ export function ThirdWheelAgentBoard({
                     )}
 
                     {isSecret && (
-                      <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-[#E5A93C] text-[#1D1E20] flex items-center justify-center">
-                        <Lock className="h-2.5 w-2.5" />
+                      <span className="absolute top-1 right-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#E5A93C] text-[#1D1E20] font-display text-[8px] font-black uppercase tracking-wide shadow-sm">
+                        <Lock className="h-2 w-2" />
+                        Secret
                       </span>
                     )}
 
@@ -348,7 +377,7 @@ export function ThirdWheelAgentBoard({
                                 : "bg-vg-accent text-[#FAF7F0]",
                             )}
                           >
-                            {tag.name} · {tag.correct ? "OK" : "X"}
+                            {tag.name} · {tag.correct ? "Hit" : "Miss"}
                           </span>
                         ))}
                       </div>

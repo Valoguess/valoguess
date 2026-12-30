@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Clock, Disc3, LogOut } from "lucide-react";
+import { Check, Clock, Disc3, Flag, LogOut } from "lucide-react";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
 import { serverNow } from "@/socket/clock";
+import { usePartyStore } from "@/store/partyStore";
+import { useAuthStore } from "@/store/authStore";
+import { getPlayerBanner } from "@/consts";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +30,8 @@ export function ThirdWheelHeader({
   onLeave,
 }: ThirdWheelHeaderProps) {
   const state = game.state;
+  const { party } = usePartyStore();
+  const { user } = useAuthStore();
   const [now, setNow] = useState(() => serverNow());
   const prevScoresRef = useRef<Record<string, number>>({});
   const [deltas, setDeltas] = useState<
@@ -80,10 +85,15 @@ export function ThirdWheelHeader({
   const msLeft = hasTimer ? (state!.turnEndTime as number) - now : 0;
   const isUrgent = hasTimer && msLeft <= 10_000;
 
+  const isViewerGuesser =
+    Boolean(myId) &&
+    game.status !== "WAITING" &&
+    state?.thirdWheelId !== myId;
+
   return (
-    <header className="third-wheel-tray px-3 py-1.5 text-vg-ink select-none">
-      <div className="flex flex-wrap lg:grid lg:grid-cols-[auto_1fr_auto] items-center justify-between gap-2 lg:gap-4">
-        <div className="flex items-center gap-2.5 min-w-0 order-1">
+    <header className="board-tray px-3 sm:px-5 py-2.5 sm:py-3 text-vg-ink select-none">
+      <div className="flex flex-wrap lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2.5 lg:gap-4">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 order-1">
           <button
             type="button"
             onClick={onLeave}
@@ -95,49 +105,102 @@ export function ThirdWheelHeader({
           </button>
 
           {game.status === "PLAYING" && state && (
-            <span className="font-mono text-xs font-semibold text-vg-ink-muted tabular-nums shrink-0">
-              Round {state.roundNumber}/{state.totalRounds}
-            </span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E5A93C] text-[#1D1E20] font-mono text-xs font-black tabular-nums shrink-0">
+                <Disc3 className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  Round {state.roundNumber}/{state.totalRounds}
+                </span>
+              </span>
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-vg-well border border-vg-line text-[11px] font-display font-extrabold uppercase tracking-wide text-vg-ink-soft shrink-0">
+                {game.settings.scoringMode === "SPLIT" ? "Split" : "Stump"}
+              </span>
+            </div>
           )}
         </div>
 
-        <div className="w-full lg:w-auto flex items-center justify-center gap-2 overflow-x-auto pb-0.5 lg:pb-0 order-3 lg:order-2">
+        <div className="w-full lg:w-auto flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-0.5 lg:pb-0 order-3 lg:order-2">
           {game.players.map((player) => {
             const isThirdWheel =
               game.status !== "WAITING" && state?.thirdWheelId === player.id;
             const isMe = player.id === myId;
+            const member = party?.members.find((m) => m.id === player.id);
+            const bannerObj = getPlayerBanner(
+              member?.banner ?? (isMe ? user?.banner : undefined),
+            );
+            const avatarSrc =
+              member?.image ||
+              (isMe ? user?.image : undefined) ||
+              bannerObj.cardPath;
+
             const gs = state?.guesserStates[player.id];
             const solved =
               game.status === "PLAYING" &&
               state?.roundPhase === "ACTIVE" &&
               !isThirdWheel &&
               Boolean(gs?.solved);
+            const passed =
+              game.status === "PLAYING" &&
+              state?.roundPhase === "ACTIVE" &&
+              !isThirdWheel &&
+              Boolean(gs?.passed);
             const delta = deltas[player.id];
 
             return (
               <div
                 key={player.id}
-                className={cn(
-                  "relative flex items-center gap-2 px-2.5 py-1 rounded-lg shrink-0 transition",
-                  isThirdWheel
-                    ? "bg-vg-brass/18 border border-vg-brass/55"
-                    : "third-wheel-sub",
-                  isMe && !isThirdWheel && "border-vg-accent/55",
-                )}
+                className="relative flex items-center gap-2 sm:gap-2.5 pl-1.5 pr-2 py-1 sm:pl-2 sm:pr-3 sm:py-1.5 rounded-xl border border-vg-line bg-vg-well/70 shrink-0 transition"
               >
-                {isThirdWheel && (
-                  <Disc3 className="h-3.5 w-3.5 text-vg-brass shrink-0" />
-                )}
-                {solved && (
-                  <Check className="h-3.5 w-3.5 text-vg-mint shrink-0" />
-                )}
+                <div className="relative h-7 w-7 sm:h-8 sm:w-8 rounded-full overflow-hidden border border-vg-card-border shrink-0 bg-[#1D1E20]">
+                  <img
+                    src={avatarSrc}
+                    alt={player.name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
 
-                <span className="font-display text-xs font-bold text-vg-ink truncate max-w-[96px] sm:max-w-[130px]">
-                  {player.name}
-                </span>
+                <div className="flex flex-col leading-none min-w-0">
+                  <div className="flex items-center gap-1">
+                    <span className="font-display text-xs sm:text-[13px] font-extrabold text-vg-ink truncate max-w-[72px] sm:max-w-[120px]">
+                      {player.name}
+                    </span>
+                    {isThirdWheel && (
+                      <Disc3 className="h-3 w-3 text-vg-brass shrink-0" />
+                    )}
+                  </div>
+                  <div className="mt-1">
+                    {isThirdWheel ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide w-fit leading-none border bg-vg-brass/15 text-vg-brass border-vg-brass/35">
+                        Third Wheel
+                      </span>
+                    ) : solved ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide w-fit leading-none border bg-vg-mint-bg text-vg-mint border-vg-mint/35">
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        Solved
+                      </span>
+                    ) : passed ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide w-fit leading-none border bg-vg-accent/15 text-vg-accent border-vg-accent/35">
+                        <Flag className="h-2.5 w-2.5" />
+                        Passed
+                      </span>
+                    ) : isMe ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide w-fit leading-none border bg-vg-mint-bg text-vg-mint border-vg-mint/35">
+                        You
+                      </span>
+                    ) : isViewerGuesser ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide w-fit leading-none border bg-vg-defense-bg text-vg-defense border-vg-defense/35">
+                        Rival
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-display font-extrabold uppercase tracking-wide w-fit leading-none border bg-vg-defense-bg text-vg-defense border-vg-defense/35">
+                        Guesser
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-                <div className="relative pl-2 border-l border-vg-line">
-                  <span className="font-mono text-xs font-bold tabular-nums text-vg-ink">
+                <div className="relative ml-0.5">
+                  <span className="inline-flex items-center justify-center px-1.5 sm:px-2 py-0.5 rounded-md bg-vg-surface border border-vg-line/70 font-mono text-xs sm:text-sm font-black tabular-nums text-vg-ink min-w-[26px] sm:min-w-[28px]">
                     {state?.scores[player.id] ?? player.score}
                   </span>
                   <AnimatePresence>
@@ -163,17 +226,17 @@ export function ThirdWheelHeader({
           })}
         </div>
 
-        <div className="flex items-center gap-2 order-2 lg:order-3 shrink-0">
+        <div className="flex items-center justify-end gap-2 order-2 lg:order-3 shrink-0">
           {hasTimer && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 px-2 py-1 rounded-lg font-mono text-xs font-bold tabular-nums",
+                "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-mono text-xs font-bold tabular-nums",
                 isUrgent
-                  ? "bg-vg-accent text-[#FAF7F0] border border-vg-accent"
-                  : "third-wheel-sub text-vg-ink",
+                  ? "bg-vg-accent text-[#FAF7F0] border-vg-accent"
+                  : "bg-vg-well border-vg-line text-vg-ink",
               )}
             >
-              <Clock className="h-3 w-3" />
+              <Clock className="h-3.5 w-3.5" />
               <span>{formatSeconds(msLeft)}</span>
             </span>
           )}

@@ -17,9 +17,11 @@ import {
   submitThirdWheelGuess,
 } from "@/socket/emitter";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
+import { cn } from "@/lib/utils";
 import { ThirdWheelHeader } from "./_components/ThirdWheelHeader";
 import { ThirdWheelStaging } from "./_components/ThirdWheelStaging";
 import { ThirdWheelPickStage } from "./_components/ThirdWheelPickStage";
+import { ThirdWheelTableRail } from "./_components/ThirdWheelTableRail";
 import { ThirdWheelAgentBoard } from "./_components/ThirdWheelAgentBoard";
 import { ThirdWheelCluePanel } from "./_components/ThirdWheelCluePanel";
 import { ThirdWheelRoundReveal } from "./_components/ThirdWheelRoundReveal";
@@ -66,7 +68,7 @@ export default function ThirdWheelPage() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-third-wheel-stage text-vg-ink font-body">
-        <div className="relative z-10 w-full max-w-[1320px] mx-auto px-3 sm:px-5 pt-2.5 shrink-0">
+        <div className="relative z-20 max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-3 sm:pt-4 shrink-0">
           <ThirdWheelHeader game={game} myId={myId} onLeave={handleLeave} />
         </div>
 
@@ -99,17 +101,34 @@ export default function ThirdWheelPage() {
             />
           </div>
         ) : (
-          <div className="relative z-10 flex-1 min-h-0 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:grid lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px] gap-4 items-stretch lg:overflow-hidden">
-            <ThirdWheelAgentBoard
-              game={game}
-              myId={myId}
-              eliminatedAgents={eliminatedAgents}
-              onToggleEliminate={toggleEliminatedAgent}
-              onClearEliminated={clearEliminatedAgents}
-              onSubmitGuess={submitThirdWheelGuess}
-              onPassRound={passThirdWheelRound}
-            />
-            <ThirdWheelCluePanel game={game} onAddClue={addThirdWheelClue} />
+          <div className="relative z-10 flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-3 pb-16 lg:pb-3 flex flex-col lg:grid lg:grid-cols-[264px_1fr_336px] xl:grid-cols-[288px_1fr_364px] gap-3 sm:gap-4 items-stretch lg:overflow-hidden">
+            <div className="order-1 lg:order-1 min-w-0">
+              <ThirdWheelTableRail game={game} myId={myId} />
+            </div>
+            <div
+              className={cn(
+                "min-w-0 min-h-0 flex-1 lg:order-2",
+                game.state?.myRole === "THIRD_WHEEL" ? "order-3" : "order-2",
+              )}
+            >
+              <ThirdWheelAgentBoard
+                game={game}
+                myId={myId}
+                eliminatedAgents={eliminatedAgents}
+                onToggleEliminate={toggleEliminatedAgent}
+                onClearEliminated={clearEliminatedAgents}
+                onSubmitGuess={submitThirdWheelGuess}
+                onPassRound={passThirdWheelRound}
+              />
+            </div>
+            <div
+              className={cn(
+                "min-w-0 min-h-0 lg:order-3",
+                game.state?.myRole === "THIRD_WHEEL" ? "order-2" : "order-3",
+              )}
+            >
+              <ThirdWheelCluePanel game={game} onAddClue={addThirdWheelClue} />
+            </div>
           </div>
         )}
 
