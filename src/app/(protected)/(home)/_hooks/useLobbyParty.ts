@@ -31,9 +31,11 @@ interface UseLobbyPartyProps {
 }
 
 export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
-  const { clearParty } = usePartyStore();
-  const { clearGame } = useGameStore();
-  const { incomingInvites, lastDeclinedInvite, removeIncomingInvite } = useInviteStore();
+  const clearParty = usePartyStore((s) => s.clearParty);
+  const clearGame = useGameStore((s) => s.clearGame);
+  const incomingInvites = useInviteStore((s) => s.incomingInvites);
+  const lastDeclinedInvite = useInviteStore((s) => s.lastDeclinedInvite);
+  const removeIncomingInvite = useInviteStore((s) => s.removeIncomingInvite);
 
   const [partyInput, setPartyInput] = useState("");
   const [copied, setCopied] = useState(false);
@@ -83,7 +85,6 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     };
   }, [party?.id]);
 
-  // When party syncs, clear joining loader and execute queued actions
   useEffect(() => {
     if (party?.id) {
       setIsCreatingOrJoining(false);
@@ -130,7 +131,6 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     useInviteStore.getState().setLastDeclinedInvite(null);
   }, [lastDeclinedInvite, friendsList]);
 
-  // Enrich incoming invites with known friend info
   const enrichedIncomingInvites = useMemo(() => {
     return incomingInvites.map((inv) => {
       const matched = friendsList.find((f) => f.id === inv.sender.id);
@@ -149,7 +149,6 @@ export function useLobbyParty({ party, friendsList }: UseLobbyPartyProps) {
     });
   }, [incomingInvites, friendsList]);
 
-  // Actions
   const handleCreateParty = useCallback((selectedMode?: PartyGameMode) => {
     setIsCreatingOrJoining(true);
     createParty(normalizePartyMode(selectedMode));

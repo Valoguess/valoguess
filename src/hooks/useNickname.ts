@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { updateUser, token } from "@/lib/auth-client";
+import { clearCachedSocketToken } from "@/socket";
 import { refreshAuth, updatePlayerName } from "@/socket/emitter";
 import { useAuthStore } from "@/store/authStore";
 import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
@@ -33,6 +34,7 @@ export function useNickname() {
 
         updatePlayerName(cleanName);
 
+        clearCachedSocketToken();
         const tokenResult = await token();
         if (tokenResult.data?.token) {
           refreshAuth(tokenResult.data.token);

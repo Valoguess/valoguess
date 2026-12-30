@@ -229,6 +229,8 @@ export function LobbyClient() {
         isOpen={isInviteDialogOpen}
         onOpenChange={setIsInviteDialogOpen}
         friendsList={friendsList}
+        partyId={party?.id ?? null}
+        partyMemberIds={party?.members.map((m) => m.id) ?? []}
         onInviteFriend={(friend) => onInviteFriendToParty(friend, socketMode)}
       />
 

@@ -11,7 +11,7 @@ type HowToPlayModalProps = {
   onClose: () => void;
 };
 
-type GuideTab = "guess-agent" | "callouts";
+type GuideTab = "guess-agent" | "third-wheel" | "callouts";
 
 const GUESS_AGENT_STEPS = [
   {
@@ -33,6 +33,29 @@ const GUESS_AGENT_STEPS = [
     num: "4",
     title: "Lock in your guess",
     text: "Guess your rival's secret agent first to win the round and keep the series going.",
+  },
+];
+
+const THIRD_WHEEL_STEPS = [
+  {
+    num: "1",
+    title: "3 players, 1 Third Wheel",
+    text: "Each round one player is the Third Wheel and picks a secret agent while the other two guess.",
+  },
+  {
+    num: "2",
+    title: "Drop clues to steer or stump",
+    text: "Give preset yes/no clues or write custom hints. Stump mode rewards surviving clues and missed guesses.",
+  },
+  {
+    num: "3",
+    title: "Race to deduce",
+    text: "Both guessers narrow down the board from the same clues and lock in their guess before passing.",
+  },
+  {
+    num: "4",
+    title: "Rotate & score",
+    text: "The Third Wheel role rotates each round. Highest total score across all rounds wins.",
   },
 ];
 
@@ -61,7 +84,12 @@ const CALLOUTS_STEPS = [
 
 export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
   const [tab, setTab] = useState<GuideTab>("guess-agent");
-  const steps = tab === "guess-agent" ? GUESS_AGENT_STEPS : CALLOUTS_STEPS;
+  const steps =
+    tab === "guess-agent"
+      ? GUESS_AGENT_STEPS
+      : tab === "third-wheel"
+        ? THIRD_WHEEL_STEPS
+        : CALLOUTS_STEPS;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -85,24 +113,36 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
           </button>
         </div>
 
-        <div className="tile-well p-1 border border-vg-line grid grid-cols-2 gap-1 mt-3">
+        <div className="tile-well p-1 border border-vg-line grid grid-cols-3 gap-1 mt-3">
           <button
             type="button"
             onClick={() => setTab("guess-agent")}
             className={cn(
-              "py-1.5 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
+              "py-1.5 px-2 rounded-md text-[11px] sm:text-xs font-display font-extrabold transition cursor-pointer",
               tab === "guess-agent"
                 ? "bg-vg-surface text-vg-ink border border-vg-line-strong shadow-xs"
                 : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
             )}
           >
-            Guess the Agent · 1v1
+            Guess Agent · 1v1
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("third-wheel")}
+            className={cn(
+              "py-1.5 px-2 rounded-md text-[11px] sm:text-xs font-display font-extrabold transition cursor-pointer",
+              tab === "third-wheel"
+                ? "bg-vg-surface text-vg-ink border border-vg-line-strong shadow-xs"
+                : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+            )}
+          >
+            Third Wheel · 3p
           </button>
           <button
             type="button"
             onClick={() => setTab("callouts")}
             className={cn(
-              "py-1.5 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
+              "py-1.5 px-2 rounded-md text-[11px] sm:text-xs font-display font-extrabold transition cursor-pointer",
               tab === "callouts"
                 ? "bg-vg-surface text-vg-ink border border-vg-line-strong shadow-xs"
                 : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
@@ -120,8 +160,12 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
             >
               <span
                 className={cn(
-                  "font-display text-xs font-extrabold text-[#FAF7F0] h-6 w-6 flex items-center justify-center rounded-md shrink-0 mt-0.5 shadow-sm",
-                  tab === "guess-agent" ? "bg-vg-accent" : "bg-[#1D4ED8]",
+                  "font-display text-xs font-extrabold h-6 w-6 flex items-center justify-center rounded-md shrink-0 mt-0.5 shadow-sm",
+                  tab === "guess-agent"
+                    ? "bg-vg-accent text-[#FAF7F0]"
+                    : tab === "third-wheel"
+                      ? "bg-[#E5A93C] text-[#1D1E20]"
+                      : "bg-[#1D4ED8] text-[#FAF7F0]",
                 )}
               >
                 {step.num}

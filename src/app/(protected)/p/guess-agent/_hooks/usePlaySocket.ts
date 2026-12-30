@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { socket } from "@/socket";
 import { ServerEvents } from "@/socket/events";
@@ -31,11 +31,21 @@ export function usePlaySocket({
   isFreeform,
 }: UsePlaySocketProps) {
   const router = useRouter();
-  const { clearGame } = useGameStore();
+  const clearGame = useGameStore((s) => s.clearGame);
 
   const [isAsking, setIsAsking] = useState(false);
   const [isAnswering, setIsAnswering] = useState(false);
   const [isConsumingNo, setIsConsumingNo] = useState(false);
+  const consumeNoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (consumeNoTimerRef.current) {
+        clearTimeout(consumeNoTimerRef.current);
+        consumeNoTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setIsAsking(false);
@@ -78,7 +88,13 @@ export function usePlaySocket({
     if (!isConsumingNo && (remaining === -1 || remaining > 0)) {
       setIsConsumingNo(true);
       consumeNo();
-      setTimeout(() => setIsConsumingNo(false), 600);
+      if (consumeNoTimerRef.current) {
+        clearTimeout(consumeNoTimerRef.current);
+      }
+      consumeNoTimerRef.current = setTimeout(() => {
+        consumeNoTimerRef.current = null;
+        setIsConsumingNo(false);
+      }, 600);
     }
   }, [isConsumingNo, myPlayer?.state?.nosRemaining]);
 

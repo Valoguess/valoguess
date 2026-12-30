@@ -9,7 +9,6 @@ import { SecretAgentCard } from "./SecretAgentCard";
 
 interface MobileSecretAgentBarProps {
   agent: Agent;
-  time: string;
   round: number;
   maxRounds: number;
   yourTurn: boolean;
@@ -19,7 +18,6 @@ interface MobileSecretAgentBarProps {
 
 export function MobileSecretAgentBar({
   agent,
-  time,
   round,
   maxRounds,
   yourTurn,
@@ -90,7 +88,6 @@ export function MobileSecretAgentBar({
           <DialogTitle className="sr-only">Secret Agent Details</DialogTitle>
           <SecretAgentCard
             agent={agent}
-            time={time}
             round={round}
             maxRounds={maxRounds}
             yourTurn={yourTurn}

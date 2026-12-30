@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
+  Check,
   Clock,
   Crown,
+  Disc3,
   Shield,
   Skull,
   Swords,
@@ -14,6 +16,8 @@ import {
 import { auth } from "@/lib/auth";
 import { getPlayerMatchById } from "@/services/game";
 import { getAgentById, getQuestionLabel } from "@/lib/data";
+import { AgentPortrait } from "@/components/AgentPortrait";
+import type { ThirdWheelRoundSummary } from "@/types/thirdWheel";
 import { ResultProfileSidebar } from "@/app/(protected)/game/_components/ResultProfileSidebar";
 import { ResultFaceOff } from "@/app/(protected)/game/_components/ResultFaceOff";
 import { ResultTimelineSidebar } from "@/app/(protected)/game/_components/ResultTimelineSidebar";
@@ -170,6 +174,9 @@ export default async function MatchSummaryPage({
     history?: SavedHistoryEntry[];
     cards?: SavedCalloutsCard[];
     log?: SavedCalloutsLogEntry[];
+    scores?: Record<string, number>;
+    winnerIds?: string[];
+    roundHistory?: ThirdWheelRoundSummary[];
   };
   const settings = (match.settings ?? {}) as { maxNos?: number };
 
@@ -181,6 +188,7 @@ export default async function MatchSummaryPage({
   const isDefeat = outcome === "LOSS";
   const isTie = outcome === "DRAW";
   const isCallouts = match.mode === "CALLOUTS";
+  const isThirdWheel = match.mode === "THIRD_WHEEL";
 
   const durationStr = formatDuration(match.startedAt, match.endedAt);
   const playedDateStr = formatPlayedDate(match.endedAt ?? match.startedAt);
@@ -190,7 +198,7 @@ export default async function MatchSummaryPage({
       <div
         className={cn(
           "w-full mx-auto px-3 sm:px-5 py-5 sm:py-6 flex flex-col gap-5 flex-1",
-          isCallouts ? "max-w-[1400px]" : "max-w-[1600px]",
+          isCallouts || isThirdWheel ? "max-w-[1400px]" : "max-w-[1600px]",
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -204,7 +212,11 @@ export default async function MatchSummaryPage({
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs font-mono text-vg-ink-muted">
             <span className="px-2.5 py-1 rounded-md bg-vg-surface border border-vg-line font-display font-bold text-vg-ink-soft">
-              {isCallouts ? "Callouts" : "Guess the Agent"}
+              {isCallouts
+                ? "Callouts"
+                : isThirdWheel
+                  ? "Third Wheel"
+                  : "Guess the Agent"}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" />
@@ -253,6 +265,52 @@ export default async function MatchSummaryPage({
               currentUserId={userId}
               cards={Array.isArray(summary.cards) ? summary.cards : []}
               log={Array.isArray(summary.log) ? summary.log : []}
+            />
+          </>
+        ) : isThirdWheel ? (
+          <>
+            <section
+              className={cn(
+                "board-tray p-6 sm:p-8 flex flex-col items-center text-center gap-2",
+                isVictory
+                  ? "border-vg-mint/45"
+                  : isDefeat
+                    ? "border-vg-accent/40"
+                    : "border-vg-line",
+              )}
+            >
+              <h1
+                className={cn(
+                  "font-display text-3xl sm:text-5xl font-black tracking-tight uppercase",
+                  isVictory
+                    ? "text-vg-mint"
+                    : isDefeat
+                      ? "text-vg-accent"
+                      : "text-vg-ink",
+                )}
+              >
+                {isVictory ? "Victory" : isDefeat ? "Defeat" : "Draw"}
+              </h1>
+
+              <p className="text-sm text-vg-ink-muted max-w-md">
+                {`${summary.reason === "FORFEIT" ? "Match forfeited" : "Match completed"}${Array.isArray(summary.roundHistory) && summary.roundHistory.length > 0 ? ` · ${summary.roundHistory.length} ${summary.roundHistory.length === 1 ? "round" : "rounds"}` : ""}`}
+              </p>
+            </section>
+
+            <ThirdWheelSummarySection
+              match={match}
+              scores={summary.scores ?? {}}
+              winnerIds={
+                Array.isArray(summary.winnerIds)
+                  ? summary.winnerIds
+                  : summary.winnerId
+                    ? [summary.winnerId]
+                    : []
+              }
+              roundHistory={
+                Array.isArray(summary.roundHistory) ? summary.roundHistory : []
+              }
+              currentUserId={userId}
             />
           </>
         ) : (
@@ -736,5 +794,290 @@ function TeamRosterTray({
         )}
       </div>
     </div>
+  );
+}
+
+function ThirdWheelSummarySection({
+  match,
+  scores,
+  winnerIds,
+  roundHistory,
+  currentUserId,
+}: {
+  match: MatchRecord;
+  scores: Record<string, number>;
+  winnerIds: string[];
+  roundHistory: ThirdWheelRoundSummary[];
+  currentUserId: string;
+}) {
+  const playerMap = new Map(match.players.map((p) => [p.userId, p]));
+
+  const rankedPlayers = [...match.players]
+    .map((player) => {
+      const details = (player.details ?? {}) as Record<string, unknown>;
+      const score =
+        typeof scores[player.userId] === "number"
+          ? scores[player.userId]!
+          : typeof details.score === "number"
+            ? details.score
+            : typeof player.score === "number"
+              ? player.score
+              : 0;
+      const isWinner =
+        winnerIds.includes(player.userId) || player.outcome === "WIN";
+      return { player, score, isWinner };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  return (
+    <section className="space-y-4">
+      <div className="board-tray p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Trophy className="h-4 w-4 text-vg-brass" />
+            <h2 className="font-display text-xs font-extrabold uppercase tracking-wider text-vg-ink-muted">
+              Final Standings
+            </h2>
+          </div>
+          <span className="font-mono text-[11px] font-bold text-vg-ink-muted tabular-nums">
+            {rankedPlayers.length} players
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {rankedPlayers.map(({ player, score, isWinner }, idx) => {
+            const isMe = player.userId === currentUserId;
+            const outcome = player.outcome ?? "DRAW";
+            return (
+              <div
+                key={player.userId}
+                className={cn(
+                  "tile-well p-3.5 border flex items-center justify-between gap-3",
+                  isWinner
+                    ? "border-vg-brass/55 bg-vg-brass/8"
+                    : "border-vg-line",
+                )}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={cn(
+                      "h-7 w-7 rounded-lg font-mono text-xs font-black flex items-center justify-center shrink-0 tabular-nums",
+                      isWinner
+                        ? "bg-[#E5A93C] text-[#1D1E20]"
+                        : "bg-vg-surface border border-vg-line text-vg-ink-muted",
+                    )}
+                  >
+                    #{idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-display text-sm font-black text-vg-ink truncate">
+                        {player.name}
+                      </span>
+                      {isMe && (
+                        <span className="px-1.5 py-0.5 rounded-sm bg-vg-mint-bg border border-vg-mint/35 text-vg-mint text-[9px] font-display font-black uppercase shrink-0">
+                          You
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      {isWinner && (
+                        <Crown className="h-3 w-3 text-vg-brass shrink-0" />
+                      )}
+                      <span
+                        className={cn(
+                          "text-[10px] font-display font-bold uppercase tracking-wide",
+                          outcome === "WIN"
+                            ? "text-vg-mint"
+                            : outcome === "LOSS"
+                              ? "text-vg-accent"
+                              : "text-vg-ink-muted",
+                        )}
+                      >
+                        {outcome === "WIN"
+                          ? "Winner"
+                          : outcome === "LOSS"
+                            ? "Defeat"
+                            : "Draw"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <span className="font-mono text-xl font-black text-vg-ink tabular-nums shrink-0">
+                  {score}
+                  <span className="text-[10px] font-bold text-vg-ink-muted ml-0.5">
+                    pt
+                  </span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {roundHistory.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="font-display text-xs font-extrabold uppercase tracking-wider text-vg-ink-muted px-0.5">
+            Round Breakdown
+          </h2>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {roundHistory.map((round) => {
+              const twPlayer = playerMap.get(round.thirdWheelId);
+              const secretAgentObj = getAgentById(round.secretAgent);
+              const guesserEntries = Object.entries(round.guesserResults ?? {});
+
+              return (
+                <article
+                  key={round.roundNumber}
+                  className="board-tray p-4 sm:p-5 flex flex-col gap-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-vg-line">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E5A93C] text-[#1D1E20] font-mono text-[11px] font-black tabular-nums shrink-0">
+                        <Disc3 className="h-3 w-3 shrink-0" />
+                        Round {round.roundNumber}
+                      </span>
+                      <span className="text-xs font-body text-vg-ink-muted truncate">
+                        Third Wheel:{" "}
+                        <strong className="text-vg-ink font-display font-bold">
+                          {twPlayer?.name ?? "Player"}
+                        </strong>
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs font-black text-vg-brass tabular-nums shrink-0">
+                      +{round.thirdWheelPointsEarned} pt
+                    </span>
+                  </div>
+
+                  <div className="tile-well p-2.5 border border-vg-line flex items-center gap-3">
+                    <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-vg-line bg-[#1D1E20] shrink-0">
+                      <AgentPortrait
+                        src={
+                          secretAgentObj.iconPath ||
+                          `/agents/icon/${secretAgentObj.id}.webp`
+                        }
+                        alt={secretAgentObj.name}
+                        className="object-cover object-top"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+                        Secret Agent
+                      </span>
+                      <span className="block font-display text-base font-black text-vg-ink truncate">
+                        {secretAgentObj.name}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="block text-[10px] font-display font-extrabold uppercase tracking-wider text-vg-ink-muted">
+                      Clues ({round.clues.length})
+                    </span>
+                    {round.clues.length === 0 ? (
+                      <p className="text-xs text-vg-ink-muted">
+                        No clues given this round.
+                      </p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {round.clues.map((clue) => {
+                          const chipClass =
+                            clue.answer === "YES"
+                              ? "bg-vg-mint-bg text-vg-mint border-vg-mint/35"
+                              : clue.answer === "NO"
+                                ? "bg-vg-accent/15 text-vg-accent border-vg-accent/35"
+                                : "bg-vg-brass/15 text-vg-brass border-vg-brass/35";
+                          return (
+                            <div
+                              key={clue.id}
+                              className="rounded-lg px-2.5 py-1.5 bg-vg-canvas/70 border border-vg-line flex items-center justify-between gap-2 text-xs"
+                            >
+                              <span className="text-vg-ink font-medium min-w-0 break-words">
+                                {clue.text}
+                              </span>
+                              <span
+                                className={cn(
+                                  "px-1.5 py-0.5 rounded border text-[9px] font-display font-black uppercase shrink-0",
+                                  chipClass,
+                                )}
+                              >
+                                {clue.answer}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {guesserEntries.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="block text-[10px] font-display font-extrabold uppercase tracking-wider text-vg-ink-muted">
+                        Guessers
+                      </span>
+                      <div className="space-y-1.5">
+                        {guesserEntries.map(([guesserId, res]) => {
+                          const gPlayer = playerMap.get(guesserId);
+                          const isMe = guesserId === currentUserId;
+                          const guessedNames = (res.guesses ?? [])
+                            .map((g) =>
+                              g.agentId ? getAgentById(g.agentId).name : "Pass",
+                            )
+                            .join(", ");
+
+                          return (
+                            <div
+                              key={guesserId}
+                              className="tile-well px-3 py-2 border border-vg-line flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div className="flex flex-col min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-display font-bold text-vg-ink truncate">
+                                    {gPlayer?.name ?? "Guesser"}
+                                  </span>
+                                  {isMe && (
+                                    <span className="px-1 py-0.5 rounded-sm bg-vg-mint-bg text-vg-mint border border-vg-mint/35 text-[9px] font-display font-black uppercase shrink-0">
+                                      You
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[11px] text-vg-ink-muted truncate">
+                                  {guessedNames || "No guess made"}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span
+                                  className={cn(
+                                    "inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-display font-black uppercase",
+                                    res.solved
+                                      ? "bg-vg-mint-bg text-vg-mint border-vg-mint/35"
+                                      : "bg-vg-accent/12 text-vg-accent border-vg-accent/35",
+                                  )}
+                                >
+                                  {res.solved && (
+                                    <Check className="h-3 w-3 stroke-[3]" />
+                                  )}
+                                  {res.solved ? "Solved" : "Missed"}
+                                </span>
+                                <span className="font-mono text-xs font-black text-vg-ink tabular-nums min-w-[38px] text-right">
+                                  +{res.pointsEarned} pt
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

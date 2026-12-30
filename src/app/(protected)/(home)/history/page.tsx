@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
+import { toast } from "sonner";
 import {
   getMatchHistoryAction,
   revalidateMatchHistoryAction,
@@ -35,7 +36,7 @@ const MODE_FILTERS: Array<{ id: HistoryModeFilter; label: string }> = [
 ];
 
 export default function HistoryPage() {
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const [games, setGames] = useState<MatchHistoryGame[]>([]);
   const [modeFilter, setModeFilter] = useState<HistoryModeFilter>("ALL");
   const [nextCursor, setNextCursor] = useState<MatchHistoryCursor | null>(null);
@@ -84,8 +85,11 @@ export default function HistoryPage() {
         ]);
         setNextCursor(res.data.nextCursor);
         setHasMore(Boolean(res.data.nextCursor));
+      } else {
+        toast.error(res.error || "Failed to load more matches.");
       }
     } catch {
+      toast.error("Failed to load more matches.");
     } finally {
       setIsLoadingMore(false);
     }
@@ -229,14 +233,36 @@ export default function HistoryPage() {
                 ? "Head to the lobby and start a match to build your career history."
                 : "Try switching the filter or play a match in this mode."}
             </p>
-            <Link
-              href="/lobby"
-              className="token-btn-red inline-flex items-center gap-2 px-6 py-2.5 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 active:translate-y-0.5 cursor-pointer"
-            >
-              <Swords className="h-4 w-4" />
-              <span>Return to Lobby</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {games.length > 0 && hasMore && (
+                <button
+                  type="button"
+                  onClick={() => loadMoreGames()}
+                  disabled={isLoadingMore}
+                  className="token-btn-surface inline-flex items-center gap-2 px-5 py-2.5 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 active:translate-y-0.5 cursor-pointer disabled:opacity-50"
+                >
+                  {isLoadingMore ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin text-vg-accent" />
+                      <span>Loading...</span>
+                    </>
+                  ) : (
+                    <span>Load more matches</span>
+                  )}
+                </button>
+              )}
+              <Link
+                href="/lobby"
+                className="token-btn-red inline-flex items-center gap-2 px-6 py-2.5 font-display text-xs font-extrabold uppercase tracking-wider transition hover:brightness-105 active:translate-y-0.5 cursor-pointer"
+              >
+                <Swords className="h-4 w-4" />
+                <span>Return to Lobby</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            {games.length > 0 && hasMore && (
+              <div ref={sentinelRef} className="h-4 w-full" />
+            )}
           </div>
         ) : (
           <div className="space-y-2.5">

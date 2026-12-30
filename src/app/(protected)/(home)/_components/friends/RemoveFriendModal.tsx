@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { UserMinus } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Friend } from "@/types/friends";
 
 interface RemoveFriendModalProps {
@@ -29,6 +29,7 @@ export function RemoveFriendModal({
         showCloseButton={false}
         className="board-tray bg-vg-surface max-w-sm p-6 relative overflow-hidden"
       >
+        <DialogTitle className="sr-only">Remove friend</DialogTitle>
         <div className="absolute top-0 left-0 right-0 h-1 bg-vg-accent" />
 
         <div className="flex flex-col items-center text-center space-y-4 pt-1">

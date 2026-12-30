@@ -117,15 +117,15 @@ export function handleGameSync(
     useThirdWheelStore.getState().setGame(syncedGame);
     if (syncedGame.status === "FINISHED") {
       markGameCompleted();
-    }
-    if (
-      (syncedGame.status === "WAITING" ||
-        syncedGame.status === "STARTING" ||
-        syncedGame.status === "PLAYING" ||
-        syncedGame.status === "FINISHED") &&
-      context.pathname !== "/p/third-wheel"
+    } else if (
+      syncedGame.status === "WAITING" ||
+      syncedGame.status === "STARTING" ||
+      syncedGame.status === "PLAYING"
     ) {
-      context.router.push("/p/third-wheel");
+      useTempResultStore.getState().clearTempResultGame();
+      if (context.pathname !== "/p/third-wheel") {
+        context.router.push("/p/third-wheel");
+      }
     }
     return;
   }
@@ -141,15 +141,15 @@ export function handleGameSync(
     useCalloutsStore.getState().setGame(syncedGame);
     if (syncedGame.status === "FINISHED") {
       markGameCompleted();
-    }
-    if (
-      (syncedGame.status === "WAITING" ||
-        syncedGame.status === "STARTING" ||
-        syncedGame.status === "PLAYING" ||
-        syncedGame.status === "FINISHED") &&
-      context.pathname !== "/p/callouts"
+    } else if (
+      syncedGame.status === "WAITING" ||
+      syncedGame.status === "STARTING" ||
+      syncedGame.status === "PLAYING"
     ) {
-      context.router.push("/p/callouts");
+      useTempResultStore.getState().clearTempResultGame();
+      if (context.pathname !== "/p/callouts") {
+        context.router.push("/p/callouts");
+      }
     }
     return;
   }

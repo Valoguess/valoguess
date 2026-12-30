@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Camera, Upload, Trash2, Loader2, Lock } from "lucide-react";
 import { uploadUserAvatar, removeUserAvatar } from "@/actions/user";
 import { useSession, token } from "@/lib/auth-client";
-import { socket } from "@/socket";
+import { socket, clearCachedSocketToken } from "@/socket";
 import { refreshAuth } from "@/socket/emitter";
 import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,16 @@ export function ProfileAvatarUploadCard({
   const { refetch } = useSession();
   const { user, setUser } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const blobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const [isUploading, setIsUploading] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -54,7 +64,11 @@ export function ProfileAvatarUploadCard({
   };
 
   const uploadCroppedFile = async (croppedFile: File) => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+    }
     const localUrl = URL.createObjectURL(croppedFile);
+    blobUrlRef.current = localUrl;
     setPreviewUrl(localUrl);
     setIsUploading(true);
 
@@ -77,6 +91,7 @@ export function ProfileAvatarUploadCard({
 
       setPreviewUrl(res.url);
       await refetch({ query: { disableCookieCache: true } });
+      clearCachedSocketToken();
       if (socket.connected) {
         const { data } = await token();
         if (data?.token) {
@@ -89,6 +104,10 @@ export function ProfileAvatarUploadCard({
       toast.error(msg);
       setPreviewUrl(null);
     } finally {
+      if (blobUrlRef.current === localUrl) {
+        URL.revokeObjectURL(localUrl);
+        blobUrlRef.current = null;
+      }
       setIsUploading(false);
       setSelectedRawFile(null);
       if (fileInputRef.current) {
@@ -111,6 +130,7 @@ export function ProfileAvatarUploadCard({
       }
       setPreviewUrl(null);
       await refetch({ query: { disableCookieCache: true } });
+      clearCachedSocketToken();
       if (socket.connected) {
         const { data } = await token();
         if (data?.token) {
@@ -230,7 +250,7 @@ export function ProfileAvatarUploadCard({
                 {isUploading ? "Uploading..." : "Click to select or drag and drop an image"}
               </span>
               <span className="text-xs text-vg-ink-muted font-sans block mt-0.5">
-                PNG, JPG, WEBP, or GIF up to 5 MB
+                PNG, JPG, WEBP, or GIF up to 15 MB
               </span>
             </div>
           </div>
@@ -277,7 +297,13 @@ export function ProfileAvatarUploadCard({
 
       <ImageCropModal
         isOpen={showCropModal}
-        onClose={() => setShowCropModal(false)}
+        onClose={() => {
+          setShowCropModal(false);
+          setSelectedRawFile(null);
+          if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+          }
+        }}
         imageFile={selectedRawFile}
         onApplyCrop={uploadCroppedFile}
       />

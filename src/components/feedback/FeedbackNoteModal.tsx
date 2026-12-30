@@ -62,6 +62,8 @@ export function FeedbackNoteModal({
       setMessage("");
       setCategory("IDEA");
       onOpenChange(false);
+    } catch {
+      toast.error("Could not send feedback. Please try again.");
     } finally {
       setIsSending(false);
     }
@@ -88,6 +90,7 @@ export function FeedbackNoteModal({
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={category === item.id}
                 onClick={() => setCategory(item.id)}
                 className={cn(
                   "flex-1 py-1.5 rounded-lg text-xs font-display font-bold transition cursor-pointer",
@@ -108,6 +111,7 @@ export function FeedbackNoteModal({
               rows={4}
               minLength={3}
               maxLength={400}
+              aria-label="Feedback note"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={activeCategory.placeholder}

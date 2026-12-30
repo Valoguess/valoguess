@@ -18,7 +18,6 @@ import { LeaveGameDialog } from "./_components/LeaveGameDialog";
 import { PlayLoadingScreen } from "./_components/PlayLoadingScreen";
 import { OpponentQuestionPrompt } from "./_components/OpponentQuestionPrompt";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
-import { useRoomTimer } from "@/hooks/useRoomTimer";
 import { useGameStore } from "@/store/gameStore";
 import { useTempResultStore } from "@/store/tempResultStore";
 import { useAuthStore } from "@/store/authStore";
@@ -28,18 +27,17 @@ import { usePlaySocket } from "./_hooks/usePlaySocket";
 
 function PlayContent() {
   const router = useRouter();
-  const { game, hydrated: gameHydrated } = useGameStore();
-  const { tempResultGame } = useTempResultStore();
-  const { user } = useAuthStore();
-  const { party } = usePartyStore();
+  const game = useGameStore((s) => s.game);
+  const gameHydrated = useGameStore((s) => s.hydrated);
+  const tempResultGame = useTempResultStore((s) => s.tempResultGame);
+  const user = useAuthStore((s) => s.user);
+  const party = usePartyStore((s) => s.party);
 
   const [hasCompletedIntro, setHasCompletedIntro] = useState<boolean>(false);
   const [showGuessModal, setShowGuessModal] = useState(false);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [showMobileActivity, setShowMobileActivity] = useState(false);
   const [eliminatedIds, setEliminatedIds] = useState<Set<string>>(new Set());
-
-  const { timeLeft, formattedTime, isInfinite } = useRoomTimer({ game });
 
   const {
     myPlayer,
@@ -261,7 +259,6 @@ function PlayContent() {
         <div className="xl:hidden">
           <MobileSecretAgentBar
             agent={activeSecretAgent}
-            time={isInfinite || timeLeft === -1 ? "∞" : formattedTime}
             round={currentRound}
             maxRounds={-1}
             yourTurn={isMyTurn}
@@ -272,7 +269,6 @@ function PlayContent() {
         <div className="hidden xl:flex flex-col gap-3">
           <SecretAgentCard
             agent={activeSecretAgent}
-            time={isInfinite || timeLeft === -1 ? "∞" : formattedTime}
             round={currentRound}
             maxRounds={-1}
             yourTurn={isMyTurn}

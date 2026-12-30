@@ -1,19 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Trophy,
   Skull,
   Shield,
   ArrowRight,
   Swords,
-  Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Agent, getAgentById } from "@/lib/data";
-import { useGameStore } from "@/store/gameStore";
 
 interface MatchEndingOverlayProps {
   isVictory: boolean;
@@ -45,6 +41,9 @@ export function MatchEndingOverlay({
   const myAgentObj: Agent = getAgentById(myAgentId);
   const oppAgentObj: Agent = getAgentById(oppAgentId);
 
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
   useEffect(() => {
     let completed = false;
 
@@ -55,7 +54,7 @@ export function MatchEndingOverlay({
     const completionTimer = setTimeout(() => {
       if (!completed) {
         completed = true;
-        onComplete();
+        onCompleteRef.current();
       }
     }, durationMs);
 
@@ -63,7 +62,7 @@ export function MatchEndingOverlay({
       clearInterval(interval);
       clearTimeout(completionTimer);
     };
-  }, [onComplete, durationMs]);
+  }, [durationMs]);
 
   const theme = isTie
     ? {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, ArrowRight, CheckCircle2, Users } from "lucide-react";
+import { Loader2, ArrowRight } from "lucide-react";
 
 import { signIn, googleSignIn, useSession } from "@/lib/auth-client";
 import { getSafeRedirectPath } from "@/lib/safeRedirect";
@@ -37,7 +37,7 @@ function SignupContent() {
     setIsLoadingGoogle(true);
     setErrorMessage("");
     try {
-      await googleSignIn("/welcome");
+      await googleSignIn(redirectUrl);
     } catch (err: any) {
       setErrorMessage(
         err?.message || "Failed to initialize Google authentication.",
@@ -58,7 +58,7 @@ function SignupContent() {
         );
         return;
       }
-      router.replace("/welcome");
+      router.replace(redirectUrl);
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to initialize guest session.");
     } finally {
@@ -110,8 +110,8 @@ function SignupContent() {
 
 
         <MagicLinkForm
-          callbackURL="/welcome"
-          newUserCallbackURL="/welcome"
+          callbackURL={redirectUrl}
+          newUserCallbackURL={redirectUrl}
           disabled={isLoadingGoogle || isLoadingGuest}
         />
 

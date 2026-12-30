@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { TopNavbar } from "@/components/navigation/TopNavbar";
 import { HomeFriendsSidebar } from "./HomeFriendsSidebar";
 import { HowToPlayModal } from "./HowToPlayModal";
@@ -13,12 +13,14 @@ import { useLobbyParty } from "../_hooks/useLobbyParty";
 import { useGameLifecycle } from "../_hooks/useGameLifecycle";
 import { signOut } from "@/lib/auth-client";
 import { socket, clearCachedSocketToken } from "@/socket";
+import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 import { HomeContext, HomeContextValue } from "./HomeContext";
 
 export function HomeShell({ children }: { children: React.ReactNode }) {
-  const { user, clearUser } = useAuthStore();
-  const { party } = usePartyStore();
+  const user = useAuthStore((s) => s.user);
+  const clearUser = useAuthStore((s) => s.clearUser);
+  const party = usePartyStore((s) => s.party);
 
   const [isFriendsCollapsed, setIsFriendsCollapsed] = useState(true);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
@@ -44,7 +46,7 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
       socket.disconnect();
       await signOut();
     } catch (err) {
-      console.error("Signout error:", err);
+      logger.error({ err }, "Signout error");
     } finally {
       clearCachedSocketToken();
       useTempResultStore.getState().clearTempResultGame();
@@ -56,48 +58,95 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
 
   const isAnonymous = Boolean(user?.isAnonymous);
 
-  const contextValue: HomeContextValue = {
-    friendsList: friends.friendsList,
-    friendRequests: friends.friendRequests,
-    friendInput: friends.friendInput,
-    setFriendInput: friends.setFriendInput,
-    handleAddFriend: friends.handleAddFriend,
-    handleAcceptRequest: friends.handleAcceptRequest,
-    handleDeclineRequest: friends.handleDeclineRequest,
-    handleCancelRequest: friends.handleCancelRequest,
-    handleRemoveFriend: friends.handleRemoveFriend,
-    isAddingFriend: friends.isAddingFriend,
+  const openHowToPlay = useCallback(() => setShowHowToPlay(true), []);
+  const openLogoutModal = useCallback(() => setShowLogoutModal(true), []);
+  const toggleFriends = useCallback(
+    () => setIsFriendsCollapsed((prev) => !prev),
+    [],
+  );
 
-    party,
-    partyInput: lobbyParty.partyInput,
-    setPartyInput: lobbyParty.setPartyInput,
-    copied: lobbyParty.copied,
-    showPartyCode: lobbyParty.showPartyCode,
-    setShowPartyCode: lobbyParty.setShowPartyCode,
-    handleToggleRevealCode: lobbyParty.handleToggleRevealCode,
-    isCreatingOrJoining: lobbyParty.isCreatingOrJoining,
-    enrichedIncomingInvites: lobbyParty.enrichedIncomingInvites,
-    handleCreateParty: lobbyParty.handleCreateParty,
-    handleJoinParty: lobbyParty.handleJoinParty,
-    handleJoinPartyWithCode: lobbyParty.handleJoinPartyWithCode,
-    handleKickGuest: lobbyParty.handleKickGuest,
-    handleLeaveParty: lobbyParty.handleLeaveParty,
-    handleCopyCode: lobbyParty.handleCopyCode,
-    getPartyInviteUrl: lobbyParty.getPartyInviteUrl,
-    handleCopyInviteLink: lobbyParty.handleCopyInviteLink,
-    onInviteFriendToParty: lobbyParty.onInviteFriendToParty,
-    handleAcceptPartyInvite: lobbyParty.handleAcceptPartyInvite,
-    handleDeclinePartyInvite: lobbyParty.handleDeclinePartyInvite,
-    handleStartGame: gameLifecycle.handleStartGame,
-    handleRematch: gameLifecycle.handleRematch,
-    isStartingGame: gameLifecycle.isStartingGame,
+  const contextValue: HomeContextValue = useMemo(
+    () => ({
+      friendsList: friends.friendsList,
+      friendRequests: friends.friendRequests,
+      friendInput: friends.friendInput,
+      setFriendInput: friends.setFriendInput,
+      handleAddFriend: friends.handleAddFriend,
+      handleAcceptRequest: friends.handleAcceptRequest,
+      handleDeclineRequest: friends.handleDeclineRequest,
+      handleCancelRequest: friends.handleCancelRequest,
+      handleRemoveFriend: friends.handleRemoveFriend,
+      isAddingFriend: friends.isAddingFriend,
 
-    isFriendsCollapsed,
-    setIsFriendsCollapsed,
+      party,
+      partyInput: lobbyParty.partyInput,
+      setPartyInput: lobbyParty.setPartyInput,
+      copied: lobbyParty.copied,
+      showPartyCode: lobbyParty.showPartyCode,
+      setShowPartyCode: lobbyParty.setShowPartyCode,
+      handleToggleRevealCode: lobbyParty.handleToggleRevealCode,
+      isCreatingOrJoining: lobbyParty.isCreatingOrJoining,
+      enrichedIncomingInvites: lobbyParty.enrichedIncomingInvites,
+      handleCreateParty: lobbyParty.handleCreateParty,
+      handleJoinParty: lobbyParty.handleJoinParty,
+      handleJoinPartyWithCode: lobbyParty.handleJoinPartyWithCode,
+      handleKickGuest: lobbyParty.handleKickGuest,
+      handleLeaveParty: lobbyParty.handleLeaveParty,
+      handleCopyCode: lobbyParty.handleCopyCode,
+      getPartyInviteUrl: lobbyParty.getPartyInviteUrl,
+      handleCopyInviteLink: lobbyParty.handleCopyInviteLink,
+      onInviteFriendToParty: lobbyParty.onInviteFriendToParty,
+      handleAcceptPartyInvite: lobbyParty.handleAcceptPartyInvite,
+      handleDeclinePartyInvite: lobbyParty.handleDeclinePartyInvite,
+      handleStartGame: gameLifecycle.handleStartGame,
+      handleRematch: gameLifecycle.handleRematch,
+      isStartingGame: gameLifecycle.isStartingGame,
 
-    openHowToPlay: () => setShowHowToPlay(true),
-    openLogoutModal: () => setShowLogoutModal(true),
-  };
+      isFriendsCollapsed,
+      setIsFriendsCollapsed,
+
+      openHowToPlay,
+      openLogoutModal,
+    }),
+    [
+      friends.friendsList,
+      friends.friendRequests,
+      friends.friendInput,
+      friends.setFriendInput,
+      friends.handleAddFriend,
+      friends.handleAcceptRequest,
+      friends.handleDeclineRequest,
+      friends.handleCancelRequest,
+      friends.handleRemoveFriend,
+      friends.isAddingFriend,
+      party,
+      lobbyParty.partyInput,
+      lobbyParty.setPartyInput,
+      lobbyParty.copied,
+      lobbyParty.showPartyCode,
+      lobbyParty.setShowPartyCode,
+      lobbyParty.handleToggleRevealCode,
+      lobbyParty.isCreatingOrJoining,
+      lobbyParty.enrichedIncomingInvites,
+      lobbyParty.handleCreateParty,
+      lobbyParty.handleJoinParty,
+      lobbyParty.handleJoinPartyWithCode,
+      lobbyParty.handleKickGuest,
+      lobbyParty.handleLeaveParty,
+      lobbyParty.handleCopyCode,
+      lobbyParty.getPartyInviteUrl,
+      lobbyParty.handleCopyInviteLink,
+      lobbyParty.onInviteFriendToParty,
+      lobbyParty.handleAcceptPartyInvite,
+      lobbyParty.handleDeclinePartyInvite,
+      gameLifecycle.handleStartGame,
+      gameLifecycle.handleRematch,
+      gameLifecycle.isStartingGame,
+      isFriendsCollapsed,
+      openHowToPlay,
+      openLogoutModal,
+    ],
+  );
 
   const unreadFriendsCount =
     friends.friendRequests.filter((r) => r.type === "incoming").length +
@@ -108,9 +157,9 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
       <div className="relative h-dvh max-h-dvh w-full flex flex-col bg-vg-canvas text-vg-ink select-none overflow-hidden font-body">
         <TopNavbar
           savedUsername={user?.name || "AGENT"}
-          onOpenHowToPlay={() => setShowHowToPlay(true)}
-          onOpenLogout={() => setShowLogoutModal(true)}
-          onOpenFriends={() => setIsFriendsCollapsed((prev) => !prev)}
+          onOpenHowToPlay={openHowToPlay}
+          onOpenLogout={openLogoutModal}
+          onOpenFriends={toggleFriends}
           friendRequestsCount={unreadFriendsCount}
         />
 

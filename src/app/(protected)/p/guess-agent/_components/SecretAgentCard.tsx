@@ -6,7 +6,6 @@ import { AgentPortrait } from "@/components/AgentPortrait";
 
 type SecretAgentCardProps = {
   agent: Agent;
-  time: string;
   round: number;
   maxRounds: number;
   yourTurn: boolean;

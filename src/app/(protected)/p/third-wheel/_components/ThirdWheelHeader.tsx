@@ -30,17 +30,39 @@ export function ThirdWheelHeader({
   onLeave,
 }: ThirdWheelHeaderProps) {
   const state = game.state;
-  const { party } = usePartyStore();
-  const { user } = useAuthStore();
+  const party = usePartyStore((s) => s.party);
+  const user = useAuthStore((s) => s.user);
   const [now, setNow] = useState(() => serverNow());
   const prevScoresRef = useRef<Record<string, number>>({});
+  const deltaTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map(),
+  );
   const [deltas, setDeltas] = useState<
     Record<string, { value: number; key: number }>
   >({});
 
   useEffect(() => {
+    prevScoresRef.current = {};
+    setDeltas({});
+    for (const timer of deltaTimersRef.current.values()) {
+      clearTimeout(timer);
+    }
+    deltaTimersRef.current.clear();
+  }, [game.id]);
+
+  useEffect(() => {
+    const timers = deltaTimersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        clearTimeout(timer);
+      }
+      timers.clear();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!state?.turnEndTime || game.status !== "PLAYING") return;
-    const id = setInterval(() => setNow(serverNow()), 250);
+    const id = setInterval(() => setNow(serverNow()), 500);
     return () => clearInterval(id);
   }, [state?.turnEndTime, game.status]);
 
@@ -50,12 +72,13 @@ export function ThirdWheelHeader({
 
     const nextDeltas: Record<string, { value: number; key: number }> = {};
     let changed = false;
+    const nowKey = Date.now();
 
     for (const player of game.players) {
       const next = scores[player.id] ?? 0;
       const prev = prevScoresRef.current[player.id];
       if (prev !== undefined && next > prev) {
-        nextDeltas[player.id] = { value: next - prev, key: Date.now() };
+        nextDeltas[player.id] = { value: next - prev, key: nowKey };
         changed = true;
       }
       prevScoresRef.current[player.id] = next;
@@ -63,18 +86,22 @@ export function ThirdWheelHeader({
 
     if (changed) {
       setDeltas((current) => ({ ...current, ...nextDeltas }));
-      const timeout = setTimeout(() => {
-        setDeltas((current) => {
-          const copy = { ...current };
-          for (const id of Object.keys(nextDeltas)) {
-            if (copy[id]?.key === nextDeltas[id]?.key) {
-              delete copy[id];
-            }
-          }
-          return copy;
-        });
-      }, 900);
-      return () => clearTimeout(timeout);
+      for (const [playerId, delta] of Object.entries(nextDeltas)) {
+        const existingTimer = deltaTimersRef.current.get(playerId);
+        if (existingTimer) {
+          clearTimeout(existingTimer);
+        }
+        const timer = setTimeout(() => {
+          deltaTimersRef.current.delete(playerId);
+          setDeltas((current) => {
+            if (current[playerId]?.key !== delta.key) return current;
+            const copy = { ...current };
+            delete copy[playerId];
+            return copy;
+          });
+        }, 900);
+        deltaTimersRef.current.set(playerId, timer);
+      }
     }
   }, [state?.scores, game.players]);
 

@@ -26,7 +26,7 @@ export function CalloutsHeader({ game, myId, onLeave }: CalloutsHeaderProps) {
 
   useEffect(() => {
     if (!state?.turnEndTime || game.status !== "PLAYING") return;
-    const id = setInterval(() => setNow(serverNow()), 250);
+    const id = setInterval(() => setNow(serverNow()), 500);
     return () => clearInterval(id);
   }, [state?.turnEndTime, game.status]);
 

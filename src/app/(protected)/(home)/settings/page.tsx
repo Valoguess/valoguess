@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import Image from "next/image";
 import { User, Shield, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession, signOut, token } from "@/lib/auth-client";
@@ -14,7 +13,8 @@ import { IdentitySettingsTab } from "./_components/IdentitySettingsTab";
 import { BannerTaglineTab } from "./_components/BannerTaglineTab";
 import { PrivacyAccountTab } from "./_components/PrivacyAccountTab";
 import { LogoutConfirmationModal } from "../_components/LogoutConfirmationModal";
-import { socket } from "@/socket";
+import { socket, clearCachedSocketToken } from "@/socket";
+import { useTempResultStore } from "@/store/tempResultStore";
 import { toast } from "sonner";
 import { refreshAuth } from "@/socket/emitter";
 
@@ -107,7 +107,8 @@ export default function SettingsPage() {
       const nextTagline = tagline.trim();
       const nextBanner = selectedBannerId;
 
-      let didMutate = false;
+      let updatedIdentity = false;
+      let updatedProfile = false;
 
       if (session?.user?.id) {
         if (nextName !== user?.name || nextUsername !== user?.username) {
@@ -121,7 +122,7 @@ export default function SettingsPage() {
             setIsSaving(false);
             return;
           }
-          didMutate = true;
+          updatedIdentity = true;
         }
 
         if (nextBanner !== user?.banner || nextTagline !== user?.tagline) {
@@ -131,11 +132,38 @@ export default function SettingsPage() {
           });
 
           if (!res.success) {
+            if (updatedIdentity && user) {
+              setUser({
+                ...user,
+                name: nextName,
+                username: nextUsername,
+                nameUpdatedAt:
+                  nextName !== user.name ? new Date() : user.nameUpdatedAt,
+                usernameUpdatedAt:
+                  nextUsername !== user.username
+                    ? new Date()
+                    : user.usernameUpdatedAt,
+              });
+              if (nextUsername !== user.username && usernameCooldownDays === 0) {
+                setUsernameCooldownDays(30);
+              }
+              if (nextName !== user.name && nameCooldownDays === 0) {
+                setNameCooldownDays(30);
+              }
+              await refetch({ query: { disableCookieCache: true } });
+              clearCachedSocketToken();
+              if (socket.connected) {
+                const { data } = await token();
+                if (data?.token) {
+                  refreshAuth(data.token);
+                }
+              }
+            }
             toast.error(res.error || "Failed to update profile");
             setIsSaving(false);
             return;
           }
-          didMutate = true;
+          updatedProfile = true;
         }
       }
 
@@ -155,8 +183,9 @@ export default function SettingsPage() {
         });
       }
 
-      if (didMutate) {
+      if (updatedIdentity || updatedProfile) {
         await refetch({ query: { disableCookieCache: true } });
+        clearCachedSocketToken();
         if (socket.connected) {
           const { data } = await token();
           if (data?.token) {
@@ -187,9 +216,12 @@ export default function SettingsPage() {
       socket.disconnect();
       await signOut();
     } catch {
+      setIsLoggingOut(false);
       toast.error("Failed to sign out. Please try again.", { id: "logout-toast" });
       return;
-    } 
+    }
+    clearCachedSocketToken();
+    useTempResultStore.getState().clearTempResultGame();
     clearUser();
     toast.dismiss("logout-toast");
     window.location.href = "/login";

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   Drawer,
   DrawerContent,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import {
   Hash,
@@ -74,6 +75,7 @@ export function PartyDrawer({
   return (
     <Drawer open={isOpen} onOpenChange={onOpenChange} swipeDirection="left">
       <DrawerContent className="bg-vg-canvas border-r border-vg-line-strong text-vg-ink sm:max-w-md w-full sm:w-[440px] [--drawer-bleed-background:var(--vg-canvas)] flex flex-col h-full max-h-screen select-none">
+        <DrawerTitle className="sr-only">Party</DrawerTitle>
         <div className="h-1 w-full bg-vg-accent shrink-0" />
 
         <div className="p-5 pb-3 border-b border-vg-line flex items-center justify-between shrink-0">

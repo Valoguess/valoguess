@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ZoomIn, ZoomOut, RotateCw, RefreshCw, Check, X, Move } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -157,6 +157,7 @@ export function ImageCropModal({
         showCloseButton={false}
         className="bg-vg-surface border border-vg-line max-w-md p-6 shadow-2xl backdrop-blur-2xl rounded-sm select-none"
       >
+        <DialogTitle className="sr-only">Customize avatar</DialogTitle>
         <div className="absolute top-0 left-0 right-0 h-1 bg-vg-accent" />
 
         <div className="flex items-center justify-between pb-3 border-b border-vg-line">

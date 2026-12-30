@@ -31,7 +31,12 @@ export const usePartyStore = create<PartyStore>((set) => ({
   hydrated: true,
   party: null,
   partyMessages: [],
-  setParty: (party) => set({ party }),
+  setParty: (party) =>
+    set((state) => ({
+      party,
+      partyMessages:
+        state.party?.id === party?.id ? state.partyMessages : [],
+    })),
   clearParty: () => set({ party: null, partyMessages: [] }),
   addPartyMessage: (msg) =>
     set((state) => ({ partyMessages: [...state.partyMessages, msg] })),

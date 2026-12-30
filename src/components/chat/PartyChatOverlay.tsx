@@ -28,7 +28,7 @@ export function PartyChatOverlay({
     onOpenChange?.(nextVal);
   };
 
-  const { partyMessages } = usePartyStore();
+  const partyMessages = usePartyStore((s) => s.partyMessages);
   const [chatInput, setChatInput] = useState("");
   const [hasRecentMessages, setHasRecentMessages] = useState(false);
 
@@ -39,7 +39,6 @@ export function PartyChatOverlay({
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Trigger recent messages display whenever a new message arrives
   useEffect(() => {
     if (partyMessages.length > prevMessagesCountRef.current) {
       prevMessagesCountRef.current = partyMessages.length;
@@ -49,7 +48,6 @@ export function PartyChatOverlay({
         clearTimeout(hideTimerRef.current);
       }
 
-      // If closed, keep visible for 7 seconds after new message
       if (!isOpen) {
         hideTimerRef.current = setTimeout(() => {
           setHasRecentMessages(false);
@@ -60,7 +58,6 @@ export function PartyChatOverlay({
     }
   }, [partyMessages.length, isOpen]);
 
-  // When chat is closed manually, keep recent messages visible for 5 seconds before fading
   const handleCloseChat = () => {
     setIsOpen(false);
     if (partyMessages.length > 0) {
@@ -74,7 +71,6 @@ export function PartyChatOverlay({
     }
   };
 
-  // Auto-focus input when opened
   useEffect(() => {
     if (isOpen) {
       if (hideTimerRef.current) {
@@ -87,7 +83,6 @@ export function PartyChatOverlay({
     }
   }, [isOpen]);
 
-  // Auto-scroll to bottom whenever messages update or chat opens/closes
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: isOpen ? "smooth" : "auto" });
@@ -143,7 +138,6 @@ export function PartyChatOverlay({
     };
   }, []);
 
-  // Close when clicking outside while chat is active
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -163,7 +157,6 @@ export function PartyChatOverlay({
     e?.preventDefault();
     const trimmed = chatInput.trim();
     if (!trimmed) {
-      // Valorant behavior: Pressing enter on empty input closes the chat
       handleCloseChat();
       return;
     }
@@ -203,7 +196,6 @@ export function PartyChatOverlay({
         }
       }}
     >
-      {/* Messages Feed Area */}
       <div
         ref={scrollContainerRef}
         className={cn(
@@ -242,18 +234,15 @@ export function PartyChatOverlay({
         </div>
       </div>
 
-      {/* Input Bar: Only visible when chat is OPEN */}
       {isOpen && (
         <form
           onSubmit={handleSubmit}
           className="h-9 bg-[#111c26]/95 border-t border-white/10 px-3 flex items-center gap-1.5 shrink-0"
         >
-          {/* Channel Label */}
           <span className="text-[#58a6cf] font-medium text-[13px] shrink-0 select-none">
             Party:
           </span>
 
-          {/* Text Input */}
           <input
             ref={inputRef}
             type="text"

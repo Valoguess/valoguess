@@ -10,7 +10,7 @@ import { token, useSession } from "@/lib/auth-client";
 import { useAuthStore, type StoreUser } from "@/store/authStore";
 import { checkUsername, updateUser } from "@/actions/user";
 import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
-import { socket } from "@/socket";
+import { socket, clearCachedSocketToken } from "@/socket";
 import { refreshAuth } from "@/socket/emitter";
 import {
   RANDOM_ADJECTIVES,
@@ -229,6 +229,7 @@ export default function WelcomePage() {
 
       await refetch({ query: { disableCookieCache: true } });
 
+      clearCachedSocketToken();
       if (socket.connected) {
         const { data } = await token();
         if (data?.token) {

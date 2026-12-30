@@ -31,7 +31,11 @@ function decodeJwtExpMs(jwt: string): number {
     const parts = jwt.split(".");
     if (parts.length !== 3) return 0;
     const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const json = atob(base64);
+    const padded = base64.padEnd(
+      base64.length + ((4 - (base64.length % 4)) % 4),
+      "=",
+    );
+    const json = atob(padded);
     const payload = JSON.parse(json) as { exp?: number };
     return typeof payload.exp === "number" ? payload.exp * 1000 : 0;
   } catch {

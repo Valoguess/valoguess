@@ -1,7 +1,7 @@
 "use client";
 
 import { LogOut, Loader2 } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 interface LogoutConfirmationModalProps {
   isOpen: boolean;
@@ -31,6 +31,7 @@ export function LogoutConfirmationModal({
         showCloseButton={false}
         className="board-tray bg-vg-surface text-vg-ink w-[calc(100vw-2rem)] max-w-sm p-6 relative overflow-hidden"
       >
+        <DialogTitle className="sr-only">Log out of ValoGuess</DialogTitle>
         <div className="absolute top-0 left-0 right-0 h-1 bg-vg-accent" />
 
         {isLoggingOut ? (

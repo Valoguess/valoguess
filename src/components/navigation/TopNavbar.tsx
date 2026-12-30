@@ -45,7 +45,7 @@ export function TopNavbar({
   friendRequestsCount = 0,
 }: TopNavbarProps) {
   const pathname = usePathname();
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const { updateNickname, isUpdating } = useNickname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isConnected, setIsConnected] = useState<boolean>(socket.connected);
@@ -64,6 +64,17 @@ export function TopNavbar({
       socket.off("disconnect", onDisconnect);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   const isLobby = pathname === "/lobby" || pathname === "/";
   const isHistory = pathname === "/history";
@@ -120,6 +131,7 @@ export function TopNavbar({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={item.active ? "page" : undefined}
                 className={cn(
                   "px-3.5 py-1.5 rounded-lg font-body text-sm font-semibold transition-colors",
                   item.active
@@ -133,99 +145,42 @@ export function TopNavbar({
           </nav>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 shrink-0">
-          <div
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-vg-ink-muted"
-            title={isConnected ? "Connected to game server" : "Reconnecting to server"}
-          >
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                isConnected ? "bg-vg-mint" : "bg-vg-brass animate-pulse",
-              )}
-            />
-            <span>{isConnected ? "Online" : "Syncing"}</span>
+        <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
+          <div className="hidden md:flex items-center gap-2">
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-vg-ink-muted"
+              title={isConnected ? "Connected to game server" : "Reconnecting to server"}
+            >
+              <span
+                className={cn(
+                  "h-2 w-2 rounded-full",
+                  isConnected ? "bg-vg-mint" : "bg-vg-brass animate-pulse",
+                )}
+              />
+              <span>{isConnected ? "Online" : "Syncing"}</span>
+            </div>
+
+            {onOpenFriends && (
+              <button
+                type="button"
+                onClick={onOpenFriends}
+                className="relative h-9 px-3 flex items-center gap-1.5 rounded-lg border border-vg-line bg-vg-surface hover:bg-vg-surface-alt text-vg-ink font-body text-xs font-semibold transition cursor-pointer shadow-[0_1px_0_var(--vg-edge)]"
+                title="Open friends & invites"
+              >
+                <Users className="h-3.5 w-3.5 text-vg-ink-muted" />
+                <span className="hidden lg:inline">Friends</span>
+                {friendRequestsCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-vg-accent text-[#FAF7F0] text-[11px] font-bold leading-none">
+                    {friendRequestsCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
 
-          {onOpenFriends && (
-            <button
-              type="button"
-              onClick={onOpenFriends}
-              className="relative h-9 px-3 flex items-center gap-1.5 rounded-lg border border-vg-line bg-vg-surface hover:bg-vg-surface-alt text-vg-ink font-body text-xs font-semibold transition cursor-pointer shadow-[0_1px_0_var(--vg-edge)]"
-              title="Open friends & invites"
-            >
-              <Users className="h-3.5 w-3.5 text-vg-ink-muted" />
-              <span className="hidden lg:inline">Friends</span>
-              {friendRequestsCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-vg-accent text-[#FAF7F0] text-[11px] font-bold leading-none">
-                  {friendRequestsCount}
-                </span>
-              )}
-            </button>
-          )}
-
-          <NotificationsBell />
-
-          <ThemeToggle />
-
-          <button
-            type="button"
-            onClick={() => setIsFeedbackOpen(true)}
-            className="h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt border border-transparent hover:border-vg-line transition cursor-pointer"
-            title="Send feedback"
-            aria-label="Send feedback"
-          >
-            <MessageSquarePlus className="h-4 w-4" />
-          </button>
-
-          {onOpenHowToPlay && (
-            <button
-              type="button"
-              onClick={onOpenHowToPlay}
-              className="h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt border border-transparent hover:border-vg-line transition cursor-pointer"
-              title="How to Play"
-              aria-label="How to play instructions"
-            >
-              <HelpCircle className="h-4 w-4" />
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={openNicknameEditor}
-            className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-vg-line-strong bg-vg-surface hover:border-vg-accent text-vg-ink transition cursor-pointer shadow-[0_1px_0_var(--vg-edge)]"
-            title="Edit nickname"
-          >
-            {user?.image && (
-              <img
-                src={user.image}
-                alt={displayName}
-                className="h-5 w-5 rounded-full object-cover shrink-0 border border-vg-line"
-              />
-            )}
-            <span className="font-body font-semibold text-xs max-w-[130px] truncate">
-              {displayName}
-            </span>
-            <Pencil className="h-3 w-3 text-vg-ink-muted" />
-          </button>
-
-          {onOpenLogout && (
-            <button
-              type="button"
-              onClick={onOpenLogout}
-              className="h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-muted hover:text-vg-accent hover:bg-vg-accent/10 transition cursor-pointer"
-              title="Log out"
-              aria-label="Log out"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex md:hidden items-center gap-1.5 shrink-0">
           <span
             className={cn(
-              "hidden sm:inline-block h-2.5 w-2.5 rounded-full mr-0.5",
+              "hidden sm:inline-block md:hidden h-2.5 w-2.5 rounded-full mr-0.5",
               isConnected ? "bg-vg-mint" : "bg-vg-brass animate-pulse",
             )}
             title={isConnected ? "Connected" : "Reconnecting"}
@@ -233,12 +188,68 @@ export function TopNavbar({
 
           <NotificationsBell />
 
-          <ThemeToggle className="border border-vg-line bg-vg-surface" />
+          <ThemeToggle className="border border-vg-line bg-vg-surface md:border-transparent md:bg-transparent" />
+
+          <div className="hidden md:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsFeedbackOpen(true)}
+              className="h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt border border-transparent hover:border-vg-line transition cursor-pointer"
+              title="Send feedback"
+              aria-label="Send feedback"
+            >
+              <MessageSquarePlus className="h-4 w-4" />
+            </button>
+
+            {onOpenHowToPlay && (
+              <button
+                type="button"
+                onClick={onOpenHowToPlay}
+                className="h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-soft hover:text-vg-ink hover:bg-vg-surface-alt border border-transparent hover:border-vg-line transition cursor-pointer"
+                title="How to Play"
+                aria-label="How to play instructions"
+              >
+                <HelpCircle className="h-4 w-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={openNicknameEditor}
+              className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-vg-line-strong bg-vg-surface hover:border-vg-accent text-vg-ink transition cursor-pointer shadow-[0_1px_0_var(--vg-edge)]"
+              title="Edit nickname"
+            >
+              {user?.image && (
+                <img
+                  src={user.image}
+                  alt={displayName}
+                  referrerPolicy="no-referrer"
+                  className="h-5 w-5 rounded-full object-cover shrink-0 border border-vg-line"
+                />
+              )}
+              <span className="font-body font-semibold text-xs max-w-[130px] truncate">
+                {displayName}
+              </span>
+              <Pencil className="h-3 w-3 text-vg-ink-muted" />
+            </button>
+
+            {onOpenLogout && (
+              <button
+                type="button"
+                onClick={onOpenLogout}
+                className="h-9 w-9 flex items-center justify-center rounded-lg text-vg-ink-muted hover:text-vg-accent hover:bg-vg-accent/10 transition cursor-pointer"
+                title="Log out"
+                aria-label="Log out"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
+          </div>
 
           <button
             type="button"
             onClick={openNicknameEditor}
-            className="h-9 px-2 sm:px-2.5 flex items-center gap-1.5 rounded-lg border border-vg-line bg-vg-surface text-xs font-semibold text-vg-ink max-w-[88px] sm:max-w-[120px]"
+            className="md:hidden h-9 px-2 sm:px-2.5 flex items-center gap-1.5 rounded-lg border border-vg-line bg-vg-surface text-xs font-semibold text-vg-ink max-w-[88px] sm:max-w-[120px]"
           >
             <span className="truncate">{displayName}</span>
             <Pencil className="h-3 w-3 shrink-0 text-vg-ink-muted" />
@@ -247,8 +258,9 @@ export function TopNavbar({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="h-9 w-9 flex items-center justify-center rounded-lg border border-vg-line bg-vg-surface text-vg-ink cursor-pointer"
+            className="md:hidden h-9 w-9 flex items-center justify-center rounded-lg border border-vg-line bg-vg-surface text-vg-ink cursor-pointer"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5 text-vg-accent" />
@@ -266,7 +278,12 @@ export function TopNavbar({
             onClick={closeMenu}
           />
 
-          <div className="fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-vg-surface border-l border-vg-line p-5 flex flex-col justify-between shadow-2xl z-50 select-none text-vg-ink">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            className="fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-vg-surface border-l border-vg-line p-5 flex flex-col justify-between shadow-2xl z-50 select-none text-vg-ink"
+          >
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-vg-line">
                 <span className="font-display text-base font-black tracking-tight">
@@ -296,6 +313,7 @@ export function TopNavbar({
                       key={item.href}
                       href={item.href}
                       onClick={closeMenu}
+                      aria-current={item.active ? "page" : undefined}
                       className={cn(
                         "flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-body text-sm font-semibold transition",
                         item.active

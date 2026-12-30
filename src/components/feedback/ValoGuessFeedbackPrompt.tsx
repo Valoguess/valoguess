@@ -99,6 +99,7 @@ export function ValoGuessFeedbackPrompt() {
     if (!isVisible) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      if (document.querySelector('[role="dialog"]')) return;
       if (submitted) {
         setSubmitted(false);
         return;

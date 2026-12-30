@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { Shield, Lock, Clock, HelpCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Agent, getAgentById } from "@/lib/data";
 import { serverNow } from "@/socket/clock";
 
@@ -40,24 +38,27 @@ export function MatchIntroOverlay({
   const formattedMinutes = String(minutes).padStart(2, "0");
   const formattedSeconds = String(seconds).padStart(2, "0");
 
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
   useEffect(() => {
-    const timer = setInterval(() => setNow(serverNow()), 250);
+    const timer = setInterval(() => setNow(serverNow()), 500);
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
     if (gameStatus === "PLAYING") {
       const timer = setTimeout(() => {
-        onComplete();
+        onCompleteRef.current();
       }, 1000);
       return () => clearTimeout(timer);
     }
 
     const fallbackTimer = setTimeout(() => {
-      onComplete();
+      onCompleteRef.current();
     }, 7000);
     return () => clearTimeout(fallbackTimer);
-  }, [gameStatus, onComplete]);
+  }, [gameStatus]);
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-tabletop text-vg-ink select-none overflow-hidden font-body">
@@ -199,7 +200,7 @@ export function MatchIntroOverlay({
           <span className="font-mono text-xs font-bold text-vg-ink-soft tracking-widest uppercase">
             {gameStatus === "PLAYING"
               ? "MATCH STARTING..."
-              : `MATCH STARTS IN 00:0${secondsRemaining}`}
+              : `MATCH STARTS IN ${formattedMinutes}:${formattedSeconds}`}
           </span>
         </div>
       </div>

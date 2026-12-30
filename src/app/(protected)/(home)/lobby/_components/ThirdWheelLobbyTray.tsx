@@ -649,9 +649,9 @@ export function ThirdWheelLobbyTray({
                 ? "Deal Third Wheel"
                 : !isHost
                   ? "Host starts match"
-                  : members.length < 3
-                    ? `Need ${3 - members.length} more player${3 - members.length === 1 ? "" : "s"}`
-                    : `Remove ${members.length - 3} extra player${members.length - 3 === 1 ? "" : "s"}`}
+                  : displayMembers.length < 3
+                    ? `Need ${3 - displayMembers.length} more player${3 - displayMembers.length === 1 ? "" : "s"}`
+                    : `Remove ${displayMembers.length - 3} extra player${displayMembers.length - 3 === 1 ? "" : "s"}`}
             </span>
           </button>
         </div>

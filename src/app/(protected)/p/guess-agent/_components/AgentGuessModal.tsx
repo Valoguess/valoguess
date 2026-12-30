@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Crosshair, Search, Check } from "lucide-react";
 import { AGENTS, Role } from "@/lib/data";
 import {
@@ -31,6 +31,14 @@ export function AgentGuessModal({
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<Role | "ALL">("ALL");
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSelectedAgentId(null);
+      setSearch("");
+      setRoleFilter("ALL");
+    }
+  }, [isOpen]);
 
   const filteredAgents = AGENTS.filter((a) => {
     const matchesSearch = a.name.toLowerCase().includes(search.toLowerCase());

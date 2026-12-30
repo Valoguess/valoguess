@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -24,6 +24,7 @@ import {
   type NotificationItem,
 } from "@/actions/notifications";
 import { cn } from "@/lib/utils";
+import { getSafeRedirectPath } from "@/lib/safeRedirect";
 import { toast } from "sonner";
 
 type FilterMode = "ALL" | "UNREAD";
@@ -80,23 +81,32 @@ function getSourceMeta(type: string) {
 
 export function NotificationsBell() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [filter, setFilter] = useState<FilterMode>("ALL");
   const [unreadCount, setUnreadCount] = useState(0);
   const [items, setItems] = useState<NotificationItem[]>([]);
+  const lastUnreadFetchRef = useRef(0);
 
-  const fetchUnreadCount = useCallback(async () => {
-    if (!user?.id) {
-      setUnreadCount(0);
-      return;
-    }
-    const res = await getUnreadNotificationCountAction();
-    if (res.success) {
-      setUnreadCount(res.count);
-    }
-  }, [user?.id]);
+  const fetchUnreadCount = useCallback(
+    async (force = false) => {
+      if (!user?.id) {
+        setUnreadCount(0);
+        return;
+      }
+      const now = Date.now();
+      if (!force && now - lastUnreadFetchRef.current < 15_000) {
+        return;
+      }
+      lastUnreadFetchRef.current = now;
+      const res = await getUnreadNotificationCountAction();
+      if (res.success) {
+        setUnreadCount(res.count);
+      }
+    },
+    [user?.id],
+  );
 
   const fetchNotifications = useCallback(async () => {
     if (!user?.id) return;
@@ -113,9 +123,9 @@ export function NotificationsBell() {
   }, [user?.id]);
 
   useEffect(() => {
-    void fetchUnreadCount();
+    void fetchUnreadCount(true);
     const onFocus = () => {
-      void fetchUnreadCount();
+      void fetchUnreadCount(false);
     };
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
@@ -197,9 +207,12 @@ export function NotificationsBell() {
     if (!item.readAt) {
       void handleMarkRead(item.id);
     }
-    if (item.actionUrl) {
-      setIsOpen(false);
-      router.push(item.actionUrl);
+    if (item.actionUrl && item.actionUrl.startsWith("/")) {
+      const safePath = getSafeRedirectPath(item.actionUrl, "");
+      if (safePath) {
+        setIsOpen(false);
+        router.push(safePath);
+      }
     }
   };
 
@@ -217,8 +230,16 @@ export function NotificationsBell() {
         exit={{ opacity: 0, x: 24 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={() => handleOpenItem(item)}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if ((e.key === "Enter" || e.key === " ") && (item.actionUrl || isUnread)) {
+            e.preventDefault();
+            handleOpenItem(item);
+          }
+        }}
+        tabIndex={item.actionUrl || isUnread ? 0 : undefined}
         className={cn(
-          "card-standee p-3.5 transition-colors",
+          "card-standee p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
           isUnread && "border-vg-accent/55",
           (item.actionUrl || isUnread) && "cursor-pointer",
         )}
@@ -340,6 +361,7 @@ export function NotificationsBell() {
             <motion.aside
               key="notif-drawer"
               role="dialog"
+              aria-modal="true"
               aria-label="Notifications"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}

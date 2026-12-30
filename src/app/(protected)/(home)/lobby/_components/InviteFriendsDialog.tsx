@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   Dialog,
@@ -24,6 +24,8 @@ interface InviteFriendsDialogProps {
   onOpenChange: (open: boolean) => void;
   friendsList: Friend[];
   onInviteFriend: (friend: Friend) => void;
+  partyMemberIds?: string[];
+  partyId?: string | null;
 }
 
 export function InviteFriendsDialog({
@@ -31,15 +33,23 @@ export function InviteFriendsDialog({
   onOpenChange,
   friendsList,
   onInviteFriend,
+  partyMemberIds = [],
+  partyId,
 }: InviteFriendsDialogProps) {
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const [showOnline, setShowOnline] = useState(true);
   const [showOffline, setShowOffline] = useState(true);
 
-  const onlineFriends = friendsList.filter(
+  useEffect(() => {
+    setInvitedIds(new Set());
+  }, [isOpen, partyId]);
+
+  const memberIdSet = new Set(partyMemberIds);
+  const invitableFriends = friendsList.filter((f) => !memberIdSet.has(f.id));
+  const onlineFriends = invitableFriends.filter(
     (f) => f.status === "online" || f.status === "ingame",
   );
-  const offlineFriends = friendsList.filter((f) => f.status === "offline");
+  const offlineFriends = invitableFriends.filter((f) => f.status === "offline");
 
   const handleInvite = (friend: Friend) => {
     onInviteFriend(friend);
@@ -53,13 +63,13 @@ export function InviteFriendsDialog({
         className="board-tray bg-vg-surface text-vg-ink sm:max-w-sm w-[calc(100vw-2rem)] p-0 overflow-hidden select-none"
       >
         <DialogTitle className="sr-only">
-          Invite Friends ({friendsList.length})
+          Invite Friends ({invitableFriends.length})
         </DialogTitle>
 
         <div className="flex items-center justify-between p-4 border-b border-vg-line bg-vg-surface">
           <div className="flex items-center gap-2 text-xs font-display font-extrabold tracking-wider text-vg-ink uppercase">
             <Users className="h-4 w-4 text-vg-ink-muted shrink-0" />
-            <span>Friends ({friendsList.length})</span>
+            <span>Friends ({invitableFriends.length})</span>
           </div>
 
           <button
