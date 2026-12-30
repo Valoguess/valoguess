@@ -7,9 +7,9 @@ import { PublicFooter } from "@/components/PublicFooter";
 const SITE_URL = "https://valoguess.fun";
 
 export const metadata: Metadata = {
-  title: "Third Wheel — 3-Player VALORANT Clue & Deduction Game (Beta)",
+  title: "Third Wheel — 3-Player VALORANT Guessing Game",
   description:
-    "Play 3-player VALORANT Third Wheel: one player picks a secret agent and drops custom or preset clues to stump two rival guessers. Free in browser.",
+    "Play 3-player VALORANT Third Wheel: the Third Wheel picks a secret agent and gives clues while the other two players try to guess who it is. Free in browser.",
   keywords: [
     "Valorant 3 player game",
     "Third Wheel Valorant",
@@ -23,45 +23,80 @@ export const metadata: Metadata = {
     canonical: "/third-wheel",
   },
   openGraph: {
-    title: "Third Wheel — 3-Player VALORANT Clue & Deduction Game (Beta) | ValoGuess",
+    title: "Third Wheel — 3-Player VALORANT Guessing Game | ValoGuess",
     description:
-      "One player picks a secret VALORANT agent and drops custom hints or preset clues. The other two race to crack it first — free in browser.",
+      "The Third Wheel selects a secret VALORANT agent and gives clues while the other two players guess who it is. Unlimited custom clues, free in browser.",
     url: `${SITE_URL}/third-wheel`,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Third Wheel — 3-Player VALORANT Clue & Deduction Game | ValoGuess",
+    title: "Third Wheel — 3-Player VALORANT Guessing Game | ValoGuess",
     description:
-      "3-player VALORANT mindgame on valoguess.fun. Custom hints, preset decks, Stump & Split scoring, and instant rematches.",
+      "3-player VALORANT guessing game on valoguess.fun. One player picks a secret agent and gives clues while the other two guess who it is.",
   },
 };
 
+const FAQS = [
+  {
+    question: "How does VALORANT Third Wheel work?",
+    answer:
+      "Three players join a room. One player is the Third Wheel and picks a secret VALORANT agent, then gives clues so the other two players can narrow down the board and guess who it is.",
+  },
+  {
+    question: "Can you choose who plays as the Third Wheel?",
+    answer:
+      "Yes. The host can lock any player as the Third Wheel directly in the lobby, or leave it on Random so the Third Wheel rotates each round.",
+  },
+  {
+    question: "Can the Third Wheel write custom clues?",
+    answer:
+      "Yes. Custom clues are unlimited by default, and there is also a built-in Clue Ideas deck if the Third Wheel wants inspiration.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "VideoGame",
-  name: "ValoGuess — Third Wheel",
-  url: `${SITE_URL}/third-wheel`,
-  genre: ["Multiplayer", "Party Game", "Deduction", "Strategy"],
-  gamePlatform: ["Web Browser", "PC", "Mobile"],
-  playMode: "MultiPlayer",
-  numberOfPlayers: {
-    "@type": "QuantitativeValue",
-    minValue: 3,
-    maxValue: 3,
-  },
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      name: "ValoGuess — Third Wheel",
+      url: `${SITE_URL}/third-wheel`,
+      description:
+        "3-player VALORANT guessing game where the Third Wheel selects a secret agent and gives clues while the other two players try to guess who it is.",
+      genre: ["Multiplayer", "Party Game", "Deduction", "Strategy"],
+      gamePlatform: ["Web Browser", "PC", "Mobile"],
+      playMode: "MultiPlayer",
+      numberOfPlayers: {
+        "@type": "QuantitativeValue",
+        minValue: 3,
+        maxValue: 3,
+      },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+  ],
 };
 
 const FEATURES = [
   {
     icon: Sparkles,
-    title: "Custom & Preset Clues",
-    text: "Lead with your own sly custom hints or mix in curated VALORANT preset questions with YES, NO, and HINT tags.",
+    title: "Unlimited Custom Clues",
+    text: "Write your own clues freely every round, or pull from the built-in Clue Ideas deck whenever you want inspiration.",
   },
   {
     icon: Split,
@@ -77,9 +112,9 @@ const FEATURES = [
 
 const STEPS = [
   "Seat 3 friends at one table via a private invite link or room code.",
-  "Each round rotates the Third Wheel role so everyone takes a turn in the hot seat.",
-  "The Third Wheel picks a secret agent and drops custom hints or preset clues.",
-  "Both Guessers eliminate agents and can lock in a guess freely at any time.",
+  "Let the host lock a fixed Third Wheel in the lobby or leave it on Random to rotate each round.",
+  "The Third Wheel selects a secret agent and gives unlimited custom clues or Clue Ideas.",
+  "Both Guessers eliminate agents and lock in their guess when they think they know who it is.",
 ];
 
 export default function PlayThirdWheelLandingPage() {
@@ -110,7 +145,7 @@ export default function PlayThirdWheelLandingPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-vg-ink-soft max-w-2xl leading-relaxed">
-              The 3-player VALORANT deduction game built for trios. One player picks a secret agent and drops custom hints or preset clues — the other two race to crack it first.
+              The 3-player VALORANT guessing game built for trios. The Third Wheel selects a secret agent and gives clues while the other two players try to guess who it is.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -180,6 +215,27 @@ export default function PlayThirdWheelLandingPage() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className="third-wheel-tray p-6 sm:p-8 flex flex-col gap-4">
+            <h2 className="font-display text-xl font-black tracking-tight text-vg-ink">
+              FAQ
+            </h2>
+            <div className="flex flex-col gap-3">
+              {FAQS.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="third-wheel-sub rounded-xl p-4 flex flex-col gap-1.5"
+                >
+                  <h3 className="font-display text-sm sm:text-base font-black tracking-tight text-vg-ink">
+                    {faq.question}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-vg-ink-soft leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
           </section>
         </main>
 

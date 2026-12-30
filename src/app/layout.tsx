@@ -30,7 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#181A1C" },
-    { media: "(prefers-color-scheme: light)", color: "#E6E0D3" },
+    { media: "(prefers-color-scheme: light)", color: "#DCE6F2" },
   ],
   colorScheme: "dark light",
   width: "device-width",
@@ -94,7 +94,8 @@ export const metadata: Metadata = {
     title: "ValoGuess — VALORANT Guess the Agent, Third Wheel & Callouts",
     description:
       "1v1 Guess the Agent, 3-player Third Wheel & 4–10 player Callouts in your browser on valoguess.fun. Instant guest play via private party link.",
-    creator: "@heyneerav_",
+    site: "@playvaloguess",
+    creator: "@playvaloguess",
   },
   robots: {
     index: true,
@@ -136,11 +137,18 @@ const jsonLd = {
       url: SITE_URL,
       name: "ValoGuess",
       description:
-        "Free multiplayer VALORANT browser games: 1v1 Guess the Agent and 4–10 player Callouts word deduction.",
+        "Free multiplayer VALORANT browser games: 1v1 Guess the Agent, 3-player Third Wheel, and 4–10 player Callouts.",
       publisher: {
         "@type": "Organization",
         name: "ValoGuess",
         url: SITE_URL,
+        email: "playvaloguess@gmail.com",
+        sameAs: [
+          "https://x.com/playvaloguess",
+          "https://youtube.com/@playvaloguess",
+          "https://discord.gg/tRe56STQd",
+          "https://github.com/valoguess",
+        ],
         logo: {
           "@type": "ImageObject",
           url: `${SITE_URL}/logo.webp`,
@@ -161,7 +169,7 @@ const jsonLd = {
         priceCurrency: "USD",
       },
       description:
-        "Play real-time multiplayer VALORANT deduction and party games online: 1v1 Guess the Agent (30 agents) and 4–10 player Callouts (5×5 word game with 245+ VALORANT & VCT words).",
+        "Play real-time multiplayer VALORANT deduction and party games online: 1v1 Guess the Agent (30 agents), 3-player Third Wheel (one player picks a secret agent and gives clues while the other two guess), and 4–10 player Callouts (5×5 word game with 245+ VALORANT & VCT words).",
     },
     {
       "@type": "VideoGame",
@@ -185,7 +193,7 @@ const jsonLd = {
           name: "What games can you play on ValoGuess?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "ValoGuess offers two real-time multiplayer VALORANT browser games: 1v1 Guess the Agent with all 30 agents (Easy, Balanced, Hard preset decks or Freeform) and 4–10 player Callouts (5×5 team word deduction with 245+ VALORANT and VCT words).",
+            text: "ValoGuess offers three real-time multiplayer VALORANT browser games: 1v1 Guess the Agent with all 30 agents, 3-player Third Wheel where the Third Wheel picks a secret agent and the other two guess who it is from their clues, and 4–10 player Callouts (5×5 team word deduction with 245+ VALORANT and VCT words).",
           },
         },
         {
