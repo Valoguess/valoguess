@@ -14,6 +14,7 @@ import {
   Link2,
   Loader2,
   Play,
+  RotateCcw,
   SlidersHorizontal,
   UserPlus,
   X,
@@ -22,7 +23,6 @@ import { Party, PartyMember } from "@/types/party";
 import { useAuthStore } from "@/store/authStore";
 import {
   DefaultThirdWheelSettings,
-  ThirdWheelClueSource,
   ThirdWheelScoringMode,
   ThirdWheelSettings,
 } from "@/types/thirdWheel";
@@ -47,11 +47,6 @@ interface ThirdWheelLobbyTrayProps {
 }
 
 const ROUND_OPTIONS: (1 | 3 | 6)[] = [1, 3, 6];
-const CLUE_SOURCE_OPTIONS: { id: ThirdWheelClueSource; label: string }[] = [
-  { id: "HYBRID", label: "Hybrid" },
-  { id: "PRESET_ONLY", label: "Presets" },
-  { id: "CUSTOM_ONLY", label: "Custom" },
-];
 const SCORING_OPTIONS: {
   id: ThirdWheelScoringMode;
   label: string;
@@ -60,23 +55,17 @@ const SCORING_OPTIONS: {
   {
     id: "STUMP",
     label: "Stump",
-    helper: "Third Wheel scores for surviving clues and stumping players.",
+    helper: "Third Wheel gets +2 per missed guesser plus +1 per clue survived.",
   },
   {
     id: "SPLIT",
     label: "Split",
-    helper: "Third Wheel scores +3 only if exactly one guesser gets it right.",
+    helper: "Third Wheel gets +3 only if exactly one guesser solves it.",
   },
 ];
 const BOARD_OPTIONS: (15 | 20 | 30)[] = [15, 20, 30];
 const CLUES_PER_ROUND_OPTIONS = [3, 4, 5, 6];
 const GUESSES_PER_ROUND_OPTIONS = [1, 2, 3];
-const CUSTOM_CAP_OPTIONS: { value: number; label: string }[] = [
-  { value: 1, label: "1" },
-  { value: 2, label: "2" },
-  { value: 3, label: "3" },
-  { value: -1, label: "Unlimited" },
-];
 const TIMER_OPTIONS: { value: number; label: string }[] = [
   { value: -1, label: "Off" },
   { value: 30, label: "30s" },
@@ -122,6 +111,11 @@ export function ThirdWheelLobbyTray({
         : [];
 
   const canLaunch = isHost && members.length === 3;
+  const effectiveStartingId =
+    settings.startingThirdWheelId &&
+    displayMembers.some((m) => m.id === settings.startingThirdWheelId)
+      ? settings.startingThirdWheelId
+      : null;
   const scoringMeta =
     SCORING_OPTIONS.find((item) => item.id === settings.scoringMode) ??
     SCORING_OPTIONS[0]!;
@@ -146,7 +140,10 @@ export function ThirdWheelLobbyTray({
       return;
     }
     setIsLaunching(true);
-    createThirdWheelGame(settings);
+    createThirdWheelGame({
+      ...settings,
+      startingThirdWheelId: effectiveStartingId,
+    });
     setTimeout(() => setIsLaunching(false), 3000);
   };
 
@@ -155,7 +152,7 @@ export function ThirdWheelLobbyTray({
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col gap-4 py-2">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
-        <div>
+        <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-vg-ink leading-tight">
               Third Wheel
@@ -169,10 +166,16 @@ export function ThirdWheelLobbyTray({
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-full bg-vg-brass/18 border border-vg-brass/45 text-vg-ink text-xs font-display font-extrabold shrink-0">
-          <Disc3 className="h-3.5 w-3.5 text-vg-brass" />
-          <span>3-Player Rotating</span>
-        </span>
+        {isHost && effectiveStartingId !== null && (
+          <button
+            type="button"
+            onClick={() => updateSetting("startingThirdWheelId", null)}
+            className="token-btn-surface px-2.5 py-1 text-[11px] font-display font-bold inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto shrink-0"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>Reset to random</span>
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -217,6 +220,8 @@ export function ThirdWheelLobbyTray({
             );
           }
 
+          const isPickedThirdWheel = effectiveStartingId === member.id;
+
           return (
             <motion.div
               key={member.id}
@@ -225,9 +230,11 @@ export function ThirdWheelLobbyTray({
               transition={{ duration: 0.25, delay: seatIndex * 0.04 }}
               className={cn(
                 "card-standee relative overflow-hidden flex flex-col min-h-[196px]",
-                isMe
-                  ? "ring-2 ring-vg-accent"
-                  : "ring-1 ring-vg-card-border",
+                isPickedThirdWheel
+                  ? "ring-2 ring-[#E5A93C]"
+                  : isMe
+                    ? "ring-2 ring-vg-accent"
+                    : "ring-1 ring-vg-card-border",
               )}
             >
               <div className="relative h-24 w-full overflow-hidden bg-vg-well shrink-0">
@@ -288,13 +295,54 @@ export function ThirdWheelLobbyTray({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-1.5 border-t border-vg-card-border">
-                  <span className="text-[11px] font-semibold text-vg-mint">
-                    Seated
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-vg-card-border">
+                  <span className="text-[11px] font-semibold">
+                    {isPickedThirdWheel ? (
+                      <span className="text-vg-brass font-bold">
+                        Third Wheel
+                      </span>
+                    ) : effectiveStartingId !== null ? (
+                      <span className="text-vg-card-muted">Guesser</span>
+                    ) : (
+                      <span className="text-vg-mint">Seated</span>
+                    )}
                   </span>
-                  <span className="text-[11px] font-mono text-vg-card-muted tabular-nums">
-                    1× Third Wheel
-                  </span>
+
+                  {isHost && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSetting(
+                          "startingThirdWheelId",
+                          isPickedThirdWheel ? null : member.id,
+                        )
+                      }
+                      aria-pressed={isPickedThirdWheel}
+                      title={
+                        isPickedThirdWheel
+                          ? "Reset Third Wheel back to random"
+                          : `Make ${member.name} the Third Wheel`
+                      }
+                      className={cn(
+                        "px-2 py-0.5 rounded-md text-[10px] font-display font-bold inline-flex items-center gap-1 transition cursor-pointer shrink-0",
+                        isPickedThirdWheel
+                          ? "bg-vg-brass/18 border border-vg-brass/50 text-vg-brass hover:bg-vg-brass hover:text-[#1D1E20]"
+                          : "bg-vg-well border border-vg-line text-vg-card-muted hover:text-vg-ink hover:border-vg-brass/60",
+                      )}
+                    >
+                      {isPickedThirdWheel ? (
+                        <>
+                          <RotateCcw className="h-2.5 w-2.5 shrink-0" />
+                          <span>Reset</span>
+                        </>
+                      ) : (
+                        <>
+                          <Disc3 className="h-2.5 w-2.5 shrink-0" />
+                          <span>Make Third Wheel</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -313,61 +361,31 @@ export function ThirdWheelLobbyTray({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-vg-ink-soft">
-                Rounds
-              </span>
-              <div className="inline-flex p-1 rounded-xl bg-vg-well border border-vg-line gap-1">
-                {ROUND_OPTIONS.map((value) => {
-                  const active = settings.rounds === value;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      disabled={!isHost}
-                      onClick={() => updateSetting("rounds", value)}
-                      className={cn(
-                        "flex-1 py-1.5 rounded-lg text-xs font-mono font-bold tabular-nums transition",
-                        isHost ? "cursor-pointer" : "cursor-not-allowed",
-                        active
-                          ? "bg-vg-ink text-vg-canvas"
-                          : "text-vg-ink-muted hover:text-vg-ink",
-                      )}
-                    >
-                      {value}R
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-vg-ink-soft">
-                Clue deck
-              </span>
-              <div className="inline-flex p-1 rounded-xl bg-vg-well border border-vg-line gap-1">
-                {CLUE_SOURCE_OPTIONS.map((option) => {
-                  const active = settings.clueSource === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      disabled={!isHost}
-                      onClick={() => updateSetting("clueSource", option.id)}
-                      className={cn(
-                        "flex-1 py-1.5 px-1 rounded-lg text-xs font-display font-bold transition whitespace-nowrap",
-                        isHost ? "cursor-pointer" : "cursor-not-allowed",
-                        active
-                          ? "bg-vg-ink text-vg-canvas"
-                          : "text-vg-ink-muted hover:text-vg-ink",
-                      )}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-vg-ink-soft">
+              Rounds
+            </span>
+            <div className="inline-flex w-full p-1 rounded-xl bg-vg-well border border-vg-line gap-1">
+              {ROUND_OPTIONS.map((value) => {
+                const active = settings.rounds === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={!isHost}
+                    onClick={() => updateSetting("rounds", value)}
+                    className={cn(
+                      "flex-1 py-1.5 rounded-lg text-xs font-mono font-bold tabular-nums transition",
+                      isHost ? "cursor-pointer" : "cursor-not-allowed",
+                      active
+                        ? "bg-vg-ink text-vg-canvas"
+                        : "text-vg-ink-muted hover:text-vg-ink",
+                    )}
+                  >
+                    {value}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -403,18 +421,26 @@ export function ThirdWheelLobbyTray({
           <button
             type="button"
             onClick={() => setShowMore((prev) => !prev)}
-            className="flex items-center justify-between px-3 py-2 rounded-xl border border-vg-line bg-vg-surface-alt/40 hover:bg-vg-surface-alt text-xs font-display font-bold text-vg-ink transition cursor-pointer"
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-vg-line bg-vg-surface-alt/40 hover:bg-vg-surface-alt text-xs font-display font-bold text-vg-ink transition cursor-pointer"
           >
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 shrink-0">
               <SlidersHorizontal className="h-3.5 w-3.5 text-vg-ink-muted" />
-              <span>More table rules</span>
+              <span>Advanced rules</span>
             </span>
-            <ChevronDown
-              className={cn(
-                "h-4 w-4 text-vg-ink-muted transition-transform",
-                showMore && "rotate-180",
-              )}
-            />
+            <span className="flex items-center gap-1.5 min-w-0">
+              <span className="hidden sm:inline text-[11px] font-medium text-vg-ink-muted truncate">
+                {settings.boardSize} agents · {settings.cluesPerRound} clues ·{" "}
+                {settings.guessesPerRound}{" "}
+                {settings.guessesPerRound === 1 ? "guess" : "guesses"}
+                {settings.turnTimeSec > 0 ? ` · ${settings.turnTimeSec}s` : ""}
+              </span>
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 text-vg-ink-muted transition-transform shrink-0",
+                  showMore && "rotate-180",
+                )}
+              />
+            </span>
           </button>
 
           <AnimatePresence initial={false}>
@@ -526,35 +552,6 @@ export function ThirdWheelLobbyTray({
                       ))}
                     </div>
                   </div>
-
-                  {settings.clueSource === "HYBRID" && (
-                    <div className="flex flex-col gap-1.5 sm:col-span-2">
-                      <span className="text-xs font-semibold text-vg-ink-soft">
-                        Custom clues allowed per round
-                      </span>
-                      <div className="inline-flex p-1 rounded-xl bg-vg-well border border-vg-line gap-1">
-                        {CUSTOM_CAP_OPTIONS.map((option) => (
-                          <button
-                            key={option.value}
-                            type="button"
-                            disabled={!isHost}
-                            onClick={() =>
-                              updateSetting("maxCustomClues", option.value)
-                            }
-                            className={cn(
-                              "flex-1 py-1 rounded-lg text-xs font-display font-bold transition whitespace-nowrap",
-                              isHost ? "cursor-pointer" : "cursor-not-allowed",
-                              settings.maxCustomClues === option.value
-                                ? "bg-vg-ink text-vg-canvas"
-                                : "text-vg-ink-muted hover:text-vg-ink",
-                            )}
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </div>
               </motion.div>
             )}

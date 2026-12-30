@@ -15,17 +15,19 @@ export interface ThirdWheelSettings {
   scoringMode: ThirdWheelScoringMode;
   boardSize: 15 | 20 | 30;
   turnTimeSec: number;
+  startingThirdWheelId: string | null;
 }
 
 export const DefaultThirdWheelSettings: ThirdWheelSettings = {
   rounds: 3,
   clueSource: "HYBRID",
-  maxCustomClues: 2,
+  maxCustomClues: -1,
   cluesPerRound: 4,
   guessesPerRound: 1,
   scoringMode: "STUMP",
   boardSize: 15,
   turnTimeSec: -1,
+  startingThirdWheelId: null,
 };
 
 export interface ThirdWheelClue {
