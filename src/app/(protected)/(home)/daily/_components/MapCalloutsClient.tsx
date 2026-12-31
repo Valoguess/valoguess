@@ -14,7 +14,11 @@ import {
   Heart,
   Loader2,
   RotateCcw,
+  Shield,
+  Swords,
   Trophy,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -23,6 +27,19 @@ import {
   submitMapCalloutsAnswerAction,
 } from "@/actions/soloEndless";
 import { getEndlessComboMultiplier } from "@/lib/solo/endlessImposter";
+import {
+  INITIAL_MAP_VIEWPORT,
+  MAP_ZOOM_STEP,
+  MAX_MAP_ZOOM,
+  MIN_MAP_ZOOM,
+  type MapSideView,
+  type MapViewportState,
+  clampViewportPan,
+  getMapRotationDeg,
+  mapToRotated,
+  viewportToMapCoords,
+  zoomViewportAtPoint,
+} from "@/lib/solo/mapViewTransform";
 import type {
   MapCalloutGuessReveal,
   MapCalloutsPublicView,
@@ -40,14 +57,6 @@ const DIFFICULTY_LABELS: Record<"easy" | "medium" | "hard", string> = {
   medium: "Medium",
   hard: "Hard",
 };
-
-function clampCoord(value: number): number {
-  return Math.max(0, Math.min(1, Number(value.toFixed(4))));
-}
-
-function clampPct(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
 
 function getRevealVerdict(reveal: MapCalloutGuessReveal): {
   title: string;
@@ -106,125 +115,395 @@ function MinimapPlaceholder({ mapName }: { mapName: string }) {
   );
 }
 
-function GeoGuessrRevealMap({
-  reveal,
+function SideViewToggle({
+  sideView,
+  onChange,
+}: {
+  sideView: MapSideView;
+  onChange: (next: MapSideView) => void;
+}) {
+  return (
+    <div
+      className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5 shrink-0"
+      role="group"
+      aria-label="Map side orientation"
+    >
+      <button
+        type="button"
+        onClick={() => onChange("attack")}
+        aria-pressed={sideView === "attack"}
+        className={cn(
+          "px-2 py-1 rounded-md text-[11px] font-display font-extrabold inline-flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+          sideView === "attack"
+            ? "bg-vg-surface text-vg-accent shadow-xs"
+            : "text-vg-ink-muted hover:text-vg-ink",
+        )}
+      >
+        <Swords className="h-3 w-3" />
+        <span>Attack</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange("defend")}
+        aria-pressed={sideView === "defend"}
+        className={cn(
+          "px-2 py-1 rounded-md text-[11px] font-display font-extrabold inline-flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+          sideView === "defend"
+            ? "bg-vg-surface text-vg-defense shadow-xs"
+            : "text-vg-ink-muted hover:text-vg-ink",
+        )}
+      >
+        <Shield className="h-3 w-3" />
+        <span>Defend</span>
+      </button>
+    </div>
+  );
+}
+
+function InteractiveTacticalMap({
+  mapId,
+  mapName,
+  minimapPath,
+  hasAssetPlaceholder,
+  sideView,
+  viewport,
+  onViewportChange,
+  interactive = false,
+  selectedPin = null,
+  onSelectPin,
+  reveal = null,
   compact = false,
 }: {
-  reveal: MapCalloutGuessReveal;
+  mapId: string;
+  mapName: string;
+  minimapPath: string;
+  hasAssetPlaceholder: boolean;
+  sideView: MapSideView;
+  viewport: MapViewportState;
+  onViewportChange?: React.Dispatch<React.SetStateAction<MapViewportState>>;
+  interactive?: boolean;
+  selectedPin?: { x: number; y: number } | null;
+  onSelectPin?: (pin: { x: number; y: number }) => void;
+  reveal?: MapCalloutGuessReveal | null;
   compact?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    startTx: number;
+    startTy: number;
+    moved: boolean;
+  } | null>(null);
 
   useEffect(() => {
     setImgFailed(false);
-  }, [reveal.minimapPath]);
+  }, [minimapPath]);
 
-  const showPlaceholder = reveal.hasAssetPlaceholder || imgFailed;
-  const guessXPct = reveal.guessX * 100;
-  const guessYPct = reveal.guessY * 100;
-  const targetXPct = reveal.targetX * 100;
-  const targetYPct = reveal.targetY * 100;
-  const midXPct = clampPct((guessXPct + targetXPct) / 2, 14, 86);
-  const midYPct = clampPct(
-    (guessYPct + targetYPct) / 2 - (reveal.distance < 0.02 ? 7 : 0),
-    14,
-    86,
-  );
-  const distanceLabel =
-    reveal.metersOff <= 3
-      ? "0.0m · Bullseye"
-      : `${reveal.metersOff.toFixed(1)}m off`;
+  const activeViewport = compact ? INITIAL_MAP_VIEWPORT : viewport;
+  const rotationDeg = getMapRotationDeg(mapId, sideView);
+  const showPlaceholder = hasAssetPlaceholder || imgFailed;
+
+  useEffect(() => {
+    if (compact || !onViewportChange) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const vx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const vy = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      const delta = event.deltaY < 0 ? MAP_ZOOM_STEP : -MAP_ZOOM_STEP;
+      onViewportChange((prev) =>
+        zoomViewportAtPoint(prev, prev.zoom + delta, vx, vy),
+      );
+    };
+
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, [compact, onViewportChange]);
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (compact || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startTx: activeViewport.tx,
+      startTy: activeViewport.ty,
+      moved: false,
+    };
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || compact || !onViewportChange) {
+      return;
+    }
+    const dx = event.clientX - drag.startClientX;
+    const dy = event.clientY - drag.startClientY;
+    if (!drag.moved && Math.hypot(dx, dy) >= 5) {
+      drag.moved = true;
+      if (activeViewport.zoom > 1) {
+        setIsDragging(true);
+      }
+    }
+    if (drag.moved && activeViewport.zoom > 1) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const rawTx = drag.startTx + dx / rect.width;
+      const rawTy = drag.startTy + dy / rect.height;
+      const clamped = clampViewportPan(rawTx, rawTy, activeViewport.zoom);
+      onViewportChange((prev) => ({
+        zoom: prev.zoom,
+        tx: clamped.tx,
+        ty: clamped.ty,
+      }));
+    }
+  };
+
+  const endPointer = (
+    event: React.PointerEvent<HTMLDivElement>,
+    allowPlacePin: boolean,
+  ) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    setIsDragging(false);
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    if (allowPlacePin && !drag.moved && interactive && onSelectPin) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const vx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const vy = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      onSelectPin(viewportToMapCoords(vx, vy, activeViewport, rotationDeg));
+    }
+  };
+
+  const invZoom = 1 / activeViewport.zoom;
+  const guessPos = reveal
+    ? mapToRotated(reveal.guessX, reveal.guessY, rotationDeg)
+    : null;
+  const targetPos = reveal
+    ? mapToRotated(reveal.targetX, reveal.targetY, rotationDeg)
+    : null;
+  const selectedPos = selectedPin
+    ? mapToRotated(selectedPin.x, selectedPin.y, rotationDeg)
+    : null;
+
+  const stopControlPropagation = (
+    event: React.PointerEvent | React.MouseEvent,
+  ) => {
+    event.stopPropagation();
+  };
 
   return (
     <div
+      ref={containerRef}
       className={cn(
         "relative aspect-square w-full mx-auto rounded-xl overflow-hidden bg-[#1D1E20] border border-vg-line shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]",
-        compact ? "max-w-[260px]" : "max-w-[520px]",
+        compact ? "max-w-[260px]" : "max-w-[520px] touch-none",
       )}
     >
-      {showPlaceholder ? (
-        <MinimapPlaceholder mapName={reveal.mapName} />
-      ) : (
-        <img
-          src={reveal.minimapPath}
-          alt={`${reveal.mapName} minimap`}
-          draggable={false}
-          className="h-full w-full object-contain select-none pointer-events-none"
-          onError={() => setImgFailed(true)}
-        />
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(event) => endPointer(event, true)}
+        onPointerCancel={(event) => endPointer(event, false)}
+        role={interactive ? "button" : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={
+          interactive
+            ? `Click on ${mapName} minimap to place your pin`
+            : `${mapName} minimap`
+        }
+        className={cn(
+          "relative h-full w-full",
+          compact
+            ? "cursor-default"
+            : isDragging
+              ? "cursor-grabbing"
+              : interactive
+                ? "cursor-crosshair"
+                : activeViewport.zoom > 1
+                  ? "cursor-grab"
+                  : "cursor-default",
+        )}
+      >
+        <div
+          className="absolute inset-0 will-change-transform"
+          style={{
+            transformOrigin: "0 0",
+            transform: `translate3d(${activeViewport.tx * 100}%, ${activeViewport.ty * 100}%, 0) scale(${activeViewport.zoom})`,
+          }}
+        >
+          {showPlaceholder ? (
+            <MinimapPlaceholder mapName={mapName} />
+          ) : (
+            <img
+              src={minimapPath}
+              alt={`${mapName} minimap`}
+              draggable={false}
+              className="h-full w-full object-contain select-none pointer-events-none transition-transform duration-200"
+              style={{ transform: `rotate(${rotationDeg}deg)` }}
+              onError={() => setImgFailed(true)}
+            />
+          )}
+
+          {reveal && guessPos && targetPos && (
+            <svg
+              viewBox="0 0 100 100"
+              className="absolute inset-0 h-full w-full pointer-events-none"
+              aria-hidden="true"
+            >
+              <circle
+                cx={targetPos.x * 100}
+                cy={targetPos.y * 100}
+                r={reveal.threshold * 100}
+                fill="rgba(20, 117, 85, 0.14)"
+                stroke="rgba(52, 211, 153, 0.65)"
+                strokeWidth={0.55 * invZoom}
+                strokeDasharray={`${1.8 * invZoom} ${1.2 * invZoom}`}
+              />
+              <line
+                x1={guessPos.x * 100}
+                y1={guessPos.y * 100}
+                x2={targetPos.x * 100}
+                y2={targetPos.y * 100}
+                stroke="rgba(15, 17, 19, 0.88)"
+                strokeWidth={1.25 * invZoom}
+                strokeLinecap="round"
+              />
+              <line
+                x1={guessPos.x * 100}
+                y1={guessPos.y * 100}
+                x2={targetPos.x * 100}
+                y2={targetPos.y * 100}
+                stroke="#FAF7F0"
+                strokeWidth={0.68 * invZoom}
+                strokeDasharray={`${1.8 * invZoom} ${1.3 * invZoom}`}
+                strokeLinecap="round"
+              />
+            </svg>
+          )}
+
+          {reveal && targetPos && (
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: `${targetPos.x * 100}%`,
+                top: `${targetPos.y * 100}%`,
+                transform: `translate(-50%, -50%) scale(${invZoom})`,
+              }}
+            >
+              <span
+                className={cn(
+                  "flex items-center justify-center rounded-full bg-[#147555] text-[#FAF7F0] border-2 border-[#FAF7F0] shadow-[0_2px_8px_rgba(0,0,0,0.55)]",
+                  compact ? "h-5 w-5" : "h-7 w-7",
+                )}
+              >
+                <Flag className={compact ? "h-2.5 w-2.5" : "h-3.5 w-3.5"} />
+              </span>
+            </div>
+          )}
+
+          {reveal && guessPos && (
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: `${guessPos.x * 100}%`,
+                top: `${guessPos.y * 100}%`,
+                transform: `translate(-50%, -50%) scale(${invZoom})`,
+              }}
+            >
+              <span
+                className={cn(
+                  "flex items-center justify-center rounded-full bg-vg-accent text-[#FAF7F0] border-2 border-[#FAF7F0] shadow-[0_2px_8px_rgba(0,0,0,0.55)]",
+                  compact ? "h-5 w-5" : "h-7 w-7",
+                )}
+              >
+                <Crosshair className={compact ? "h-2.5 w-2.5" : "h-3.5 w-3.5"} />
+              </span>
+            </div>
+          )}
+
+          {!reveal && selectedPos && (
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: `${selectedPos.x * 100}%`,
+                top: `${selectedPos.y * 100}%`,
+                transform: `translate(-50%, -50%) scale(${invZoom})`,
+              }}
+            >
+              <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-vg-accent text-[#FAF7F0] border-2 border-[#FAF7F0] shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+                <Crosshair className="h-4 w-4" />
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {!compact && activeViewport.zoom > 1 && (
+        <div
+          className="absolute bottom-2.5 left-2.5 pointer-events-none px-2 py-0.5 rounded-md bg-[#111315]/88 border border-[#FAF7F0]/25 text-[#FAF7F0] font-mono text-[11px] font-black tabular-nums shadow-md"
+        >
+          {activeViewport.zoom.toFixed(1)}x
+        </div>
       )}
 
-      <svg
-        viewBox="0 0 100 100"
-        className="absolute inset-0 h-full w-full pointer-events-none"
-        aria-hidden="true"
-      >
-        <circle
-          cx={targetXPct}
-          cy={targetYPct}
-          r={reveal.threshold * 100}
-          fill="rgba(20, 117, 85, 0.14)"
-          stroke="rgba(52, 211, 153, 0.6)"
-          strokeWidth="0.5"
-          strokeDasharray="1.8 1.2"
-        />
-        <line
-          x1={guessXPct}
-          y1={guessYPct}
-          x2={targetXPct}
-          y2={targetYPct}
-          stroke="rgba(15, 17, 19, 0.85)"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <line
-          x1={guessXPct}
-          y1={guessYPct}
-          x2={targetXPct}
-          y2={targetYPct}
-          stroke="#FAF7F0"
-          strokeWidth="0.65"
-          strokeDasharray="1.8 1.3"
-          strokeLinecap="round"
-        />
-      </svg>
-
-      <div
-        className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-        style={{ left: `${targetXPct}%`, top: `${targetYPct}%` }}
-      >
-        <span
-          className={cn(
-            "flex items-center justify-center rounded-full bg-[#147555] text-[#FAF7F0] border-2 border-[#FAF7F0] shadow-[0_2px_8px_rgba(0,0,0,0.55)]",
-            compact ? "h-5 w-5" : "h-7 w-7",
-          )}
-        >
-          <Flag className={compact ? "h-2.5 w-2.5" : "h-3.5 w-3.5"} />
-        </span>
-      </div>
-
-      <div
-        className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-        style={{ left: `${guessXPct}%`, top: `${guessYPct}%` }}
-      >
-        <span
-          className={cn(
-            "flex items-center justify-center rounded-full bg-vg-accent text-[#FAF7F0] border-2 border-[#FAF7F0] shadow-[0_2px_8px_rgba(0,0,0,0.55)]",
-            compact ? "h-5 w-5" : "h-7 w-7",
-          )}
-        >
-          <Crosshair className={compact ? "h-2.5 w-2.5" : "h-3.5 w-3.5"} />
-        </span>
-      </div>
-
-      {!compact && (
+      {!compact && onViewportChange && (
         <div
-          className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ left: `${midXPct}%`, top: `${midYPct}%` }}
+          onPointerDown={stopControlPropagation}
+          onClick={stopControlPropagation}
+          className="absolute bottom-2.5 right-2.5 flex flex-col gap-1 z-10"
         >
-          <span className="px-2 py-0.5 rounded-full bg-[#111315]/90 border border-[#FAF7F0]/35 text-[#FAF7F0] font-mono text-[11px] font-black whitespace-nowrap shadow-md tabular-nums">
-            {distanceLabel}
-          </span>
+          <button
+            type="button"
+            disabled={activeViewport.zoom >= MAX_MAP_ZOOM}
+            onClick={() =>
+              onViewportChange((prev) =>
+                zoomViewportAtPoint(prev, prev.zoom + MAP_ZOOM_STEP, 0.5, 0.5),
+              )
+            }
+            aria-label="Zoom in map"
+            className="h-8 w-8 rounded-lg bg-[#111315]/90 hover:bg-[#1D1E20] border border-[#FAF7F0]/25 text-[#FAF7F0] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            disabled={activeViewport.zoom <= MIN_MAP_ZOOM}
+            onClick={() =>
+              onViewportChange((prev) =>
+                zoomViewportAtPoint(prev, prev.zoom - MAP_ZOOM_STEP, 0.5, 0.5),
+              )
+            }
+            aria-label="Zoom out map"
+            className="h-8 w-8 rounded-lg bg-[#111315]/90 hover:bg-[#1D1E20] border border-[#FAF7F0]/25 text-[#FAF7F0] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          {activeViewport.zoom > 1 && (
+            <button
+              type="button"
+              onClick={() => onViewportChange(INITIAL_MAP_VIEWPORT)}
+              aria-label="Reset map zoom"
+              className="h-8 w-8 rounded-lg bg-[#111315]/90 hover:bg-[#1D1E20] border border-[#FAF7F0]/25 text-vg-brass flex items-center justify-center transition cursor-pointer shadow-md"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -239,11 +518,11 @@ export function MapCalloutsClient() {
   const [selectedPin, setSelectedPin] = useState<{ x: number; y: number } | null>(
     null,
   );
+  const [sideView, setSideView] = useState<MapSideView>("attack");
+  const [viewport, setViewport] = useState<MapViewportState>(INITIAL_MAP_VIEWPORT);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRestarting, setIsRestarting] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
-  const mapRef = useRef<HTMLDivElement | null>(null);
 
   const loadRun = useCallback(async () => {
     setIsLoading(true);
@@ -257,27 +536,13 @@ export function MapCalloutsClient() {
     setView(res.data);
     setReveal(null);
     setSelectedPin(null);
-    setImgFailed(false);
+    setViewport(INITIAL_MAP_VIEWPORT);
     setIsLoading(false);
   }, []);
 
   useEffect(() => {
     void loadRun();
   }, [loadRun]);
-
-  useEffect(() => {
-    setImgFailed(false);
-  }, [view?.mapId]);
-
-  const handleMapClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!view || view.status !== "IN_PROGRESS" || reveal) return;
-    if (isSubmitting || isRestarting) return;
-    const rect = mapRef.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0 || rect.height === 0) return;
-    const x = clampCoord((event.clientX - rect.left) / rect.width);
-    const y = clampCoord((event.clientY - rect.top) / rect.height);
-    setSelectedPin({ x, y });
-  };
 
   const handleLockPin = useCallback(async () => {
     if (
@@ -309,6 +574,7 @@ export function MapCalloutsClient() {
       setReveal(res.data.lastGuess);
     } else {
       setReveal(null);
+      setViewport(INITIAL_MAP_VIEWPORT);
     }
 
     if (!res.correct) {
@@ -321,11 +587,11 @@ export function MapCalloutsClient() {
   const handleNextRound = useCallback(() => {
     setReveal(null);
     setSelectedPin(null);
+    setViewport(INITIAL_MAP_VIEWPORT);
   }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== " " && event.key !== "Enter") return;
       const tag = document.activeElement?.tagName;
       if (
         tag === "BUTTON" ||
@@ -335,6 +601,37 @@ export function MapCalloutsClient() {
       ) {
         return;
       }
+
+      if (event.key === "r" || event.key === "R") {
+        event.preventDefault();
+        setSideView((prev) => (prev === "attack" ? "defend" : "attack"));
+        return;
+      }
+
+      if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        setViewport((prev) =>
+          zoomViewportAtPoint(prev, prev.zoom + MAP_ZOOM_STEP, 0.5, 0.5),
+        );
+        return;
+      }
+
+      if (event.key === "-") {
+        event.preventDefault();
+        setViewport((prev) =>
+          zoomViewportAtPoint(prev, prev.zoom - MAP_ZOOM_STEP, 0.5, 0.5),
+        );
+        return;
+      }
+
+      if (event.key === "0") {
+        event.preventDefault();
+        setViewport(INITIAL_MAP_VIEWPORT);
+        return;
+      }
+
+      if (event.key !== " " && event.key !== "Enter") return;
+
       if (reveal) {
         event.preventDefault();
         handleNextRound();
@@ -361,7 +658,7 @@ export function MapCalloutsClient() {
     setView(res.data);
     setReveal(null);
     setSelectedPin(null);
-    setImgFailed(false);
+    setViewport(INITIAL_MAP_VIEWPORT);
   };
 
   const handleCopyResult = async () => {
@@ -421,7 +718,6 @@ export function MapCalloutsClient() {
 
   const isFinished = view.status === "FINISHED";
   const comboMult = getEndlessComboMultiplier(view.combo);
-  const showPlaceholder = view.hasAssetPlaceholder || imgFailed;
   const activeReveal = reveal;
   const verdict = activeReveal ? getRevealVerdict(activeReveal) : null;
   const activeRevealPct = activeReveal
@@ -591,7 +887,16 @@ export function MapCalloutsClient() {
 
           {view.lastGuess ? (
             <div className="pt-4 border-t border-vg-line grid grid-cols-1 sm:grid-cols-[260px_1fr] gap-4 items-center">
-              <GeoGuessrRevealMap reveal={view.lastGuess} compact />
+              <InteractiveTacticalMap
+                mapId={view.lastGuess.mapId}
+                mapName={view.lastGuess.mapName}
+                minimapPath={view.lastGuess.minimapPath}
+                hasAssetPlaceholder={view.lastGuess.hasAssetPlaceholder}
+                sideView={sideView}
+                viewport={INITIAL_MAP_VIEWPORT}
+                reveal={view.lastGuess}
+                compact
+              />
 
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold text-vg-ink-muted">
@@ -634,25 +939,34 @@ export function MapCalloutsClient() {
       ) : activeReveal && verdict ? (
         <section className="board-tray p-3.5 sm:p-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start">
           <div className="flex flex-col gap-2.5 min-w-0">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-display text-sm sm:text-base font-black text-vg-ink truncate">
                   {activeReveal.mapName}
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-vg-well border border-vg-line text-[10px] font-display font-bold text-vg-ink-muted shrink-0">
-                  Distance Reveal
+                <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-vg-well border border-vg-line text-vg-ink-soft shrink-0 tabular-nums">
+                  {activeReveal.metersOff <= 3
+                    ? "0.0m · Bullseye"
+                    : `${activeReveal.metersOff.toFixed(1)}m off`}
                 </span>
               </div>
 
-              <span className="font-mono text-[11px] font-bold text-vg-ink-muted tabular-nums">
-                {activeReveal.metersOff.toFixed(1)}m off
-              </span>
+              <SideViewToggle sideView={sideView} onChange={setSideView} />
             </div>
 
-            <GeoGuessrRevealMap reveal={activeReveal} />
+            <InteractiveTacticalMap
+              mapId={activeReveal.mapId}
+              mapName={activeReveal.mapName}
+              minimapPath={activeReveal.minimapPath}
+              hasAssetPlaceholder={activeReveal.hasAssetPlaceholder}
+              sideView={sideView}
+              viewport={viewport}
+              onViewportChange={setViewport}
+              reveal={activeReveal}
+            />
           </div>
 
-          <div className="tile-well p-4 border border-vg-line flex flex-col gap-4 lg:mt-8">
+          <div className="tile-well p-4 border border-vg-line flex flex-col gap-4 lg:mt-10">
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2
@@ -724,14 +1038,14 @@ export function MapCalloutsClient() {
             </button>
 
             <p className="text-[11px] font-medium text-vg-ink-muted text-center">
-              Press Space or Enter to continue
+              Space/Enter next · Scroll zoom · R flip
             </p>
           </div>
         </section>
       ) : (
         <section className="board-tray p-3.5 sm:p-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start">
           <div className="flex flex-col gap-2.5 min-w-0">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-display text-sm sm:text-base font-black text-vg-ink truncate">
                   {view.mapName}
@@ -741,54 +1055,24 @@ export function MapCalloutsClient() {
                 </span>
               </div>
 
-              {selectedPin && (
-                <span className="font-mono text-[11px] font-bold text-vg-ink-muted tabular-nums">
-                  {Math.round(selectedPin.x * 100)}%,{" "}
-                  {Math.round(selectedPin.y * 100)}%
-                </span>
-              )}
+              <SideViewToggle sideView={sideView} onChange={setSideView} />
             </div>
 
-            <div
-              ref={mapRef}
-              onClick={handleMapClick}
-              role="button"
-              tabIndex={0}
-              aria-label={`Click on ${view.mapName} minimap to pin ${view.targetCalloutName ?? "callout"}`}
-              className={cn(
-                "relative aspect-square w-full max-w-[520px] mx-auto rounded-xl overflow-hidden bg-[#1D1E20] border border-vg-line shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]",
-                !isSubmitting && "cursor-crosshair",
-              )}
-            >
-              {showPlaceholder ? (
-                <MinimapPlaceholder mapName={view.mapName} />
-              ) : (
-                <img
-                  src={view.minimapPath}
-                  alt={`${view.mapName} minimap`}
-                  draggable={false}
-                  className="h-full w-full object-contain pointer-events-none select-none"
-                  onError={() => setImgFailed(true)}
-                />
-              )}
-
-              {selectedPin && (
-                <div
-                  className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-                  style={{
-                    left: `${selectedPin.x * 100}%`,
-                    top: `${selectedPin.y * 100}%`,
-                  }}
-                >
-                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-vg-accent text-[#FAF7F0] border-2 border-[#FAF7F0] shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
-                    <Crosshair className="h-4 w-4" />
-                  </span>
-                </div>
-              )}
-            </div>
+            <InteractiveTacticalMap
+              mapId={view.mapId}
+              mapName={view.mapName}
+              minimapPath={view.minimapPath}
+              hasAssetPlaceholder={view.hasAssetPlaceholder}
+              sideView={sideView}
+              viewport={viewport}
+              onViewportChange={setViewport}
+              interactive={!isSubmitting}
+              selectedPin={selectedPin}
+              onSelectPin={setSelectedPin}
+            />
           </div>
 
-          <div className="tile-well p-4 border border-vg-line flex flex-col gap-3.5 lg:mt-8">
+          <div className="tile-well p-4 border border-vg-line flex flex-col gap-3.5 lg:mt-10">
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-display text-xl font-black tracking-tight text-vg-ink">
@@ -833,6 +1117,10 @@ export function MapCalloutsClient() {
                 <span>Lock Pin</span>
               </button>
             </div>
+
+            <p className="text-[11px] font-medium text-vg-ink-muted text-center">
+              Scroll to zoom · Drag to pan · R to flip
+            </p>
 
             {view.roundsCleared > 0 && (
               <p className="text-[11px] font-mono font-bold text-vg-ink-muted text-center pt-1 border-t border-vg-line/70 tabular-nums">
