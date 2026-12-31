@@ -305,7 +305,7 @@ export function DailyCasefileClient() {
         <section className="board-tray p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             {secretAgent && (
-              <div className="h-20 w-16 rounded-xl overflow-hidden border-2 border-vg-mint bg-[#1D1E20] shrink-0 shadow-[0_3px_0_var(--vg-card-edge)]">
+              <div className="relative h-20 w-16 rounded-xl overflow-hidden border-2 border-vg-mint bg-[#1D1E20] shrink-0 shadow-[0_3px_0_var(--vg-card-edge)]">
                 <AgentPortrait
                   src={secretAgent.iconPath}
                   alt={secretAgent.name}
@@ -752,7 +752,7 @@ export function DailyCasefileClient() {
 
           <div className="mt-4 flex items-center gap-3.5">
             {confirmAgent && (
-              <div className="h-16 w-14 rounded-lg overflow-hidden border border-vg-card-border bg-[#1D1E20] shrink-0">
+              <div className="relative h-16 w-14 rounded-lg overflow-hidden border border-vg-card-border bg-[#1D1E20] shrink-0">
                 <AgentPortrait
                   src={confirmAgent.iconPath}
                   alt={confirmAgent.name}
