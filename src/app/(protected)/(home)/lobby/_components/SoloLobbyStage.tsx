@@ -80,7 +80,7 @@ const ENDLESS_MODE_META: Array<{
   {
     mode: "MAP_CALLOUTS",
     title: "Map Callouts",
-    rule: "Pinpoint & name spots",
+    rule: "Drop pins · up to 5,000 pts",
     href: "/daily/callouts",
     ranksHref: "/leaderboard?tab=endless&mode=map-callouts",
     playLabel: "Play Callouts",
