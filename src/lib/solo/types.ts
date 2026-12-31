@@ -197,3 +197,182 @@ export interface EndlessLeaderboardEntry {
   bestCombo: number;
   completedAt: string | null;
 }
+
+export type EndlessSoloMode =
+  | "IMPOSTER_ENDLESS"
+  | "MAP_CALLOUTS"
+  | "ABILITY_BLITZ"
+  | "KILL_OR_TAG";
+
+export type MapCalloutPlayStyle = "PINPOINT" | "CHOICE";
+
+export interface MapCalloutEntry {
+  id: string;
+  mapId: string;
+  mapName: string;
+  name: string;
+  zone: "A Site" | "B Site" | "C Site" | "Mid" | "Attack" | "Defense";
+  x: number;
+  y: number;
+  radius: number;
+  difficulty: "easy" | "medium" | "hard";
+  minimapPath: string;
+}
+
+export interface MapCalloutClearedInfo {
+  roundIndex: number;
+  mapName: string;
+  calloutName: string;
+  zone: string;
+  pointsEarned: number;
+  distance: number | null;
+  heartRestored: boolean;
+}
+
+export interface MapCalloutsState {
+  currentRound: number;
+  heartsRemaining: number;
+  combo: number;
+  recentCalloutIds: string[];
+  lastCleared: MapCalloutClearedInfo | null;
+}
+
+export interface MapCalloutsPublicView {
+  runId: string;
+  status: EndlessRunStatus;
+  currentRound: number;
+  roundsCleared: number;
+  maxHearts: number;
+  heartsRemaining: number;
+  score: number;
+  combo: number;
+  bestCombo: number;
+  difficulty: "easy" | "medium" | "hard";
+  style: MapCalloutPlayStyle;
+  mapId: string;
+  mapName: string;
+  minimapPath: string;
+  hasAssetPlaceholder: boolean;
+  targetCalloutName: string | null;
+  targetZone: string | null;
+  pinPosition: { x: number; y: number } | null;
+  options: { id: string; name: string }[] | null;
+  lastCleared: MapCalloutClearedInfo | null;
+  failedRound: {
+    roundIndex: number;
+    mapName: string;
+    calloutName: string;
+    zone: string;
+    x: number;
+    y: number;
+  } | null;
+  personalBest: EndlessPersonalBest;
+  isNewBest: boolean;
+  shareText: string | null;
+}
+
+export interface AgentAbilityEntry {
+  id: string;
+  agentId: string;
+  slot: "C" | "Q" | "E" | "X";
+  name: string;
+  shortHint: string;
+  iconPath: string;
+  difficulty: "easy" | "medium" | "hard";
+}
+
+export interface AbilityBlitzClearedInfo {
+  roundIndex: number;
+  abilityId: string;
+  abilityName: string;
+  slot: "C" | "Q" | "E" | "X";
+  agentId: string;
+  pointsEarned: number;
+  heartRestored: boolean;
+}
+
+export interface AbilityBlitzState {
+  currentRound: number;
+  heartsRemaining: number;
+  combo: number;
+  recentAbilityIds: string[];
+  lastCleared: AbilityBlitzClearedInfo | null;
+}
+
+export interface AbilityBlitzPublicView {
+  runId: string;
+  status: EndlessRunStatus;
+  currentRound: number;
+  roundsCleared: number;
+  maxHearts: number;
+  heartsRemaining: number;
+  score: number;
+  combo: number;
+  bestCombo: number;
+  difficulty: "easy" | "medium" | "hard";
+  iconPath: string;
+  slot: "C" | "Q" | "E" | "X" | null;
+  abilityName: string | null;
+  shortHint: string | null;
+  options: string[];
+  lastCleared: AbilityBlitzClearedInfo | null;
+  failedRound: {
+    roundIndex: number;
+    abilityName: string;
+    slot: "C" | "Q" | "E" | "X";
+    agentId: string;
+    shortHint: string;
+  } | null;
+  personalBest: EndlessPersonalBest;
+  isNewBest: boolean;
+  shareText: string | null;
+}
+
+export type KillOrTagScenarioKind = "DAMAGE" | "ECONOMY";
+export type KillOrTagAnswer = "DEAD" | "ALIVE" | "YES" | "NO";
+
+export interface KillOrTagClearedInfo {
+  roundIndex: number;
+  kind: KillOrTagScenarioKind;
+  prompt: string;
+  correctAnswer: KillOrTagAnswer;
+  explanation: string;
+  pointsEarned: number;
+  heartRestored: boolean;
+}
+
+export interface KillOrTagState {
+  currentRound: number;
+  heartsRemaining: number;
+  combo: number;
+  lastCleared: KillOrTagClearedInfo | null;
+}
+
+export interface KillOrTagPublicView {
+  runId: string;
+  status: EndlessRunStatus;
+  currentRound: number;
+  roundsCleared: number;
+  maxHearts: number;
+  heartsRemaining: number;
+  score: number;
+  combo: number;
+  bestCombo: number;
+  difficulty: "easy" | "medium" | "hard";
+  kind: KillOrTagScenarioKind;
+  title: string;
+  prompt: string;
+  meta: Record<string, string | number>;
+  answerChoices: KillOrTagAnswer[];
+  lastCleared: KillOrTagClearedInfo | null;
+  failedRound: {
+    roundIndex: number;
+    kind: KillOrTagScenarioKind;
+    prompt: string;
+    correctAnswer: KillOrTagAnswer;
+    explanation: string;
+  } | null;
+  personalBest: EndlessPersonalBest;
+  isNewBest: boolean;
+  shareText: string | null;
+}
