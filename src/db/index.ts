@@ -14,6 +14,7 @@ import {
   soloModeEnum,
   soloAttemptStatusEnum,
 } from "./schema/soloDaily";
+import { soloEndlessRun } from "./schema/soloEndless";
 import { userSettings } from "./schema/userSettings";
 import { verification } from "./schema/verification";
 import { gameTeam, gameOutcomeEnum } from "./schema/gameTeam";
@@ -70,6 +71,7 @@ export const schema = {
   soloDailyAttempt,
   soloModeEnum,
   soloAttemptStatusEnum,
+  soloEndlessRun,
   jwks
 }
 
@@ -94,5 +96,6 @@ export {
   soloDailyAttempt,
   soloModeEnum,
   soloAttemptStatusEnum,
+  soloEndlessRun,
   jwks
 }

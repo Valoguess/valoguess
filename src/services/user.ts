@@ -8,6 +8,7 @@ import {
   gamePlayer,
   notification,
   soloDailyAttempt,
+  soloEndlessRun,
   user,
   userSettings,
 } from "@/db";
@@ -86,6 +87,11 @@ export async function migrateAnonUser(guestId: string, userId: string) {
       .where(eq(soloDailyAttempt.userId, guestId));
 
     await tx
+      .update(soloEndlessRun)
+      .set({ userId })
+      .where(eq(soloEndlessRun.userId, guestId));
+
+    await tx
       .delete(gamePlayer)
       .where(
         and(
@@ -125,6 +131,7 @@ export async function migrateAnonUser(guestId: string, userId: string) {
     revalidateTag("public-stats", { expire: 0 });
     revalidateTag("solo-daily-leaderboard", { expire: 0 });
     revalidateTag("solo-daily-stats", { expire: 0 });
+    revalidateTag("solo-endless-leaderboard", { expire: 0 });
   } catch {
   }
 }
