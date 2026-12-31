@@ -117,10 +117,19 @@ export function DailyImposterClient() {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-3xl mx-auto flex flex-col gap-4">
+      <div className="w-full max-w-4xl mx-auto flex flex-col gap-3.5">
         <div className="h-12 w-full rounded-xl bg-vg-surface border border-vg-line animate-pulse" />
-        <div className="h-14 w-full rounded-xl bg-vg-surface border border-vg-line animate-pulse" />
-        <div className="h-[440px] rounded-2xl bg-vg-surface border border-vg-line animate-pulse" />
+        <div className="board-tray p-3.5 sm:p-5 flex flex-col gap-3.5">
+          <div className="h-10 w-64 rounded-lg bg-vg-well animate-pulse" />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="aspect-square sm:aspect-[4/5] rounded-xl bg-vg-well border border-vg-line animate-pulse"
+              />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -165,69 +174,62 @@ export function DailyImposterClient() {
   const revealedRounds = view.rounds.filter((r) => r.ruleLabel !== null);
 
   return (
-    <div className="w-full max-w-3xl mx-auto flex flex-col gap-4 pb-6 select-none">
-      <div className="board-tray px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0 flex-wrap">
+    <div className="w-full max-w-4xl mx-auto flex flex-col gap-3.5 pb-6 select-none">
+      <div className="board-tray px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-wrap">
           <Link
             href="/daily"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-vg-line bg-vg-surface-alt hover:bg-vg-canvas text-xs font-display font-bold text-vg-ink transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-vg-line bg-vg-surface-alt hover:bg-vg-canvas text-xs font-display font-bold text-vg-ink transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Daily Solo</span>
           </Link>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
+          <div className="flex items-center gap-1.5">
+            <h1 className="font-display text-base sm:text-lg font-black tracking-tight text-vg-ink">
               Daily Imposter
             </h1>
-            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-vg-well border border-vg-line text-vg-ink-muted tabular-nums">
+            <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-vg-well border border-vg-line text-vg-ink-muted tabular-nums">
               #{view.puzzleNumber}
             </span>
           </div>
+
+          <div className="flex items-center gap-1" aria-label="Round progress">
+            {view.rounds.map((round) => {
+              const isCurrent = !isFinished && round.roundIndex === view.currentRound;
+              const isFailed =
+                view.status === "LOST" && round.roundIndex === view.currentRound;
+
+              return (
+                <div
+                  key={round.roundIndex}
+                  className={cn(
+                    "h-7 w-7 rounded-md flex items-center justify-center font-mono text-[11px] font-black tabular-nums transition",
+                    round.cleared
+                      ? "bg-[#147555] text-[#FAF7F0]"
+                      : isFailed
+                        ? "bg-vg-accent text-[#FAF7F0]"
+                        : isCurrent
+                          ? "bg-vg-brass text-[#1D1E20] shadow-xs"
+                          : "bg-vg-well text-vg-ink-muted border border-vg-line",
+                  )}
+                >
+                  {round.cleared ? (
+                    <Check className="h-3.5 w-3.5 stroke-[2.75]" />
+                  ) : (
+                    round.roundIndex + 1
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-vg-surface-alt border border-vg-line text-xs text-vg-ink-muted font-semibold">
-          <Clock className="h-3.5 w-3.5 text-vg-brass" />
-          <CountdownText targetIso={view.nextResetAt} className="text-vg-ink font-bold" />
-        </span>
-      </div>
-
-      <div className="board-tray px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5" aria-label="Round progress">
-          {view.rounds.map((round) => {
-            const isCurrent = !isFinished && round.roundIndex === view.currentRound;
-            const isFailed =
-              view.status === "LOST" && round.roundIndex === view.currentRound;
-
-            return (
-              <div
-                key={round.roundIndex}
-                className={cn(
-                  "h-8 w-8 rounded-lg flex items-center justify-center font-mono text-xs font-black tabular-nums transition",
-                  round.cleared
-                    ? "bg-[#147555] text-[#FAF7F0]"
-                    : isFailed
-                      ? "bg-vg-accent text-[#FAF7F0]"
-                      : isCurrent
-                        ? "bg-vg-brass text-[#1D1E20] shadow-xs"
-                        : "bg-vg-well text-vg-ink-muted border border-vg-line",
-                )}
-              >
-                {round.cleared ? (
-                  <Check className="h-4 w-4 stroke-[2.75]" />
-                ) : (
-                  round.roundIndex + 1
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           {activeRound && (
             <span
               className={cn(
-                "px-2.5 py-0.5 rounded-full text-[11px] font-display font-extrabold",
+                "px-2 py-0.5 rounded-full text-[11px] font-display font-extrabold",
                 DIFFICULTY_STYLES[activeRound.difficulty],
               )}
             >
@@ -245,7 +247,7 @@ export function DailyImposterClient() {
                 <Heart
                   key={idx}
                   className={cn(
-                    "h-5 w-5 transition",
+                    "h-4 w-4 transition",
                     alive
                       ? "text-vg-accent fill-vg-accent"
                       : "text-vg-ink-muted/35",
@@ -255,8 +257,13 @@ export function DailyImposterClient() {
             })}
           </div>
 
-          <span className="font-mono text-xs font-black px-2.5 py-1 rounded-md bg-vg-well border border-vg-line text-vg-ink tabular-nums">
+          <span className="font-mono text-[11px] font-black px-2 py-0.5 rounded-md bg-vg-well border border-vg-line text-vg-ink tabular-nums">
             {view.score} pts
+          </span>
+
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-vg-surface-alt border border-vg-line text-[11px] text-vg-ink-muted font-semibold">
+            <Clock className="h-3 w-3 text-vg-brass" />
+            <CountdownText targetIso={view.nextResetAt} className="text-vg-ink font-bold" />
           </span>
         </div>
       </div>
@@ -333,18 +340,18 @@ export function DailyImposterClient() {
       )}
 
       {!isFinished && activeRound && (
-        <section className="board-tray p-4 sm:p-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="font-display text-xl sm:text-2xl font-black tracking-tight text-vg-ink">
+        <section className="board-tray p-3.5 sm:p-5 flex flex-col gap-3.5">
+          <div className="flex flex-col gap-0.5">
+            <h2 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
               Round {activeRound.roundIndex + 1} of {view.totalRounds}
             </h2>
-            <p className="text-sm text-vg-ink-soft">
+            <p className="text-xs sm:text-sm text-vg-ink-soft">
               3 agents share a hidden trait. Tap the 1 imposter who doesn&apos;t fit.
             </p>
           </div>
 
           {lastClearedBanner && (
-            <div className="rounded-xl border border-vg-mint/40 bg-vg-mint-bg px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-vg-ink">
+            <div className="rounded-xl border border-vg-mint/40 bg-vg-mint-bg px-3.5 py-2 flex items-center gap-2 text-xs font-semibold text-vg-ink">
               <Check className="h-4 w-4 text-vg-mint shrink-0" />
               <span>
                 Round {lastClearedBanner.roundIndex + 1} caught{" "}
@@ -356,7 +363,7 @@ export function DailyImposterClient() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
             {activeRound.agentIds.map((agentId) => {
               const agent = getAgentById(agentId);
               const isWrong = activeRound.wrongPicks.includes(agentId);
@@ -378,11 +385,11 @@ export function DailyImposterClient() {
                         : "cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5",
                   )}
                 >
-                  <div className="relative aspect-[5/4] w-full bg-[#1D1E20] overflow-hidden">
+                  <div className="relative aspect-square sm:aspect-[4/5] w-full bg-[#1D1E20] overflow-hidden">
                     <AgentPortrait
                       src={agent?.iconPath ?? `/agents/icon/${agentId}.webp`}
                       alt={agent?.name ?? agentId}
-                      sizes="260px"
+                      sizes="(max-width: 640px) 45vw, 220px"
                       className={cn(
                         "object-cover object-top transition-all duration-200",
                         isWrong && "grayscale opacity-35",
@@ -402,11 +409,11 @@ export function DailyImposterClient() {
                     )}
                   </div>
 
-                  <div className="px-3 py-2.5 border-t border-vg-card-border/70 flex flex-col gap-0.5">
-                    <span className="font-display text-base sm:text-lg font-black tracking-tight text-vg-card-ink truncate">
+                  <div className="px-2.5 py-2 border-t border-vg-card-border/70 flex flex-col gap-0.5">
+                    <span className="font-display text-sm sm:text-base font-black tracking-tight text-vg-card-ink truncate">
                       {agent?.name ?? agentId}
                     </span>
-                    <span className="text-[11px] sm:text-xs font-medium text-vg-card-muted truncate">
+                    <span className="text-[11px] font-medium text-vg-card-muted truncate">
                       {agent ? `${agent.role} · ${agent.origin}` : "Agent"}
                     </span>
                   </div>
