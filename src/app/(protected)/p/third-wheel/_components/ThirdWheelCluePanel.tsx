@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Disc3, Pencil, Search, Send } from "lucide-react";
+import { BellRing, Pencil, Search, Send } from "lucide-react";
 import {
   AddThirdWheelClueInput,
   ThirdWheelClueAnswer,
   ThirdWheelGameDTO,
 } from "@/types/thirdWheel";
+import type { ThirdWheelClueRequest } from "@/store/thirdWheelStore";
 import { ALL_QUESTIONS } from "@/lib/data";
 import {
   THIRD_WHEEL_CLUE_IDEAS,
@@ -18,7 +19,10 @@ import { cn } from "@/lib/utils";
 
 interface ThirdWheelCluePanelProps {
   game: ThirdWheelGameDTO;
+  myId?: string;
+  clueRequest?: ThirdWheelClueRequest | null;
   onAddClue: (input: AddThirdWheelClueInput) => void;
+  onRequestClue?: () => void;
 }
 
 function answerBadgeClass(answer: ThirdWheelClueAnswer): string {
@@ -47,7 +51,10 @@ function normalizeClueText(text: string): string {
 
 export function ThirdWheelCluePanel({
   game,
+  myId,
+  clueRequest = null,
   onAddClue,
+  onRequestClue,
 }: ThirdWheelCluePanelProps) {
   const state = game.state;
   const { clueSource, cluesPerRound, maxCustomClues } = game.settings;
@@ -63,7 +70,16 @@ export function ThirdWheelCluePanel({
     "All" | ThirdWheelIdeaCategory
   >("All");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [nudgeCooldownSec, setNudgeCooldownSec] = useState(0);
   const openIdeaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (nudgeCooldownSec <= 0) return;
+    const timer = window.setInterval(() => {
+      setNudgeCooldownSec((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [nudgeCooldownSec]);
 
   useEffect(() => {
     if (!selectedItemId) return;
@@ -153,8 +169,35 @@ export function ThirdWheelCluePanel({
     setCustomText("");
   };
 
+  const myGuesserState = myId ? state.guesserStates[myId] : undefined;
+  const canRequestClue =
+    Boolean(onRequestClue) &&
+    state.myRole === "GUESSER" &&
+    state.roundPhase === "ACTIVE" &&
+    clues.length < cluesPerRound &&
+    Boolean(myGuesserState) &&
+    !myGuesserState!.solved &&
+    !myGuesserState!.passed;
+
+  const handleRequestClueClick = () => {
+    if (!onRequestClue || nudgeCooldownSec > 0 || !canRequestClue) return;
+    onRequestClue();
+    setNudgeCooldownSec(15);
+  };
+
   return (
     <aside className="board-tray p-3.5 sm:p-4 flex flex-col gap-3 w-full h-full min-h-0 max-h-[420px] lg:max-h-none lg:overflow-hidden">
+      {canDropMore && clueRequest && (
+        <div className="shrink-0 rounded-xl border border-vg-brass/55 bg-vg-brass/15 px-3 py-2 flex items-center gap-2 text-xs font-semibold text-vg-ink">
+          <BellRing className="h-3.5 w-3.5 text-vg-brass shrink-0 animate-pulse" />
+          <span className="truncate">
+            <strong className="font-display font-black">
+              {clueRequest.requesterName}
+            </strong>{" "}
+            requested a clue
+          </span>
+        </div>
+      )}
       {canDropMore && (
         <div
           className={cn(
@@ -475,26 +518,27 @@ export function ThirdWheelCluePanel({
 
       <div className="flex-1 min-h-0 overflow-y-auto rounded-xl bg-notepad border border-vg-line p-2.5 flex flex-col gap-2">
         <AnimatePresence initial={false}>
-          {clues.length === 0 ? (
-            <div className="flex-1 min-h-[140px] flex flex-col items-center justify-center text-center px-4 py-6 gap-2.5">
-              <div className="h-10 w-10 rounded-full bg-vg-brass/15 border border-vg-brass/45 flex items-center justify-center text-vg-brass">
-                <Disc3 className="h-5 w-5" />
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <p className="font-display text-sm font-black text-vg-ink">
-                  {state.myRole === "THIRD_WHEEL"
-                    ? "Ready for clue #1"
-                    : "Waiting for the first clue"}
-                </p>
-                <p className="text-xs text-vg-ink-muted max-w-[230px]">
-                  {state.myRole === "THIRD_WHEEL"
-                    ? "Write a clue above or pick from Clue ideas."
-                    : "Cross off agents or take a bold guess anytime."}
-                </p>
-              </div>
-            </div>
-          ) : (
-            clues.map((clue, idx) => (
+          {Array.from({ length: cluesPerRound }).map((_, idx) => {
+            const clue = clues[idx];
+            if (!clue) {
+              return (
+                <div
+                  key={`slot-${idx}`}
+                  className="rounded-xl border border-dashed border-vg-line-strong/60 bg-vg-well/50 px-3 py-2.5 flex items-center gap-2.5 text-xs text-vg-ink-muted shrink-0"
+                >
+                  <span className="font-mono text-[10px] font-bold tabular-nums shrink-0 opacity-75">
+                    #{idx + 1}
+                  </span>
+                  <span>
+                    {state.myRole === "THIRD_WHEEL"
+                      ? "Open clue slot"
+                      : "Waiting for clue…"}
+                  </span>
+                </div>
+              );
+            }
+
+            return (
               <motion.div
                 key={clue.id}
                 initial={{ opacity: 0, y: 8 }}
@@ -523,29 +567,32 @@ export function ThirdWheelCluePanel({
                   {clue.answer}
                 </span>
               </motion.div>
-            ))
-          )}
+            );
+          })}
         </AnimatePresence>
       </div>
+
+      {canRequestClue && (
+        <button
+          type="button"
+          disabled={nudgeCooldownSec > 0}
+          onClick={handleRequestClueClick}
+          className="w-full h-9 token-btn-surface text-xs font-display font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-55 disabled:cursor-not-allowed hover:bg-vg-surface"
+        >
+          <BellRing className="h-3.5 w-3.5 text-vg-brass shrink-0" />
+          <span>
+            {nudgeCooldownSec > 0
+              ? `Clue requested · ${nudgeCooldownSec}s`
+              : "Request clue"}
+          </span>
+        </button>
+      )}
 
       {state.myRole === "THIRD_WHEEL" && clues.length >= cluesPerRound && (
         <p className="text-center text-xs text-vg-ink-muted pt-0.5 shrink-0">
           All clues sent — waiting for guessers.
         </p>
       )}
-
-      <div className="rounded-xl bg-vg-well border border-vg-line px-3 py-2 flex flex-col gap-0.5 text-[11px] text-vg-ink-muted shrink-0">
-        <span className="font-display font-extrabold text-vg-brass">
-          {game.settings.scoringMode === "SPLIT"
-            ? "Split scoring"
-            : "Stump scoring"}
-        </span>
-        <span className="font-medium text-vg-ink-soft leading-snug">
-          {game.settings.scoringMode === "SPLIT"
-            ? "Third Wheel gets +3 if only 1 guesser solves"
-            : "Third Wheel gets +2 per miss + 1 per clue survived"}
-        </span>
-      </div>
     </aside>
   );
 }

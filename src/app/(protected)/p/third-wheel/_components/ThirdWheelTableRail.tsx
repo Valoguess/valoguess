@@ -8,7 +8,6 @@ import {
   Globe,
   Lock,
   Sparkles,
-  Target,
   User as UserIcon,
 } from "lucide-react";
 import { ThirdWheelGameDTO } from "@/types/thirdWheel";
@@ -41,12 +40,9 @@ export function ThirdWheelTableRail({ game, myId }: ThirdWheelTableRailProps) {
     (p) => p.id === state.thirdWheelId,
   );
   const guessers = game.players.filter((p) => p.id !== state.thirdWheelId);
-  const myGuesserState = myId ? state.guesserStates[myId] : undefined;
   const maxGuesses = game.settings.guessesPerRound;
   const cluesCount = state.clues.length;
   const cluesTotal = game.settings.cluesPerRound;
-  const cluePct =
-    cluesTotal > 0 ? Math.min(100, (cluesCount / cluesTotal) * 100) : 0;
 
   const activeGuessersCount = guessers.filter((p) => {
     const gs = state.guesserStates[p.id];
@@ -249,47 +245,6 @@ export function ThirdWheelTableRail({ game, myId }: ThirdWheelTableRailProps) {
                 </p>
               </div>
             </div>
-
-            <div className="absolute inset-x-3 bottom-3 z-10 flex flex-col gap-1">
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-[#D6D0C4]">
-                <span>Clues dropped</span>
-                <span className="font-mono text-[#E5A93C] tabular-nums">
-                  {cluesCount}/{cluesTotal}
-                </span>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#E5A93C] transition-[width] duration-300"
-                  style={{ width: `${cluePct}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-2.5 grid grid-cols-2 gap-1.5 text-xs">
-            <div className="p-2 rounded-lg bg-vg-card-chip border border-vg-card-border/70 flex items-center gap-2">
-              <Target className="h-3.5 w-3.5 text-vg-mint shrink-0" />
-              <div className="min-w-0">
-                <span className="text-vg-card-muted block text-[10px] font-bold uppercase tracking-wide leading-tight">
-                  Guesses
-                </span>
-                <span className="font-mono font-bold text-vg-card-ink truncate block tabular-nums">
-                  {myGuesserState?.guessesRemaining ?? 0}/{maxGuesses}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-2 rounded-lg bg-vg-card-chip border border-vg-card-border/70 flex items-center gap-2">
-              <Disc3 className="h-3.5 w-3.5 text-vg-brass shrink-0" />
-              <div className="min-w-0">
-                <span className="text-vg-card-muted block text-[10px] font-bold uppercase tracking-wide leading-tight">
-                  Mode
-                </span>
-                <span className="font-semibold text-vg-card-ink truncate block">
-                  {game.settings.scoringMode === "SPLIT" ? "Split" : "Stump"}
-                </span>
-              </div>
-            </div>
           </div>
         </section>
       )}
@@ -299,11 +254,11 @@ export function ThirdWheelTableRail({ game, myId }: ThirdWheelTableRailProps) {
           <span className="font-display text-xs font-extrabold uppercase tracking-wider text-vg-ink">
             Guessers
           </span>
-          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-vg-well border border-vg-line text-vg-ink-muted tabular-nums">
-            {isThirdWheel
-              ? `${activeGuessersCount} active`
-              : `${cluesCount}/${cluesTotal} clues`}
-          </span>
+          {isThirdWheel && (
+            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-vg-well border border-vg-line text-vg-ink-muted tabular-nums">
+              {activeGuessersCount} active
+            </span>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">

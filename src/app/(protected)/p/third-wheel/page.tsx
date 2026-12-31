@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
-import { useThirdWheelStore } from "@/store/thirdWheelStore";
+import {
+  type ThirdWheelClueRequest,
+  useThirdWheelStore,
+} from "@/store/thirdWheelStore";
+import { socket } from "@/socket";
+import { ServerEvents } from "@/socket/events";
 import {
   addThirdWheelClue,
   advanceThirdWheelRound,
@@ -13,6 +18,7 @@ import {
   passThirdWheelRound,
   pickThirdWheelAgent,
   requestRematch,
+  requestThirdWheelClue,
   startGame,
   submitThirdWheelGuess,
 } from "@/socket/emitter";
@@ -35,6 +41,8 @@ export default function ThirdWheelPage() {
   const {
     game,
     eliminatedAgents,
+    clueRequest,
+    setClueRequest,
     toggleEliminatedAgent,
     clearEliminatedAgents,
     clearGame,
@@ -45,6 +53,24 @@ export default function ThirdWheelPage() {
       router.replace("/lobby");
     }
   }, [game, router]);
+
+  useEffect(() => {
+    const onClueRequested = (
+      payload: ThirdWheelClueRequest & { gameId?: string },
+    ) => {
+      if (!game || (payload.gameId && payload.gameId !== game.id)) return;
+      setClueRequest({
+        requesterId: payload.requesterId,
+        requesterName: payload.requesterName,
+        timestamp: payload.timestamp,
+      });
+    };
+
+    socket.on(ServerEvents.THIRD_WHEEL_CLUE_REQUESTED, onClueRequested);
+    return () => {
+      socket.off(ServerEvents.THIRD_WHEEL_CLUE_REQUESTED, onClueRequested);
+    };
+  }, [game, setClueRequest]);
 
   if (!game) {
     return (
@@ -142,7 +168,13 @@ export default function ThirdWheelPage() {
                 game.state?.myRole === "THIRD_WHEEL" ? "order-2" : "order-3",
               )}
             >
-              <ThirdWheelCluePanel game={game} onAddClue={addThirdWheelClue} />
+              <ThirdWheelCluePanel
+                game={game}
+                myId={myId}
+                clueRequest={clueRequest}
+                onAddClue={addThirdWheelClue}
+                onRequestClue={requestThirdWheelClue}
+              />
             </div>
           </div>
         )}

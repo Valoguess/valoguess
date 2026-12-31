@@ -245,6 +245,10 @@ export function passThirdWheelRound() {
   socket.emit(ClientEvents.THIRD_WHEEL_PASS);
 }
 
+export function requestThirdWheelClue() {
+  socket.emit(ClientEvents.THIRD_WHEEL_REQUEST_CLUE);
+}
+
 export function advanceThirdWheelRound() {
   socket.emit(ClientEvents.THIRD_WHEEL_NEXT_ROUND);
 }

@@ -139,7 +139,14 @@ export function ThirdWheelHeader({
                   Round {state.roundNumber}/{state.totalRounds}
                 </span>
               </span>
-              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-vg-well border border-vg-line text-[11px] font-display font-extrabold uppercase tracking-wide text-vg-ink-soft shrink-0">
+              <span
+                title={
+                  game.settings.scoringMode === "SPLIT"
+                    ? "Split scoring: Third Wheel gets +3 only if exactly 1 guesser solves"
+                    : "Stump scoring: Third Wheel gets +2 per miss + 1 per clue survived"
+                }
+                className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-vg-well border border-vg-line text-[11px] font-display font-extrabold uppercase tracking-wide text-vg-ink-soft shrink-0 cursor-help"
+              >
                 {game.settings.scoringMode === "SPLIT" ? "Split" : "Stump"}
               </span>
             </div>
