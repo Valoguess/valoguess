@@ -8,6 +8,13 @@ import { AgentPortrait } from "@/components/AgentPortrait";
 import { HomePlayCard, type SelectedGameMode } from "./HomePlayCard";
 import { cn } from "@/lib/utils";
 
+const DEMO_IMPOSTER = [
+  { id: "viper", name: "Viper", role: "Controller", imposter: false },
+  { id: "brimstone", name: "Brimstone", role: "Controller", imposter: false },
+  { id: "omen", name: "Omen", role: "Controller", imposter: false },
+  { id: "jett", name: "Jett", role: "Duelist", imposter: true },
+];
+
 const DEMO_AGENTS = [
   { id: "jett", name: "Jett" },
   { id: "reyna", name: "Reyna" },
@@ -71,8 +78,13 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
       ? "CALLOUTS"
       : queryMode === "third-wheel"
         ? "THIRD_WHEEL"
-        : "GUESS_AGENT",
+        : queryMode === "guess-agent"
+          ? "GUESS_AGENT"
+          : "SOLO_DAILY",
   );
+
+  const [safeDemoPicks, setSafeDemoPicks] = useState<Set<string>>(() => new Set());
+  const [caughtDemoImposter, setCaughtDemoImposter] = useState(false);
 
   const [outAgents, setOutAgents] = useState<Set<string>>(
     () => new Set(INITIAL_OUT),
@@ -105,6 +117,24 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
     });
   };
 
+  const toggleDemoImposter = (id: string, isImposter: boolean) => {
+    if (caughtDemoImposter) return;
+    if (isImposter) {
+      setCaughtDemoImposter(true);
+      return;
+    }
+    setSafeDemoPicks((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  };
+
+  const resetDemoImposter = () => {
+    setSafeDemoPicks(new Set());
+    setCaughtDemoImposter(false);
+  };
+
   const remainingAgents = DEMO_AGENTS.length - outAgents.size;
 
   return (
@@ -115,7 +145,7 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
             VALORANT <span className="text-vg-accent">game night.</span>
           </h1>
           <p className="text-sm text-vg-ink-muted mt-2.5 mb-5 max-w-[38ch] leading-relaxed">
-            Play 1v1 Guess the Agent, 3p Third Wheel, or 4–10p Callouts in your browser. No sign-up.
+            Play Daily Solo puzzles, 1v1 Guess the Agent, 3p Third Wheel, or 4–10p Callouts in your browser. No sign-up.
           </p>
 
           <HomePlayCard selectedMode={mode} onModeChange={setMode} />
@@ -124,6 +154,107 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
         </div>
 
         <div className="w-full flex-1 min-w-0">
+          {mode === "SOLO_DAILY" && (
+            <div className="board-tray p-4 sm:p-5 flex flex-col gap-3.5 select-none border-vg-mint/45">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-vg-line">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2.5 py-1 rounded-md bg-[#147555] text-[#FAF7F0] text-[11px] font-display font-extrabold uppercase tracking-wide shrink-0">
+                    Daily Imposter
+                  </span>
+                  <span className="text-xs font-semibold text-vg-ink truncate">
+                    {caughtDemoImposter
+                      ? "Imposter caught — the other 3 are Controllers"
+                      : "3 share a trait. Tap the 1 imposter."}
+                  </span>
+                </div>
+
+                {(safeDemoPicks.size > 0 || caughtDemoImposter) && (
+                  <button
+                    type="button"
+                    onClick={resetDemoImposter}
+                    aria-label="Reset Daily Imposter demo"
+                    className="p-1 rounded-md hover:bg-vg-canvas text-vg-ink-muted hover:text-vg-ink transition cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {DEMO_IMPOSTER.map((agent) => {
+                  const isSafe = safeDemoPicks.has(agent.id);
+                  const isRevealedImposter = caughtDemoImposter && agent.imposter;
+                  return (
+                    <button
+                      key={agent.id}
+                      type="button"
+                      disabled={isSafe || caughtDemoImposter}
+                      onClick={() => toggleDemoImposter(agent.id, agent.imposter)}
+                      className={cn(
+                        "rounded-xl overflow-hidden border bg-vg-card-frame flex flex-col transition text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+                        isRevealedImposter
+                          ? "border-vg-mint ring-2 ring-vg-mint shadow-[0_3px_0_var(--vg-card-edge)]"
+                          : isSafe
+                            ? "border-vg-line opacity-75 cursor-not-allowed"
+                            : "border-vg-card-border hover:border-vg-accent/60 shadow-[0_3px_0_var(--vg-card-edge)] cursor-pointer",
+                      )}
+                    >
+                      <div className="relative aspect-square sm:aspect-[4/5] w-full bg-[#1D1E20] overflow-hidden">
+                        <AgentPortrait
+                          src={`/agents/icon/${agent.id}.webp`}
+                          alt={agent.name}
+                          sizes="(max-width: 640px) 42vw, 150px"
+                          className={
+                            isSafe
+                              ? "object-cover object-top grayscale opacity-35"
+                              : "object-cover object-top"
+                          }
+                        />
+                        {isSafe && (
+                          <div className="absolute inset-0 bg-[#14161A]/35 flex items-center justify-center">
+                            <span className="animate-stamp-in px-2 py-0.5 border-2 border-vg-line-strong bg-vg-surface/95 text-vg-ink-muted font-display text-[10px] font-black tracking-widest uppercase rounded-sm">
+                              SAFE
+                            </span>
+                          </div>
+                        )}
+                        {isRevealedImposter && (
+                          <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#147555] text-[#FAF7F0] font-display text-[9px] font-black uppercase tracking-wide">
+                            Imposter
+                          </div>
+                        )}
+                      </div>
+                      <div className="px-2 py-1.5 text-center border-t border-vg-card-border/70">
+                        <span className="text-xs font-bold text-vg-card-ink block truncate">
+                          {agent.name}
+                        </span>
+                        <span className="text-[10px] text-vg-card-muted block truncate">
+                          {caughtDemoImposter ? agent.role : "Tap to pick"}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-2 text-xs text-vg-ink-muted flex-wrap">
+                  <span className="font-semibold text-vg-ink">Daily Casefile</span>
+                  <span>· 4 clues, 1 guess</span>
+                  <span className="text-vg-line-strong">|</span>
+                  <span className="font-semibold text-vg-ink">Daily Imposter</span>
+                  <span>· 5 rounds, 2 hearts</span>
+                </div>
+                <Link
+                  href="/lobby?mode=daily"
+                  className="inline-flex items-center gap-1 text-xs font-display font-bold text-vg-mint hover:underline underline-offset-4 shrink-0"
+                >
+                  <span>Daily Solo</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          )}
+
           {mode === "GUESS_AGENT" && (
             <div className="board-tray p-4 sm:p-5 flex flex-col gap-3.5 select-none">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-vg-line">

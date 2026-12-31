@@ -10,7 +10,11 @@ import { AgentPortrait } from "@/components/AgentPortrait";
 import { sanitizeDisplayName } from "@/lib/sanitizeDisplayName";
 import { cn } from "@/lib/utils";
 
-export type SelectedGameMode = "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
+export type SelectedGameMode =
+  | "SOLO_DAILY"
+  | "GUESS_AGENT"
+  | "THIRD_WHEEL"
+  | "CALLOUTS";
 
 interface HomePlayCardProps {
   selectedMode?: SelectedGameMode;
@@ -43,7 +47,9 @@ export function HomePlayCard({
       ? "CALLOUTS"
       : queryMode === "third-wheel"
         ? "THIRD_WHEEL"
-        : "GUESS_AGENT",
+        : queryMode === "guess-agent"
+          ? "GUESS_AGENT"
+          : "SOLO_DAILY",
   );
   const mode = selectedMode ?? internalMode;
   const setMode = (nextMode: SelectedGameMode) => {
@@ -139,11 +145,13 @@ export function HomePlayCard({
   const handleHost = async (e: React.FormEvent) => {
     e.preventDefault();
     const modeQuery =
-      mode === "CALLOUTS"
-        ? "callouts"
-        : mode === "THIRD_WHEEL"
-          ? "third-wheel"
-          : "guess-agent";
+      mode === "SOLO_DAILY"
+        ? "daily"
+        : mode === "CALLOUTS"
+          ? "callouts"
+          : mode === "THIRD_WHEEL"
+            ? "third-wheel"
+            : "guess-agent";
     await ensureSessionAndGo(`/lobby?mode=${modeQuery}`);
   };
 
@@ -210,7 +218,22 @@ export function HomePlayCard({
         </div>
 
         {!isInviteView && (
-          <div className="tile-well p-1 border border-vg-line grid grid-cols-3 gap-1">
+          <div className="tile-well p-1 border border-vg-line grid grid-cols-2 sm:grid-cols-4 gap-1">
+            <button
+              type="button"
+              onClick={() => setMode("SOLO_DAILY")}
+              disabled={isSubmitting}
+              className={cn(
+                "py-2 px-1.5 rounded-md text-[11px] font-display font-extrabold transition cursor-pointer flex flex-col items-center justify-center gap-0.5 leading-tight",
+                mode === "SOLO_DAILY"
+                  ? "bg-vg-surface text-vg-ink shadow-xs border border-vg-mint/60"
+                  : "text-vg-ink-muted hover:text-vg-ink",
+              )}
+            >
+              <span>Daily Solo</span>
+              <span className="font-mono text-[9px] opacity-65">1p</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setMode("GUESS_AGENT")}

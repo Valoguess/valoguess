@@ -20,15 +20,20 @@ export function LobbyClient() {
   const { user } = useAuthStore();
   const searchParams = useSearchParams();
   const queryMode = searchParams.get("mode")?.toLowerCase();
+  const hasPartyQuery = Boolean(searchParams.get("party"));
   const [savedUsername, setSavedUsername] = useState<string>("AGENT");
   const [selectedMode, setSelectedMode] = useState<LobbySelectedMode>(
-    queryMode === "daily" || queryMode === "solo"
-      ? "SOLO_DAILY"
-      : queryMode === "callouts"
-        ? "CALLOUTS"
-        : queryMode === "third-wheel"
-          ? "THIRD_WHEEL"
-          : "GUESS_AGENT",
+    queryMode === "callouts"
+      ? "CALLOUTS"
+      : queryMode === "third-wheel"
+        ? "THIRD_WHEEL"
+        : queryMode === "guess-agent"
+          ? "GUESS_AGENT"
+          : queryMode === "daily" || queryMode === "solo"
+            ? "SOLO_DAILY"
+            : hasPartyQuery
+              ? "GUESS_AGENT"
+              : "SOLO_DAILY",
   );
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
@@ -77,7 +82,7 @@ export function LobbyClient() {
 
   const memberCount = party?.members?.length ?? 1;
   const effectiveMode: LobbySelectedMode =
-    selectedMode === "SOLO_DAILY" && memberCount <= 1
+    selectedMode === "SOLO_DAILY" && memberCount <= 1 && !hasPartyQuery
       ? "SOLO_DAILY"
       : party?.selectedMode
         ? party.selectedMode === "CALLOUTS"
