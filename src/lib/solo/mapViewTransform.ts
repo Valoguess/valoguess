@@ -23,6 +23,7 @@ export const ATTACK_SIDE_ROTATION_DEG: Readonly<Record<string, RotationDeg>> = {
   fracture: 0,
   lotus: 0,
   pearl: 0,
+  summit: 0,
   sunset: 0,
   ascent: 90,
   haven: 90,

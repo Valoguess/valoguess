@@ -32,6 +32,7 @@ export const AVAILABLE_MINIMAP_IDS = new Set([
   "lotus",
   "pearl",
   "split",
+  "summit",
   "sunset",
 ]);
 
