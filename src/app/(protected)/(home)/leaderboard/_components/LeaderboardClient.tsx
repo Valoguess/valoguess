@@ -17,9 +17,14 @@ import {
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { getPlayerBanner } from "@/consts";
 import {
+  computeDailyProjectedRank,
+  computeEndlessModeProjectedRank,
+  computeEndlessOverallProjectedRank,
   computeProjectedRank,
   type LeaderboardTabId,
 } from "@/lib/leaderboardPreview";
+import type { GuestDailyLeaderboardData } from "@/services/soloDaily";
+import type { GuestEndlessLeaderboardData } from "@/services/soloEndless";
 import type {
   EndlessLeaderboardEntry,
   EndlessOverallLeaderboardEntry,
@@ -94,6 +99,8 @@ interface LeaderboardClientProps {
   currentUserId?: string;
   isAnonymous: boolean;
   guestEntry?: LeaderboardEntry | null;
+  guestEndless?: GuestEndlessLeaderboardData | null;
+  guestDaily?: GuestDailyLeaderboardData | null;
   dailyData?: DailyBoardData;
   endlessOverallData?: EndlessOverallLeaderboardEntry[];
   endlessData?: EndlessBoardData;
@@ -205,6 +212,8 @@ export function LeaderboardClient({
   currentUserId,
   isAnonymous,
   guestEntry = null,
+  guestEndless = null,
+  guestDaily = null,
   dailyData,
   endlessOverallData = [],
   endlessData,
@@ -285,7 +294,191 @@ export function LeaderboardClient({
   const overallProjection = isAnonymous
     ? computeProjectedRank(data.regulars, guestEntry, "regulars")
     : null;
-  const cardProjection = guestProjection ?? overallProjection;
+
+  const endlessOverallProjection = isAnonymous
+    ? computeEndlessOverallProjectedRank(
+        endlessOverallData,
+        guestEndless?.overall ?? null,
+      )
+    : null;
+  const activeGuestEndlessMode = !isEndlessOverall
+    ? guestEndless?.byMode[endlessMode] ?? null
+    : null;
+  const endlessModeProjection =
+    isAnonymous && !isEndlessOverall
+      ? computeEndlessModeProjectedRank(endlessRows, activeGuestEndlessMode)
+      : null;
+  const activeGuestDaily =
+    dailyMode === "DAILY_IMPOSTER"
+      ? guestDaily?.imposter ?? null
+      : guestDaily?.casefile ?? null;
+  const dailyProjection = isAnonymous
+    ? computeDailyProjectedRank(dailyRows, activeGuestDaily)
+    : null;
+
+  const topBannerPreview: {
+    rank: number;
+    avatarSource: { image?: string | null; banner?: string | null; name: string };
+    heading: string;
+    description: string;
+    chips: Array<{ label: string; value: number; accent?: boolean }>;
+  } | null = !isAnonymous
+    ? null
+    : isEndlessTab && isEndlessOverall && endlessOverallProjection && guestEndless?.overall
+      ? {
+          rank: endlessOverallProjection.rank,
+          avatarSource: guestEndless.overall,
+          heading: `You'd rank #${endlessOverallProjection.rank} on Endless Overall`,
+          description:
+            endlessOverallProjection.rank === 1
+              ? "Your guest runs are enough to take the top spot right now. Sign in to lock it in."
+              : `Just ${endlessOverallProjection.gapToNext} ${endlessOverallProjection.gapToNext === 1 ? "round" : "rounds"} behind #${endlessOverallProjection.nextRank}. Sign in to keep your runs and show up on the board.`,
+          chips: [
+            { label: "Rounds", value: guestEndless.overall.totalBestRounds, accent: true },
+            { label: "Modes", value: guestEndless.overall.modesPlayed },
+          ],
+        }
+      : isEndlessTab && !isEndlessOverall && endlessModeProjection && activeGuestEndlessMode && activeEndlessMeta
+        ? {
+            rank: endlessModeProjection.rank,
+            avatarSource: activeGuestEndlessMode,
+            heading: `You'd rank #${endlessModeProjection.rank} on ${activeEndlessMeta.label}`,
+            description:
+              endlessModeProjection.rank === 1
+                ? "Your guest run is enough to take the top spot right now. Sign in to lock it in."
+                : `Just ${endlessModeProjection.gapToNext} pts behind #${endlessModeProjection.nextRank}. Sign in to keep your best run and show up on the board.`,
+            chips: [
+              { label: "Score", value: activeGuestEndlessMode.score, accent: true },
+              { label: "Rounds", value: activeGuestEndlessMode.roundsCleared },
+            ],
+          }
+        : isDailyTab && dailyProjection && activeGuestDaily
+          ? {
+              rank: dailyProjection.rank,
+              avatarSource: activeGuestDaily,
+              heading: `You'd rank #${dailyProjection.rank} on Daily ${dailyMode === "DAILY_IMPOSTER" ? "Imposter" : "Casefile"}`,
+              description:
+                dailyProjection.rank === 1
+                  ? "Your guest puzzle score takes #1 today. Sign in to lock it in."
+                  : `Just ${dailyProjection.gapToNext} pts behind #${dailyProjection.nextRank}. Sign in to keep your daily streaks and show up on the board.`,
+              chips: [
+                { label: "Score", value: activeGuestDaily.score, accent: true },
+                { label: "Attempts", value: activeGuestDaily.attemptsUsed },
+              ],
+            }
+          : !isDailyTab && !isEndlessTab && guestProjection && guestEntry
+            ? {
+                rank: guestProjection.rank,
+                avatarSource: guestEntry,
+                heading: `You'd rank #${guestProjection.rank} on ${activeTabLabel}`,
+                description:
+                  guestProjection.rank === 1
+                    ? "Your guest stats are enough to take the top spot right now. Sign in to lock it in."
+                    : `Just ${guestProjection.gamesToNextRank} ${guestProjection.gamesToNextRank === 1 ? "game" : "games"} behind #${guestProjection.nextRank}. Sign in to keep your matches and show up on the board.`,
+                chips: [
+                  { label: "Games", value: guestEntry.totalGames, accent: true },
+                  { label: "Wins", value: guestEntry.totalWins },
+                ],
+              }
+            : endlessOverallProjection && guestEndless?.overall
+              ? {
+                  rank: endlessOverallProjection.rank,
+                  avatarSource: guestEndless.overall,
+                  heading: `You'd rank #${endlessOverallProjection.rank} on Endless Overall`,
+                  description:
+                    endlessOverallProjection.rank === 1
+                      ? "Your guest runs are enough to take the top spot right now. Sign in to lock it in."
+                      : `Just ${endlessOverallProjection.gapToNext} ${endlessOverallProjection.gapToNext === 1 ? "round" : "rounds"} behind #${endlessOverallProjection.nextRank}. Sign in to keep your runs and show up on the board.`,
+                  chips: [
+                    { label: "Rounds", value: guestEndless.overall.totalBestRounds, accent: true },
+                    { label: "Modes", value: guestEndless.overall.modesPlayed },
+                  ],
+                }
+              : overallProjection && guestEntry
+                ? {
+                    rank: overallProjection.rank,
+                    avatarSource: guestEntry,
+                    heading: `You'd rank #${overallProjection.rank} overall`,
+                    description:
+                      overallProjection.rank === 1
+                        ? "Your guest stats are enough to take the top spot right now. Sign in to lock it in."
+                        : `Just ${overallProjection.gamesToNextRank} ${overallProjection.gamesToNextRank === 1 ? "game" : "games"} behind #${overallProjection.nextRank}. Sign in to keep your matches and show up on the board.`,
+                    chips: [
+                      { label: "Games", value: guestEntry.totalGames, accent: true },
+                      { label: "Wins", value: guestEntry.totalWins },
+                    ],
+                  }
+                : null;
+
+  const displayEndlessOverallRows: Array<{
+    key: string;
+    rank: number;
+    entry: EndlessOverallLeaderboardEntry;
+    isGuestPreview: boolean;
+  }> = endlessOverallData.map((entry, idx) => ({
+    key: `endless-overall-${entry.userId}`,
+    rank:
+      endlessOverallProjection && idx >= endlessOverallProjection.insertIndex
+        ? idx + 2
+        : idx + 1,
+    entry,
+    isGuestPreview: false,
+  }));
+
+  if (isAnonymous && guestEndless?.overall && endlessOverallProjection) {
+    displayEndlessOverallRows.splice(endlessOverallProjection.insertIndex, 0, {
+      key: `guest-endless-overall-${guestEndless.overall.userId}`,
+      rank: endlessOverallProjection.rank,
+      entry: guestEndless.overall,
+      isGuestPreview: true,
+    });
+  }
+
+  const displayEndlessModeRows: Array<{
+    key: string;
+    rank: number;
+    entry: EndlessLeaderboardEntry;
+    isGuestPreview: boolean;
+  }> = endlessRows.map((entry, idx) => ({
+    key: `endless-${endlessMode}-${entry.userId}`,
+    rank:
+      endlessModeProjection && idx >= endlessModeProjection.insertIndex
+        ? idx + 2
+        : idx + 1,
+    entry,
+    isGuestPreview: false,
+  }));
+
+  if (isAnonymous && activeGuestEndlessMode && endlessModeProjection) {
+    displayEndlessModeRows.splice(endlessModeProjection.insertIndex, 0, {
+      key: `guest-endless-${endlessMode}-${activeGuestEndlessMode.userId}`,
+      rank: endlessModeProjection.rank,
+      entry: activeGuestEndlessMode,
+      isGuestPreview: true,
+    });
+  }
+
+  const displayDailyRows: Array<{
+    key: string;
+    rank: number;
+    entry: SoloLeaderboardEntry;
+    isGuestPreview: boolean;
+  }> = dailyRows.map((entry, idx) => ({
+    key: `${dailyMode}-${entry.userId}`,
+    rank:
+      dailyProjection && idx >= dailyProjection.insertIndex ? idx + 2 : idx + 1,
+    entry,
+    isGuestPreview: false,
+  }));
+
+  if (isAnonymous && activeGuestDaily && dailyProjection) {
+    displayDailyRows.splice(dailyProjection.insertIndex, 0, {
+      key: `guest-daily-${dailyMode}-${activeGuestDaily.userId}`,
+      rank: dailyProjection.rank,
+      entry: activeGuestDaily,
+      isGuestPreview: true,
+    });
+  }
 
   const displayRows: Array<{
     key: string;
@@ -332,7 +525,7 @@ export function LeaderboardClient({
         </header>
 
         {isAnonymous &&
-          (guestEntry && cardProjection ? (
+          (topBannerPreview ? (
             <div className="card-standee p-4 sm:p-5 border border-vg-brass/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="h-14 w-14 rounded-xl bg-[#E5A93C] text-[#1D1E20] flex flex-col items-center justify-center shrink-0 shadow-[0_3px_0_rgba(0,0,0,0.28)]">
@@ -340,7 +533,7 @@ export function LeaderboardClient({
                     Rank
                   </span>
                   <span className="font-mono text-2xl font-black leading-tight tabular-nums">
-                    #{cardProjection.rank}
+                    #{topBannerPreview.rank}
                   </span>
                 </div>
 
@@ -348,16 +541,14 @@ export function LeaderboardClient({
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative h-6 w-6 rounded-md overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
                       <AgentPortrait
-                        src={getAvatarSrc(guestEntry)}
-                        alt={guestEntry.name}
+                        src={getAvatarSrc(topBannerPreview.avatarSource)}
+                        alt={topBannerPreview.avatarSource.name}
                         sizes="24px"
                         className="object-cover object-top"
                       />
                     </div>
                     <p className="font-display text-sm sm:text-base font-black text-vg-card-ink leading-tight">
-                      {guestProjection
-                        ? `You'd rank #${cardProjection.rank} on ${activeTabLabel}`
-                        : `You'd rank #${cardProjection.rank} overall`}
+                      {topBannerPreview.heading}
                     </p>
                     <span className="px-1.5 py-0.5 rounded bg-vg-brass/18 border border-vg-brass/45 text-vg-brass text-[9px] font-display font-extrabold uppercase tracking-wide">
                       Preview
@@ -365,14 +556,18 @@ export function LeaderboardClient({
                   </div>
 
                   <p className="text-xs text-vg-card-muted mt-1 leading-relaxed">
-                    {cardProjection.rank === 1
-                      ? "Your guest stats are enough to take the top spot right now. Sign in to lock it in."
-                      : `Just ${cardProjection.gamesToNextRank} ${cardProjection.gamesToNextRank === 1 ? "game" : "games"} behind #${cardProjection.nextRank}. Sign in to keep your matches and show up on the board.`}
+                    {topBannerPreview.description}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                    <StatChip label="Games" value={guestEntry.totalGames} accent />
-                    <StatChip label="Wins" value={guestEntry.totalWins} />
+                    {topBannerPreview.chips.map((chip) => (
+                      <StatChip
+                        key={chip.label}
+                        label={chip.label}
+                        value={chip.value}
+                        accent={chip.accent}
+                      />
+                    ))}
                   </div>
                 </div>
               </div>
@@ -382,7 +577,7 @@ export function LeaderboardClient({
                 className="token-btn-red px-4 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shrink-0 hover:brightness-105 transition"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                <span>Claim #{cardProjection.rank} Spot</span>
+                <span>Claim #{topBannerPreview.rank} Spot</span>
               </Link>
             </div>
           ) : (
@@ -548,7 +743,7 @@ export function LeaderboardClient({
 
               <div className="board-tray overflow-hidden">
                 {isEndlessOverall ? (
-                  endlessOverallData.length === 0 ? (
+                  displayEndlessOverallRows.length === 0 ? (
                     <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
                       <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
                         <Trophy className="h-6 w-6" />
@@ -577,73 +772,109 @@ export function LeaderboardClient({
                         <span className="text-right pr-1">Combined PBs</span>
                       </div>
 
-                      {endlessOverallData.map((entry, idx) => {
-                        const rank = idx + 1;
-                        const isMe = !isAnonymous && entry.userId === currentUserId;
-                        const breakdown = ENDLESS_MODE_OPTIONS.filter(
-                          (item) => (entry.modeRounds[item.mode] ?? 0) > 0,
-                        )
-                          .map(
-                            (item) =>
-                              `${item.shortLabel} ${entry.modeRounds[item.mode]}`,
+                      {displayEndlessOverallRows.map(
+                        ({ key, rank, entry, isGuestPreview }) => {
+                          const isMe =
+                            !isGuestPreview &&
+                            !isAnonymous &&
+                            entry.userId === currentUserId;
+                          const breakdown = ENDLESS_MODE_OPTIONS.filter(
+                            (item) => (entry.modeRounds[item.mode] ?? 0) > 0,
                           )
-                          .join(" · ");
+                            .map(
+                              (item) =>
+                                `${item.shortLabel} ${entry.modeRounds[item.mode]}`,
+                            )
+                            .join(" · ");
 
-                        return (
-                          <div
-                            key={`endless-overall-${entry.userId}`}
-                            className={cn(
-                              "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
-                              isMe
-                                ? "bg-vg-accent/8"
-                                : "hover:bg-vg-surface-alt/35",
-                            )}
-                          >
-                            <div className="flex items-center gap-3 min-w-0 sm:contents">
-                              <RankBadge rank={rank} />
+                          return (
+                            <div
+                              key={key}
+                              className={cn(
+                                "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
+                                isGuestPreview
+                                  ? "bg-vg-brass/12 border-y border-dashed border-vg-brass/65"
+                                  : isMe
+                                    ? "bg-vg-accent/8"
+                                    : "hover:bg-vg-surface-alt/35",
+                              )}
+                            >
+                              <div className="flex items-center gap-3 min-w-0 sm:contents">
+                                {isGuestPreview ? (
+                                  <span className="h-7 w-7 rounded-md bg-vg-brass/20 border border-dashed border-vg-brass text-vg-brass font-mono text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
+                                    {rank}
+                                  </span>
+                                ) : (
+                                  <RankBadge rank={rank} />
+                                )}
 
-                              <div className="flex items-center gap-3 min-w-0 flex-1">
-                                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
-                                  <AgentPortrait
-                                    src={getAvatarSrc(entry)}
-                                    alt={entry.name}
-                                    sizes="40px"
-                                    className="object-cover object-top"
-                                  />
-                                </div>
-
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                    <span className="font-display text-sm font-black text-vg-ink truncate">
-                                      {entry.name}
-                                    </span>
-                                    {isMe && (
-                                      <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
-                                        You
-                                      </span>
+                                <div className="flex items-center gap-3 min-w-0 flex-1">
+                                  <div
+                                    className={cn(
+                                      "relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border shrink-0",
+                                      isGuestPreview
+                                        ? "border-vg-brass"
+                                        : "border-vg-card-border",
                                     )}
+                                  >
+                                    <AgentPortrait
+                                      src={getAvatarSrc(entry)}
+                                      alt={entry.name}
+                                      sizes="40px"
+                                      className="object-cover object-top"
+                                    />
                                   </div>
-                                  <p className="text-[11px] text-vg-ink-muted truncate font-mono tabular-nums">
-                                    {entry.modesPlayed}/4 modes
-                                    {breakdown ? ` · ${breakdown}` : ""}
-                                  </p>
+
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                      <span className="font-display text-sm font-black text-vg-ink truncate">
+                                        {entry.name}
+                                      </span>
+                                      {isGuestPreview && (
+                                        <span className="px-1.5 py-0.5 rounded bg-vg-brass/20 border border-vg-brass/45 text-vg-brass text-[9px] font-display font-extrabold uppercase tracking-wide shrink-0">
+                                          Preview · You
+                                        </span>
+                                      )}
+                                      {isMe && (
+                                        <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
+                                          You
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] text-vg-ink-muted truncate font-mono tabular-nums">
+                                      {isGuestPreview ? (
+                                        <Link
+                                          href="/signup"
+                                          className="inline-flex items-center gap-1 text-vg-brass font-sans font-semibold hover:underline underline-offset-2"
+                                        >
+                                          <span>Sign in to claim this spot</span>
+                                          <ArrowRight className="h-3 w-3" />
+                                        </Link>
+                                      ) : (
+                                        <>
+                                          {entry.modesPlayed}/4 modes
+                                          {breakdown ? ` · ${breakdown}` : ""}
+                                        </>
+                                      )}
+                                    </p>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
 
-                            <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
-                              <StatChip
-                                label="Rounds"
-                                value={entry.totalBestRounds}
-                                accent
-                              />
+                              <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
+                                <StatChip
+                                  label="Rounds"
+                                  value={entry.totalBestRounds}
+                                  accent
+                                />
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        },
+                      )}
                     </div>
                   )
-                ) : endlessRows.length === 0 ? (
+                ) : displayEndlessModeRows.length === 0 ? (
                   <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
                     <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
                       <Trophy className="h-6 w-6" />
@@ -672,59 +903,97 @@ export function LeaderboardClient({
                       <span className="text-right pr-1">Best Run</span>
                     </div>
 
-                    {endlessRows.map((entry, idx) => {
-                      const rank = idx + 1;
-                      const isMe = !isAnonymous && entry.userId === currentUserId;
+                    {displayEndlessModeRows.map(
+                      ({ key, rank, entry, isGuestPreview }) => {
+                        const isMe =
+                          !isGuestPreview &&
+                          !isAnonymous &&
+                          entry.userId === currentUserId;
 
-                      return (
-                        <div
-                          key={`endless-${endlessMode}-${entry.userId}`}
-                          className={cn(
-                            "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
-                            isMe
-                              ? "bg-vg-accent/8"
-                              : "hover:bg-vg-surface-alt/35",
-                          )}
-                        >
-                          <div className="flex items-center gap-3 min-w-0 sm:contents">
-                            <RankBadge rank={rank} />
+                        return (
+                          <div
+                            key={key}
+                            className={cn(
+                              "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
+                              isGuestPreview
+                                ? "bg-vg-brass/12 border-y border-dashed border-vg-brass/65"
+                                : isMe
+                                  ? "bg-vg-accent/8"
+                                  : "hover:bg-vg-surface-alt/35",
+                            )}
+                          >
+                            <div className="flex items-center gap-3 min-w-0 sm:contents">
+                              {isGuestPreview ? (
+                                <span className="h-7 w-7 rounded-md bg-vg-brass/20 border border-dashed border-vg-brass text-vg-brass font-mono text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
+                                  {rank}
+                                </span>
+                              ) : (
+                                <RankBadge rank={rank} />
+                              )}
 
-                            <div className="flex items-center gap-3 min-w-0 flex-1">
-                              <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
-                                <AgentPortrait
-                                  src={getAvatarSrc(entry)}
-                                  alt={entry.name}
-                                  sizes="40px"
-                                  className="object-cover object-top"
-                                />
-                              </div>
-
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                  <span className="font-display text-sm font-black text-vg-ink truncate">
-                                    {entry.name}
-                                  </span>
-                                  {isMe && (
-                                    <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
-                                      You
-                                    </span>
+                              <div className="flex items-center gap-3 min-w-0 flex-1">
+                                <div
+                                  className={cn(
+                                    "relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border shrink-0",
+                                    isGuestPreview
+                                      ? "border-vg-brass"
+                                      : "border-vg-card-border",
                                   )}
+                                >
+                                  <AgentPortrait
+                                    src={getAvatarSrc(entry)}
+                                    alt={entry.name}
+                                    sizes="40px"
+                                    className="object-cover object-top"
+                                  />
                                 </div>
-                                <p className="text-[11px] text-vg-ink-muted truncate">
-                                  {entry.roundsCleared}{" "}
-                                  {entry.roundsCleared === 1 ? "round" : "rounds"} ·{" "}
-                                  {entry.bestCombo}x max combo
-                                </p>
+
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                    <span className="font-display text-sm font-black text-vg-ink truncate">
+                                      {entry.name}
+                                    </span>
+                                    {isGuestPreview && (
+                                      <span className="px-1.5 py-0.5 rounded bg-vg-brass/20 border border-vg-brass/45 text-vg-brass text-[9px] font-display font-extrabold uppercase tracking-wide shrink-0">
+                                        Preview · You
+                                      </span>
+                                    )}
+                                    {isMe && (
+                                      <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
+                                        You
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-vg-ink-muted truncate">
+                                    {isGuestPreview ? (
+                                      <Link
+                                        href="/signup"
+                                        className="inline-flex items-center gap-1 text-vg-brass font-semibold hover:underline underline-offset-2"
+                                      >
+                                        <span>Sign in to claim this spot</span>
+                                        <ArrowRight className="h-3 w-3" />
+                                      </Link>
+                                    ) : (
+                                      <>
+                                        {entry.roundsCleared}{" "}
+                                        {entry.roundsCleared === 1
+                                          ? "round"
+                                          : "rounds"}{" "}
+                                        · {entry.bestCombo}x max combo
+                                      </>
+                                    )}
+                                  </p>
+                                </div>
                               </div>
                             </div>
-                          </div>
 
-                          <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
-                            <StatChip label="Score" value={entry.score} accent />
+                            <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
+                              <StatChip label="Score" value={entry.score} accent />
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      },
+                    )}
                   </div>
                 )}
               </div>
@@ -789,7 +1058,7 @@ export function LeaderboardClient({
               </div>
 
               <div className="board-tray overflow-hidden">
-                {dailyRows.length === 0 ? (
+                {displayDailyRows.length === 0 ? (
                   <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
                     <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
                       <Trophy className="h-6 w-6" />
@@ -818,9 +1087,11 @@ export function LeaderboardClient({
                       <span className="text-right pr-1">Score</span>
                     </div>
 
-                    {dailyRows.map((entry, idx) => {
-                      const rank = idx + 1;
-                      const isMe = !isAnonymous && entry.userId === currentUserId;
+                    {displayDailyRows.map(({ key, rank, entry, isGuestPreview }) => {
+                      const isMe =
+                        !isGuestPreview &&
+                        !isAnonymous &&
+                        entry.userId === currentUserId;
                       const attemptUnit =
                         dailyMode === "DAILY_CASEFILE"
                           ? entry.attemptsUsed === 1
@@ -832,19 +1103,34 @@ export function LeaderboardClient({
 
                       return (
                         <div
-                          key={`${dailyMode}-${entry.userId}`}
+                          key={key}
                           className={cn(
                             "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
-                            isMe
-                              ? "bg-vg-accent/8"
-                              : "hover:bg-vg-surface-alt/35",
+                            isGuestPreview
+                              ? "bg-vg-brass/12 border-y border-dashed border-vg-brass/65"
+                              : isMe
+                                ? "bg-vg-accent/8"
+                                : "hover:bg-vg-surface-alt/35",
                           )}
                         >
                           <div className="flex items-center gap-3 min-w-0 sm:contents">
-                            <RankBadge rank={rank} />
+                            {isGuestPreview ? (
+                              <span className="h-7 w-7 rounded-md bg-vg-brass/20 border border-dashed border-vg-brass text-vg-brass font-mono text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
+                                {rank}
+                              </span>
+                            ) : (
+                              <RankBadge rank={rank} />
+                            )}
 
                             <div className="flex items-center gap-3 min-w-0 flex-1">
-                              <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
+                              <div
+                                className={cn(
+                                  "relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border shrink-0",
+                                  isGuestPreview
+                                    ? "border-vg-brass"
+                                    : "border-vg-card-border",
+                                )}
+                              >
                                 <AgentPortrait
                                   src={getAvatarSrc(entry)}
                                   alt={entry.name}
@@ -858,6 +1144,11 @@ export function LeaderboardClient({
                                   <span className="font-display text-sm font-black text-vg-ink truncate">
                                     {entry.name}
                                   </span>
+                                  {isGuestPreview && (
+                                    <span className="px-1.5 py-0.5 rounded bg-vg-brass/20 border border-vg-brass/45 text-vg-brass text-[9px] font-display font-extrabold uppercase tracking-wide shrink-0">
+                                      Preview · You
+                                    </span>
+                                  )}
                                   {isMe && (
                                     <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
                                       You
@@ -865,8 +1156,20 @@ export function LeaderboardClient({
                                   )}
                                 </div>
                                 <p className="text-[11px] text-vg-ink-muted truncate">
-                                  {entry.attemptsUsed} {attemptUnit} ·{" "}
-                                  {entry.status === "WON" ? "Solved" : "Missed"}
+                                  {isGuestPreview ? (
+                                    <Link
+                                      href="/signup"
+                                      className="inline-flex items-center gap-1 text-vg-brass font-semibold hover:underline underline-offset-2"
+                                    >
+                                      <span>Sign in to claim this spot</span>
+                                      <ArrowRight className="h-3 w-3" />
+                                    </Link>
+                                  ) : (
+                                    <>
+                                      {entry.attemptsUsed} {attemptUnit} ·{" "}
+                                      {entry.status === "WON" ? "Solved" : "Missed"}
+                                    </>
+                                  )}
                                 </p>
                               </div>
                             </div>

@@ -7,10 +7,14 @@ import {
   getGuestLeaderboardEntry,
   getLeaderboardData,
 } from "@/services/leaderboard";
-import { getDailyLeaderboard } from "@/services/soloDaily";
+import {
+  getDailyLeaderboard,
+  getGuestDailyEntries,
+} from "@/services/soloDaily";
 import {
   getEndlessLeaderboard,
   getEndlessOverallLeaderboard,
+  getGuestEndlessEntries,
 } from "@/services/soloEndless";
 import { LeaderboardClient } from "./_components/LeaderboardClient";
 
@@ -63,10 +67,14 @@ async function LeaderboardContent() {
   ]);
 
   const isAnonymous = Boolean(session?.user?.isAnonymous);
-  const guestEntry =
+  const [guestEntry, guestEndless, guestDaily] =
     isAnonymous && session?.user?.id
-      ? await getGuestLeaderboardEntry(session.user.id)
-      : null;
+      ? await Promise.all([
+          getGuestLeaderboardEntry(session.user.id),
+          getGuestEndlessEntries(session.user.id),
+          getGuestDailyEntries(session.user.id, dateKey),
+        ])
+      : [null, null, null];
 
   return (
     <LeaderboardClient
@@ -74,6 +82,8 @@ async function LeaderboardContent() {
       currentUserId={session?.user?.id}
       isAnonymous={isAnonymous}
       guestEntry={guestEntry}
+      guestEndless={guestEndless}
+      guestDaily={guestDaily}
       dailyData={{
         dateKey,
         casefile: dailyCasefile,
