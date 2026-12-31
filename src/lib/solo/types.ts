@@ -130,3 +130,70 @@ export interface SoloDailyHub {
   casefile: SoloHubModeSummary;
   imposter: SoloHubModeSummary;
 }
+
+export type EndlessRunStatus = "IN_PROGRESS" | "FINISHED";
+
+export interface EndlessImposterClearedInfo {
+  roundIndex: number;
+  agentIds: string[];
+  imposterAgentId: string;
+  ruleLabel: string;
+  ruleCategory: string;
+  pointsEarned: number;
+  heartRestored: boolean;
+}
+
+export interface EndlessImposterState {
+  currentRound: number;
+  heartsRemaining: number;
+  combo: number;
+  currentRoundWrongPicks: string[];
+  recentTraitIds: string[];
+  recentImposterIds: string[];
+  lastCleared: EndlessImposterClearedInfo | null;
+}
+
+export interface EndlessPersonalBest {
+  bestScore: number;
+  bestRounds: number;
+  bestCombo: number;
+  totalRuns: number;
+}
+
+export interface EndlessImposterPublicView {
+  runId: string;
+  status: EndlessRunStatus;
+  currentRound: number;
+  roundsCleared: number;
+  maxHearts: number;
+  heartsRemaining: number;
+  score: number;
+  combo: number;
+  bestCombo: number;
+  difficulty: "easy" | "medium" | "hard";
+  agentIds: string[];
+  wrongPicks: string[];
+  lastCleared: EndlessImposterClearedInfo | null;
+  failedRound: {
+    roundIndex: number;
+    agentIds: string[];
+    imposterAgentId: string;
+    ruleLabel: string;
+  } | null;
+  personalBest: EndlessPersonalBest;
+  isNewBest: boolean;
+  shareText: string | null;
+}
+
+export interface EndlessLeaderboardEntry {
+  userId: string;
+  name: string;
+  username: string;
+  image: string | null;
+  banner: string | null;
+  tagline: string | null;
+  score: number;
+  roundsCleared: number;
+  bestCombo: number;
+  completedAt: string | null;
+}
