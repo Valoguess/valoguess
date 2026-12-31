@@ -9,6 +9,11 @@ import { session } from "./schema/session";
 import { game, gameModeEnum } from "./schema/game";
 import { feedback } from "./schema/feedback";
 import { notification } from "./schema/notification";
+import {
+  soloDailyAttempt,
+  soloModeEnum,
+  soloAttemptStatusEnum,
+} from "./schema/soloDaily";
 import { userSettings } from "./schema/userSettings";
 import { verification } from "./schema/verification";
 import { gameTeam, gameOutcomeEnum } from "./schema/gameTeam";
@@ -62,6 +67,9 @@ export const schema = {
   gameAwardTypeEnum,
   feedback,
   notification,
+  soloDailyAttempt,
+  soloModeEnum,
+  soloAttemptStatusEnum,
   jwks
 }
 
@@ -83,5 +91,8 @@ export {
   gameAwardTypeEnum,
   feedback,
   notification,
+  soloDailyAttempt,
+  soloModeEnum,
+  soloAttemptStatusEnum,
   jwks
 }

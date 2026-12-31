@@ -7,6 +7,7 @@ import {
   gameAward,
   gamePlayer,
   notification,
+  soloDailyAttempt,
   user,
   userSettings,
 } from "@/db";
@@ -71,6 +72,20 @@ export async function migrateAnonUser(guestId: string, userId: string) {
       .where(eq(notification.userId, guestId));
 
     await tx
+      .delete(soloDailyAttempt)
+      .where(
+        and(
+          eq(soloDailyAttempt.userId, guestId),
+          sql`EXISTS (SELECT 1 FROM solo_daily_attempt s2 WHERE s2.user_id = ${userId} AND s2.mode = ${soloDailyAttempt.mode} AND s2.date_key = ${soloDailyAttempt.dateKey})`,
+        ),
+      );
+
+    await tx
+      .update(soloDailyAttempt)
+      .set({ userId })
+      .where(eq(soloDailyAttempt.userId, guestId));
+
+    await tx
       .delete(gamePlayer)
       .where(
         and(
@@ -108,6 +123,8 @@ export async function migrateAnonUser(guestId: string, userId: string) {
     revalidateTag(`user-match-history-${userId}`, { expire: 0 });
     revalidateTag("leaderboard", { expire: 0 });
     revalidateTag("public-stats", { expire: 0 });
+    revalidateTag("solo-daily-leaderboard", { expire: 0 });
+    revalidateTag("solo-daily-stats", { expire: 0 });
   } catch {
   }
 }

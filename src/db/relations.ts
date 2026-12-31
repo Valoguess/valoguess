@@ -10,6 +10,7 @@ import {
   gameTeam,
   gameAward,
   notification,
+  soloDailyAttempt,
 } from ".";
 
 
@@ -25,6 +26,7 @@ export const relations = defineRelations(
     gameTeam,
     gameAward,
     notification,
+    soloDailyAttempt,
   },
 
   (r) => ({
@@ -63,6 +65,11 @@ export const relations = defineRelations(
       notifications: r.many.notification({
         from: r.user.id,
         to: r.notification.userId,
+      }),
+
+      soloAttempts: r.many.soloDailyAttempt({
+        from: r.user.id,
+        to: r.soloDailyAttempt.userId,
       }),
     },
 
@@ -158,6 +165,13 @@ export const relations = defineRelations(
     notification: {
       user: r.one.user({
         from: r.notification.userId,
+        to: r.user.id,
+      }),
+    },
+
+    soloDailyAttempt: {
+      user: r.one.user({
+        from: r.soloDailyAttempt.userId,
         to: r.user.id,
       }),
     },
