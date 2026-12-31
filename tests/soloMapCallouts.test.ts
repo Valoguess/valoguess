@@ -13,6 +13,14 @@ import {
   generateMapCalloutRound,
   toMapCalloutsPublicView,
 } from "@/lib/solo/mapCallouts";
+import {
+  INITIAL_MAP_VIEWPORT,
+  getMapRotationDeg,
+  mapToRotated,
+  rotatedToMap,
+  viewportToMapCoords,
+  zoomViewportAtPoint,
+} from "@/lib/solo/mapViewTransform";
 
 describe("Map Callout Pinpoint dataset & engine", () => {
   it("contains 200+ official callouts across all 12 maps with valid normalized coordinates", () => {
@@ -111,5 +119,44 @@ describe("Map Callout Pinpoint dataset & engine", () => {
     expect(activePinpoint.pinPosition).toBeNull();
     expect(activePinpoint.lastGuess).toBeNull();
     expect(activePinpoint.failedRound).toBeNull();
+  });
+
+  it("inverts map rotations cleanly and preserves zoom anchor points", () => {
+    const sample = { x: 0.7053, y: 0.4646 };
+    for (const deg of [0, 90, 180, 270] as const) {
+      const rot = mapToRotated(sample.x, sample.y, deg);
+      const back = rotatedToMap(rot.x, rot.y, deg);
+      expect(back.x).toBeCloseTo(sample.x, 4);
+      expect(back.y).toBeCloseTo(sample.y, 4);
+    }
+
+    expect(getMapRotationDeg("ascent", "attack")).toBe(90);
+    expect(getMapRotationDeg("ascent", "defend")).toBe(270);
+    expect(getMapRotationDeg("icebox", "attack")).toBe(270);
+    expect(getMapRotationDeg("icebox", "defend")).toBe(90);
+    expect(getMapRotationDeg("sunset", "attack")).toBe(0);
+    expect(getMapRotationDeg("sunset", "defend")).toBe(180);
+
+    const zoomed = zoomViewportAtPoint(INITIAL_MAP_VIEWPORT, 2, 0.5, 0.5);
+    expect(zoomed.zoom).toBe(2);
+    expect(zoomed.tx).toBeCloseTo(-0.5, 4);
+    expect(zoomed.ty).toBeCloseTo(-0.5, 4);
+
+    const mapAtCenter = viewportToMapCoords(0.5, 0.5, zoomed, 90);
+    const mapAtCenterUnzoomed = viewportToMapCoords(
+      0.5,
+      0.5,
+      INITIAL_MAP_VIEWPORT,
+      90,
+    );
+    expect(mapAtCenter.x).toBeCloseTo(mapAtCenterUnzoomed.x, 4);
+    expect(mapAtCenter.y).toBeCloseTo(mapAtCenterUnzoomed.y, 4);
+
+    const reset = zoomViewportAtPoint(zoomed, 0.5, 0.25, 0.75);
+    expect(reset).toEqual(INITIAL_MAP_VIEWPORT);
+
+    const corner = zoomViewportAtPoint(INITIAL_MAP_VIEWPORT, 3, 0, 0);
+    expect(corner.tx).toBe(0);
+    expect(corner.ty).toBe(0);
   });
 });
