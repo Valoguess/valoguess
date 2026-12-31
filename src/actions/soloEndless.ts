@@ -1016,47 +1016,60 @@ export async function submitKillOrTagAnswerAction(
     let nextRoundsCleared = run.roundsCleared;
     let nextScore = run.score;
     let nextBestCombo = run.bestCombo;
-    let nextState = { ...state };
+    let nextHearts = state.heartsRemaining;
+    let nextCombo = state.combo;
+    let nextLastCleared = state.lastCleared;
+    let heartRestored = false;
+    let pointsEarned = 0;
     const now = new Date();
 
     if (isCorrect) {
-      const nextCombo = state.combo + 1;
-      const pointsEarned = computeKillOrTagPoints(round.difficulty, nextCombo);
+      nextCombo = state.combo + 1;
+      pointsEarned = computeKillOrTagPoints(round.difficulty, nextCombo);
       nextRoundsCleared = run.roundsCleared + 1;
       nextScore = run.score + pointsEarned;
       nextBestCombo = Math.max(run.bestCombo, nextCombo);
-      const heartRestored =
+      heartRestored =
         nextRoundsCleared % KILL_OR_TAG_HEART_MILESTONE === 0 &&
         state.heartsRemaining < KILL_OR_TAG_MAX_HEARTS;
-
-      nextState = {
-        currentRound: state.currentRound + 1,
-        heartsRemaining: heartRestored
-          ? state.heartsRemaining + 1
-          : state.heartsRemaining,
-        combo: nextCombo,
-        lastCleared: {
-          roundIndex: round.roundIndex,
-          kind: round.kind,
-          prompt: round.prompt,
-          correctAnswer: round.correctAnswer,
-          explanation: round.explanation,
-          pointsEarned,
-          heartRestored,
-        },
+      nextHearts = heartRestored
+        ? state.heartsRemaining + 1
+        : state.heartsRemaining;
+      nextLastCleared = {
+        roundIndex: round.roundIndex,
+        kind: round.kind,
+        prompt: round.prompt,
+        correctAnswer: round.correctAnswer,
+        explanation: round.explanation,
+        pointsEarned,
+        heartRestored,
       };
     } else {
-      const nextHearts = Math.max(0, state.heartsRemaining - 1);
-      nextState = {
-        ...state,
-        heartsRemaining: nextHearts,
-        combo: 0,
-        lastCleared: null,
-      };
+      nextHearts = Math.max(0, state.heartsRemaining - 1);
+      nextCombo = 0;
+      nextLastCleared = null;
       if (nextHearts === 0) {
         nextStatus = "FINISHED";
       }
     }
+
+    const nextState = {
+      currentRound: state.currentRound + 1,
+      heartsRemaining: nextHearts,
+      combo: nextCombo,
+      lastCleared: nextLastCleared,
+      lastOutcome: {
+        roundIndex: round.roundIndex,
+        kind: round.kind,
+        prompt: round.prompt,
+        userAnswer: parsed.data,
+        correctAnswer: round.correctAnswer,
+        explanation: round.explanation,
+        pointsEarned: isCorrect ? pointsEarned : 0,
+        correct: isCorrect,
+        heartRestored,
+      },
+    };
 
     await db
       .update(soloEndlessRun)

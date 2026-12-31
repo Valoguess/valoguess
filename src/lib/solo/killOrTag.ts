@@ -32,9 +32,8 @@ export const WEAPON_DAMAGE_PROFILES: readonly WeaponProfile[] = [
   {
     name: "Phantom",
     ranges: [
-      { minM: 0, maxM: 15, head: 156, body: 39, leg: 33 },
-      { minM: 15, maxM: 30, head: 140, body: 35, leg: 29 },
-      { minM: 30, maxM: 50, head: 124, body: 31, leg: 26 },
+      { minM: 0, maxM: 20, head: 156, body: 39, leg: 33 },
+      { minM: 20, maxM: 50, head: 140, body: 35, leg: 29 },
     ],
   },
   {
@@ -148,7 +147,41 @@ export function createInitialKillOrTagState(): KillOrTagState {
     heartsRemaining: KILL_OR_TAG_MAX_HEARTS,
     combo: 0,
     lastCleared: null,
+    lastOutcome: null,
   };
+}
+
+function isKillOrTagAnswer(val: unknown): val is KillOrTagAnswer {
+  return val === "DEAD" || val === "ALIVE" || val === "YES" || val === "NO";
+}
+
+function parseLastOutcome(raw: unknown): KillOrTagState["lastOutcome"] {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (
+    typeof o.roundIndex === "number" &&
+    (o.kind === "DAMAGE" || o.kind === "ECONOMY") &&
+    typeof o.prompt === "string" &&
+    isKillOrTagAnswer(o.userAnswer) &&
+    isKillOrTagAnswer(o.correctAnswer) &&
+    typeof o.explanation === "string" &&
+    typeof o.pointsEarned === "number" &&
+    typeof o.correct === "boolean" &&
+    typeof o.heartRestored === "boolean"
+  ) {
+    return {
+      roundIndex: o.roundIndex,
+      kind: o.kind,
+      prompt: o.prompt,
+      userAnswer: o.userAnswer,
+      correctAnswer: o.correctAnswer,
+      explanation: o.explanation,
+      pointsEarned: o.pointsEarned,
+      correct: o.correct,
+      heartRestored: o.heartRestored,
+    };
+  }
+  return null;
 }
 
 export function parseKillOrTagState(
@@ -178,10 +211,7 @@ export function parseKillOrTagState(
       typeof c.roundIndex === "number" &&
       (c.kind === "DAMAGE" || c.kind === "ECONOMY") &&
       typeof c.prompt === "string" &&
-      (c.correctAnswer === "DEAD" ||
-        c.correctAnswer === "ALIVE" ||
-        c.correctAnswer === "YES" ||
-        c.correctAnswer === "NO") &&
+      isKillOrTagAnswer(c.correctAnswer) &&
       typeof c.explanation === "string" &&
       typeof c.pointsEarned === "number" &&
       typeof c.heartRestored === "boolean"
@@ -203,6 +233,7 @@ export function parseKillOrTagState(
     heartsRemaining,
     combo,
     lastCleared,
+    lastOutcome: parseLastOutcome(raw?.lastOutcome),
   };
 }
 
@@ -402,15 +433,24 @@ export function toKillOrTagPublicView(params: {
     meta: round.meta,
     answerChoices: round.answerChoices,
     lastCleared: state.lastCleared,
+    lastOutcome: state.lastOutcome,
     failedRound:
       status === "FINISHED"
-        ? {
-            roundIndex: round.roundIndex,
-            kind: round.kind,
-            prompt: round.prompt,
-            correctAnswer: round.correctAnswer,
-            explanation: round.explanation,
-          }
+        ? state.lastOutcome
+          ? {
+              roundIndex: state.lastOutcome.roundIndex,
+              kind: state.lastOutcome.kind,
+              prompt: state.lastOutcome.prompt,
+              correctAnswer: state.lastOutcome.correctAnswer,
+              explanation: state.lastOutcome.explanation,
+            }
+          : {
+              roundIndex: round.roundIndex,
+              kind: round.kind,
+              prompt: round.prompt,
+              correctAnswer: round.correctAnswer,
+              explanation: round.explanation,
+            }
         : null,
     personalBest,
     isNewBest,

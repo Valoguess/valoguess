@@ -396,7 +396,45 @@ export function KillOrTagClient() {
         </section>
       ) : (
         <section className="board-tray p-4 sm:p-6 flex flex-col gap-4">
-          {view.lastCleared && (
+          {view.lastOutcome ? (
+            <div
+              className={cn(
+                "rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-vg-ink",
+                view.lastOutcome.correct
+                  ? "border-vg-mint/40 bg-vg-mint-bg"
+                  : "border-vg-accent/45 bg-vg-accent/12",
+              )}
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                {view.lastOutcome.correct ? (
+                  <Check className="h-4 w-4 text-vg-mint shrink-0" />
+                ) : (
+                  <X className="h-4 w-4 text-vg-accent shrink-0" />
+                )}
+                <span className="truncate font-mono text-[11px] sm:text-xs tabular-nums">
+                  {view.lastOutcome.correct
+                    ? `R${view.lastOutcome.roundIndex + 1} (${view.lastOutcome.correctAnswer}): ${view.lastOutcome.explanation}`
+                    : `R${view.lastOutcome.roundIndex + 1} missed — answer was ${view.lastOutcome.correctAnswer}: ${view.lastOutcome.explanation}`}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 shrink-0 font-mono text-[11px] font-black">
+                {view.lastOutcome.correct ? (
+                  <>
+                    <span className="text-vg-mint">
+                      +{view.lastOutcome.pointsEarned}
+                    </span>
+                    {view.lastOutcome.heartRestored && (
+                      <span className="px-1.5 py-0.5 rounded bg-vg-brass text-[#1D1E20] text-[10px]">
+                        +1 heart
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-vg-accent">-1 heart</span>
+                )}
+              </span>
+            </div>
+          ) : view.lastCleared ? (
             <div className="rounded-xl border border-vg-mint/40 bg-vg-mint-bg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-vg-ink">
               <span className="inline-flex items-center gap-2 min-w-0">
                 <Check className="h-4 w-4 text-vg-mint shrink-0" />
@@ -414,7 +452,7 @@ export function KillOrTagClient() {
                 )}
               </span>
             </div>
-          )}
+          ) : null}
 
           <div className="tile-well border border-vg-line p-4 sm:p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">

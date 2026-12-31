@@ -365,11 +365,24 @@ export interface KillOrTagClearedInfo {
   heartRestored: boolean;
 }
 
+export interface KillOrTagOutcomeInfo {
+  roundIndex: number;
+  kind: KillOrTagScenarioKind;
+  prompt: string;
+  userAnswer: KillOrTagAnswer;
+  correctAnswer: KillOrTagAnswer;
+  explanation: string;
+  pointsEarned: number;
+  correct: boolean;
+  heartRestored: boolean;
+}
+
 export interface KillOrTagState {
   currentRound: number;
   heartsRemaining: number;
   combo: number;
   lastCleared: KillOrTagClearedInfo | null;
+  lastOutcome: KillOrTagOutcomeInfo | null;
 }
 
 export interface KillOrTagPublicView {
@@ -389,6 +402,7 @@ export interface KillOrTagPublicView {
   meta: Record<string, string | number>;
   answerChoices: KillOrTagAnswer[];
   lastCleared: KillOrTagClearedInfo | null;
+  lastOutcome: KillOrTagOutcomeInfo | null;
   failedRound: {
     roundIndex: number;
     kind: KillOrTagScenarioKind;
@@ -399,4 +413,17 @@ export interface KillOrTagPublicView {
   personalBest: EndlessPersonalBest;
   isNewBest: boolean;
   shareText: string | null;
+}
+
+export interface EndlessOverallLeaderboardEntry {
+  userId: string;
+  name: string;
+  username: string;
+  image: string | null;
+  banner: string | null;
+  tagline: string | null;
+  totalBestRounds: number;
+  totalBestScore: number;
+  modesPlayed: number;
+  modeRounds: Record<EndlessSoloMode, number>;
 }
