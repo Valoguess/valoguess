@@ -45,11 +45,11 @@ interface LeaderboardClientProps {
 }
 
 const TABS: { id: ActiveBoardTab; label: string }[] = [
+  { id: "daily", label: "Daily" },
   { id: "regulars", label: "Table Regulars" },
   { id: "guessAgent", label: "Guess the Agent" },
   { id: "callouts", label: "Callouts" },
   { id: "weekly", label: "This Week" },
-  { id: "daily", label: "Daily" },
 ];
 
 function getAvatarSrc(entry: {
@@ -152,9 +152,16 @@ export function LeaderboardClient({
   dailyData,
 }: LeaderboardClientProps) {
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<ActiveBoardTab>(
-    searchParams.get("tab") === "daily" ? "daily" : "regulars",
-  );
+  const initialTabParam = searchParams.get("tab");
+  const initialTab: ActiveBoardTab =
+    initialTabParam === "regulars" ||
+    initialTabParam === "guessAgent" ||
+    initialTabParam === "callouts" ||
+    initialTabParam === "weekly" ||
+    initialTabParam === "daily"
+      ? initialTabParam
+      : "daily";
+  const [activeTab, setActiveTab] = useState<ActiveBoardTab>(initialTab);
   const [dailyMode, setDailyMode] = useState<SoloMode>(
     searchParams.get("mode") === "imposter"
       ? "DAILY_IMPOSTER"
