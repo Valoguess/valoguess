@@ -16,6 +16,19 @@ export const MAP_CALLOUTS_MAX_HEARTS = 3;
 export const MAP_CALLOUTS_HEART_MILESTONE = 10;
 export const MAP_CALLOUTS_RECENT_WINDOW = 20;
 
+const AVAILABLE_MINIMAP_IDS = new Set([
+  "ascent",
+  "bind",
+  "breeze",
+  "fracture",
+  "haven",
+  "icebox",
+  "lotus",
+  "pearl",
+  "split",
+  "sunset",
+]);
+
 export interface GeneratedMapCalloutRound {
   roundIndex: number;
   style: MapCalloutPlayStyle;
@@ -242,7 +255,7 @@ export function toMapCalloutsPublicView(params: {
     mapId: round.target.mapId,
     mapName: round.target.mapName,
     minimapPath: round.target.minimapPath,
-    hasAssetPlaceholder: true,
+    hasAssetPlaceholder: !AVAILABLE_MINIMAP_IDS.has(round.target.mapId),
     targetCalloutName: round.style === "PINPOINT" ? round.target.name : null,
     targetZone: round.style === "PINPOINT" ? round.target.zone : null,
     pinPosition:
