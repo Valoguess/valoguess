@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -118,13 +118,26 @@ export function AdminDashboard({
   const [feedback, setFeedback] = useState<AdminFeedbackData | null>(initialFeedback);
   const [feedbackError, setFeedbackError] = useState<string | null>(initialFeedbackError);
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isRefreshingAll, setIsRefreshingAll] = useState(false);
+  const [isLiveSyncing, setIsLiveSyncing] = useState(false);
+  const [isAccountsLoading, setIsAccountsLoading] = useState(false);
+  const [isMatchesLoading, setIsMatchesLoading] = useState(false);
+  const [lastLiveUpdatedAt, setLastLiveUpdatedAt] = useState<number | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [search, setSearch] = useState("");
   const [onlineOnly, setOnlineOnly] = useState(false);
+  const liveSyncingRef = useRef(false);
 
-  const refreshOverview = useCallback(async () => {
-    setIsRefreshing(true);
+  useEffect(() => {
+    if (initialOverview?.server.serverTime) {
+      setLastLiveUpdatedAt(Date.now());
+    }
+  }, [initialOverview?.server.serverTime]);
+
+  const fetchOverview = useCallback(async () => {
+    if (liveSyncingRef.current) return;
+    liveSyncingRef.current = true;
+    setIsLiveSyncing(true);
     try {
       const res = await getAdminOverviewAction();
       if (res.webApp) {
@@ -133,18 +146,20 @@ export function AdminDashboard({
       if (res.success && res.data) {
         setOverview(res.data);
         setOverviewError(null);
+        setLastLiveUpdatedAt(Date.now());
       } else {
         setOverviewError(res.error ?? "Failed to load admin overview");
       }
     } finally {
-      setIsRefreshing(false);
+      liveSyncingRef.current = false;
+      setIsLiveSyncing(false);
     }
   }, []);
 
-  const refreshAccounts = useCallback(
+  const fetchAccounts = useCallback(
     async (nextQuery?: AdminAccountsQuery) => {
       const targetQuery = nextQuery ?? accountsQuery;
-      setIsRefreshing(true);
+      setIsAccountsLoading(true);
       try {
         const res = await getAdminAccountsAction(targetQuery);
         if (res.success && res.data) {
@@ -154,16 +169,16 @@ export function AdminDashboard({
           setAccountsError(res.error ?? "Failed to load accounts");
         }
       } finally {
-        setIsRefreshing(false);
+        setIsAccountsLoading(false);
       }
     },
     [accountsQuery],
   );
 
-  const refreshMatches = useCallback(
+  const fetchMatches = useCallback(
     async (nextQuery?: AdminMatchesQuery) => {
       const targetQuery = nextQuery ?? matchesQuery;
-      setIsRefreshing(true);
+      setIsMatchesLoading(true);
       try {
         const res = await getAdminMatchesAction(targetQuery);
         if (res.success && res.data) {
@@ -173,69 +188,63 @@ export function AdminDashboard({
           setMatchesError(res.error ?? "Failed to load matches");
         }
       } finally {
-        setIsRefreshing(false);
+        setIsMatchesLoading(false);
       }
     },
     [matchesQuery],
   );
 
-  const refreshAnalytics = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      const res = await getAdminAnalyticsAction();
-      if (res.success && res.data) {
-        setAnalytics(res.data);
-        setAnalyticsError(null);
-      } else {
-        setAnalyticsError(res.error ?? "Failed to load analytics");
-      }
-    } finally {
-      setIsRefreshing(false);
+  const fetchAnalytics = useCallback(async () => {
+    const res = await getAdminAnalyticsAction();
+    if (res.success && res.data) {
+      setAnalytics(res.data);
+      setAnalyticsError(null);
+    } else {
+      setAnalyticsError(res.error ?? "Failed to load analytics");
     }
   }, []);
 
-  const refreshFeedback = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      const res = await getAdminFeedbackAction();
-      if (res.success && res.data) {
-        setFeedback(res.data);
-        setFeedbackError(null);
-      } else {
-        setFeedbackError(res.error ?? "Failed to load feedback");
-      }
-    } finally {
-      setIsRefreshing(false);
+  const fetchFeedback = useCallback(async () => {
+    const res = await getAdminFeedbackAction();
+    if (res.success && res.data) {
+      setFeedback(res.data);
+      setFeedbackError(null);
+    } else {
+      setFeedbackError(res.error ?? "Failed to load feedback");
     }
   }, []);
 
-  const refreshActiveTab = useCallback(() => {
-    if (activeTab === "live") {
-      void refreshOverview();
-      return;
+  const refreshAllTabs = useCallback(async () => {
+    if (isRefreshingAll) return;
+    setIsRefreshingAll(true);
+    try {
+      await Promise.allSettled([
+        fetchOverview(),
+        fetchAccounts(),
+        fetchMatches(),
+        fetchAnalytics(),
+        fetchFeedback(),
+      ]);
+    } finally {
+      setIsRefreshingAll(false);
     }
-    if (activeTab === "accounts") {
-      void refreshAccounts();
-      return;
-    }
-    if (activeTab === "matches") {
-      void refreshMatches();
-      return;
-    }
-    if (activeTab === "feedback") {
-      void refreshFeedback();
-      return;
-    }
-    void refreshAnalytics();
-  }, [activeTab, refreshOverview, refreshAccounts, refreshMatches, refreshFeedback, refreshAnalytics]);
+  }, [
+    isRefreshingAll,
+    fetchOverview,
+    fetchAccounts,
+    fetchMatches,
+    fetchAnalytics,
+    fetchFeedback,
+  ]);
 
   useEffect(() => {
     if (!autoRefresh || activeTab !== "live") return;
     const id = setInterval(() => {
-      void refreshOverview();
+      if (typeof document !== "undefined" && document.hidden) return;
+      void fetchOverview();
     }, 5000);
     return () => clearInterval(id);
-  }, [autoRefresh, activeTab, refreshOverview]);
+  }, [autoRefresh, activeTab, fetchOverview]);
 
   const filteredPlayers = useMemo(() => {
     const players = overview?.players ?? [];
@@ -276,37 +285,21 @@ export function AdminDashboard({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {activeTab === "live" && (
-              <button
-                type="button"
-                onClick={() => setAutoRefresh((prev) => !prev)}
-                className={cn(
-                  "px-3 py-1.5 rounded-lg border text-xs font-display font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5",
-                  autoRefresh
-                    ? "bg-vg-mint-bg border-vg-mint/40 text-vg-mint"
-                    : "bg-vg-surface border-vg-line text-vg-ink-muted",
-                )}
-              >
-                <Circle
-                  className={cn(
-                    "h-2 w-2",
-                    autoRefresh ? "fill-vg-mint animate-pulse" : "fill-vg-ink-muted",
-                  )}
-                />
-                <span className="hidden sm:inline">Live 5s</span>
-              </button>
-            )}
-
             <button
               type="button"
-              onClick={refreshActiveTab}
-              disabled={isRefreshing}
+              onClick={() => void refreshAllTabs()}
+              disabled={isRefreshingAll}
+              title="Refresh all tabs"
+              aria-label="Refresh all tabs"
               className="token-btn-surface px-3 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
-                className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin text-vg-accent")}
+                className={cn(
+                  "h-3.5 w-3.5",
+                  isRefreshingAll && "animate-spin text-vg-accent",
+                )}
               />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">Refresh All</span>
             </button>
 
             <ThemeToggle />
@@ -355,12 +348,58 @@ export function AdminDashboard({
 
         {activeTab === "live" && (
           <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-vg-surface border border-vg-line">
+              <div className="flex items-center gap-2 text-xs text-vg-ink-muted min-w-0">
+                {isLiveSyncing ? (
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin text-vg-mint shrink-0" />
+                ) : (
+                  <Circle
+                    className={cn(
+                      "h-2 w-2 shrink-0",
+                      autoRefresh
+                        ? "fill-vg-mint text-vg-mint animate-pulse"
+                        : "fill-vg-ink-muted text-vg-ink-muted",
+                    )}
+                  />
+                )}
+                <span className="truncate">
+                  {isLiveSyncing
+                    ? "Updating live server…"
+                    : lastLiveUpdatedAt
+                      ? "Live server updated"
+                      : "Waiting for live sync"}
+                </span>
+                {!isLiveSyncing && lastLiveUpdatedAt && (
+                  <span className="font-mono tabular-nums text-vg-ink-soft shrink-0">
+                    {new Date(lastLiveUpdatedAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                    })}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setAutoRefresh((prev) => !prev)}
+                className={cn(
+                  "px-2.5 py-1 rounded-lg border text-[11px] font-display font-bold uppercase tracking-wider transition cursor-pointer shrink-0",
+                  autoRefresh
+                    ? "bg-vg-mint-bg border-vg-mint/40 text-vg-mint"
+                    : "bg-vg-well border-vg-line text-vg-ink-muted hover:text-vg-ink",
+                )}
+              >
+                {autoRefresh ? "Auto · 5s" : "Auto paused"}
+              </button>
+            </div>
+
             {overviewError && (
               <div className="board-tray border-vg-accent/50 p-4 text-sm text-vg-accent flex items-center justify-between gap-3">
                 <span>{overviewError}</span>
                 <button
                   type="button"
-                  onClick={() => void refreshOverview()}
+                  onClick={() => void fetchOverview()}
                   className="token-btn-red px-3 py-1.5 text-xs font-display font-bold uppercase tracking-wider cursor-pointer shrink-0"
                 >
                   Retry
@@ -621,13 +660,13 @@ export function AdminDashboard({
             data={accounts}
             error={accountsError}
             query={accountsQuery}
-            isLoading={isRefreshing}
+            isLoading={isAccountsLoading || isRefreshingAll}
             onQueryChange={(next) => {
               setAccountsQuery(next);
-              void refreshAccounts(next);
+              void fetchAccounts(next);
             }}
-            onAccountDeleted={() => void refreshAccounts()}
-            onRetry={() => void refreshAccounts()}
+            onAccountDeleted={() => void fetchAccounts()}
+            onRetry={() => void fetchAccounts()}
           />
         )}
 
@@ -636,12 +675,12 @@ export function AdminDashboard({
             data={matches}
             error={matchesError}
             query={matchesQuery}
-            isLoading={isRefreshing}
+            isLoading={isMatchesLoading || isRefreshingAll}
             onQueryChange={(next) => {
               setMatchesQuery(next);
-              void refreshMatches(next);
+              void fetchMatches(next);
             }}
-            onRetry={() => void refreshMatches()}
+            onRetry={() => void fetchMatches()}
           />
         )}
 
@@ -649,7 +688,7 @@ export function AdminDashboard({
           <AdminAnalyticsTab
             data={analytics}
             error={analyticsError}
-            onRetry={() => void refreshAnalytics()}
+            onRetry={() => void fetchAnalytics()}
           />
         )}
 
@@ -657,7 +696,7 @@ export function AdminDashboard({
           <AdminFeedbackTab
             data={feedback}
             error={feedbackError}
-            onRetry={() => void refreshFeedback()}
+            onRetry={() => void fetchFeedback()}
           />
         )}
       </main>
