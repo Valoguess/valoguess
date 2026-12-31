@@ -27,7 +27,7 @@ const MODE_OPTIONS: {
 }[] = [
   {
     id: "SOLO_DAILY",
-    label: "Daily Solo",
+    label: "Solo",
     seats: "1P",
     maxPlayers: 1,
     activeClass: "bg-[#147555] text-[#FAF7F0] shadow-xs",
@@ -76,7 +76,7 @@ export function LobbySubheader({
         : memberCount >= 2;
 
   const targetLabel = isSoloDaily
-    ? "1p daily challenges · resets 00:00 UTC"
+    ? "1p solo · daily puzzles"
     : isThirdWheel
       ? `3p mindgame · ${memberCount}/3 seated`
       : isCallouts
@@ -84,7 +84,7 @@ export function LobbySubheader({
         : `1v1 duel · ${memberCount}/2 seated`;
 
   const statusText = isSoloDaily
-    ? "Solo ready"
+    ? "Ready to play"
     : ready
       ? "Table ready"
       : isThirdWheel

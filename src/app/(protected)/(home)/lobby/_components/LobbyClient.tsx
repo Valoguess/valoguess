@@ -9,7 +9,7 @@ import { LobbyLeftPanel } from "./LobbyLeftPanel";
 import { LobbyCenterSlots } from "./LobbyCenterSlots";
 import { CalloutsLobbyTray } from "./CalloutsLobbyTray";
 import { ThirdWheelLobbyTray } from "./ThirdWheelLobbyTray";
-import { SoloLobbyTray } from "../../daily/_components/SoloLobbyTray";
+import { SoloLobbyStage } from "./SoloLobbyStage";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
 import { InviteFriendsDialog } from "./InviteFriendsDialog";
 import { JoinPartyDialog } from "./JoinPartyDialog";
@@ -148,9 +148,7 @@ export function LobbyClient() {
       />
 
       {effectiveMode === "SOLO_DAILY" ? (
-        <div className="relative z-10 flex-1 flex items-start justify-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-6 lg:overflow-y-auto">
-          <SoloLobbyTray />
-        </div>
+        <SoloLobbyStage savedUsername={savedUsername} />
       ) : effectiveMode === "THIRD_WHEEL" ? (
         <div className="relative z-10 flex-1 flex items-center justify-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-3 lg:overflow-y-auto">
           <ThirdWheelLobbyTray
