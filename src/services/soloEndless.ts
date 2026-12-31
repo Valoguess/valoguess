@@ -298,3 +298,128 @@ export async function getEndlessOverallLeaderboard(
     )
     .slice(0, safeLimit);
 }
+
+export interface GuestEndlessLeaderboardData {
+  overall: EndlessOverallLeaderboardEntry | null;
+  byMode: Partial<Record<EndlessSoloMode, EndlessLeaderboardEntry>>;
+}
+
+export async function getGuestEndlessEntries(
+  userId: string,
+): Promise<GuestEndlessLeaderboardData> {
+  const rows = await db
+    .select({
+      userId: user.id,
+      name: user.name,
+      username: user.username,
+      image: user.image,
+      banner: user.banner,
+      tagline: user.tagline,
+      mode: soloEndlessRun.mode,
+      score: soloEndlessRun.score,
+      roundsCleared: soloEndlessRun.roundsCleared,
+      bestCombo: soloEndlessRun.bestCombo,
+      completedAt: soloEndlessRun.completedAt,
+    })
+    .from(soloEndlessRun)
+    .innerJoin(user, eq(user.id, soloEndlessRun.userId))
+    .where(
+      and(
+        eq(soloEndlessRun.userId, userId),
+        gt(soloEndlessRun.roundsCleared, 0),
+      ),
+    )
+    .orderBy(
+      desc(soloEndlessRun.score),
+      desc(soloEndlessRun.roundsCleared),
+      desc(soloEndlessRun.bestCombo),
+    );
+
+  const byMode: Partial<Record<EndlessSoloMode, EndlessLeaderboardEntry>> = {};
+  const maxRoundsByMode: Record<EndlessSoloMode, number> = {
+    IMPOSTER_ENDLESS: 0,
+    MAP_CALLOUTS: 0,
+    ABILITY_BLITZ: 0,
+    KILL_OR_TAG: 0,
+  };
+  const maxScoreByMode: Record<EndlessSoloMode, number> = {
+    IMPOSTER_ENDLESS: 0,
+    MAP_CALLOUTS: 0,
+    ABILITY_BLITZ: 0,
+    KILL_OR_TAG: 0,
+  };
+
+  let profile: {
+    userId: string;
+    name: string;
+    username: string;
+    image: string | null;
+    banner: string | null;
+    tagline: string | null;
+  } | null = null;
+
+  for (const row of rows) {
+    if (!VALID_ENDLESS_MODES.has(row.mode as EndlessSoloMode)) {
+      continue;
+    }
+    const mode = row.mode as EndlessSoloMode;
+    if (!profile) {
+      profile = {
+        userId: row.userId,
+        name: row.name,
+        username: row.username,
+        image: row.image ?? null,
+        banner: row.banner ?? null,
+        tagline: row.tagline ?? null,
+      };
+    }
+
+    if (!byMode[mode]) {
+      byMode[mode] = {
+        userId: row.userId,
+        name: row.name,
+        username: row.username,
+        image: row.image ?? null,
+        banner: row.banner ?? null,
+        tagline: row.tagline ?? null,
+        score: row.score,
+        roundsCleared: row.roundsCleared,
+        bestCombo: row.bestCombo,
+        completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+      };
+    }
+
+    maxRoundsByMode[mode] = Math.max(maxRoundsByMode[mode], row.roundsCleared);
+    maxScoreByMode[mode] = Math.max(maxScoreByMode[mode], row.score);
+  }
+
+  if (!profile) {
+    return { overall: null, byMode: {} };
+  }
+
+  let totalBestRounds = 0;
+  let totalBestScore = 0;
+  let modesPlayed = 0;
+
+  for (const mode of VALID_ENDLESS_MODES) {
+    if (maxRoundsByMode[mode] > 0) {
+      totalBestRounds += maxRoundsByMode[mode];
+      totalBestScore += maxScoreByMode[mode];
+      modesPlayed += 1;
+    }
+  }
+
+  return {
+    overall:
+      totalBestRounds > 0
+        ? {
+            ...profile,
+            totalBestRounds,
+            totalBestScore,
+            modesPlayed,
+            modeRounds: maxRoundsByMode,
+          }
+        : null,
+    byMode,
+  };
+}

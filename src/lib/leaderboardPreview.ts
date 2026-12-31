@@ -1,4 +1,9 @@
 import type { LeaderboardEntry } from "@/services/leaderboard";
+import type {
+  EndlessLeaderboardEntry,
+  EndlessOverallLeaderboardEntry,
+  SoloLeaderboardEntry,
+} from "@/lib/solo/types";
 
 export type LeaderboardTabId = "regulars" | "guessAgent" | "callouts" | "weekly";
 
@@ -6,6 +11,13 @@ export interface ProjectedRank {
   rank: number;
   insertIndex: number;
   gamesToNextRank: number | null;
+  nextRank: number | null;
+}
+
+export interface GenericProjectedRank {
+  rank: number;
+  insertIndex: number;
+  gapToNext: number | null;
   nextRank: number | null;
 }
 
@@ -64,6 +76,121 @@ export function computeProjectedRank(
     rank: insertIndex + 1,
     insertIndex,
     gamesToNextRank: gap,
+    nextRank: insertIndex,
+  };
+}
+
+export function computeEndlessModeProjectedRank(
+  rows: EndlessLeaderboardEntry[],
+  guest: EndlessLeaderboardEntry | null,
+): GenericProjectedRank | null {
+  if (!guest || guest.roundsCleared <= 0) return null;
+
+  let insertIndex = rows.length;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i]!;
+    if (
+      guest.score > row.score ||
+      (guest.score === row.score && guest.roundsCleared > row.roundsCleared) ||
+      (guest.score === row.score &&
+        guest.roundsCleared === row.roundsCleared &&
+        guest.bestCombo >= row.bestCombo)
+    ) {
+      insertIndex = i;
+      break;
+    }
+  }
+
+  if (insertIndex === 0) {
+    return {
+      rank: 1,
+      insertIndex: 0,
+      gapToNext: null,
+      nextRank: null,
+    };
+  }
+
+  return {
+    rank: insertIndex + 1,
+    insertIndex,
+    gapToNext: Math.max(1, rows[insertIndex - 1]!.score - guest.score),
+    nextRank: insertIndex,
+  };
+}
+
+export function computeEndlessOverallProjectedRank(
+  rows: EndlessOverallLeaderboardEntry[],
+  guest: EndlessOverallLeaderboardEntry | null,
+): GenericProjectedRank | null {
+  if (!guest || guest.totalBestRounds <= 0) return null;
+
+  let insertIndex = rows.length;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i]!;
+    if (
+      guest.totalBestRounds > row.totalBestRounds ||
+      (guest.totalBestRounds === row.totalBestRounds &&
+        guest.modesPlayed > row.modesPlayed) ||
+      (guest.totalBestRounds === row.totalBestRounds &&
+        guest.modesPlayed === row.modesPlayed &&
+        guest.totalBestScore >= row.totalBestScore)
+    ) {
+      insertIndex = i;
+      break;
+    }
+  }
+
+  if (insertIndex === 0) {
+    return {
+      rank: 1,
+      insertIndex: 0,
+      gapToNext: null,
+      nextRank: null,
+    };
+  }
+
+  return {
+    rank: insertIndex + 1,
+    insertIndex,
+    gapToNext: Math.max(
+      1,
+      rows[insertIndex - 1]!.totalBestRounds - guest.totalBestRounds,
+    ),
+    nextRank: insertIndex,
+  };
+}
+
+export function computeDailyProjectedRank(
+  rows: SoloLeaderboardEntry[],
+  guest: SoloLeaderboardEntry | null,
+): GenericProjectedRank | null {
+  if (!guest || guest.status === "IN_PROGRESS") return null;
+
+  let insertIndex = rows.length;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i]!;
+    if (
+      guest.score > row.score ||
+      (guest.score === row.score && guest.attemptsUsed <= row.attemptsUsed)
+    ) {
+      insertIndex = i;
+      break;
+    }
+  }
+
+  if (insertIndex === 0) {
+    return {
+      rank: 1,
+      insertIndex: 0,
+      gapToNext: null,
+      nextRank: null,
+    };
+  }
+
+  return {
+    rank: insertIndex + 1,
+    insertIndex,
+    gapToNext: Math.max(1, rows[insertIndex - 1]!.score - guest.score),
     nextRank: insertIndex,
   };
 }

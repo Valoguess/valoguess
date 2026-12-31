@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { computeProjectedRank } from "@/lib/leaderboardPreview";
+import {
+  computeDailyProjectedRank,
+  computeEndlessModeProjectedRank,
+  computeEndlessOverallProjectedRank,
+  computeProjectedRank,
+} from "@/lib/leaderboardPreview";
+import type {
+  EndlessLeaderboardEntry,
+  EndlessOverallLeaderboardEntry,
+  SoloLeaderboardEntry,
+} from "@/lib/solo/types";
 import type { LeaderboardEntry } from "@/services/leaderboard";
 
 function makeEntry(
@@ -101,5 +111,125 @@ describe("computeProjectedRank", () => {
       gamesToNextRank: 4,
       nextRank: 3,
     });
+  });
+});
+
+describe("solo and endless projected ranks", () => {
+  it("projects endless mode rank on empty and populated boards", () => {
+    const makeRun = (
+      userId: string,
+      score: number,
+      roundsCleared: number,
+      bestCombo: number,
+    ): EndlessLeaderboardEntry => ({
+      userId,
+      name: userId,
+      username: userId,
+      image: null,
+      banner: null,
+      tagline: null,
+      score,
+      roundsCleared,
+      bestCombo,
+      completedAt: null,
+    });
+
+    const board = [makeRun("a", 5000, 1, 1), makeRun("b", 3200, 2, 2)];
+
+    expect(
+      computeEndlessModeProjectedRank([], makeRun("g", 1200, 1, 1)),
+    ).toEqual({
+      rank: 1,
+      insertIndex: 0,
+      gapToNext: null,
+      nextRank: null,
+    });
+
+    expect(
+      computeEndlessModeProjectedRank(board, makeRun("g", 3200, 3, 2)),
+    ).toEqual({
+      rank: 2,
+      insertIndex: 1,
+      gapToNext: 1800,
+      nextRank: 1,
+    });
+
+    expect(
+      computeEndlessModeProjectedRank(board, makeRun("g", 0, 0, 0)),
+    ).toBeNull();
+  });
+
+  it("projects endless overall rank by combined best rounds", () => {
+    const makeOverall = (
+      userId: string,
+      totalBestRounds: number,
+      modesPlayed: number,
+      totalBestScore: number,
+    ): EndlessOverallLeaderboardEntry => ({
+      userId,
+      name: userId,
+      username: userId,
+      image: null,
+      banner: null,
+      tagline: null,
+      totalBestRounds,
+      totalBestScore,
+      modesPlayed,
+      modeRounds: {
+        IMPOSTER_ENDLESS: totalBestRounds,
+        MAP_CALLOUTS: 0,
+        ABILITY_BLITZ: 0,
+        KILL_OR_TAG: 0,
+      },
+    });
+
+    const board = [
+      makeOverall("a", 12, 3, 9000),
+      makeOverall("b", 8, 2, 4000),
+    ];
+
+    expect(
+      computeEndlessOverallProjectedRank(board, makeOverall("g", 8, 3, 2000)),
+    ).toEqual({
+      rank: 2,
+      insertIndex: 1,
+      gapToNext: 4,
+      nextRank: 1,
+    });
+  });
+
+  it("projects daily rank by score and fewer attempts", () => {
+    const makeDaily = (
+      userId: string,
+      score: number,
+      attemptsUsed: number,
+      status: SoloLeaderboardEntry["status"] = "WON",
+    ): SoloLeaderboardEntry => ({
+      userId,
+      name: userId,
+      username: userId,
+      image: null,
+      banner: null,
+      tagline: null,
+      status,
+      score,
+      attemptsUsed,
+      completedAt: null,
+    });
+
+    const board = [makeDaily("a", 100, 2), makeDaily("b", 80, 4)];
+
+    expect(
+      computeDailyProjectedRank(board, makeDaily("g", 80, 3)),
+    ).toEqual({
+      rank: 2,
+      insertIndex: 1,
+      gapToNext: 20,
+      nextRank: 1,
+    });
+
+    expect(
+      computeDailyProjectedRank(board, makeDaily("g", 0, 0, "IN_PROGRESS")),
+    ).toBeNull();
   });
 });

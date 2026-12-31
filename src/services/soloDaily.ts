@@ -228,3 +228,63 @@ export async function getDailyLeaderboard(
     completedAt: row.completedAt ? row.completedAt.toISOString() : null,
   }));
 }
+
+export interface GuestDailyLeaderboardData {
+  casefile: SoloLeaderboardEntry | null;
+  imposter: SoloLeaderboardEntry | null;
+}
+
+export async function getGuestDailyEntries(
+  userId: string,
+  dateKey: string,
+): Promise<GuestDailyLeaderboardData> {
+  const rows = await db
+    .select({
+      userId: user.id,
+      name: user.name,
+      username: user.username,
+      image: user.image,
+      banner: user.banner,
+      tagline: user.tagline,
+      mode: soloDailyAttempt.mode,
+      status: soloDailyAttempt.status,
+      score: soloDailyAttempt.score,
+      attemptsUsed: soloDailyAttempt.attemptsUsed,
+      completedAt: soloDailyAttempt.completedAt,
+    })
+    .from(soloDailyAttempt)
+    .innerJoin(user, eq(soloDailyAttempt.userId, user.id))
+    .where(
+      and(
+        eq(soloDailyAttempt.userId, userId),
+        eq(soloDailyAttempt.dateKey, dateKey),
+        ne(soloDailyAttempt.status, "IN_PROGRESS"),
+      ),
+    );
+
+  let casefile: SoloLeaderboardEntry | null = null;
+  let imposter: SoloLeaderboardEntry | null = null;
+
+  for (const row of rows) {
+    const entry: SoloLeaderboardEntry = {
+      userId: row.userId,
+      name: row.name,
+      username: row.username,
+      image: row.image ?? null,
+      banner: row.banner ?? null,
+      tagline: row.tagline ?? null,
+      status: row.status as SoloAttemptStatus,
+      score: row.score,
+      attemptsUsed: row.attemptsUsed,
+      completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+    };
+
+    if (row.mode === "DAILY_CASEFILE") {
+      casefile = entry;
+    } else if (row.mode === "DAILY_IMPOSTER") {
+      imposter = entry;
+    }
+  }
+
+  return { casefile, imposter };
+}
