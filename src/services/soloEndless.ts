@@ -3,17 +3,37 @@ import { cacheLife, cacheTag } from "next/cache";
 import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 import { db, soloEndlessRun, user } from "@/db";
 import { createInitialEndlessImposterState } from "@/lib/solo/endlessImposter";
+import { createInitialMapCalloutsState } from "@/lib/solo/mapCallouts";
+import { createInitialAbilityBlitzState } from "@/lib/solo/abilityBlitz";
+import { createInitialKillOrTagState } from "@/lib/solo/killOrTag";
 import type {
   EndlessLeaderboardEntry,
   EndlessPersonalBest,
+  EndlessSoloMode,
 } from "@/lib/solo/types";
 
-export const IMPOSTER_ENDLESS_MODE = "IMPOSTER_ENDLESS";
+export const IMPOSTER_ENDLESS_MODE: EndlessSoloMode = "IMPOSTER_ENDLESS";
 
 export type SoloEndlessRunRow = typeof soloEndlessRun.$inferSelect;
 
+function buildInitialStateForMode(
+  mode: EndlessSoloMode,
+): Record<string, unknown> {
+  if (mode === "MAP_CALLOUTS") {
+    return createInitialMapCalloutsState() as unknown as Record<string, unknown>;
+  }
+  if (mode === "ABILITY_BLITZ") {
+    return createInitialAbilityBlitzState() as unknown as Record<string, unknown>;
+  }
+  if (mode === "KILL_OR_TAG") {
+    return createInitialKillOrTagState() as unknown as Record<string, unknown>;
+  }
+  return createInitialEndlessImposterState() as unknown as Record<string, unknown>;
+}
+
 export async function getActiveEndlessRun(
   userId: string,
+  mode: EndlessSoloMode = IMPOSTER_ENDLESS_MODE,
 ): Promise<SoloEndlessRunRow | null> {
   const [row] = await db
     .select()
@@ -21,7 +41,7 @@ export async function getActiveEndlessRun(
     .where(
       and(
         eq(soloEndlessRun.userId, userId),
-        eq(soloEndlessRun.mode, IMPOSTER_ENDLESS_MODE),
+        eq(soloEndlessRun.mode, mode),
         eq(soloEndlessRun.status, "IN_PROGRESS"),
       ),
     )
@@ -33,6 +53,8 @@ export async function getActiveEndlessRun(
 
 export async function startNewEndlessRun(
   userId: string,
+  mode: EndlessSoloMode = IMPOSTER_ENDLESS_MODE,
+  initialState?: Record<string, unknown>,
 ): Promise<SoloEndlessRunRow> {
   const now = new Date();
   await db
@@ -44,31 +66,30 @@ export async function startNewEndlessRun(
     .where(
       and(
         eq(soloEndlessRun.userId, userId),
-        eq(soloEndlessRun.mode, IMPOSTER_ENDLESS_MODE),
+        eq(soloEndlessRun.mode, mode),
         eq(soloEndlessRun.status, "IN_PROGRESS"),
       ),
     );
 
   const seed = randomBytes(12).toString("hex");
-  const initialState =
-    createInitialEndlessImposterState() as unknown as Record<string, unknown>;
+  const resolvedState = initialState ?? buildInitialStateForMode(mode);
 
   const [created] = await db
     .insert(soloEndlessRun)
     .values({
       userId,
-      mode: IMPOSTER_ENDLESS_MODE,
+      mode,
       status: "IN_PROGRESS",
       seed,
       roundsCleared: 0,
       score: 0,
       bestCombo: 0,
-      state: initialState,
+      state: resolvedState,
     })
     .returning();
 
   if (!created) {
-    throw new Error("Failed to start endless imposter run");
+    throw new Error(`Failed to start endless run for mode ${mode}`);
   }
 
   return created;
@@ -76,6 +97,7 @@ export async function startNewEndlessRun(
 
 export async function getUserEndlessPersonalBest(
   userId: string,
+  mode: EndlessSoloMode = IMPOSTER_ENDLESS_MODE,
 ): Promise<EndlessPersonalBest> {
   const [agg] = await db
     .select({
@@ -88,7 +110,7 @@ export async function getUserEndlessPersonalBest(
     .where(
       and(
         eq(soloEndlessRun.userId, userId),
-        eq(soloEndlessRun.mode, IMPOSTER_ENDLESS_MODE),
+        eq(soloEndlessRun.mode, mode),
       ),
     );
 
@@ -100,8 +122,27 @@ export async function getUserEndlessPersonalBest(
   };
 }
 
+export async function getAllUserEndlessPersonalBests(
+  userId: string,
+): Promise<Record<EndlessSoloMode, EndlessPersonalBest>> {
+  const [imposter, mapCallouts, abilityBlitz, killOrTag] = await Promise.all([
+    getUserEndlessPersonalBest(userId, "IMPOSTER_ENDLESS"),
+    getUserEndlessPersonalBest(userId, "MAP_CALLOUTS"),
+    getUserEndlessPersonalBest(userId, "ABILITY_BLITZ"),
+    getUserEndlessPersonalBest(userId, "KILL_OR_TAG"),
+  ]);
+
+  return {
+    IMPOSTER_ENDLESS: imposter,
+    MAP_CALLOUTS: mapCallouts,
+    ABILITY_BLITZ: abilityBlitz,
+    KILL_OR_TAG: killOrTag,
+  };
+}
+
 export async function getEndlessLeaderboard(
   limit = 25,
+  mode: EndlessSoloMode = IMPOSTER_ENDLESS_MODE,
 ): Promise<EndlessLeaderboardEntry[]> {
   "use cache";
   cacheLife({ revalidate: 60, expire: 300 });
@@ -126,7 +167,7 @@ export async function getEndlessLeaderboard(
     .innerJoin(user, eq(user.id, soloEndlessRun.userId))
     .where(
       and(
-        eq(soloEndlessRun.mode, IMPOSTER_ENDLESS_MODE),
+        eq(soloEndlessRun.mode, mode),
         gt(soloEndlessRun.roundsCleared, 0),
         ne(user.isAnonymous, true),
       ),
