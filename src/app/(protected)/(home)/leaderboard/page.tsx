@@ -11,15 +11,27 @@ import { getEndlessLeaderboard } from "@/services/soloEndless";
 import { LeaderboardClient } from "./_components/LeaderboardClient";
 
 export default async function LeaderboardPage() {
+  const requestHeaders = await getHeaders();
   const dateKey = getUtcDateKey();
-  const [session, data, dailyCasefile, dailyImposter, endlessImposter] =
-    await Promise.all([
-      auth.api.getSession({ headers: await getHeaders() }),
-      getLeaderboardData(),
-      getDailyLeaderboard("DAILY_CASEFILE", dateKey, 25),
-      getDailyLeaderboard("DAILY_IMPOSTER", dateKey, 25),
-      getEndlessLeaderboard(25),
-    ]);
+  const [
+    session,
+    data,
+    dailyCasefile,
+    dailyImposter,
+    endlessImposter,
+    endlessMapCallouts,
+    endlessAbilityBlitz,
+    endlessKillOrTag,
+  ] = await Promise.all([
+    auth.api.getSession({ headers: requestHeaders }),
+    getLeaderboardData(),
+    getDailyLeaderboard("DAILY_CASEFILE", dateKey, 25),
+    getDailyLeaderboard("DAILY_IMPOSTER", dateKey, 25),
+    getEndlessLeaderboard(25, "IMPOSTER_ENDLESS"),
+    getEndlessLeaderboard(25, "MAP_CALLOUTS"),
+    getEndlessLeaderboard(25, "ABILITY_BLITZ"),
+    getEndlessLeaderboard(25, "KILL_OR_TAG"),
+  ]);
 
   const isAnonymous = Boolean(session?.user?.isAnonymous);
   const guestEntry =
@@ -39,7 +51,12 @@ export default async function LeaderboardPage() {
           casefile: dailyCasefile,
           imposter: dailyImposter,
         }}
-        endlessData={endlessImposter}
+        endlessData={{
+          IMPOSTER_ENDLESS: endlessImposter,
+          MAP_CALLOUTS: endlessMapCallouts,
+          ABILITY_BLITZ: endlessAbilityBlitz,
+          KILL_OR_TAG: endlessKillOrTag,
+        }}
       />
     </Suspense>
   );

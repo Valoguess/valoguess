@@ -22,6 +22,7 @@ import {
 } from "@/lib/leaderboardPreview";
 import type {
   EndlessLeaderboardEntry,
+  EndlessSoloMode,
   SoloLeaderboardEntry,
   SoloMode,
 } from "@/lib/solo/types";
@@ -40,13 +41,54 @@ interface DailyBoardData {
   imposter: SoloLeaderboardEntry[];
 }
 
+type EndlessBoardData = Record<EndlessSoloMode, EndlessLeaderboardEntry[]>;
+
+const ENDLESS_MODE_OPTIONS: Array<{
+  mode: EndlessSoloMode;
+  param: string;
+  label: string;
+  href: string;
+}> = [
+  {
+    mode: "IMPOSTER_ENDLESS",
+    param: "imposter",
+    label: "Imposter",
+    href: "/daily/endless",
+  },
+  {
+    mode: "MAP_CALLOUTS",
+    param: "map-callouts",
+    label: "Map Callouts",
+    href: "/daily/callouts",
+  },
+  {
+    mode: "ABILITY_BLITZ",
+    param: "ability-blitz",
+    label: "Ability Blitz",
+    href: "/daily/abilities",
+  },
+  {
+    mode: "KILL_OR_TAG",
+    param: "kill-or-tag",
+    label: "Kill or Tag?",
+    href: "/daily/kill-or-tag",
+  },
+];
+
+function resolveEndlessModeParam(param: string | null): EndlessSoloMode {
+  return (
+    ENDLESS_MODE_OPTIONS.find((item) => item.param === param)?.mode ??
+    "IMPOSTER_ENDLESS"
+  );
+}
+
 interface LeaderboardClientProps {
   data: LeaderboardData;
   currentUserId?: string;
   isAnonymous: boolean;
   guestEntry?: LeaderboardEntry | null;
   dailyData?: DailyBoardData;
-  endlessData?: EndlessLeaderboardEntry[];
+  endlessData?: EndlessBoardData;
 }
 
 const TABS: { id: ActiveBoardTab; label: string }[] = [
@@ -156,7 +198,7 @@ export function LeaderboardClient({
   isAnonymous,
   guestEntry = null,
   dailyData,
-  endlessData = [],
+  endlessData,
 }: LeaderboardClientProps) {
   const searchParams = useSearchParams();
   const initialTabParam = searchParams.get("tab");
@@ -175,15 +217,23 @@ export function LeaderboardClient({
       ? "DAILY_IMPOSTER"
       : "DAILY_CASEFILE",
   );
+  const [endlessMode, setEndlessMode] = useState<EndlessSoloMode>(
+    resolveEndlessModeParam(searchParams.get("mode")),
+  );
 
   const isDailyTab = activeTab === "daily";
   const isEndlessTab = activeTab === "endless";
   const standardTab: LeaderboardTabId =
     isDailyTab || isEndlessTab ? "regulars" : activeTab;
 
+  const activeEndlessMeta =
+    ENDLESS_MODE_OPTIONS.find((item) => item.mode === endlessMode) ??
+    ENDLESS_MODE_OPTIONS[0]!;
+  const endlessRows = endlessData?.[endlessMode] ?? [];
+
   const myEndlessRankIndex =
     currentUserId && !isAnonymous
-      ? endlessData.findIndex((entry) => entry.userId === currentUserId)
+      ? endlessRows.findIndex((entry) => entry.userId === currentUserId)
       : -1;
 
   const dailyRows =
@@ -424,7 +474,7 @@ export function LeaderboardClient({
                       </strong>
                     </span>
                   ) : (
-                    <span>Play Imposter Endless to join</span>
+                    <span>Play {activeEndlessMeta.label} to join</span>
                   )
                 ) : myRankIndex >= 0 ? (
                   <span>
@@ -441,91 +491,115 @@ export function LeaderboardClient({
           </div>
 
           {isEndlessTab ? (
-            <div className="board-tray overflow-hidden">
-              {endlessData.length === 0 ? (
-                <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
-                  <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
-                    <Trophy className="h-6 w-6" />
+            <div className="flex flex-col gap-3">
+              <div className="inline-flex flex-wrap p-1 rounded-lg bg-vg-well border border-vg-line gap-1 self-start">
+                {ENDLESS_MODE_OPTIONS.map((item) => {
+                  const active = endlessMode === item.mode;
+                  return (
+                    <button
+                      key={item.mode}
+                      type="button"
+                      onClick={() => setEndlessMode(item.mode)}
+                      aria-pressed={active}
+                      className={cn(
+                        "px-3 py-1 rounded-md text-xs font-display font-bold transition cursor-pointer inline-flex items-center gap-1.5",
+                        active
+                          ? "bg-vg-ink text-vg-canvas"
+                          : "text-vg-ink-muted hover:text-vg-ink",
+                      )}
+                    >
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="board-tray overflow-hidden">
+                {endlessRows.length === 0 ? (
+                  <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
+                    <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
+                      <Trophy className="h-6 w-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="font-display text-base font-black text-vg-ink">
+                        No {activeEndlessMeta.label} runs yet
+                      </p>
+                      <p className="text-xs text-vg-ink-muted max-w-xs">
+                        Clear at least 1 round signed in to claim #1.
+                      </p>
+                    </div>
+                    <Link
+                      href={activeEndlessMeta.href}
+                      className="token-btn-red px-5 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-105 transition"
+                    >
+                      <span>Play {activeEndlessMeta.label}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
-                  <div className="space-y-1">
-                    <p className="font-display text-base font-black text-vg-ink">
-                      No endless runs yet
-                    </p>
-                    <p className="text-xs text-vg-ink-muted max-w-xs">
-                      Clear at least 1 round in Imposter Endless signed in to claim #1.
-                    </p>
-                  </div>
-                  <Link
-                    href="/daily/endless"
-                    className="token-btn-red px-5 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-105 transition"
-                  >
-                    <span>Play Endless</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              ) : (
-                <div className="divide-y divide-vg-line/70">
-                  <div className="hidden sm:grid sm:grid-cols-[44px_1fr_auto] items-center gap-3 px-4 py-2.5 bg-vg-surface-alt/50 text-[11px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
-                    <span>Rank</span>
-                    <span>Player</span>
-                    <span className="text-right pr-1">Best Run</span>
-                  </div>
+                ) : (
+                  <div className="divide-y divide-vg-line/70">
+                    <div className="hidden sm:grid sm:grid-cols-[44px_1fr_auto] items-center gap-3 px-4 py-2.5 bg-vg-surface-alt/50 text-[11px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+                      <span>Rank</span>
+                      <span>Player</span>
+                      <span className="text-right pr-1">Best Run</span>
+                    </div>
 
-                  {endlessData.map((entry, idx) => {
-                    const rank = idx + 1;
-                    const isMe = !isAnonymous && entry.userId === currentUserId;
+                    {endlessRows.map((entry, idx) => {
+                      const rank = idx + 1;
+                      const isMe = !isAnonymous && entry.userId === currentUserId;
 
-                    return (
-                      <div
-                        key={`endless-${entry.userId}`}
-                        className={cn(
-                          "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
-                          isMe
-                            ? "bg-vg-accent/8"
-                            : "hover:bg-vg-surface-alt/35",
-                        )}
-                      >
-                        <div className="flex items-center gap-3 min-w-0 sm:contents">
-                          <RankBadge rank={rank} />
+                      return (
+                        <div
+                          key={`endless-${endlessMode}-${entry.userId}`}
+                          className={cn(
+                            "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
+                            isMe
+                              ? "bg-vg-accent/8"
+                              : "hover:bg-vg-surface-alt/35",
+                          )}
+                        >
+                          <div className="flex items-center gap-3 min-w-0 sm:contents">
+                            <RankBadge rank={rank} />
 
-                          <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
-                              <AgentPortrait
-                                src={getAvatarSrc(entry)}
-                                alt={entry.name}
-                                sizes="40px"
-                                className="object-cover object-top"
-                              />
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                <span className="font-display text-sm font-black text-vg-ink truncate">
-                                  {entry.name}
-                                </span>
-                                {isMe && (
-                                  <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
-                                    You
-                                  </span>
-                                )}
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
+                                <AgentPortrait
+                                  src={getAvatarSrc(entry)}
+                                  alt={entry.name}
+                                  sizes="40px"
+                                  className="object-cover object-top"
+                                />
                               </div>
-                              <p className="text-[11px] text-vg-ink-muted truncate">
-                                {entry.roundsCleared}{" "}
-                                {entry.roundsCleared === 1 ? "round" : "rounds"} ·{" "}
-                                {entry.bestCombo}x max combo
-                              </p>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                  <span className="font-display text-sm font-black text-vg-ink truncate">
+                                    {entry.name}
+                                  </span>
+                                  {isMe && (
+                                    <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
+                                      You
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-vg-ink-muted truncate">
+                                  {entry.roundsCleared}{" "}
+                                  {entry.roundsCleared === 1 ? "round" : "rounds"} ·{" "}
+                                  {entry.bestCombo}x max combo
+                                </p>
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
-                          <StatChip label="Score" value={entry.score} accent />
+                          <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
+                            <StatChip label="Score" value={entry.score} accent />
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           ) : isDailyTab ? (
             <div className="flex flex-col gap-3">

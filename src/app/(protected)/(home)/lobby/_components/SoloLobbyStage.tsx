@@ -4,17 +4,21 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Clock,
+  Crosshair,
   Flame,
-  Infinity as InfinityIcon,
+  MapPin,
   Play,
   RotateCcw,
+  Sparkles,
   Trophy,
   UserPlus,
+  Users,
 } from "lucide-react";
 import { getDailySoloHubAction } from "@/actions/soloDaily";
-import { getEndlessPersonalBestAction } from "@/actions/soloEndless";
+import { getAllEndlessPersonalBestsAction } from "@/actions/soloEndless";
 import type {
   EndlessPersonalBest,
+  EndlessSoloMode,
   SoloAttemptStatus,
   SoloDailyHub,
   SoloMode,
@@ -26,11 +30,26 @@ import { cn } from "@/lib/utils";
 import { PlayerPodiumCard } from "./PlayerPodiumCard";
 import { CountdownText } from "../../daily/_components/CountdownText";
 
-type SelectableSoloMode = SoloMode | "IMPOSTER_ENDLESS";
+type SelectableSoloMode = SoloMode | EndlessSoloMode;
+type SoloTrayTab = "daily" | "endless";
 
 interface SoloLobbyStageProps {
   savedUsername: string;
 }
+
+const EMPTY_PB: EndlessPersonalBest = {
+  bestScore: 0,
+  bestRounds: 0,
+  bestCombo: 0,
+  totalRuns: 0,
+};
+
+const EMPTY_ALL_PBS: Record<EndlessSoloMode, EndlessPersonalBest> = {
+  IMPOSTER_ENDLESS: EMPTY_PB,
+  MAP_CALLOUTS: EMPTY_PB,
+  ABILITY_BLITZ: EMPTY_PB,
+  KILL_OR_TAG: EMPTY_PB,
+};
 
 const RANK_LABEL: Record<SoloRankTier, string> = {
   RADIANT: "Radiant",
@@ -39,6 +58,62 @@ const RANK_LABEL: Record<SoloRankTier, string> = {
   GOLD: "Gold",
   UNRANKED: "",
 };
+
+const ENDLESS_MODE_META: Array<{
+  mode: EndlessSoloMode;
+  title: string;
+  rule: string;
+  href: string;
+  ranksHref: string;
+  playLabel: string;
+  icon: typeof Users;
+}> = [
+  {
+    mode: "IMPOSTER_ENDLESS",
+    title: "Imposter",
+    rule: "Odd agent out · 3 hearts",
+    href: "/daily/endless",
+    ranksHref: "/leaderboard?tab=endless&mode=imposter",
+    playLabel: "Play Imposter",
+    icon: Users,
+  },
+  {
+    mode: "MAP_CALLOUTS",
+    title: "Map Callouts",
+    rule: "Pinpoint & name spots",
+    href: "/daily/callouts",
+    ranksHref: "/leaderboard?tab=endless&mode=map-callouts",
+    playLabel: "Play Callouts",
+    icon: MapPin,
+  },
+  {
+    mode: "ABILITY_BLITZ",
+    title: "Ability Blitz",
+    rule: "Match icons to agents",
+    href: "/daily/abilities",
+    ranksHref: "/leaderboard?tab=endless&mode=ability-blitz",
+    playLabel: "Play Blitz",
+    icon: Sparkles,
+  },
+  {
+    mode: "KILL_OR_TAG",
+    title: "Kill or Tag?",
+    rule: "Damage & buy math",
+    href: "/daily/kill-or-tag",
+    ranksHref: "/leaderboard?tab=endless&mode=kill-or-tag",
+    playLabel: "Play Kill or Tag",
+    icon: Crosshair,
+  },
+];
+
+function isEndlessMode(mode: SelectableSoloMode): mode is EndlessSoloMode {
+  return (
+    mode === "IMPOSTER_ENDLESS" ||
+    mode === "MAP_CALLOUTS" ||
+    mode === "ABILITY_BLITZ" ||
+    mode === "KILL_OR_TAG"
+  );
+}
 
 function getCombinedStatusPill(
   mode: SoloMode,
@@ -68,23 +143,22 @@ function getCombinedStatusPill(
 export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
   const { user } = useAuthStore();
   const [hub, setHub] = useState<SoloDailyHub | null>(null);
-  const [endlessPb, setEndlessPb] = useState<EndlessPersonalBest>({
-    bestScore: 0,
-    bestRounds: 0,
-    bestCombo: 0,
-    totalRuns: 0,
-  });
+  const [endlessPbs, setEndlessPbs] =
+    useState<Record<EndlessSoloMode, EndlessPersonalBest>>(EMPTY_ALL_PBS);
   const [isLoadingHub, setIsLoadingHub] = useState(true);
   const [hubError, setHubError] = useState<string | null>(null);
-  const [selectedSoloMode, setSelectedSoloMode] =
-    useState<SelectableSoloMode>("DAILY_CASEFILE");
+  const [trayTab, setTrayTab] = useState<SoloTrayTab>("daily");
+  const [selectedDailyMode, setSelectedDailyMode] =
+    useState<SoloMode>("DAILY_CASEFILE");
+  const [selectedEndlessMode, setSelectedEndlessMode] =
+    useState<EndlessSoloMode>("IMPOSTER_ENDLESS");
 
   const loadHub = useCallback(async () => {
     setIsLoadingHub(true);
     setHubError(null);
     const [hubRes, pbRes] = await Promise.all([
       getDailySoloHubAction(),
-      getEndlessPersonalBestAction(),
+      getAllEndlessPersonalBestsAction(),
     ]);
     if (!hubRes.success || !hubRes.data) {
       setHubError(hubRes.error || "Could not load today's solo modes.");
@@ -93,13 +167,15 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
     }
     setHub(hubRes.data);
     if (pbRes.success && pbRes.data) {
-      setEndlessPb(pbRes.data);
+      setEndlessPbs(pbRes.data);
     }
     if (hubRes.data.casefile.status !== "IN_PROGRESS") {
       if (hubRes.data.imposter.status === "IN_PROGRESS") {
-        setSelectedSoloMode("DAILY_IMPOSTER");
+        setTrayTab("daily");
+        setSelectedDailyMode("DAILY_IMPOSTER");
       } else {
-        setSelectedSoloMode("IMPOSTER_ENDLESS");
+        setTrayTab("endless");
+        setSelectedEndlessMode("IMPOSTER_ENDLESS");
       }
     }
     setIsLoadingHub(false);
@@ -113,11 +189,17 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
   const myName = user?.name || savedUsername || "AGENT";
   const myTagline = user?.tagline?.trim() || undefined;
 
-  const isEndless = selectedSoloMode === "IMPOSTER_ENDLESS";
+  const selectedSoloMode: SelectableSoloMode =
+    trayTab === "endless" ? selectedEndlessMode : selectedDailyMode;
+  const endlessSelected = isEndlessMode(selectedSoloMode);
+  const activeEndlessMeta =
+    ENDLESS_MODE_META.find((item) => item.mode === selectedEndlessMode) ??
+    ENDLESS_MODE_META[0]!;
+
   const selectedDailySummary =
-    hub === null || isEndless
+    hub === null || endlessSelected
       ? null
-      : selectedSoloMode === "DAILY_CASEFILE"
+      : selectedDailyMode === "DAILY_CASEFILE"
         ? hub.casefile
         : hub.imposter;
 
@@ -125,23 +207,23 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
     selectedDailySummary !== null &&
     selectedDailySummary.status !== "IN_PROGRESS";
 
-  const playHref = isEndless
-    ? "/daily/endless"
-    : selectedSoloMode === "DAILY_CASEFILE"
+  const playHref = endlessSelected
+    ? activeEndlessMeta.href
+    : selectedDailyMode === "DAILY_CASEFILE"
       ? "/daily/casefile"
       : "/daily/imposter";
 
-  const playLabel = isEndless
-    ? "Play Endless"
+  const playLabel = endlessSelected
+    ? activeEndlessMeta.playLabel
     : selectedFinished
       ? "View Result"
-      : selectedSoloMode === "DAILY_CASEFILE"
+      : selectedDailyMode === "DAILY_CASEFILE"
         ? "Play Casefile"
         : "Play Imposter";
 
-  const ranksHref = isEndless
-    ? "/leaderboard?tab=endless"
-    : selectedSoloMode === "DAILY_IMPOSTER"
+  const ranksHref = endlessSelected
+    ? activeEndlessMeta.ranksHref
+    : selectedDailyMode === "DAILY_IMPOSTER"
       ? "/leaderboard?tab=daily&mode=imposter"
       : "/leaderboard?tab=daily&mode=casefile";
 
@@ -162,18 +244,38 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
             avatarUrl={user?.image}
           />
 
-          <div className="w-full max-w-md sm:w-[340px] sm:flex-none sm:h-[min(450px,calc(100dvh-285px))] sm:min-h-[360px] board-tray p-4 flex flex-col justify-between gap-2.5">
+          <div className="w-full max-w-md sm:w-[356px] sm:flex-none sm:h-[min(456px,calc(100dvh-285px))] sm:min-h-[380px] board-tray p-4 flex flex-col justify-between gap-2.5">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-vg-line shrink-0">
-              <div className="flex items-center gap-2">
-                <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
-                  Solo
-                </h2>
-                <span className="px-1.5 py-0.5 rounded bg-vg-mint-bg text-vg-mint border border-vg-mint/35 font-mono text-[9px] font-black uppercase tracking-wider">
+              <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setTrayTab("daily")}
+                  aria-pressed={trayTab === "daily"}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
+                    trayTab === "daily"
+                      ? "bg-vg-surface text-vg-ink shadow-xs"
+                      : "text-vg-ink-muted hover:text-vg-ink",
+                  )}
+                >
                   Daily
-                </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTrayTab("endless")}
+                  aria-pressed={trayTab === "endless"}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
+                    trayTab === "endless"
+                      ? "bg-vg-surface text-vg-brass shadow-xs"
+                      : "text-vg-ink-muted hover:text-vg-ink",
+                  )}
+                >
+                  Endless
+                </button>
               </div>
 
-              {hub && (
+              {trayTab === "daily" && hub ? (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-vg-well border border-vg-line text-[11px] font-semibold text-vg-ink-muted shrink-0">
                   <Clock className="h-3 w-3 text-vg-brass" />
                   <CountdownText
@@ -181,14 +283,18 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                     className="text-vg-ink font-bold"
                   />
                 </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded bg-vg-brass/18 text-vg-brass border border-vg-brass/40 font-mono text-[9px] font-black uppercase tracking-wider shrink-0">
+                  4 Modes
+                </span>
               )}
             </div>
 
             {isLoadingHub ? (
               <div className="flex-1 flex flex-col justify-center gap-2">
-                <div className="h-[78px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
-                <div className="h-[78px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
-                <div className="h-[78px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+                <div className="h-[68px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+                <div className="h-[68px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+                <div className="h-[68px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
               </div>
             ) : hubError || !hub ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 px-2">
@@ -204,8 +310,8 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                   <span>Retry</span>
                 </button>
               </div>
-            ) : (
-              <div className="flex-1 flex flex-col justify-center gap-2">
+            ) : trayTab === "daily" ? (
+              <div className="flex-1 flex flex-col justify-center gap-2.5">
                 {(
                   [
                     {
@@ -222,7 +328,7 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                     },
                   ] as const
                 ).map((item) => {
-                  const active = selectedSoloMode === item.mode;
+                  const active = selectedDailyMode === item.mode;
                   const pill = getCombinedStatusPill(
                     item.mode,
                     item.summary.status,
@@ -234,10 +340,10 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                     <button
                       key={item.mode}
                       type="button"
-                      onClick={() => setSelectedSoloMode(item.mode)}
+                      onClick={() => setSelectedDailyMode(item.mode)}
                       aria-pressed={active}
                       className={cn(
-                        "w-full text-left rounded-xl border px-3.5 py-2.5 flex flex-col gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+                        "w-full text-left rounded-xl border px-3.5 py-3 flex flex-col gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
                         active
                           ? "border-vg-accent bg-vg-surface-alt ring-1 ring-vg-accent/40 shadow-[0_2px_0_var(--vg-edge)]"
                           : "border-vg-line bg-vg-well/50 hover:border-vg-line-strong hover:bg-vg-surface-alt/50",
@@ -284,50 +390,54 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                     </button>
                   );
                 })}
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col justify-center gap-1.5">
+                {ENDLESS_MODE_META.map((item) => {
+                  const active = selectedEndlessMode === item.mode;
+                  const pb = endlessPbs[item.mode] ?? EMPTY_PB;
+                  const Icon = item.icon;
 
-                <div className="pt-1 border-t border-vg-line/70">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSoloMode("IMPOSTER_ENDLESS")}
-                    aria-pressed={isEndless}
-                    className={cn(
-                      "w-full text-left rounded-xl border px-3.5 py-2.5 flex flex-col gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
-                      isEndless
-                        ? "border-vg-brass bg-vg-surface-alt ring-1 ring-vg-brass/45 shadow-[0_2px_0_var(--vg-edge)]"
-                        : "border-vg-line bg-vg-well/50 hover:border-vg-line-strong hover:bg-vg-surface-alt/50",
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="font-display text-sm font-black tracking-tight text-vg-ink">
-                          Imposter
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded bg-vg-brass/18 text-vg-brass border border-vg-brass/40 font-mono text-[9px] font-black uppercase tracking-wider">
-                          Endless
-                        </span>
-                      </span>
+                  return (
+                    <button
+                      key={item.mode}
+                      type="button"
+                      onClick={() => setSelectedEndlessMode(item.mode)}
+                      aria-pressed={active}
+                      className={cn(
+                        "w-full text-left rounded-xl border px-3 py-2 flex items-center justify-between gap-2.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+                        active
+                          ? "border-vg-brass bg-vg-surface-alt ring-1 ring-vg-brass/45 shadow-[0_2px_0_var(--vg-edge)]"
+                          : "border-vg-line bg-vg-well/50 hover:border-vg-line-strong hover:bg-vg-surface-alt/50",
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={cn(
+                            "h-8 w-8 rounded-lg border flex items-center justify-center shrink-0",
+                            active
+                              ? "border-vg-brass/50 bg-vg-brass/18 text-vg-brass"
+                              : "border-vg-line bg-vg-surface text-vg-ink-muted",
+                          )}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0 flex flex-col">
+                          <span className="font-display text-sm font-black tracking-tight text-vg-ink truncate">
+                            {item.title}
+                          </span>
+                          <span className="text-[11px] font-medium text-vg-ink-soft truncate">
+                            {item.rule}
+                          </span>
+                        </div>
+                      </div>
+
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold whitespace-nowrap shrink-0 bg-vg-surface border border-vg-line text-vg-ink-soft tabular-nums">
-                        {endlessPb.bestRounds > 0
-                          ? `PB ${endlessPb.bestRounds}r`
-                          : "Unlimited"}
+                        {pb.bestRounds > 0 ? `PB ${pb.bestRounds}r` : "New"}
                       </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-vg-ink-soft font-medium">
-                        3 hearts · combo streak
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-vg-ink-muted shrink-0">
-                        <InfinityIcon className="h-3 w-3 text-vg-brass shrink-0" />
-                        <span className="font-mono tabular-nums">
-                          {endlessPb.bestScore > 0
-                            ? `${endlessPb.bestScore} pts`
-                            : "Anytime"}
-                        </span>
-                      </span>
-                    </div>
-                  </button>
-                </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -338,11 +448,13 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                   className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-vg-ink-muted hover:text-vg-ink transition"
                 >
                   <UserPlus className="h-3 w-3 text-vg-mint shrink-0" />
-                  <span>Guest mode · Create account to save streaks</span>
+                  <span>Guest mode · Create account to save scores</span>
                 </Link>
               ) : (
                 <span className="text-[11px] font-medium text-vg-ink-muted">
-                  Daily resets at 00:00 UTC · Endless anytime
+                  {trayTab === "daily"
+                    ? "New daily puzzles at 00:00 UTC"
+                    : "Play endlessly · climb the board"}
                 </span>
               )}
             </div>
