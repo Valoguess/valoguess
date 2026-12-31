@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Crown,
@@ -19,6 +20,7 @@ import {
   computeProjectedRank,
   type LeaderboardTabId,
 } from "@/lib/leaderboardPreview";
+import type { SoloLeaderboardEntry, SoloMode } from "@/lib/solo/types";
 import { cn } from "@/lib/utils";
 import type {
   LeaderboardData,
@@ -26,21 +28,34 @@ import type {
   LeaderboardSpotlight,
 } from "@/services/leaderboard";
 
+type ActiveBoardTab = LeaderboardTabId | "daily";
+
+interface DailyBoardData {
+  dateKey: string;
+  casefile: SoloLeaderboardEntry[];
+  imposter: SoloLeaderboardEntry[];
+}
+
 interface LeaderboardClientProps {
   data: LeaderboardData;
   currentUserId?: string;
   isAnonymous: boolean;
   guestEntry?: LeaderboardEntry | null;
+  dailyData?: DailyBoardData;
 }
 
-const TABS: { id: LeaderboardTabId; label: string }[] = [
+const TABS: { id: ActiveBoardTab; label: string }[] = [
   { id: "regulars", label: "Table Regulars" },
   { id: "guessAgent", label: "Guess the Agent" },
   { id: "callouts", label: "Callouts" },
   { id: "weekly", label: "This Week" },
+  { id: "daily", label: "Daily" },
 ];
 
-function getAvatarSrc(entry: LeaderboardEntry): string {
+function getAvatarSrc(entry: {
+  image?: string | null;
+  banner?: string | null;
+}): string {
   if (
     entry.image &&
     (entry.image.startsWith("https://") || entry.image.startsWith("/"))
@@ -134,15 +149,37 @@ export function LeaderboardClient({
   currentUserId,
   isAnonymous,
   guestEntry = null,
+  dailyData,
 }: LeaderboardClientProps) {
-  const [activeTab, setActiveTab] = useState<LeaderboardTabId>("regulars");
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<ActiveBoardTab>(
+    searchParams.get("tab") === "daily" ? "daily" : "regulars",
+  );
+  const [dailyMode, setDailyMode] = useState<SoloMode>(
+    searchParams.get("mode") === "imposter"
+      ? "DAILY_IMPOSTER"
+      : "DAILY_CASEFILE",
+  );
+
+  const isDailyTab = activeTab === "daily";
+  const standardTab: LeaderboardTabId = isDailyTab ? "regulars" : activeTab;
+
+  const dailyRows =
+    dailyMode === "DAILY_IMPOSTER"
+      ? dailyData?.imposter ?? []
+      : dailyData?.casefile ?? [];
+
+  const myDailyRankIndex =
+    currentUserId && !isAnonymous
+      ? dailyRows.findIndex((entry) => entry.userId === currentUserId)
+      : -1;
 
   const rows =
-    activeTab === "regulars"
+    standardTab === "regulars"
       ? data.regulars
-      : activeTab === "guessAgent"
+      : standardTab === "guessAgent"
         ? data.guessAgent
-        : activeTab === "callouts"
+        : standardTab === "callouts"
           ? data.callouts
           : data.weekly;
 
@@ -154,9 +191,10 @@ export function LeaderboardClient({
       ? rows.findIndex((entry) => entry.userId === currentUserId)
       : -1;
 
-  const guestProjection = isAnonymous
-    ? computeProjectedRank(rows, guestEntry, activeTab)
-    : null;
+  const guestProjection =
+    isAnonymous && !isDailyTab
+      ? computeProjectedRank(rows, guestEntry, standardTab)
+      : null;
   const overallProjection = isAnonymous
     ? computeProjectedRank(data.regulars, guestEntry, "regulars")
     : null;
@@ -344,7 +382,18 @@ export function LeaderboardClient({
             {!isAnonymous && currentUserId && (
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-vg-surface border border-vg-line text-xs font-semibold text-vg-ink-soft self-start md:self-auto">
                 <Trophy className="h-3.5 w-3.5 text-[#E5A93C]" />
-                {myRankIndex >= 0 ? (
+                {isDailyTab ? (
+                  myDailyRankIndex >= 0 ? (
+                    <span>
+                      Your standing:{" "}
+                      <strong className="font-mono text-vg-ink tabular-nums">
+                        #{myDailyRankIndex + 1}
+                      </strong>
+                    </span>
+                  ) : (
+                    <span>Play today&apos;s puzzle to join</span>
+                  )
+                ) : myRankIndex >= 0 ? (
                   <span>
                     Your standing:{" "}
                     <strong className="font-mono text-vg-ink tabular-nums">
@@ -358,6 +407,160 @@ export function LeaderboardClient({
             )}
           </div>
 
+          {isDailyTab ? (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="inline-flex p-1 rounded-lg bg-vg-well border border-vg-line gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setDailyMode("DAILY_CASEFILE")}
+                    aria-pressed={dailyMode === "DAILY_CASEFILE"}
+                    className={cn(
+                      "px-3 py-1 rounded-md text-xs font-display font-bold transition cursor-pointer inline-flex items-center gap-1.5",
+                      dailyMode === "DAILY_CASEFILE"
+                        ? "bg-vg-ink text-vg-canvas"
+                        : "text-vg-ink-muted hover:text-vg-ink",
+                    )}
+                  >
+                    <span>Casefile</span>
+                    <span
+                      className={cn(
+                        "px-1 py-px rounded font-mono text-[9px] font-black uppercase",
+                        dailyMode === "DAILY_CASEFILE"
+                          ? "bg-vg-canvas/20 text-vg-canvas"
+                          : "bg-vg-mint-bg text-vg-mint",
+                      )}
+                    >
+                      Daily
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDailyMode("DAILY_IMPOSTER")}
+                    aria-pressed={dailyMode === "DAILY_IMPOSTER"}
+                    className={cn(
+                      "px-3 py-1 rounded-md text-xs font-display font-bold transition cursor-pointer inline-flex items-center gap-1.5",
+                      dailyMode === "DAILY_IMPOSTER"
+                        ? "bg-vg-ink text-vg-canvas"
+                        : "text-vg-ink-muted hover:text-vg-ink",
+                    )}
+                  >
+                    <span>Imposter</span>
+                    <span
+                      className={cn(
+                        "px-1 py-px rounded font-mono text-[9px] font-black uppercase",
+                        dailyMode === "DAILY_IMPOSTER"
+                          ? "bg-vg-canvas/20 text-vg-canvas"
+                          : "bg-vg-mint-bg text-vg-mint",
+                      )}
+                    >
+                      Daily
+                    </span>
+                  </button>
+                </div>
+
+                {dailyData?.dateKey && (
+                  <span className="font-mono text-xs font-semibold text-vg-ink-muted tabular-nums">
+                    {dailyData.dateKey} · UTC
+                  </span>
+                )}
+              </div>
+
+              <div className="board-tray overflow-hidden">
+                {dailyRows.length === 0 ? (
+                  <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
+                    <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
+                      <Trophy className="h-6 w-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="font-display text-base font-black text-vg-ink">
+                        No ranked runs yet today
+                      </p>
+                      <p className="text-xs text-vg-ink-muted max-w-xs">
+                        Finish a Solo puzzle signed in to claim #1.
+                      </p>
+                    </div>
+                    <Link
+                      href="/lobby?mode=solo"
+                      className="token-btn-red px-5 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-105 transition"
+                    >
+                      <span>Play Solo</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-vg-line/70">
+                    <div className="hidden sm:grid sm:grid-cols-[44px_1fr_auto] items-center gap-3 px-4 py-2.5 bg-vg-surface-alt/50 text-[11px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+                      <span>Rank</span>
+                      <span>Player</span>
+                      <span className="text-right pr-1">Score</span>
+                    </div>
+
+                    {dailyRows.map((entry, idx) => {
+                      const rank = idx + 1;
+                      const isMe = !isAnonymous && entry.userId === currentUserId;
+                      const attemptUnit =
+                        dailyMode === "DAILY_CASEFILE"
+                          ? entry.attemptsUsed === 1
+                            ? "clue"
+                            : "clues"
+                          : entry.attemptsUsed === 1
+                            ? "pick"
+                            : "picks";
+
+                      return (
+                        <div
+                          key={`${dailyMode}-${entry.userId}`}
+                          className={cn(
+                            "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
+                            isMe
+                              ? "bg-vg-accent/8"
+                              : "hover:bg-vg-surface-alt/35",
+                          )}
+                        >
+                          <div className="flex items-center gap-3 min-w-0 sm:contents">
+                            <RankBadge rank={rank} />
+
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
+                                <AgentPortrait
+                                  src={getAvatarSrc(entry)}
+                                  alt={entry.name}
+                                  sizes="40px"
+                                  className="object-cover object-top"
+                                />
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                  <span className="font-display text-sm font-black text-vg-ink truncate">
+                                    {entry.name}
+                                  </span>
+                                  {isMe && (
+                                    <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
+                                      You
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-vg-ink-muted truncate">
+                                  {entry.attemptsUsed} {attemptUnit} ·{" "}
+                                  {entry.status === "WON" ? "Solved" : "Missed"}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
+                            <StatChip label="Score" value={entry.score} accent />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
           <div className="board-tray overflow-hidden">
             {displayRows.length === 0 ? (
               <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
@@ -473,7 +676,7 @@ export function LeaderboardClient({
                       </div>
 
                       <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
-                        {renderTabStats(entry, activeTab)}
+                        {renderTabStats(entry, standardTab)}
                       </div>
                     </div>
                   );
@@ -481,6 +684,7 @@ export function LeaderboardClient({
               </div>
             )}
           </div>
+          )}
         </section>
       </div>
     </div>
