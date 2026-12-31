@@ -15,22 +15,36 @@ import type {
   SoloAttemptStatus,
   SoloDailyHub,
   SoloMode,
+  SoloRankTier,
 } from "@/lib/solo/types";
 import { useAuthStore } from "@/store/authStore";
 import { getPlayerBanner } from "@/consts";
 import { cn } from "@/lib/utils";
 import { PlayerPodiumCard } from "./PlayerPodiumCard";
 import { CountdownText } from "../../daily/_components/CountdownText";
-import { SoloRankBadge } from "../../daily/_components/SoloRankBadge";
 
 interface SoloLobbyStageProps {
   savedUsername: string;
 }
 
-function getStatusPill(mode: SoloMode, status: SoloAttemptStatus) {
+const RANK_LABEL: Record<SoloRankTier, string> = {
+  RADIANT: "Radiant",
+  IMMORTAL: "Immortal",
+  DIAMOND: "Diamond",
+  GOLD: "Gold",
+  UNRANKED: "",
+};
+
+function getCombinedStatusPill(
+  mode: SoloMode,
+  status: SoloAttemptStatus,
+  rankTier: SoloRankTier,
+) {
   if (status === "WON") {
+    const base = mode === "DAILY_CASEFILE" ? "Solved" : "Cleared";
+    const rank = RANK_LABEL[rankTier];
     return {
-      label: mode === "DAILY_CASEFILE" ? "Solved" : "Cleared",
+      label: rank ? `${base} · ${rank}` : base,
       className: "bg-[#147555] text-[#FAF7F0]",
     };
   }
@@ -124,11 +138,16 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
             avatarUrl={user?.image}
           />
 
-          <div className="w-full max-w-md sm:w-[340px] sm:flex-none sm:h-[min(450px,calc(100dvh-285px))] sm:min-h-[340px] board-tray p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div className="w-full max-w-md sm:w-[330px] sm:flex-none sm:h-[min(450px,calc(100dvh-285px))] sm:min-h-[340px] board-tray p-4 sm:p-5 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-vg-line shrink-0">
-              <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
-                Solo Modes
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
+                  Solo
+                </h2>
+                <span className="px-1.5 py-0.5 rounded bg-vg-mint-bg text-vg-mint border border-vg-mint/35 font-mono text-[9px] font-black uppercase tracking-wider">
+                  Daily
+                </span>
+              </div>
 
               {hub && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-vg-well border border-vg-line text-[11px] font-semibold text-vg-ink-muted shrink-0">
@@ -142,9 +161,9 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
             </div>
 
             {isLoadingHub ? (
-              <div className="flex-1 flex flex-col justify-center gap-2.5">
-                <div className="h-28 rounded-xl bg-vg-well border border-vg-line animate-pulse" />
-                <div className="h-28 rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+              <div className="flex-1 flex flex-col justify-center gap-3">
+                <div className="h-24 rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+                <div className="h-24 rounded-xl bg-vg-well border border-vg-line animate-pulse" />
               </div>
             ) : hubError || !hub ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 px-2">
@@ -161,28 +180,30 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                 </button>
               </div>
             ) : (
-              <div className="flex-1 flex flex-col justify-center gap-2.5">
+              <div className="flex-1 flex flex-col justify-center gap-3">
                 {(
                   [
                     {
                       mode: "DAILY_CASEFILE" as const,
                       title: "Casefile",
-                      rule: "4 yes/no clues · 1 final guess",
+                      rule: "4 clues · 1 guess",
                       summary: hub.casefile,
-                      rateLabel: "solved",
                     },
                     {
                       mode: "DAILY_IMPOSTER" as const,
                       title: "Imposter",
-                      rule: "5 rounds · 2 hearts · odd one out",
+                      rule: "5 rounds · 2 hearts",
                       summary: hub.imposter,
-                      rateLabel: "cleared",
                     },
                   ] as const
                 ).map((item) => {
                   const active = selectedSoloMode === item.mode;
-                  const pill = getStatusPill(item.mode, item.summary.status);
-                  const finished = item.summary.status !== "IN_PROGRESS";
+                  const pill = getCombinedStatusPill(
+                    item.mode,
+                    item.summary.status,
+                    item.summary.rankTier,
+                  );
+                  const streak = item.summary.streak.currentStreak;
 
                   return (
                     <button
@@ -191,66 +212,48 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                       onClick={() => setSelectedSoloMode(item.mode)}
                       aria-pressed={active}
                       className={cn(
-                        "w-full text-left rounded-xl border p-3.5 flex flex-col gap-2 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+                        "w-full text-left rounded-xl border p-4 flex flex-col gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
                         active
                           ? "border-vg-accent bg-vg-surface-alt ring-1 ring-vg-accent/40 shadow-[0_2px_0_var(--vg-edge)]"
                           : "border-vg-line bg-vg-well/50 hover:border-vg-line-strong hover:bg-vg-surface-alt/50",
                       )}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                          <span className="font-display text-sm font-black tracking-tight text-vg-ink">
-                            {item.title}
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-vg-mint-bg text-vg-mint border border-vg-mint/35 font-mono text-[9px] font-black uppercase tracking-wider">
-                            Daily
-                          </span>
-                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-vg-canvas border border-vg-line text-vg-ink-muted tabular-nums">
-                            #{item.summary.puzzleNumber}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          <span
-                            className={cn(
-                              "px-2 py-0.5 rounded-full text-[10px] font-display font-extrabold whitespace-nowrap",
-                              pill.className,
-                            )}
-                          >
-                            {pill.label}
-                          </span>
-                          {finished && (
-                            <SoloRankBadge
-                              tier={item.summary.rankTier}
-                              className="px-2 py-0.5 text-[10px]"
-                            />
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-base font-black tracking-tight text-vg-ink">
+                          {item.title}
+                        </span>
+                        <span
+                          className={cn(
+                            "px-2 py-0.5 rounded-full text-[10px] font-display font-extrabold whitespace-nowrap shrink-0",
+                            pill.className,
                           )}
-                        </div>
+                        >
+                          {pill.label}
+                        </span>
                       </div>
 
-                      <p className="text-xs text-vg-ink-soft leading-snug">
+                      <p className="text-xs text-vg-ink-soft font-medium">
                         {item.rule}
                       </p>
 
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-vg-ink-muted pt-1 border-t border-vg-line/70">
-                        <span className="inline-flex items-center gap-1 font-semibold text-vg-ink-soft">
-                          <Flame
-                            className={cn(
-                              "h-3 w-3 shrink-0",
-                              item.mode === "DAILY_CASEFILE"
-                                ? "text-vg-accent"
-                                : "text-vg-brass",
-                            )}
-                          />
-                          <span className="font-mono tabular-nums">
-                            {item.summary.streak.currentStreak}d
-                          </span>
-                          <span>streak</span>
-                        </span>
-                        <span className="font-mono tabular-nums">
-                          {item.summary.community.solveRatePct}%{" "}
-                          {item.rateLabel}
-                        </span>
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-vg-ink-muted pt-1">
+                        {streak > 0 ? (
+                          <>
+                            <Flame
+                              className={cn(
+                                "h-3 w-3 shrink-0",
+                                item.mode === "DAILY_CASEFILE"
+                                  ? "text-vg-accent"
+                                  : "text-vg-brass",
+                              )}
+                            />
+                            <span className="font-mono text-vg-ink-soft tabular-nums">
+                              {streak}d streak
+                            </span>
+                          </>
+                        ) : (
+                          <span>New today</span>
+                        )}
                       </div>
                     </button>
                   );
@@ -269,7 +272,7 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                 </Link>
               ) : (
                 <span className="text-[11px] font-medium text-vg-ink-muted">
-                  New puzzles daily at 00:00 UTC
+                  Resets daily at 00:00 UTC
                 </span>
               )}
             </div>
