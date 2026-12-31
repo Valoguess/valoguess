@@ -21,9 +21,11 @@ export const MAP_CALLOUTS_MAP_SCALE_METERS = 120;
 export const MAP_CALLOUTS_BULLSEYE_RADIUS = 0.025;
 
 export const AVAILABLE_MINIMAP_IDS = new Set([
+  "abyss",
   "ascent",
   "bind",
   "breeze",
+  "corrode",
   "fracture",
   "haven",
   "icebox",
