@@ -219,7 +219,7 @@ export function DailyCasefileClient() {
       <div className="w-full max-w-xl mx-auto py-8">
         <div className="board-tray p-6 flex flex-col items-center text-center gap-3">
           <h1 className="font-display text-xl font-black text-vg-ink">
-            Could not open Daily Casefile
+            Could not open Casefile
           </h1>
           <p className="text-sm text-vg-ink-muted">
             {error || "Please try again in a moment."}
@@ -272,8 +272,11 @@ export function DailyCasefileClient() {
 
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="font-display text-lg sm:text-xl font-black tracking-tight text-vg-ink">
-              Daily Casefile
+              Casefile
             </h1>
+            <span className="px-1.5 py-0.5 rounded bg-vg-mint-bg text-vg-mint border border-vg-mint/35 font-mono text-[10px] font-black uppercase tracking-wider">
+              Daily
+            </span>
             <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-vg-well border border-vg-line text-vg-ink-muted tabular-nums">
               #{view.puzzleNumber}
             </span>
@@ -385,7 +388,7 @@ export function DailyCasefileClient() {
               href="/daily/imposter"
               className="h-10 px-4 token-btn-surface text-xs font-display font-bold inline-flex items-center gap-1.5 hover:bg-vg-surface"
             >
-              <span>Play Daily Imposter</span>
+              <span>Play Imposter</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

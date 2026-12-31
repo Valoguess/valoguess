@@ -158,8 +158,11 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
             <div className="board-tray p-4 sm:p-5 flex flex-col gap-3.5 select-none border-vg-mint/45">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-vg-line">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-2.5 py-1 rounded-md bg-[#147555] text-[#FAF7F0] text-[11px] font-display font-extrabold uppercase tracking-wide shrink-0">
-                    Daily Imposter
+                  <span className="px-2 py-0.5 rounded-md bg-[#147555] text-[#FAF7F0] text-[11px] font-display font-extrabold uppercase tracking-wide shrink-0">
+                    Imposter
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-vg-mint-bg text-vg-mint border border-vg-mint/35 font-mono text-[9px] font-black uppercase tracking-wider shrink-0">
+                    Daily
                   </span>
                   <span className="text-xs font-semibold text-vg-ink truncate">
                     {caughtDemoImposter
@@ -238,10 +241,10 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div className="flex items-center gap-2 text-xs text-vg-ink-muted flex-wrap">
-                  <span className="font-semibold text-vg-ink">Daily Casefile</span>
+                  <span className="font-semibold text-vg-ink">Casefile</span>
                   <span>· 4 clues, 1 guess</span>
                   <span className="text-vg-line-strong">|</span>
-                  <span className="font-semibold text-vg-ink">Daily Imposter</span>
+                  <span className="font-semibold text-vg-ink">Imposter</span>
                   <span>· 5 rounds, 2 hearts</span>
                 </div>
                 <Link
