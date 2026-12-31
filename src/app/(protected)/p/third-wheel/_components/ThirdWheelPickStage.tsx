@@ -103,12 +103,20 @@ export function ThirdWheelPickStage({
             </div>
           )}
 
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E5A93C] text-[#1D1E20] font-mono text-xs font-black tabular-nums shrink-0">
-            <Disc3 className="h-3.5 w-3.5" />
-            <span>
-              Round {state.roundNumber}/{state.totalRounds}
+          <div className="flex items-center gap-2 shrink-0">
+            {!isThirdWheel && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-vg-well border border-vg-line text-xs font-semibold text-vg-ink-muted shrink-0">
+                <Lock className="h-3.5 w-3.5 text-vg-brass" />
+                <span>Board locked</span>
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E5A93C] text-[#1D1E20] font-mono text-xs font-black tabular-nums shrink-0">
+              <Disc3 className="h-3.5 w-3.5" />
+              <span>
+                Round {state.roundNumber}/{state.totalRounds}
+              </span>
             </span>
-          </span>
+          </div>
         </div>
 
         <div className="tile-well p-2.5 sm:p-3 w-full">
@@ -130,7 +138,7 @@ export function ThirdWheelPickStage({
                   onClick={() => isThirdWheel && setSelectedId(agent.id)}
                   className={cn(
                     "group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-brass rounded-lg",
-                    isThirdWheel ? "cursor-pointer" : "cursor-default opacity-85",
+                    isThirdWheel ? "cursor-pointer" : "cursor-default",
                   )}
                 >
                   <div
@@ -138,7 +146,9 @@ export function ThirdWheelPickStage({
                       "guess-tile-face overflow-hidden rounded-lg border bg-vg-card-frame transition-transform duration-150",
                       isSelected
                         ? "border-[#E5A93C] ring-2 ring-[#E5A93C]"
-                        : "border-vg-card-border group-hover:border-vg-brass/60",
+                        : isThirdWheel
+                          ? "border-vg-card-border group-hover:border-vg-brass/60"
+                          : "border-vg-card-border/60",
                     )}
                   >
                     <div className="relative aspect-square w-full overflow-hidden bg-[#1D1E20]">
@@ -146,7 +156,10 @@ export function ThirdWheelPickStage({
                         src={agent.iconPath}
                         alt={agent.name}
                         draggable={false}
-                        className="select-none object-cover object-top"
+                        className={cn(
+                          "select-none object-cover object-top transition duration-200",
+                          !isThirdWheel && "grayscale opacity-40",
+                        )}
                       />
                       {isSelected && (
                         <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-[#E5A93C] text-[#1D1E20] flex items-center justify-center">
@@ -155,7 +168,12 @@ export function ThirdWheelPickStage({
                       )}
                     </div>
                     <div className="px-1 py-1 text-center border-t border-vg-card-border/60">
-                      <p className="truncate font-body text-[11px] font-semibold text-vg-card-ink leading-none">
+                      <p
+                        className={cn(
+                          "truncate font-body text-[11px] font-semibold text-vg-card-ink leading-none",
+                          !isThirdWheel && "opacity-60",
+                        )}
+                      >
                         {agent.name}
                       </p>
                     </div>
