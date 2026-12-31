@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { MAP_CALLOUTS_DATA, MAP_CALLOUTS_BY_MAP } from "@/lib/solo/mapCalloutsData";
+import {
+  MAP_CALLOUT_BY_ID,
+  MAP_CALLOUTS_BY_MAP,
+  MAP_CALLOUTS_DATA,
+} from "@/lib/solo/mapCalloutsData";
 import {
   AVAILABLE_MINIMAP_IDS,
   MAP_CALLOUTS_MAP_SCALE_METERS,
@@ -11,20 +15,30 @@ import {
 } from "@/lib/solo/mapCallouts";
 
 describe("Map Callout Pinpoint dataset & engine", () => {
-  it("contains 120+ callouts across 12 maps with valid normalized coordinates", () => {
+  it("contains 200+ official callouts across all 12 maps with valid normalized coordinates", () => {
     expect(MAP_CALLOUTS_BY_MAP.size).toBe(12);
-    expect(MAP_CALLOUTS_DATA.length).toBeGreaterThanOrEqual(120);
+    expect(AVAILABLE_MINIMAP_IDS.size).toBe(12);
+    expect(MAP_CALLOUTS_DATA.length).toBeGreaterThanOrEqual(200);
 
     const ids = new Set<string>();
     for (const entry of MAP_CALLOUTS_DATA) {
       expect(ids.has(entry.id)).toBe(false);
       ids.add(entry.id);
-      expect(entry.x).toBeGreaterThanOrEqual(0.05);
-      expect(entry.x).toBeLessThanOrEqual(0.95);
-      expect(entry.y).toBeGreaterThanOrEqual(0.05);
-      expect(entry.y).toBeLessThanOrEqual(0.95);
+      expect(entry.x).toBeGreaterThanOrEqual(0.02);
+      expect(entry.x).toBeLessThanOrEqual(0.98);
+      expect(entry.y).toBeGreaterThanOrEqual(0.02);
+      expect(entry.y).toBeLessThanOrEqual(0.98);
       expect(entry.minimapPath).toMatch(/^\/maps\/minimap\/[a-z]+\.webp$/);
     }
+
+    const iceboxKitchen = MAP_CALLOUT_BY_ID.get("icebox:b-kitchen");
+    expect(iceboxKitchen).toBeDefined();
+    expect(iceboxKitchen!.x).toBeCloseTo(0.705, 2);
+    expect(iceboxKitchen!.y).toBeCloseTo(0.465, 2);
+
+    const sunsetElbow = MAP_CALLOUT_BY_ID.get("sunset:a-elbow");
+    expect(sunsetElbow).toBeDefined();
+    expect(sunsetElbow!.x).toBeGreaterThan(0.85);
   });
 
   it("generates PINPOINT rounds on available minimaps and scores by closeness", () => {
