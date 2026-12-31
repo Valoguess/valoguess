@@ -218,20 +218,20 @@ export function HomePlayCard({
         </div>
 
         {!isInviteView && (
-          <div className="tile-well p-1 border border-vg-line grid grid-cols-2 sm:grid-cols-4 gap-1">
+          <div className="tile-well p-1 border border-vg-line grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => setMode("SOLO_DAILY")}
               disabled={isSubmitting}
               className={cn(
-                "py-2 px-1.5 rounded-md text-[11px] font-display font-extrabold transition cursor-pointer flex flex-col items-center justify-center gap-0.5 leading-tight",
+                "h-10 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer flex items-center justify-between gap-1.5 whitespace-nowrap",
                 mode === "SOLO_DAILY"
                   ? "bg-vg-surface text-vg-ink shadow-xs border border-vg-mint/60"
                   : "text-vg-ink-muted hover:text-vg-ink",
               )}
             >
               <span>Solo</span>
-              <span className="font-mono text-[9px] opacity-65">1p</span>
+              <span className="font-mono text-[10px] opacity-65">1p</span>
             </button>
 
             <button
@@ -239,14 +239,14 @@ export function HomePlayCard({
               onClick={() => setMode("GUESS_AGENT")}
               disabled={isSubmitting}
               className={cn(
-                "py-2 px-1.5 rounded-md text-[11px] font-display font-extrabold transition cursor-pointer flex flex-col items-center justify-center gap-0.5 leading-tight",
+                "h-10 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer flex items-center justify-between gap-1.5 whitespace-nowrap",
                 mode === "GUESS_AGENT"
                   ? "bg-vg-surface text-vg-ink shadow-xs border border-vg-line"
                   : "text-vg-ink-muted hover:text-vg-ink",
               )}
             >
               <span>Guess Agent</span>
-              <span className="font-mono text-[9px] opacity-65">1v1</span>
+              <span className="font-mono text-[10px] opacity-65">1v1</span>
             </button>
 
             <button
@@ -254,19 +254,19 @@ export function HomePlayCard({
               onClick={() => setMode("THIRD_WHEEL")}
               disabled={isSubmitting}
               className={cn(
-                "py-2 px-1.5 rounded-md text-[11px] font-display font-extrabold transition cursor-pointer flex flex-col items-center justify-center gap-0.5 leading-tight",
+                "h-10 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer flex items-center justify-between gap-1.5 whitespace-nowrap",
                 mode === "THIRD_WHEEL"
                   ? "bg-vg-surface text-vg-ink shadow-xs border border-vg-brass/60"
                   : "text-vg-ink-muted hover:text-vg-ink",
               )}
             >
-              <span className="inline-flex items-center gap-1">
-                <span>3rd Wheel</span>
-                <span className="font-mono text-[8px] font-black uppercase px-1 py-px rounded bg-vg-brass text-[#1D1E20]">
+              <span className="inline-flex items-center gap-1 min-w-0">
+                <span className="truncate">3rd Wheel</span>
+                <span className="font-mono text-[8px] font-black uppercase px-1 py-px rounded bg-vg-brass text-[#1D1E20] shrink-0">
                   Beta
                 </span>
               </span>
-              <span className="font-mono text-[9px] opacity-65">3p</span>
+              <span className="font-mono text-[10px] opacity-65 shrink-0">3p</span>
             </button>
 
             <button
@@ -274,14 +274,14 @@ export function HomePlayCard({
               onClick={() => setMode("CALLOUTS")}
               disabled={isSubmitting}
               className={cn(
-                "py-2 px-1.5 rounded-md text-[11px] font-display font-extrabold transition cursor-pointer flex flex-col items-center justify-center gap-0.5 leading-tight",
+                "h-10 px-2.5 rounded-md text-xs font-display font-extrabold transition cursor-pointer flex items-center justify-between gap-1.5 whitespace-nowrap",
                 mode === "CALLOUTS"
                   ? "bg-vg-surface text-vg-ink shadow-xs border border-vg-line"
                   : "text-vg-ink-muted hover:text-vg-ink",
               )}
             >
               <span>Callouts</span>
-              <span className="font-mono text-[9px] opacity-65">4–10p</span>
+              <span className="font-mono text-[10px] opacity-65">4–10p</span>
             </button>
           </div>
         )}
