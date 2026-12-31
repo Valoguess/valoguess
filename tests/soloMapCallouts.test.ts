@@ -23,10 +23,10 @@ import {
 } from "@/lib/solo/mapViewTransform";
 
 describe("Map Callout Pinpoint dataset & engine", () => {
-  it("contains 200+ official callouts across all 12 maps with valid normalized coordinates", () => {
-    expect(MAP_CALLOUTS_BY_MAP.size).toBe(12);
-    expect(AVAILABLE_MINIMAP_IDS.size).toBe(12);
-    expect(MAP_CALLOUTS_DATA.length).toBeGreaterThanOrEqual(200);
+  it("contains 250+ official callouts across all 13 maps with valid normalized coordinates", () => {
+    expect(MAP_CALLOUTS_BY_MAP.size).toBe(13);
+    expect(AVAILABLE_MINIMAP_IDS.size).toBe(13);
+    expect(MAP_CALLOUTS_DATA.length).toBeGreaterThanOrEqual(250);
 
     const ids = new Set<string>();
     for (const entry of MAP_CALLOUTS_DATA) {
@@ -47,6 +47,26 @@ describe("Map Callout Pinpoint dataset & engine", () => {
     const sunsetElbow = MAP_CALLOUT_BY_ID.get("sunset:a-elbow");
     expect(sunsetElbow).toBeDefined();
     expect(sunsetElbow!.x).toBeGreaterThan(0.85);
+
+    const sunsetLink = MAP_CALLOUT_BY_ID.get("sunset:a-link");
+    expect(sunsetLink).toBeDefined();
+    expect(sunsetLink!.x).toBeCloseTo(0.655, 2);
+    expect(sunsetLink!.y).toBeCloseTo(0.285, 2);
+
+    const corrodeMidBottom = MAP_CALLOUT_BY_ID.get("corrode:mid-bottom");
+    expect(corrodeMidBottom).toBeDefined();
+    expect(corrodeMidBottom!.x).toBeCloseTo(0.715, 2);
+    expect(corrodeMidBottom!.y).toBeCloseTo(0.49, 2);
+
+    const pearlMidConnector = MAP_CALLOUT_BY_ID.get("pearl:mid-connector");
+    expect(pearlMidConnector).toBeDefined();
+    expect(pearlMidConnector!.x).toBeCloseTo(0.565, 2);
+    expect(pearlMidConnector!.y).toBeCloseTo(0.375, 2);
+
+    const summitMidFountain = MAP_CALLOUT_BY_ID.get("summit:mid-fountain");
+    expect(summitMidFountain).toBeDefined();
+    expect(summitMidFountain!.x).toBeCloseTo(0.5105, 2);
+    expect(summitMidFountain!.y).toBeCloseTo(0.5533, 2);
   });
 
   it("generates PINPOINT rounds on available minimaps and scores by closeness", () => {
@@ -96,8 +116,8 @@ describe("Map Callout Pinpoint dataset & engine", () => {
 
     const miss = evaluateMapCalloutPinpoint(
       round.target,
-      0.01,
-      0.99,
+      round.target.x > 0.5 ? 0.01 : 0.99,
+      round.target.y > 0.5 ? 0.01 : 0.99,
       round.difficulty,
       1,
     );
