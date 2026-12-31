@@ -9,6 +9,7 @@ import { LobbyLeftPanel } from "./LobbyLeftPanel";
 import { LobbyCenterSlots } from "./LobbyCenterSlots";
 import { CalloutsLobbyTray } from "./CalloutsLobbyTray";
 import { ThirdWheelLobbyTray } from "./ThirdWheelLobbyTray";
+import { SoloLobbyTray } from "../../daily/_components/SoloLobbyTray";
 import { PartyChatOverlay } from "@/components/chat/PartyChatOverlay";
 import { InviteFriendsDialog } from "./InviteFriendsDialog";
 import { JoinPartyDialog } from "./JoinPartyDialog";
@@ -21,11 +22,13 @@ export function LobbyClient() {
   const queryMode = searchParams.get("mode")?.toLowerCase();
   const [savedUsername, setSavedUsername] = useState<string>("AGENT");
   const [selectedMode, setSelectedMode] = useState<LobbySelectedMode>(
-    queryMode === "callouts"
-      ? "CALLOUTS"
-      : queryMode === "third-wheel"
-        ? "THIRD_WHEEL"
-        : "GUESS_AGENT",
+    queryMode === "daily" || queryMode === "solo"
+      ? "SOLO_DAILY"
+      : queryMode === "callouts"
+        ? "CALLOUTS"
+        : queryMode === "third-wheel"
+          ? "THIRD_WHEEL"
+          : "GUESS_AGENT",
   );
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
@@ -72,13 +75,17 @@ export function LobbyClient() {
     (user ? { id: user.id, name: user.name || "AGENT" } : null);
   const opponent = party?.members.find((m) => m.id !== myId);
 
-  const effectiveMode: LobbySelectedMode = party?.selectedMode
-    ? party.selectedMode === "CALLOUTS"
-      ? "CALLOUTS"
-      : party.selectedMode === "THIRD_WHEEL"
-        ? "THIRD_WHEEL"
-        : "GUESS_AGENT"
-    : selectedMode;
+  const memberCount = party?.members?.length ?? 1;
+  const effectiveMode: LobbySelectedMode =
+    selectedMode === "SOLO_DAILY" && memberCount <= 1
+      ? "SOLO_DAILY"
+      : party?.selectedMode
+        ? party.selectedMode === "CALLOUTS"
+          ? "CALLOUTS"
+          : party.selectedMode === "THIRD_WHEEL"
+            ? "THIRD_WHEEL"
+            : "GUESS_AGENT"
+        : selectedMode;
 
   const socketMode: "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS" =
     effectiveMode === "CALLOUTS"
@@ -89,10 +96,15 @@ export function LobbyClient() {
 
   const handleSelectMode = (mode: LobbySelectedMode) => {
     if (!isHost) return;
-    const memberCount = party?.members?.length || 1;
+    const currentMemberCount = party?.members?.length || 1;
+    if (mode === "SOLO_DAILY") {
+      if (currentMemberCount > 1) return;
+      setSelectedMode("SOLO_DAILY");
+      return;
+    }
     if (
-      (mode === "GUESS_AGENT" && memberCount > 2) ||
-      (mode === "THIRD_WHEEL" && memberCount > 3)
+      (mode === "GUESS_AGENT" && currentMemberCount > 2) ||
+      (mode === "THIRD_WHEEL" && currentMemberCount > 3)
     ) {
       return;
     }
@@ -130,7 +142,11 @@ export function LobbyClient() {
         onLeaveParty={handleLeaveParty}
       />
 
-      {effectiveMode === "THIRD_WHEEL" ? (
+      {effectiveMode === "SOLO_DAILY" ? (
+        <div className="relative z-10 flex-1 flex items-start justify-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-6 lg:overflow-y-auto">
+          <SoloLobbyTray />
+        </div>
+      ) : effectiveMode === "THIRD_WHEEL" ? (
         <div className="relative z-10 flex-1 flex items-center justify-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-3 lg:overflow-y-auto">
           <ThirdWheelLobbyTray
             party={party}

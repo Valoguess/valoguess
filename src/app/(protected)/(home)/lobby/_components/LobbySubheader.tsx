@@ -4,7 +4,11 @@ import { LogOut } from "lucide-react";
 import { Party } from "@/types/party";
 import { cn } from "@/lib/utils";
 
-export type LobbySelectedMode = "GUESS_AGENT" | "THIRD_WHEEL" | "CALLOUTS";
+export type LobbySelectedMode =
+  | "SOLO_DAILY"
+  | "GUESS_AGENT"
+  | "THIRD_WHEEL"
+  | "CALLOUTS";
 
 interface LobbySubheaderProps {
   party: Party | null;
@@ -21,6 +25,13 @@ const MODE_OPTIONS: {
   maxPlayers: number;
   activeClass: string;
 }[] = [
+  {
+    id: "SOLO_DAILY",
+    label: "Daily Solo",
+    seats: "1P",
+    maxPlayers: 1,
+    activeClass: "bg-[#147555] text-[#FAF7F0] shadow-xs",
+  },
   {
     id: "GUESS_AGENT",
     label: "Guess the Agent",
@@ -52,30 +63,37 @@ export function LobbySubheader({
   onLeaveParty,
 }: LobbySubheaderProps) {
   const memberCount = party?.members?.length || 1;
+  const isSoloDaily = selectedMode === "SOLO_DAILY";
   const isCallouts = selectedMode === "CALLOUTS";
   const isThirdWheel = selectedMode === "THIRD_WHEEL";
 
-  const ready = isThirdWheel
-    ? memberCount === 3
-    : isCallouts
-      ? memberCount >= 4
-      : memberCount >= 2;
-
-  const targetLabel = isThirdWheel
-    ? `3p mindgame · ${memberCount}/3 seated`
-    : isCallouts
-      ? `4–10 players · ${memberCount}/10 seated`
-      : `1v1 duel · ${memberCount}/2 seated`;
-
-  const statusText = ready
-    ? "Table ready"
+  const ready = isSoloDaily
+    ? memberCount === 1
     : isThirdWheel
-      ? memberCount < 3
-        ? `Need ${3 - memberCount} more`
-        : `Remove ${memberCount - 3} to play 3P`
+      ? memberCount === 3
       : isCallouts
-        ? `Need ${4 - memberCount} more`
-        : "Waiting for rival";
+        ? memberCount >= 4
+        : memberCount >= 2;
+
+  const targetLabel = isSoloDaily
+    ? "1p daily challenges · resets 00:00 UTC"
+    : isThirdWheel
+      ? `3p mindgame · ${memberCount}/3 seated`
+      : isCallouts
+        ? `4–10 players · ${memberCount}/10 seated`
+        : `1v1 duel · ${memberCount}/2 seated`;
+
+  const statusText = isSoloDaily
+    ? "Solo ready"
+    : ready
+      ? "Table ready"
+      : isThirdWheel
+        ? memberCount < 3
+          ? `Need ${3 - memberCount} more`
+          : `Remove ${memberCount - 3} to play 3P`
+        : isCallouts
+          ? `Need ${4 - memberCount} more`
+          : "Waiting for rival";
 
   return (
     <div className="relative z-20 px-3 sm:px-8 pt-3 sm:pt-4 pb-1 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 max-w-4xl mx-auto w-full shrink-0 select-none">
@@ -129,7 +147,7 @@ export function LobbySubheader({
                     active
                       ? option.id === "THIRD_WHEEL"
                         ? "bg-[#1D1E20]/15 text-[#1D1E20]"
-                        : option.id === "CALLOUTS"
+                        : option.id === "CALLOUTS" || option.id === "SOLO_DAILY"
                           ? "bg-[#FAF7F0]/20 text-[#FAF7F0]"
                           : "bg-vg-canvas/20 text-vg-canvas"
                       : "bg-vg-surface-alt text-vg-ink-muted",
