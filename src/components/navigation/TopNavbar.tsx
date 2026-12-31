@@ -18,7 +18,6 @@ import {
   Check,
   Loader2,
   MessageSquarePlus,
-  Flame,
 } from "lucide-react";
 import { socket } from "@/socket";
 import { useAuthStore } from "@/store/authStore";
@@ -77,8 +76,7 @@ export function TopNavbar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
-  const isLobby = pathname === "/lobby" || pathname === "/";
-  const isDaily = pathname.startsWith("/daily");
+  const isLobby = pathname === "/lobby" || pathname === "/" || pathname.startsWith("/daily");
   const isHistory = pathname === "/history";
   const isLeaderboard = pathname === "/leaderboard";
   const isSettings = pathname === "/settings";
@@ -126,7 +124,6 @@ export function TopNavbar({
           <nav className="hidden md:flex items-center h-full gap-1">
             {[
               { href: "/lobby", label: "Play", active: isLobby },
-              { href: "/daily", label: "Daily", active: isDaily },
               { href: "/history", label: "Career", active: isHistory },
               { href: "/leaderboard", label: "Leaderboard", active: isLeaderboard },
               { href: "/settings", label: "Settings", active: isSettings },
@@ -306,7 +303,6 @@ export function TopNavbar({
               <div className="mt-4 space-y-1.5">
                 {[
                   { href: "/lobby", label: "Play", active: isLobby, icon: Play },
-                  { href: "/daily", label: "Daily", active: isDaily, icon: Flame },
                   { href: "/history", label: "Career", active: isHistory, icon: Swords },
                   { href: "/leaderboard", label: "Leaderboard", active: isLeaderboard, icon: Trophy },
                   { href: "/settings", label: "Settings", active: isSettings, icon: SettingsIcon },

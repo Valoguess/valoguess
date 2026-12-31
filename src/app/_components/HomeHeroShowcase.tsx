@@ -145,7 +145,7 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
             VALORANT <span className="text-vg-accent">game night.</span>
           </h1>
           <p className="text-sm text-vg-ink-muted mt-2.5 mb-5 max-w-[38ch] leading-relaxed">
-            Play Daily Solo puzzles, 1v1 Guess the Agent, 3p Third Wheel, or 4–10p Callouts in your browser. No sign-up.
+            Play Solo puzzles, 1v1 Guess the Agent, 3p Third Wheel, or 4–10p Callouts in your browser. No sign-up.
           </p>
 
           <HomePlayCard selectedMode={mode} onModeChange={setMode} />
@@ -245,10 +245,10 @@ export function HomeHeroShowcase({ statsSlot }: { statsSlot: ReactNode }) {
                   <span>· 5 rounds, 2 hearts</span>
                 </div>
                 <Link
-                  href="/lobby?mode=daily"
+                  href="/lobby?mode=solo"
                   className="inline-flex items-center gap-1 text-xs font-display font-bold text-vg-mint hover:underline underline-offset-4 shrink-0"
                 >
-                  <span>Daily Solo</span>
+                  <span>Solo</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>

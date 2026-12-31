@@ -146,7 +146,7 @@ export function HomePlayCard({
     e.preventDefault();
     const modeQuery =
       mode === "SOLO_DAILY"
-        ? "daily"
+        ? "solo"
         : mode === "CALLOUTS"
           ? "callouts"
           : mode === "THIRD_WHEEL"
@@ -230,7 +230,7 @@ export function HomePlayCard({
                   : "text-vg-ink-muted hover:text-vg-ink",
               )}
             >
-              <span>Daily Solo</span>
+              <span>Solo</span>
               <span className="font-mono text-[9px] opacity-65">1p</span>
             </button>
 
