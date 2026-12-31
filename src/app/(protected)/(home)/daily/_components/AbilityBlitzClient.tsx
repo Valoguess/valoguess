@@ -20,7 +20,7 @@ import {
   submitAbilityBlitzPickAction,
 } from "@/actions/soloEndless";
 import { getAgentById } from "@/lib/data";
-import { getEndlessComboMultiplier } from "@/lib/solo/endlessImposter";
+import { getEndlessComboMultiplier } from "@/lib/solo/combo";
 import type { AbilityBlitzPublicView } from "@/lib/solo/types";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { cn } from "@/lib/utils";
@@ -448,8 +448,9 @@ export function AbilityBlitzClient() {
           >
             {view.options.map((agentId) => {
               const agent = getAgentById(agentId);
+              const isWrong = view.wrongPicks.includes(agentId);
               const isPending = pendingAgentId === agentId;
-              const disabled = Boolean(pendingAgentId);
+              const disabled = isWrong || Boolean(pendingAgentId);
 
               return (
                 <button
@@ -459,9 +460,11 @@ export function AbilityBlitzClient() {
                   onClick={() => void handlePick(agentId)}
                   className={cn(
                     "card-standee group relative overflow-hidden flex flex-col text-left transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
-                    disabled
-                      ? "cursor-wait"
-                      : "cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5",
+                    isWrong
+                      ? "opacity-75 cursor-not-allowed"
+                      : Boolean(pendingAgentId)
+                        ? "cursor-wait"
+                        : "cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5",
                   )}
                 >
                   <div className="relative aspect-square sm:aspect-[4/5] w-full bg-[#1D1E20] overflow-hidden">
@@ -469,8 +472,18 @@ export function AbilityBlitzClient() {
                       src={agent?.iconPath ?? `/agents/icon/${agentId}.webp`}
                       alt={agent?.name ?? agentId}
                       sizes={usesSixOptions ? "(max-width: 640px) 45vw, 260px" : "(max-width: 640px) 45vw, 220px"}
-                      className="object-cover object-top transition-transform duration-200 group-hover:scale-105"
+                      className={cn(
+                        "object-cover object-top transition-all duration-200",
+                        isWrong ? "grayscale opacity-35" : "group-hover:scale-105",
+                      )}
                     />
+                    {isWrong && (
+                      <div className="absolute inset-0 bg-[#1D1E20]/35 flex items-center justify-center">
+                        <span className="animate-stamp-in px-2.5 py-0.5 border-2 border-vg-accent bg-vg-surface/95 text-vg-accent font-display text-xs font-black tracking-widest uppercase rounded-sm">
+                          WRONG
+                        </span>
+                      </div>
+                    )}
                     {isPending && (
                       <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
                         <Loader2 className="h-6 w-6 animate-spin text-[#FAF7F0]" />

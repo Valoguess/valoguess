@@ -97,9 +97,13 @@ export function parseImposterState(
   };
 }
 
-export function generateDailyImposter(dateKey: string): GeneratedImposterPuzzle {
+export function generateDailyImposter(
+  dateKey: string,
+  secretSalt = "",
+): GeneratedImposterPuzzle {
   const puzzleNumber = getPuzzleNumber(dateKey);
-  const rng = createPrng(hashSeed(`imposter-${dateKey}`));
+  const saltPart = secretSalt ? `:${secretSalt}` : "";
+  const rng = createPrng(hashSeed(`imposter-${dateKey}${saltPart}`));
   const usedTraitIds = new Set<string>();
   const usedImposterIds = new Set<string>();
 

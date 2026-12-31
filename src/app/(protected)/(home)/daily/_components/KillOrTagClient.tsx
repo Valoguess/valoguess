@@ -24,7 +24,7 @@ import {
   startNewKillOrTagAction,
   submitKillOrTagAnswerAction,
 } from "@/actions/soloEndless";
-import { getEndlessComboMultiplier } from "@/lib/solo/endlessImposter";
+import { getEndlessComboMultiplier } from "@/lib/solo/combo";
 import type { KillOrTagAnswer, KillOrTagPublicView } from "@/lib/solo/types";
 import { cn } from "@/lib/utils";
 

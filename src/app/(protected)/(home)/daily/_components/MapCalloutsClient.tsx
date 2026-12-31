@@ -26,7 +26,7 @@ import {
   startNewMapCalloutsAction,
   submitMapCalloutsAnswerAction,
 } from "@/actions/soloEndless";
-import { getEndlessComboMultiplier } from "@/lib/solo/endlessImposter";
+import { getEndlessComboMultiplier } from "@/lib/solo/combo";
 import {
   INITIAL_MAP_VIEWPORT,
   MAP_ZOOM_STEP,

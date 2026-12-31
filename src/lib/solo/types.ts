@@ -319,6 +319,7 @@ export interface AbilityBlitzState {
   currentRound: number;
   heartsRemaining: number;
   combo: number;
+  currentRoundWrongPicks: string[];
   recentAbilityIds: string[];
   lastCleared: AbilityBlitzClearedInfo | null;
 }
@@ -339,6 +340,7 @@ export interface AbilityBlitzPublicView {
   abilityName: string | null;
   shortHint: string | null;
   options: string[];
+  wrongPicks: string[];
   lastCleared: AbilityBlitzClearedInfo | null;
   failedRound: {
     roundIndex: number;

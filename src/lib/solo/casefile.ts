@@ -55,16 +55,22 @@ export function parseCasefileState(
   return { asked, guesses };
 }
 
-export function generateDailyCasefile(dateKey: string): GeneratedCasefilePuzzle {
+export function generateDailyCasefile(
+  dateKey: string,
+  secretSalt = "",
+): GeneratedCasefilePuzzle {
   const puzzleNumber = getPuzzleNumber(dateKey);
   const cycleIndex = Math.floor((puzzleNumber - 1) / AGENTS.length);
   const slotIndex = (puzzleNumber - 1) % AGENTS.length;
+  const saltPart = secretSalt ? `:${secretSalt}` : "";
 
-  const cycleRng = createPrng(hashSeed(`casefile-cycle-${cycleIndex}`));
+  const cycleRng = createPrng(
+    hashSeed(`casefile-cycle-${cycleIndex}${saltPart}`),
+  );
   const cycleOrder = seededShuffle(AGENTS, cycleRng);
   const secretAgent = cycleOrder[slotIndex]!;
 
-  const deckRng = createPrng(hashSeed(`casefile-deck-${dateKey}`));
+  const deckRng = createPrng(hashSeed(`casefile-deck-${dateKey}${saltPart}`));
   const yesPool = seededShuffle(
     SOLO_TRAITS.filter((trait) => evaluateSoloTrait(trait.id, secretAgent.id)),
     deckRng,

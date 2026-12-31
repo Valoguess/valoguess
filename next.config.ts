@@ -130,6 +130,18 @@ const nextConfig: NextConfig = {
         headers: immutableCache,
       },
       {
+        source: "/maps/:path*",
+        headers: immutableCache,
+      },
+      {
+        source: "/abilities/:path*",
+        headers: immutableCache,
+      },
+      {
+        source: "/weapons/:path*",
+        headers: immutableCache,
+      },
+      {
         source: "/showcase/:path*",
         headers: immutableCache,
       },

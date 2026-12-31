@@ -4,6 +4,7 @@ import {
   type SoloTraitDifficulty,
 } from "./agentTraits";
 import { createPrng, hashSeed, seededShuffle } from "./prng";
+import { getEndlessComboMultiplier } from "./combo";
 import type {
   EndlessImposterClearedInfo,
   EndlessImposterPublicView,
@@ -195,9 +196,7 @@ export function generateEndlessImposterRound(
   };
 }
 
-export function getEndlessComboMultiplier(combo: number): number {
-  return 1 + Math.min(Math.max(0, combo - 1), 4) * 0.25;
-}
+export { getEndlessComboMultiplier };
 
 export function computeEndlessRoundPoints(
   difficulty: "easy" | "medium" | "hard",

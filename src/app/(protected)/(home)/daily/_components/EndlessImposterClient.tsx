@@ -19,7 +19,7 @@ import {
   submitEndlessImposterPickAction,
 } from "@/actions/soloEndless";
 import { getAgentById } from "@/lib/data";
-import { getEndlessComboMultiplier } from "@/lib/solo/endlessImposter";
+import { getEndlessComboMultiplier } from "@/lib/solo/combo";
 import type { EndlessImposterPublicView } from "@/lib/solo/types";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { cn } from "@/lib/utils";

@@ -33,6 +33,7 @@ export function createInitialAbilityBlitzState(): AbilityBlitzState {
     currentRound: 0,
     heartsRemaining: ABILITY_BLITZ_MAX_HEARTS,
     combo: 0,
+    currentRoundWrongPicks: [],
     recentAbilityIds: [],
     lastCleared: null,
   };
@@ -57,6 +58,11 @@ export function parseAbilityBlitzState(
     typeof raw?.combo === "number" && Number.isFinite(raw.combo)
       ? Math.max(0, Math.trunc(raw.combo))
       : 0;
+  const currentRoundWrongPicks = Array.isArray(raw?.currentRoundWrongPicks)
+    ? raw.currentRoundWrongPicks.filter(
+        (item): item is string => typeof item === "string",
+      )
+    : [];
   const recentAbilityIds = Array.isArray(raw?.recentAbilityIds)
     ? raw.recentAbilityIds.filter(
         (item): item is string => typeof item === "string",
@@ -91,6 +97,7 @@ export function parseAbilityBlitzState(
     currentRound,
     heartsRemaining,
     combo,
+    currentRoundWrongPicks,
     recentAbilityIds,
     lastCleared,
   };
@@ -186,6 +193,7 @@ export function toAbilityBlitzPublicView(params: {
   state: AbilityBlitzState;
   personalBest: EndlessPersonalBest;
   isNewBest?: boolean;
+  resolveIconPath?: (entry: AgentAbilityEntry) => string;
 }): AbilityBlitzPublicView {
   const {
     runId,
@@ -197,6 +205,7 @@ export function toAbilityBlitzPublicView(params: {
     state,
     personalBest,
     isNewBest = false,
+    resolveIconPath = (entry) => entry.iconPath,
   } = params;
   const round = generateAbilityBlitzRound(
     seed,
@@ -215,11 +224,12 @@ export function toAbilityBlitzPublicView(params: {
     combo: state.combo,
     bestCombo,
     difficulty: round.difficulty,
-    iconPath: round.target.iconPath,
+    iconPath: resolveIconPath(round.target),
     slot: round.difficulty === "hard" ? null : round.target.slot,
     abilityName: round.difficulty === "easy" ? round.target.name : null,
     shortHint: round.difficulty === "easy" ? round.target.shortHint : null,
     options: round.options,
+    wrongPicks: state.currentRoundWrongPicks,
     lastCleared: state.lastCleared,
     failedRound:
       status === "FINISHED"
