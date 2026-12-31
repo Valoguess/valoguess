@@ -7,16 +7,19 @@ import {
   getLeaderboardData,
 } from "@/services/leaderboard";
 import { getDailyLeaderboard } from "@/services/soloDaily";
+import { getEndlessLeaderboard } from "@/services/soloEndless";
 import { LeaderboardClient } from "./_components/LeaderboardClient";
 
 export default async function LeaderboardPage() {
   const dateKey = getUtcDateKey();
-  const [session, data, dailyCasefile, dailyImposter] = await Promise.all([
-    auth.api.getSession({ headers: await getHeaders() }),
-    getLeaderboardData(),
-    getDailyLeaderboard("DAILY_CASEFILE", dateKey, 25),
-    getDailyLeaderboard("DAILY_IMPOSTER", dateKey, 25),
-  ]);
+  const [session, data, dailyCasefile, dailyImposter, endlessImposter] =
+    await Promise.all([
+      auth.api.getSession({ headers: await getHeaders() }),
+      getLeaderboardData(),
+      getDailyLeaderboard("DAILY_CASEFILE", dateKey, 25),
+      getDailyLeaderboard("DAILY_IMPOSTER", dateKey, 25),
+      getEndlessLeaderboard(25),
+    ]);
 
   const isAnonymous = Boolean(session?.user?.isAnonymous);
   const guestEntry =
@@ -36,6 +39,7 @@ export default async function LeaderboardPage() {
           casefile: dailyCasefile,
           imposter: dailyImposter,
         }}
+        endlessData={endlessImposter}
       />
     </Suspense>
   );

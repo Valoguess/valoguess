@@ -5,13 +5,16 @@ import Link from "next/link";
 import {
   Clock,
   Flame,
+  Infinity as InfinityIcon,
   Play,
   RotateCcw,
   Trophy,
   UserPlus,
 } from "lucide-react";
 import { getDailySoloHubAction } from "@/actions/soloDaily";
+import { getEndlessPersonalBestAction } from "@/actions/soloEndless";
 import type {
+  EndlessPersonalBest,
   SoloAttemptStatus,
   SoloDailyHub,
   SoloMode,
@@ -22,6 +25,8 @@ import { getPlayerBanner } from "@/consts";
 import { cn } from "@/lib/utils";
 import { PlayerPodiumCard } from "./PlayerPodiumCard";
 import { CountdownText } from "../../daily/_components/CountdownText";
+
+type SelectableSoloMode = SoloMode | "IMPOSTER_ENDLESS";
 
 interface SoloLobbyStageProps {
   savedUsername: string;
@@ -63,26 +68,39 @@ function getCombinedStatusPill(
 export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
   const { user } = useAuthStore();
   const [hub, setHub] = useState<SoloDailyHub | null>(null);
+  const [endlessPb, setEndlessPb] = useState<EndlessPersonalBest>({
+    bestScore: 0,
+    bestRounds: 0,
+    bestCombo: 0,
+    totalRuns: 0,
+  });
   const [isLoadingHub, setIsLoadingHub] = useState(true);
   const [hubError, setHubError] = useState<string | null>(null);
   const [selectedSoloMode, setSelectedSoloMode] =
-    useState<SoloMode>("DAILY_CASEFILE");
+    useState<SelectableSoloMode>("DAILY_CASEFILE");
 
   const loadHub = useCallback(async () => {
     setIsLoadingHub(true);
     setHubError(null);
-    const res = await getDailySoloHubAction();
-    if (!res.success || !res.data) {
-      setHubError(res.error || "Could not load today's solo modes.");
+    const [hubRes, pbRes] = await Promise.all([
+      getDailySoloHubAction(),
+      getEndlessPersonalBestAction(),
+    ]);
+    if (!hubRes.success || !hubRes.data) {
+      setHubError(hubRes.error || "Could not load today's solo modes.");
       setIsLoadingHub(false);
       return;
     }
-    setHub(res.data);
-    if (
-      res.data.casefile.status !== "IN_PROGRESS" &&
-      res.data.imposter.status === "IN_PROGRESS"
-    ) {
-      setSelectedSoloMode("DAILY_IMPOSTER");
+    setHub(hubRes.data);
+    if (pbRes.success && pbRes.data) {
+      setEndlessPb(pbRes.data);
+    }
+    if (hubRes.data.casefile.status !== "IN_PROGRESS") {
+      if (hubRes.data.imposter.status === "IN_PROGRESS") {
+        setSelectedSoloMode("DAILY_IMPOSTER");
+      } else {
+        setSelectedSoloMode("IMPOSTER_ENDLESS");
+      }
     }
     setIsLoadingHub(false);
   }, []);
@@ -95,29 +113,35 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
   const myName = user?.name || savedUsername || "AGENT";
   const myTagline = user?.tagline?.trim() || undefined;
 
-  const selectedSummary =
-    hub === null
+  const isEndless = selectedSoloMode === "IMPOSTER_ENDLESS";
+  const selectedDailySummary =
+    hub === null || isEndless
       ? null
       : selectedSoloMode === "DAILY_CASEFILE"
         ? hub.casefile
         : hub.imposter;
 
   const selectedFinished =
-    selectedSummary !== null && selectedSummary.status !== "IN_PROGRESS";
+    selectedDailySummary !== null &&
+    selectedDailySummary.status !== "IN_PROGRESS";
 
-  const playHref =
-    selectedSoloMode === "DAILY_CASEFILE"
+  const playHref = isEndless
+    ? "/daily/endless"
+    : selectedSoloMode === "DAILY_CASEFILE"
       ? "/daily/casefile"
       : "/daily/imposter";
 
-  const playLabel = selectedFinished
-    ? "View Result"
-    : selectedSoloMode === "DAILY_CASEFILE"
-      ? "Play Casefile"
-      : "Play Imposter";
+  const playLabel = isEndless
+    ? "Play Endless"
+    : selectedFinished
+      ? "View Result"
+      : selectedSoloMode === "DAILY_CASEFILE"
+        ? "Play Casefile"
+        : "Play Imposter";
 
-  const ranksHref =
-    selectedSoloMode === "DAILY_IMPOSTER"
+  const ranksHref = isEndless
+    ? "/leaderboard?tab=endless"
+    : selectedSoloMode === "DAILY_IMPOSTER"
       ? "/leaderboard?tab=daily&mode=imposter"
       : "/leaderboard?tab=daily&mode=casefile";
 
@@ -138,8 +162,8 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
             avatarUrl={user?.image}
           />
 
-          <div className="w-full max-w-md sm:w-[330px] sm:flex-none sm:h-[min(450px,calc(100dvh-285px))] sm:min-h-[340px] board-tray p-4 sm:p-5 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-vg-line shrink-0">
+          <div className="w-full max-w-md sm:w-[340px] sm:flex-none sm:h-[min(450px,calc(100dvh-285px))] sm:min-h-[360px] board-tray p-4 flex flex-col justify-between gap-2.5">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-vg-line shrink-0">
               <div className="flex items-center gap-2">
                 <h2 className="font-display text-sm font-black tracking-tight text-vg-ink">
                   Solo
@@ -161,9 +185,10 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
             </div>
 
             {isLoadingHub ? (
-              <div className="flex-1 flex flex-col justify-center gap-3">
-                <div className="h-24 rounded-xl bg-vg-well border border-vg-line animate-pulse" />
-                <div className="h-24 rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+              <div className="flex-1 flex flex-col justify-center gap-2">
+                <div className="h-[78px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+                <div className="h-[78px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
+                <div className="h-[78px] rounded-xl bg-vg-well border border-vg-line animate-pulse" />
               </div>
             ) : hubError || !hub ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 px-2">
@@ -180,7 +205,7 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                 </button>
               </div>
             ) : (
-              <div className="flex-1 flex flex-col justify-center gap-3">
+              <div className="flex-1 flex flex-col justify-center gap-2">
                 {(
                   [
                     {
@@ -212,14 +237,14 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                       onClick={() => setSelectedSoloMode(item.mode)}
                       aria-pressed={active}
                       className={cn(
-                        "w-full text-left rounded-xl border p-4 flex flex-col gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+                        "w-full text-left rounded-xl border px-3.5 py-2.5 flex flex-col gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
                         active
                           ? "border-vg-accent bg-vg-surface-alt ring-1 ring-vg-accent/40 shadow-[0_2px_0_var(--vg-edge)]"
                           : "border-vg-line bg-vg-well/50 hover:border-vg-line-strong hover:bg-vg-surface-alt/50",
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-base font-black tracking-tight text-vg-ink">
+                        <span className="font-display text-sm font-black tracking-tight text-vg-ink">
                           {item.title}
                         </span>
                         <span
@@ -232,36 +257,81 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                         </span>
                       </div>
 
-                      <p className="text-xs text-vg-ink-soft font-medium">
-                        {item.rule}
-                      </p>
-
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-vg-ink-muted pt-1">
-                        {streak > 0 ? (
-                          <>
-                            <Flame
-                              className={cn(
-                                "h-3 w-3 shrink-0",
-                                item.mode === "DAILY_CASEFILE"
-                                  ? "text-vg-accent"
-                                  : "text-vg-brass",
-                              )}
-                            />
-                            <span className="font-mono text-vg-ink-soft tabular-nums">
-                              {streak}d streak
-                            </span>
-                          </>
-                        ) : (
-                          <span>New today</span>
-                        )}
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-vg-ink-soft font-medium">
+                          {item.rule}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-semibold text-vg-ink-muted shrink-0">
+                          {streak > 0 ? (
+                            <>
+                              <Flame
+                                className={cn(
+                                  "h-3 w-3 shrink-0",
+                                  item.mode === "DAILY_CASEFILE"
+                                    ? "text-vg-accent"
+                                    : "text-vg-brass",
+                                )}
+                              />
+                              <span className="font-mono text-vg-ink-soft tabular-nums">
+                                {streak}d
+                              </span>
+                            </>
+                          ) : (
+                            <span>New</span>
+                          )}
+                        </span>
                       </div>
                     </button>
                   );
                 })}
+
+                <div className="pt-1 border-t border-vg-line/70">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSoloMode("IMPOSTER_ENDLESS")}
+                    aria-pressed={isEndless}
+                    className={cn(
+                      "w-full text-left rounded-xl border px-3.5 py-2.5 flex flex-col gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent",
+                      isEndless
+                        ? "border-vg-brass bg-vg-surface-alt ring-1 ring-vg-brass/45 shadow-[0_2px_0_var(--vg-edge)]"
+                        : "border-vg-line bg-vg-well/50 hover:border-vg-line-strong hover:bg-vg-surface-alt/50",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-display text-sm font-black tracking-tight text-vg-ink">
+                          Imposter
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-vg-brass/18 text-vg-brass border border-vg-brass/40 font-mono text-[9px] font-black uppercase tracking-wider">
+                          Endless
+                        </span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold whitespace-nowrap shrink-0 bg-vg-surface border border-vg-line text-vg-ink-soft tabular-nums">
+                        {endlessPb.bestRounds > 0
+                          ? `PB ${endlessPb.bestRounds}r`
+                          : "Unlimited"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-vg-ink-soft font-medium">
+                        3 hearts · combo streak
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-vg-ink-muted shrink-0">
+                        <InfinityIcon className="h-3 w-3 text-vg-brass shrink-0" />
+                        <span className="font-mono tabular-nums">
+                          {endlessPb.bestScore > 0
+                            ? `${endlessPb.bestScore} pts`
+                            : "Anytime"}
+                        </span>
+                      </span>
+                    </div>
+                  </button>
+                </div>
               </div>
             )}
 
-            <div className="pt-2.5 border-t border-vg-line text-center shrink-0">
+            <div className="pt-2 border-t border-vg-line text-center shrink-0">
               {hub?.isAnonymous ? (
                 <Link
                   href="/register"
@@ -272,7 +342,7 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                 </Link>
               ) : (
                 <span className="text-[11px] font-medium text-vg-ink-muted">
-                  Resets daily at 00:00 UTC
+                  Daily resets at 00:00 UTC · Endless anytime
                 </span>
               )}
             </div>
