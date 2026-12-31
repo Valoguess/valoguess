@@ -47,8 +47,6 @@ export async function getLeaderboardData(): Promise<LeaderboardData> {
   cacheTag("leaderboard");
   cacheLife("minutes");
 
-  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-
   const rows = await db
     .select({
       userId: user.id,
@@ -65,8 +63,8 @@ export async function getLeaderboardData(): Promise<LeaderboardData> {
       calloutsWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN')`,
       iglWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN' and ${gamePlayer.details}->>'role' = 'IGL')`,
       operativeWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN' and ${gamePlayer.details}->>'role' = 'OPERATIVE')`,
-      weeklyGames: sql<number>`count(*) filter (where ${game.endedAt} >= ${weekAgo})`,
-      weeklyWins: sql<number>`count(*) filter (where ${game.endedAt} >= ${weekAgo} and ${gamePlayer.outcome} = 'WIN')`,
+      weeklyGames: sql<number>`count(*) filter (where ${game.endedAt} >= now() - interval '7 days')`,
+      weeklyWins: sql<number>`count(*) filter (where ${game.endedAt} >= now() - interval '7 days' and ${gamePlayer.outcome} = 'WIN')`,
     })
     .from(gamePlayer)
     .innerJoin(user, eq(gamePlayer.userId, user.id))
@@ -191,8 +189,6 @@ export async function getLeaderboardData(): Promise<LeaderboardData> {
 export async function getGuestLeaderboardEntry(
   userId: string,
 ): Promise<LeaderboardEntry | null> {
-  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-
   const [row] = await db
     .select({
       userId: user.id,
@@ -209,8 +205,8 @@ export async function getGuestLeaderboardEntry(
       calloutsWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN')`,
       iglWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN' and ${gamePlayer.details}->>'role' = 'IGL')`,
       operativeWins: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS' and ${gamePlayer.outcome} = 'WIN' and ${gamePlayer.details}->>'role' = 'OPERATIVE')`,
-      weeklyGames: sql<number>`count(*) filter (where ${game.endedAt} >= ${weekAgo})`,
-      weeklyWins: sql<number>`count(*) filter (where ${game.endedAt} >= ${weekAgo} and ${gamePlayer.outcome} = 'WIN')`,
+      weeklyGames: sql<number>`count(*) filter (where ${game.endedAt} >= now() - interval '7 days')`,
+      weeklyWins: sql<number>`count(*) filter (where ${game.endedAt} >= now() - interval '7 days' and ${gamePlayer.outcome} = 'WIN')`,
     })
     .from(gamePlayer)
     .innerJoin(user, eq(gamePlayer.userId, user.id))

@@ -8,6 +8,7 @@ import { createInitialAbilityBlitzState } from "@/lib/solo/abilityBlitz";
 import { createInitialKillOrTagState } from "@/lib/solo/killOrTag";
 import type {
   EndlessLeaderboardEntry,
+  EndlessOverallLeaderboardEntry,
   EndlessPersonalBest,
   EndlessSoloMode,
 } from "@/lib/solo/types";
@@ -201,4 +202,99 @@ export async function getEndlessLeaderboard(
   }
 
   return deduped;
+}
+
+const VALID_ENDLESS_MODES = new Set<EndlessSoloMode>([
+  "IMPOSTER_ENDLESS",
+  "MAP_CALLOUTS",
+  "ABILITY_BLITZ",
+  "KILL_OR_TAG",
+]);
+
+export async function getEndlessOverallLeaderboard(
+  limit = 25,
+): Promise<EndlessOverallLeaderboardEntry[]> {
+  "use cache";
+  cacheLife({ revalidate: 60, expire: 300 });
+  cacheTag("solo-endless-leaderboard");
+
+  const safeLimit = Math.max(1, Math.min(limit, 100));
+
+  const rows = await db
+    .select({
+      userId: user.id,
+      name: user.name,
+      username: user.username,
+      image: user.image,
+      banner: user.banner,
+      tagline: user.tagline,
+      mode: soloEndlessRun.mode,
+      bestRounds: sql<number>`max(${soloEndlessRun.roundsCleared})::int`,
+      bestScore: sql<number>`max(${soloEndlessRun.score})::int`,
+    })
+    .from(soloEndlessRun)
+    .innerJoin(user, eq(user.id, soloEndlessRun.userId))
+    .where(
+      and(
+        gt(soloEndlessRun.roundsCleared, 0),
+        ne(user.isAnonymous, true),
+      ),
+    )
+    .groupBy(
+      user.id,
+      user.name,
+      user.username,
+      user.image,
+      user.banner,
+      user.tagline,
+      soloEndlessRun.mode,
+    );
+
+  const byUser = new Map<string, EndlessOverallLeaderboardEntry>();
+
+  for (const row of rows) {
+    if (!VALID_ENDLESS_MODES.has(row.mode as EndlessSoloMode)) {
+      continue;
+    }
+    const mode = row.mode as EndlessSoloMode;
+    const rounds = Number(row.bestRounds ?? 0);
+    const score = Number(row.bestScore ?? 0);
+    if (rounds <= 0) continue;
+
+    let entry = byUser.get(row.userId);
+    if (!entry) {
+      entry = {
+        userId: row.userId,
+        name: row.name,
+        username: row.username,
+        image: row.image ?? null,
+        banner: row.banner ?? null,
+        tagline: row.tagline ?? null,
+        totalBestRounds: 0,
+        totalBestScore: 0,
+        modesPlayed: 0,
+        modeRounds: {
+          IMPOSTER_ENDLESS: 0,
+          MAP_CALLOUTS: 0,
+          ABILITY_BLITZ: 0,
+          KILL_OR_TAG: 0,
+        },
+      };
+      byUser.set(row.userId, entry);
+    }
+
+    entry.modeRounds[mode] = rounds;
+    entry.totalBestRounds += rounds;
+    entry.totalBestScore += score;
+    entry.modesPlayed += 1;
+  }
+
+  return Array.from(byUser.values())
+    .sort(
+      (a, b) =>
+        b.totalBestRounds - a.totalBestRounds ||
+        b.modesPlayed - a.modesPlayed ||
+        b.totalBestScore - a.totalBestScore,
+    )
+    .slice(0, safeLimit);
 }

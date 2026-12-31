@@ -22,6 +22,7 @@ import {
 } from "@/lib/leaderboardPreview";
 import type {
   EndlessLeaderboardEntry,
+  EndlessOverallLeaderboardEntry,
   EndlessSoloMode,
   SoloLeaderboardEntry,
   SoloMode,
@@ -42,43 +43,49 @@ interface DailyBoardData {
 }
 
 type EndlessBoardData = Record<EndlessSoloMode, EndlessLeaderboardEntry[]>;
+type EndlessBoardFilter = "OVERALL" | EndlessSoloMode;
 
 const ENDLESS_MODE_OPTIONS: Array<{
   mode: EndlessSoloMode;
   param: string;
   label: string;
+  shortLabel: string;
   href: string;
 }> = [
   {
     mode: "IMPOSTER_ENDLESS",
     param: "imposter",
     label: "Imposter",
+    shortLabel: "Imp",
     href: "/daily/endless",
   },
   {
     mode: "MAP_CALLOUTS",
     param: "map-callouts",
     label: "Map Callouts",
+    shortLabel: "Map",
     href: "/daily/callouts",
   },
   {
     mode: "ABILITY_BLITZ",
     param: "ability-blitz",
     label: "Ability Blitz",
+    shortLabel: "Blitz",
     href: "/daily/abilities",
   },
   {
     mode: "KILL_OR_TAG",
     param: "kill-or-tag",
     label: "Kill or Tag?",
+    shortLabel: "KoT",
     href: "/daily/kill-or-tag",
   },
 ];
 
-function resolveEndlessModeParam(param: string | null): EndlessSoloMode {
+function resolveEndlessModeParam(param: string | null): EndlessBoardFilter {
+  if (!param || param === "overall") return "OVERALL";
   return (
-    ENDLESS_MODE_OPTIONS.find((item) => item.param === param)?.mode ??
-    "IMPOSTER_ENDLESS"
+    ENDLESS_MODE_OPTIONS.find((item) => item.param === param)?.mode ?? "OVERALL"
   );
 }
 
@@ -88,12 +95,13 @@ interface LeaderboardClientProps {
   isAnonymous: boolean;
   guestEntry?: LeaderboardEntry | null;
   dailyData?: DailyBoardData;
+  endlessOverallData?: EndlessOverallLeaderboardEntry[];
   endlessData?: EndlessBoardData;
 }
 
 const TABS: { id: ActiveBoardTab; label: string }[] = [
-  { id: "daily", label: "Daily" },
   { id: "endless", label: "Endless" },
+  { id: "daily", label: "Daily" },
   { id: "regulars", label: "Table Regulars" },
   { id: "guessAgent", label: "Guess the Agent" },
   { id: "callouts", label: "Callouts" },
@@ -198,6 +206,7 @@ export function LeaderboardClient({
   isAnonymous,
   guestEntry = null,
   dailyData,
+  endlessOverallData = [],
   endlessData,
 }: LeaderboardClientProps) {
   const searchParams = useSearchParams();
@@ -210,30 +219,36 @@ export function LeaderboardClient({
     initialTabParam === "endless" ||
     initialTabParam === "daily"
       ? initialTabParam
-      : "daily";
+      : "endless";
   const [activeTab, setActiveTab] = useState<ActiveBoardTab>(initialTab);
   const [dailyMode, setDailyMode] = useState<SoloMode>(
     searchParams.get("mode") === "imposter"
       ? "DAILY_IMPOSTER"
       : "DAILY_CASEFILE",
   );
-  const [endlessMode, setEndlessMode] = useState<EndlessSoloMode>(
+  const [endlessMode, setEndlessMode] = useState<EndlessBoardFilter>(
     resolveEndlessModeParam(searchParams.get("mode")),
   );
 
   const isDailyTab = activeTab === "daily";
   const isEndlessTab = activeTab === "endless";
+  const isEndlessOverall = endlessMode === "OVERALL";
   const standardTab: LeaderboardTabId =
     isDailyTab || isEndlessTab ? "regulars" : activeTab;
 
-  const activeEndlessMeta =
-    ENDLESS_MODE_OPTIONS.find((item) => item.mode === endlessMode) ??
-    ENDLESS_MODE_OPTIONS[0]!;
-  const endlessRows = endlessData?.[endlessMode] ?? [];
+  const activeEndlessMeta = isEndlessOverall
+    ? null
+    : ENDLESS_MODE_OPTIONS.find((item) => item.mode === endlessMode) ??
+      ENDLESS_MODE_OPTIONS[0]!;
+  const endlessRows = isEndlessOverall
+    ? []
+    : endlessData?.[endlessMode] ?? [];
 
   const myEndlessRankIndex =
     currentUserId && !isAnonymous
-      ? endlessRows.findIndex((entry) => entry.userId === currentUserId)
+      ? isEndlessOverall
+        ? endlessOverallData.findIndex((entry) => entry.userId === currentUserId)
+        : endlessRows.findIndex((entry) => entry.userId === currentUserId)
       : -1;
 
   const dailyRows =
@@ -468,13 +483,17 @@ export function LeaderboardClient({
                 ) : isEndlessTab ? (
                   myEndlessRankIndex >= 0 ? (
                     <span>
-                      Your best:{" "}
+                      {isEndlessOverall ? "Your standing: " : "Your best: "}
                       <strong className="font-mono text-vg-ink tabular-nums">
                         #{myEndlessRankIndex + 1}
                       </strong>
                     </span>
                   ) : (
-                    <span>Play {activeEndlessMeta.label} to join</span>
+                    <span>
+                      {isEndlessOverall
+                        ? "Play any Endless mode to join"
+                        : `Play ${activeEndlessMeta?.label ?? "Endless"} to join`}
+                    </span>
                   )
                 ) : myRankIndex >= 0 ? (
                   <span>
@@ -493,6 +512,19 @@ export function LeaderboardClient({
           {isEndlessTab ? (
             <div className="flex flex-col gap-3">
               <div className="inline-flex flex-wrap p-1 rounded-lg bg-vg-well border border-vg-line gap-1 self-start">
+                <button
+                  type="button"
+                  onClick={() => setEndlessMode("OVERALL")}
+                  aria-pressed={isEndlessOverall}
+                  className={cn(
+                    "px-3 py-1 rounded-md text-xs font-display font-bold transition cursor-pointer inline-flex items-center gap-1.5",
+                    isEndlessOverall
+                      ? "bg-vg-ink text-vg-canvas"
+                      : "text-vg-ink-muted hover:text-vg-ink",
+                  )}
+                >
+                  <span>Overall</span>
+                </button>
                 {ENDLESS_MODE_OPTIONS.map((item) => {
                   const active = endlessMode === item.mode;
                   return (
@@ -515,24 +547,120 @@ export function LeaderboardClient({
               </div>
 
               <div className="board-tray overflow-hidden">
-                {endlessRows.length === 0 ? (
+                {isEndlessOverall ? (
+                  endlessOverallData.length === 0 ? (
+                    <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
+                      <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
+                        <Trophy className="h-6 w-6" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="font-display text-base font-black text-vg-ink">
+                          No Endless runs yet
+                        </p>
+                        <p className="text-xs text-vg-ink-muted max-w-xs">
+                          Play any Endless mode signed in to climb the overall board.
+                        </p>
+                      </div>
+                      <Link
+                        href="/lobby?mode=solo"
+                        className="token-btn-red px-5 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-105 transition"
+                      >
+                        <span>Play Endless</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-vg-line/70">
+                      <div className="hidden sm:grid sm:grid-cols-[44px_1fr_auto] items-center gap-3 px-4 py-2.5 bg-vg-surface-alt/50 text-[11px] font-display font-bold uppercase tracking-wider text-vg-ink-muted">
+                        <span>Rank</span>
+                        <span>Player</span>
+                        <span className="text-right pr-1">Combined PBs</span>
+                      </div>
+
+                      {endlessOverallData.map((entry, idx) => {
+                        const rank = idx + 1;
+                        const isMe = !isAnonymous && entry.userId === currentUserId;
+                        const breakdown = ENDLESS_MODE_OPTIONS.filter(
+                          (item) => (entry.modeRounds[item.mode] ?? 0) > 0,
+                        )
+                          .map(
+                            (item) =>
+                              `${item.shortLabel} ${entry.modeRounds[item.mode]}`,
+                          )
+                          .join(" · ");
+
+                        return (
+                          <div
+                            key={`endless-overall-${entry.userId}`}
+                            className={cn(
+                              "flex flex-col sm:grid sm:grid-cols-[44px_1fr_auto] sm:items-center gap-2.5 sm:gap-3 px-4 py-3 transition",
+                              isMe
+                                ? "bg-vg-accent/8"
+                                : "hover:bg-vg-surface-alt/35",
+                            )}
+                          >
+                            <div className="flex items-center gap-3 min-w-0 sm:contents">
+                              <RankBadge rank={rank} />
+
+                              <div className="flex items-center gap-3 min-w-0 flex-1">
+                                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#1D1E20] border border-vg-card-border shrink-0">
+                                  <AgentPortrait
+                                    src={getAvatarSrc(entry)}
+                                    alt={entry.name}
+                                    sizes="40px"
+                                    className="object-cover object-top"
+                                  />
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                    <span className="font-display text-sm font-black text-vg-ink truncate">
+                                      {entry.name}
+                                    </span>
+                                    {isMe && (
+                                      <span className="px-1.5 py-0.5 rounded-sm bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-black uppercase shrink-0">
+                                        You
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-vg-ink-muted truncate font-mono tabular-nums">
+                                    {entry.modesPlayed}/4 modes
+                                    {breakdown ? ` · ${breakdown}` : ""}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 pl-10 sm:pl-0 sm:justify-end flex-wrap">
+                              <StatChip
+                                label="Rounds"
+                                value={entry.totalBestRounds}
+                                accent
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )
+                ) : endlessRows.length === 0 ? (
                   <div className="p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-4">
                     <div className="tile-well h-12 w-12 flex items-center justify-center text-vg-ink-muted border border-vg-line">
                       <Trophy className="h-6 w-6" />
                     </div>
                     <div className="space-y-1">
                       <p className="font-display text-base font-black text-vg-ink">
-                        No {activeEndlessMeta.label} runs yet
+                        No {activeEndlessMeta?.label ?? "Endless"} runs yet
                       </p>
                       <p className="text-xs text-vg-ink-muted max-w-xs">
                         Clear at least 1 round signed in to claim #1.
                       </p>
                     </div>
                     <Link
-                      href={activeEndlessMeta.href}
+                      href={activeEndlessMeta?.href ?? "/lobby?mode=solo"}
                       className="token-btn-red px-5 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-105 transition"
                     >
-                      <span>Play {activeEndlessMeta.label}</span>
+                      <span>Play {activeEndlessMeta?.label ?? "Endless"}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>

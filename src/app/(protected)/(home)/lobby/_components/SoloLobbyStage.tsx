@@ -147,7 +147,7 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
     useState<Record<EndlessSoloMode, EndlessPersonalBest>>(EMPTY_ALL_PBS);
   const [isLoadingHub, setIsLoadingHub] = useState(true);
   const [hubError, setHubError] = useState<string | null>(null);
-  const [trayTab, setTrayTab] = useState<SoloTrayTab>("daily");
+  const [trayTab, setTrayTab] = useState<SoloTrayTab>("endless");
   const [selectedDailyMode, setSelectedDailyMode] =
     useState<SoloMode>("DAILY_CASEFILE");
   const [selectedEndlessMode, setSelectedEndlessMode] =
@@ -169,14 +169,11 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
     if (pbRes.success && pbRes.data) {
       setEndlessPbs(pbRes.data);
     }
-    if (hubRes.data.casefile.status !== "IN_PROGRESS") {
-      if (hubRes.data.imposter.status === "IN_PROGRESS") {
-        setTrayTab("daily");
-        setSelectedDailyMode("DAILY_IMPOSTER");
-      } else {
-        setTrayTab("endless");
-        setSelectedEndlessMode("IMPOSTER_ENDLESS");
-      }
+    if (
+      hubRes.data.casefile.status !== "IN_PROGRESS" &&
+      hubRes.data.imposter.status === "IN_PROGRESS"
+    ) {
+      setSelectedDailyMode("DAILY_IMPOSTER");
     }
     setIsLoadingHub(false);
   }, []);
@@ -249,19 +246,6 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
               <div className="inline-flex p-0.5 rounded-lg bg-vg-well border border-vg-line gap-0.5">
                 <button
                   type="button"
-                  onClick={() => setTrayTab("daily")}
-                  aria-pressed={trayTab === "daily"}
-                  className={cn(
-                    "px-2.5 py-1 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
-                    trayTab === "daily"
-                      ? "bg-vg-surface text-vg-ink shadow-xs"
-                      : "text-vg-ink-muted hover:text-vg-ink",
-                  )}
-                >
-                  Daily
-                </button>
-                <button
-                  type="button"
                   onClick={() => setTrayTab("endless")}
                   aria-pressed={trayTab === "endless"}
                   className={cn(
@@ -272,6 +256,19 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                   )}
                 >
                   Endless
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTrayTab("daily")}
+                  aria-pressed={trayTab === "daily"}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-xs font-display font-extrabold transition cursor-pointer",
+                    trayTab === "daily"
+                      ? "bg-vg-surface text-vg-ink shadow-xs"
+                      : "text-vg-ink-muted hover:text-vg-ink",
+                  )}
+                >
+                  Daily
                 </button>
               </div>
 
