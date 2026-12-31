@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { AGENTS } from "@/consts/agents";
-import { SOLO_TRAITS } from "@/lib/solo/agentTraits";
+import {
+  SOLO_TRAITS,
+  isAmbiguousImposterQuartet,
+} from "@/lib/solo/agentTraits";
 import {
   ENDLESS_HEART_MILESTONE,
   ENDLESS_IMPOSTER_MAX_HEARTS,
@@ -53,6 +56,14 @@ describe("Endless Imposter engine", () => {
       );
       expect(matching).toHaveLength(3);
       expect(nonMatching).toEqual([round.imposterAgentId]);
+      expect(SOLO_TRAITS.length).toBeGreaterThanOrEqual(50);
+      expect(
+        isAmbiguousImposterQuartet(
+          trait!,
+          round.agentIds.map((id) => agentById.get(id)!),
+          round.imposterAgentId,
+        ),
+      ).toBe(false);
 
       recentTraits = [...recentTraits, round.traitId].slice(-RECENT_TRAIT_WINDOW);
       recentImposters = [...recentImposters, round.imposterAgentId].slice(

@@ -1,5 +1,8 @@
-import { AGENTS } from "@/consts/agents";
-import { SOLO_TRAITS, type SoloTraitDifficulty } from "./agentTraits";
+import {
+  SOLO_TRAITS,
+  pickUnambiguousImposterQuartet,
+  type SoloTraitDifficulty,
+} from "./agentTraits";
 import { createPrng, hashSeed, seededShuffle } from "./prng";
 import type {
   EndlessImposterClearedInfo,
@@ -132,67 +135,63 @@ export function generateEndlessImposterRound(
   const recentTraits = new Set(recentTraitIds);
   const recentImposters = new Set(recentImposterIds);
 
-  const findEligible = (
+  const tryPick = (
     pool: typeof SOLO_TRAITS,
     avoidRecentTraits: boolean,
     avoidRecentImposters: boolean,
-  ) =>
-    pool.filter((trait) => {
-      if (avoidRecentTraits && recentTraits.has(trait.id)) return false;
-      const matching = AGENTS.filter((agent) => trait.matches(agent));
-      const nonMatching = AGENTS.filter(
-        (agent) =>
-          !trait.matches(agent) &&
-          (!avoidRecentImposters || !recentImposters.has(agent.id)),
+  ) => {
+    const blockedImposters = avoidRecentImposters
+      ? recentImposters
+      : new Set<string>();
+    const candidates = seededShuffle(
+      pool.filter((trait) => !avoidRecentTraits || !recentTraits.has(trait.id)),
+      rng,
+    );
+    for (const trait of candidates) {
+      const quartet = pickUnambiguousImposterQuartet(
+        trait,
+        rng,
+        blockedImposters,
       );
-      return matching.length >= 3 && nonMatching.length >= 1;
-    });
+      if (quartet) {
+        return { trait, quartet };
+      }
+    }
+    return null;
+  };
 
-  const preferred = SOLO_TRAITS.filter(
-    (trait) => trait.difficulty === spec.traitDifficulty,
-  );
-  let candidates = findEligible(preferred, true, true);
-  if (candidates.length === 0) {
-    candidates = findEligible(SOLO_TRAITS, true, true);
-  }
-  if (candidates.length === 0) {
-    candidates = findEligible(SOLO_TRAITS, true, false);
-  }
-  if (candidates.length === 0) {
-    candidates = findEligible(SOLO_TRAITS, false, false);
-  }
+  const endlessPool = SOLO_TRAITS.filter((trait) => trait.pool === "endless");
+  const sharedPool = SOLO_TRAITS.filter((trait) => trait.pool !== "daily");
 
-  const trait = seededShuffle(candidates, rng)[0];
-  if (!trait) {
-    throw new Error(`No eligible trait for endless imposter round ${roundIndex}`);
+  const chosen =
+    tryPick(
+      endlessPool.filter((trait) => trait.difficulty === spec.traitDifficulty),
+      true,
+      true,
+    ) ??
+    tryPick(
+      sharedPool.filter((trait) => trait.difficulty === spec.traitDifficulty),
+      true,
+      true,
+    ) ??
+    tryPick(endlessPool, true, true) ??
+    tryPick(sharedPool, true, true) ??
+    tryPick(SOLO_TRAITS, true, true) ??
+    tryPick(SOLO_TRAITS, true, false) ??
+    tryPick(SOLO_TRAITS, false, false);
+
+  if (!chosen) {
+    throw new Error(`No eligible unambiguous trait for endless imposter round ${roundIndex}`);
   }
-
-  const matching = seededShuffle(
-    AGENTS.filter((agent) => trait.matches(agent)),
-    rng,
-  ).slice(0, 3);
-
-  let imposterCandidates = AGENTS.filter(
-    (agent) => !trait.matches(agent) && !recentImposters.has(agent.id),
-  );
-  if (imposterCandidates.length === 0) {
-    imposterCandidates = AGENTS.filter((agent) => !trait.matches(agent));
-  }
-  const imposter = seededShuffle(imposterCandidates, rng)[0]!;
-
-  const agentIds = seededShuffle(
-    [...matching.map((agent) => agent.id), imposter.id],
-    rng,
-  );
 
   return {
     roundIndex,
-    traitId: trait.id,
-    ruleLabel: trait.imposterRule,
-    ruleCategory: trait.category,
+    traitId: chosen.trait.id,
+    ruleLabel: chosen.trait.imposterRule,
+    ruleCategory: chosen.trait.category,
     difficulty: spec.label,
-    agentIds,
-    imposterAgentId: imposter.id,
+    agentIds: chosen.quartet.agentIds,
+    imposterAgentId: chosen.quartet.imposterAgentId,
   };
 }
 

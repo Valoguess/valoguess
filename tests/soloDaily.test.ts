@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { AGENTS } from "@/consts/agents";
-import { SOLO_TRAITS, evaluateSoloTrait } from "@/lib/solo/agentTraits";
+import {
+  SOLO_TRAITS,
+  evaluateSoloTrait,
+  getSoloTraitById,
+  isAmbiguousImposterQuartet,
+} from "@/lib/solo/agentTraits";
 import {
   CASEFILE_DECK_SIZE,
   CASEFILE_MAX_QUESTIONS,
@@ -155,6 +160,18 @@ describe("Daily Imposter engine", () => {
         );
         expect(matching).toHaveLength(3);
         expect(nonMatching).toEqual([round.imposterAgentId]);
+
+        const traitDef = getSoloTraitById(round.traitId)!;
+        const quartetAgents = round.agentIds.map(
+          (id) => AGENTS.find((a) => a.id === id)!,
+        );
+        expect(
+          isAmbiguousImposterQuartet(
+            traitDef,
+            quartetAgents,
+            round.imposterAgentId,
+          ),
+        ).toBe(false);
       }
     }
   });
