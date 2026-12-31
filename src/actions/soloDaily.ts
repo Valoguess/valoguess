@@ -4,6 +4,7 @@ import { headers as getHeaders } from "next/headers";
 import { updateTag } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import ENV from "@/env";
 import { auth } from "@/lib/auth";
 import { db, soloDailyAttempt } from "@/db";
 import { attempt } from "@/lib/rateLimit";
@@ -28,25 +29,20 @@ import {
   getNextResetIso,
   getPuzzleNumber,
   getUtcDateKey,
-  isValidDateKey,
 } from "@/lib/solo/prng";
 import type {
   CasefilePublicView,
   ImposterPublicView,
   SoloAttemptStatus,
   SoloDailyHub,
-  SoloLeaderboardEntry,
-  SoloMode,
 } from "@/lib/solo/types";
 import {
   getDailyCommunityStats,
-  getDailyLeaderboard,
   getExistingDailyAttempt,
   getOrCreateDailyAttempt,
   getUserSoloStreakStats,
 } from "@/services/soloDaily";
 
-const soloModeSchema = z.enum(["DAILY_CASEFILE", "DAILY_IMPOSTER"]);
 const questionIdSchema = z.string().trim().min(1).max(64);
 const agentIdSchema = z.string().trim().toLowerCase().min(1).max(32);
 
@@ -167,7 +163,7 @@ export async function getDailyCasefileAction(): Promise<{
   try {
     const now = new Date();
     const dateKey = getUtcDateKey(now);
-    const puzzle = generateDailyCasefile(dateKey);
+    const puzzle = generateDailyCasefile(dateKey, ENV.BETTER_AUTH_SECRET);
     const [row, streak] = await Promise.all([
       getOrCreateDailyAttempt(currentUser.id, "DAILY_CASEFILE", dateKey),
       getUserSoloStreakStats(currentUser.id, "DAILY_CASEFILE", dateKey),
@@ -218,50 +214,71 @@ export async function askCasefileQuestionAction(questionId: string): Promise<{
   try {
     const now = new Date();
     const dateKey = getUtcDateKey(now);
-    const puzzle = generateDailyCasefile(dateKey);
+    const puzzle = generateDailyCasefile(dateKey, ENV.BETTER_AUTH_SECRET);
     const question = puzzle.deck.find((q) => q.id === parsedQuestion.data);
     if (!question) {
       return { success: false, error: "Question is not in today's deck" };
     }
 
-    const row = await getOrCreateDailyAttempt(
+    const ensured = await getOrCreateDailyAttempt(
       currentUser.id,
       "DAILY_CASEFILE",
       dateKey,
     );
-    if (row.status !== "IN_PROGRESS") {
-      return { success: false, error: "Today's Casefile is already finished" };
-    }
 
-    const state = parseCasefileState(row.state);
-    if (state.asked.length >= CASEFILE_MAX_QUESTIONS) {
-      return { success: false, error: "No questions left — submit your guess" };
-    }
-    if (state.asked.some((entry) => entry.questionId === question.id)) {
-      return { success: false, error: "You already asked that question" };
-    }
+    const txResult = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(soloDailyAttempt)
+        .where(
+          and(
+            eq(soloDailyAttempt.id, ensured.id),
+            eq(soloDailyAttempt.userId, currentUser.id),
+          ),
+        )
+        .for("update")
+        .limit(1);
 
-    const answer = evaluateSoloTrait(question.id, puzzle.secretAgentId)
-      ? "YES"
-      : "NO";
-    const nextState = {
-      asked: [...state.asked, { questionId: question.id, label: question.label, answer }],
-      guesses: state.guesses,
-    } satisfies typeof state;
+      if (!row) {
+        return { error: "Attempt not found" as const };
+      }
+      if (row.status !== "IN_PROGRESS") {
+        return { error: "Today's Casefile is already finished" as const };
+      }
 
-    await db
-      .update(soloDailyAttempt)
-      .set({
-        attemptsUsed: nextState.asked.length,
-        state: nextState as unknown as Record<string, unknown>,
-      })
-      .where(
-        and(
-          eq(soloDailyAttempt.id, row.id),
-          eq(soloDailyAttempt.userId, currentUser.id),
-          eq(soloDailyAttempt.status, "IN_PROGRESS"),
-        ),
-      );
+      const state = parseCasefileState(row.state);
+      if (state.asked.length >= CASEFILE_MAX_QUESTIONS) {
+        return { error: "No questions left — submit your guess" as const };
+      }
+      if (state.asked.some((entry) => entry.questionId === question.id)) {
+        return { error: "You already asked that question" as const };
+      }
+
+      const answer = evaluateSoloTrait(question.id, puzzle.secretAgentId)
+        ? "YES"
+        : "NO";
+      const nextState = {
+        asked: [
+          ...state.asked,
+          { questionId: question.id, label: question.label, answer },
+        ],
+        guesses: state.guesses,
+      } satisfies typeof state;
+
+      await tx
+        .update(soloDailyAttempt)
+        .set({
+          attemptsUsed: nextState.asked.length,
+          state: nextState as unknown as Record<string, unknown>,
+        })
+        .where(eq(soloDailyAttempt.id, row.id));
+
+      return { nextState };
+    });
+
+    if ("error" in txResult) {
+      return { success: false, error: txResult.error };
+    }
 
     const streak = await getUserSoloStreakStats(
       currentUser.id,
@@ -276,7 +293,7 @@ export async function askCasefileQuestionAction(questionId: string): Promise<{
         {
           status: "IN_PROGRESS",
           score: 0,
-          state: nextState,
+          state: txResult.nextState,
         },
         streak,
         now,
@@ -314,47 +331,63 @@ export async function submitCasefileGuessAction(agentId: string): Promise<{
   try {
     const now = new Date();
     const dateKey = getUtcDateKey(now);
-    const puzzle = generateDailyCasefile(dateKey);
-    const row = await getOrCreateDailyAttempt(
+    const puzzle = generateDailyCasefile(dateKey, ENV.BETTER_AUTH_SECRET);
+    const ensured = await getOrCreateDailyAttempt(
       currentUser.id,
       "DAILY_CASEFILE",
       dateKey,
     );
 
-    if (row.status !== "IN_PROGRESS") {
-      return { success: false, error: "Today's Casefile is already finished" };
+    const txResult = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(soloDailyAttempt)
+        .where(
+          and(
+            eq(soloDailyAttempt.id, ensured.id),
+            eq(soloDailyAttempt.userId, currentUser.id),
+          ),
+        )
+        .for("update")
+        .limit(1);
+
+      if (!row) {
+        return { error: "Attempt not found" as const };
+      }
+      if (row.status !== "IN_PROGRESS") {
+        return { error: "Today's Casefile is already finished" as const };
+      }
+
+      const state = parseCasefileState(row.state);
+      if (state.guesses.length >= CASEFILE_MAX_GUESSES) {
+        return { error: "No guesses remaining today" as const };
+      }
+
+      const nextState = {
+        asked: state.asked,
+        guesses: [...state.guesses, parsedAgent.data],
+      };
+      const won = parsedAgent.data === puzzle.secretAgentId;
+      const nextStatus: SoloAttemptStatus = won ? "WON" : "LOST";
+      const { score } = computeCasefileScore(won, state.asked.length);
+
+      await tx
+        .update(soloDailyAttempt)
+        .set({
+          status: nextStatus,
+          score,
+          attemptsUsed: state.asked.length,
+          state: nextState as unknown as Record<string, unknown>,
+          completedAt: now,
+        })
+        .where(eq(soloDailyAttempt.id, row.id));
+
+      return { nextStatus, score, nextState };
+    });
+
+    if ("error" in txResult) {
+      return { success: false, error: txResult.error };
     }
-
-    const state = parseCasefileState(row.state);
-    if (state.guesses.length >= CASEFILE_MAX_GUESSES) {
-      return { success: false, error: "No guesses remaining today" };
-    }
-
-    const nextGuesses = [...state.guesses, parsedAgent.data];
-    const nextState = {
-      asked: state.asked,
-      guesses: nextGuesses,
-    };
-    const won = parsedAgent.data === puzzle.secretAgentId;
-    const nextStatus: SoloAttemptStatus = won ? "WON" : "LOST";
-    const { score } = computeCasefileScore(won, state.asked.length);
-
-    await db
-      .update(soloDailyAttempt)
-      .set({
-        status: nextStatus,
-        score,
-        attemptsUsed: state.asked.length,
-        state: nextState as unknown as Record<string, unknown>,
-        completedAt: now,
-      })
-      .where(
-        and(
-          eq(soloDailyAttempt.id, row.id),
-          eq(soloDailyAttempt.userId, currentUser.id),
-          eq(soloDailyAttempt.status, "IN_PROGRESS"),
-        ),
-      );
 
     invalidateSoloCaches();
 
@@ -369,9 +402,9 @@ export async function submitCasefileGuessAction(agentId: string): Promise<{
       data: toCasefilePublicView(
         puzzle,
         {
-          status: nextStatus,
-          score,
-          state: nextState,
+          status: txResult.nextStatus,
+          score: txResult.score,
+          state: txResult.nextState,
         },
         streak,
         now,
@@ -396,7 +429,7 @@ export async function getDailyImposterAction(): Promise<{
   try {
     const now = new Date();
     const dateKey = getUtcDateKey(now);
-    const puzzle = generateDailyImposter(dateKey);
+    const puzzle = generateDailyImposter(dateKey, ENV.BETTER_AUTH_SECRET);
     const [row, streak] = await Promise.all([
       getOrCreateDailyAttempt(currentUser.id, "DAILY_IMPOSTER", dateKey),
       getUserSoloStreakStats(currentUser.id, "DAILY_IMPOSTER", dateKey),
@@ -448,93 +481,112 @@ export async function submitImposterPickAction(agentId: string): Promise<{
   try {
     const now = new Date();
     const dateKey = getUtcDateKey(now);
-    const puzzle = generateDailyImposter(dateKey);
-    const row = await getOrCreateDailyAttempt(
+    const puzzle = generateDailyImposter(dateKey, ENV.BETTER_AUTH_SECRET);
+    const ensured = await getOrCreateDailyAttempt(
       currentUser.id,
       "DAILY_IMPOSTER",
       dateKey,
     );
 
-    if (row.status !== "IN_PROGRESS") {
-      return { success: false, error: "Today's Imposter sprint is already finished" };
-    }
+    const txResult = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(soloDailyAttempt)
+        .where(
+          and(
+            eq(soloDailyAttempt.id, ensured.id),
+            eq(soloDailyAttempt.userId, currentUser.id),
+          ),
+        )
+        .for("update")
+        .limit(1);
 
-    const state = parseImposterState(row.state);
-    const round = puzzle.rounds[state.currentRound];
-    if (!round) {
-      return { success: false, error: "No active round remaining" };
-    }
-    if (!round.agentIds.includes(parsedAgent.data)) {
-      return { success: false, error: "Agent is not in the current round" };
-    }
-
-    const roundKey = String(round.roundIndex);
-    const existingWrong = state.roundPicks[roundKey] ?? [];
-    if (existingWrong.includes(parsedAgent.data)) {
-      return { success: false, error: "You already tried that agent this round" };
-    }
-
-    const isCorrect = parsedAgent.data === round.imposterAgentId;
-    let nextStatus: SoloAttemptStatus = "IN_PROGRESS";
-    let nextCurrentRound = state.currentRound;
-    let nextHearts = state.heartsRemaining;
-    const nextCleared = [...state.clearedRounds];
-    const nextRoundPicks = { ...state.roundPicks };
-
-    if (isCorrect) {
-      if (!nextCleared.includes(round.roundIndex)) {
-        nextCleared.push(round.roundIndex);
+      if (!row) {
+        return { error: "Attempt not found" as const };
       }
-      if (nextCleared.length >= IMPOSTER_TOTAL_ROUNDS) {
-        nextStatus = "WON";
-        nextCurrentRound = IMPOSTER_TOTAL_ROUNDS - 1;
+      if (row.status !== "IN_PROGRESS") {
+        return {
+          error: "Today's Imposter sprint is already finished" as const,
+        };
+      }
+
+      const state = parseImposterState(row.state);
+      const round = puzzle.rounds[state.currentRound];
+      if (!round) {
+        return { error: "No active round remaining" as const };
+      }
+      if (!round.agentIds.includes(parsedAgent.data)) {
+        return { error: "Agent is not in the current round" as const };
+      }
+
+      const roundKey = String(round.roundIndex);
+      const existingWrong = state.roundPicks[roundKey] ?? [];
+      if (existingWrong.includes(parsedAgent.data)) {
+        return { error: "You already tried that agent this round" as const };
+      }
+
+      const isCorrect = parsedAgent.data === round.imposterAgentId;
+      let nextStatus: SoloAttemptStatus = "IN_PROGRESS";
+      let nextCurrentRound = state.currentRound;
+      let nextHearts = state.heartsRemaining;
+      const nextCleared = [...state.clearedRounds];
+      const nextRoundPicks = { ...state.roundPicks };
+
+      if (isCorrect) {
+        if (!nextCleared.includes(round.roundIndex)) {
+          nextCleared.push(round.roundIndex);
+        }
+        if (nextCleared.length >= IMPOSTER_TOTAL_ROUNDS) {
+          nextStatus = "WON";
+          nextCurrentRound = IMPOSTER_TOTAL_ROUNDS - 1;
+        } else {
+          nextCurrentRound = state.currentRound + 1;
+        }
       } else {
-        nextCurrentRound = state.currentRound + 1;
+        nextRoundPicks[roundKey] = [...existingWrong, parsedAgent.data];
+        nextHearts = Math.max(0, state.heartsRemaining - 1);
+        if (nextHearts === 0) {
+          nextStatus = "LOST";
+        }
       }
-    } else {
-      nextRoundPicks[roundKey] = [...existingWrong, parsedAgent.data];
-      nextHearts = Math.max(0, state.heartsRemaining - 1);
-      if (nextHearts === 0) {
-        nextStatus = "LOST";
-      }
+
+      const nextState = {
+        currentRound: nextCurrentRound,
+        heartsRemaining: nextHearts,
+        roundPicks: nextRoundPicks,
+        clearedRounds: nextCleared,
+      };
+
+      const { score } = computeImposterScore(
+        nextCleared.length,
+        nextHearts,
+        nextStatus === "WON",
+      );
+      const totalWrong = Object.values(nextRoundPicks).reduce(
+        (sum, list) => sum + list.length,
+        0,
+      );
+      const attemptsUsed = nextCleared.length + totalWrong;
+
+      await tx
+        .update(soloDailyAttempt)
+        .set({
+          status: nextStatus,
+          score,
+          attemptsUsed,
+          state: nextState as unknown as Record<string, unknown>,
+          ...(nextStatus !== "IN_PROGRESS" ? { completedAt: now } : {}),
+        })
+        .where(eq(soloDailyAttempt.id, row.id));
+
+      return { isCorrect, nextStatus, score, nextState };
+    });
+
+    if ("error" in txResult) {
+      return { success: false, error: txResult.error };
     }
 
-    const nextState = {
-      currentRound: nextCurrentRound,
-      heartsRemaining: nextHearts,
-      roundPicks: nextRoundPicks,
-      clearedRounds: nextCleared,
-    };
-
-    const { score } = computeImposterScore(
-      nextCleared.length,
-      nextHearts,
-      nextStatus === "WON",
-    );
-    const totalWrong = Object.values(nextRoundPicks).reduce(
-      (sum, list) => sum + list.length,
-      0,
-    );
-    const attemptsUsed = nextCleared.length + totalWrong;
-
-    await db
-      .update(soloDailyAttempt)
-      .set({
-        status: nextStatus,
-        score,
-        attemptsUsed,
-        state: nextState as unknown as Record<string, unknown>,
-        ...(nextStatus !== "IN_PROGRESS" ? { completedAt: now } : {}),
-      })
-      .where(
-        and(
-          eq(soloDailyAttempt.id, row.id),
-          eq(soloDailyAttempt.userId, currentUser.id),
-          eq(soloDailyAttempt.status, "IN_PROGRESS"),
-        ),
-      );
-
-    if (nextStatus !== "IN_PROGRESS") {
+    if (txResult.nextStatus !== "IN_PROGRESS") {
       invalidateSoloCaches();
     }
 
@@ -546,13 +598,13 @@ export async function submitImposterPickAction(agentId: string): Promise<{
 
     return {
       success: true,
-      correct: isCorrect,
+      correct: txResult.isCorrect,
       data: toImposterPublicView(
         puzzle,
         {
-          status: nextStatus,
-          score,
-          state: nextState,
+          status: txResult.nextStatus,
+          score: txResult.score,
+          state: txResult.nextState,
         },
         streak,
         now,
@@ -561,40 +613,5 @@ export async function submitImposterPickAction(agentId: string): Promise<{
   } catch (err) {
     logger.error({ err, userId: currentUser.id }, "Failed to submit imposter pick");
     return { success: false, error: "Failed to submit pick" };
-  }
-}
-
-export async function getDailyLeaderboardAction(
-  mode: SoloMode,
-  dateKey?: string,
-): Promise<{
-  success: boolean;
-  dateKey?: string;
-  entries?: SoloLeaderboardEntry[];
-  error?: string;
-}> {
-  const parsedMode = soloModeSchema.safeParse(mode);
-  if (!parsedMode.success) {
-    return { success: false, error: "Invalid solo mode" };
-  }
-
-  const resolvedDateKey = dateKey ?? getUtcDateKey();
-  if (!isValidDateKey(resolvedDateKey)) {
-    return { success: false, error: "Invalid date key" };
-  }
-
-  try {
-    const entries = await getDailyLeaderboard(parsedMode.data, resolvedDateKey, 25);
-    return {
-      success: true,
-      dateKey: resolvedDateKey,
-      entries,
-    };
-  } catch (err) {
-    logger.error(
-      { err, mode: parsedMode.data, dateKey: resolvedDateKey },
-      "Failed to load daily solo leaderboard",
-    );
-    return { success: false, error: "Failed to load leaderboard" };
   }
 }

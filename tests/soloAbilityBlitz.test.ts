@@ -62,5 +62,27 @@ describe("Ability Icon Blitz dataset & engine", () => {
     expect(hardView.abilityName).toBeNull();
     expect(hardView.slot).toBeNull();
     expect(hardView.shortHint).toBeNull();
+    expect(hardView.wrongPicks).toEqual([]);
+  });
+
+  it("uses opaque HMAC tokens and rejects tampered or traversal tokens", async () => {
+    const testSecret = "vitest-hmac-secret-key-for-unit-tests";
+    const {
+      getAbilityIconToken,
+      getAbilityIconUrl,
+      resolveAbilityByIconToken,
+    } = await import("@/lib/solo/abilityIconToken");
+
+    const sample = AGENT_ABILITIES_DATA[0]!;
+    const token = getAbilityIconToken(sample.id, testSecret);
+    const url = getAbilityIconUrl(sample.id, testSecret);
+    expect(url).toMatch(/^\/api\/solo\/ability-icon\/[a-f0-9]{24}$/);
+    expect(url).not.toContain(sample.agentId);
+    expect(url).not.toContain(sample.name.toLowerCase());
+
+    expect(resolveAbilityByIconToken(token, testSecret)?.id).toBe(sample.id);
+    expect(resolveAbilityByIconToken("../../etc/passwd", testSecret)).toBeNull();
+    expect(resolveAbilityByIconToken("deadbeef", testSecret)).toBeNull();
+    expect(resolveAbilityByIconToken("0".repeat(24), testSecret)).toBeNull();
   });
 });

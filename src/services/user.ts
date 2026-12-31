@@ -88,6 +88,20 @@ export async function migrateAnonUser(guestId: string, userId: string) {
 
     await tx
       .update(soloEndlessRun)
+      .set({
+        status: "FINISHED",
+        completedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(soloEndlessRun.userId, guestId),
+          eq(soloEndlessRun.status, "IN_PROGRESS"),
+          sql`EXISTS (SELECT 1 FROM solo_endless_run s2 WHERE s2.user_id = ${userId} AND s2.mode = ${soloEndlessRun.mode} AND s2.status = 'IN_PROGRESS')`,
+        ),
+      );
+
+    await tx
+      .update(soloEndlessRun)
       .set({ userId })
       .where(eq(soloEndlessRun.userId, guestId));
 

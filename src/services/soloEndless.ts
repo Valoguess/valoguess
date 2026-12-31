@@ -52,48 +52,105 @@ export async function getActiveEndlessRun(
   return row ?? null;
 }
 
+export async function getOrCreateActiveEndlessRun(
+  userId: string,
+  mode: EndlessSoloMode = IMPOSTER_ENDLESS_MODE,
+): Promise<SoloEndlessRunRow> {
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${`${userId}:${mode}`}))`,
+    );
+
+    const [existing] = await tx
+      .select()
+      .from(soloEndlessRun)
+      .where(
+        and(
+          eq(soloEndlessRun.userId, userId),
+          eq(soloEndlessRun.mode, mode),
+          eq(soloEndlessRun.status, "IN_PROGRESS"),
+        ),
+      )
+      .orderBy(desc(soloEndlessRun.startedAt))
+      .limit(1);
+
+    if (existing) {
+      return existing;
+    }
+
+    const seed = randomBytes(12).toString("hex");
+    const resolvedState = buildInitialStateForMode(mode);
+
+    const [created] = await tx
+      .insert(soloEndlessRun)
+      .values({
+        userId,
+        mode,
+        status: "IN_PROGRESS",
+        seed,
+        roundsCleared: 0,
+        score: 0,
+        bestCombo: 0,
+        state: resolvedState,
+      })
+      .returning();
+
+    if (!created) {
+      throw new Error(`Failed to initialize endless run for mode ${mode}`);
+    }
+
+    return created;
+  });
+}
+
 export async function startNewEndlessRun(
   userId: string,
   mode: EndlessSoloMode = IMPOSTER_ENDLESS_MODE,
   initialState?: Record<string, unknown>,
 ): Promise<SoloEndlessRunRow> {
-  const now = new Date();
-  await db
-    .update(soloEndlessRun)
-    .set({
-      status: "FINISHED",
-      completedAt: now,
-    })
-    .where(
-      and(
-        eq(soloEndlessRun.userId, userId),
-        eq(soloEndlessRun.mode, mode),
-        eq(soloEndlessRun.status, "IN_PROGRESS"),
-      ),
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${`${userId}:${mode}`}))`,
     );
 
-  const seed = randomBytes(12).toString("hex");
-  const resolvedState = initialState ?? buildInitialStateForMode(mode);
+    const now = new Date();
+    await tx
+      .update(soloEndlessRun)
+      .set({
+        status: "FINISHED",
+        completedAt: now,
+      })
+      .where(
+        and(
+          eq(soloEndlessRun.userId, userId),
+          eq(soloEndlessRun.mode, mode),
+          eq(soloEndlessRun.status, "IN_PROGRESS"),
+        ),
+      );
 
-  const [created] = await db
-    .insert(soloEndlessRun)
-    .values({
-      userId,
-      mode,
-      status: "IN_PROGRESS",
-      seed,
-      roundsCleared: 0,
-      score: 0,
-      bestCombo: 0,
-      state: resolvedState,
-    })
-    .returning();
+    const seed = randomBytes(12).toString("hex");
+    const resolvedState = initialState ?? buildInitialStateForMode(mode);
 
-  if (!created) {
-    throw new Error(`Failed to start endless run for mode ${mode}`);
-  }
+    const [created] = await tx
+      .insert(soloEndlessRun)
+      .values({
+        userId,
+        mode,
+        status: "IN_PROGRESS",
+        seed,
+        roundsCleared: 0,
+        score: 0,
+        bestCombo: 0,
+        state: resolvedState,
+      })
+      .returning();
 
-  return created;
+    if (!created) {
+      throw new Error(`Failed to start endless run for mode ${mode}`);
+    }
+
+    return created;
+  });
 }
 
 export async function getUserEndlessPersonalBest(

@@ -69,6 +69,26 @@ describe("SOLO_TRAITS integrity", () => {
 });
 
 describe("Daily Casefile engine", () => {
+  it("salts daily puzzles differently from unsalted seeds", () => {
+    const unsaltedCf = generateDailyCasefile("2026-06-15");
+    const saltedCf = generateDailyCasefile("2026-06-15", "test-secret-salt");
+    expect(generateDailyCasefile("2026-06-15", "test-secret-salt")).toEqual(
+      saltedCf,
+    );
+    expect(saltedCf.deck.map((q) => q.id)).not.toEqual(
+      unsaltedCf.deck.map((q) => q.id),
+    );
+
+    const unsaltedImp = generateDailyImposter("2026-06-15");
+    const saltedImp = generateDailyImposter("2026-06-15", "test-secret-salt");
+    expect(generateDailyImposter("2026-06-15", "test-secret-salt")).toEqual(
+      saltedImp,
+    );
+    expect(saltedImp.rounds.map((r) => r.traitId)).not.toEqual(
+      unsaltedImp.rounds.map((r) => r.traitId),
+    );
+  });
+
   it("is deterministic for a given date and never repeats secret agent in a 30-day cycle", () => {
     const first = generateDailyCasefile("2026-01-01");
     const second = generateDailyCasefile("2026-01-01");
