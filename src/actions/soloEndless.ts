@@ -37,8 +37,10 @@ import {
   toKillOrTagPublicView,
 } from "@/lib/solo/killOrTag";
 import {
+  AVAILABLE_MINIMAP_IDS,
   MAP_CALLOUTS_HEART_MILESTONE,
   MAP_CALLOUTS_MAX_HEARTS,
+  MAP_CALLOUTS_MAX_ROUND_POINTS,
   MAP_CALLOUTS_RECENT_WINDOW,
   computeMapCalloutChoicePoints,
   evaluateMapCalloutPinpoint,
@@ -508,8 +510,14 @@ export async function submitMapCalloutsAnswerAction(
     let isCorrect = false;
     let pointsEarned = 0;
     let distance: number | null = null;
+    let metersOff = 0;
+    let threshold = round.target.radius;
+    let guessX = round.target.x;
+    let guessY = round.target.y;
 
     if (parsed.data.kind === "PINPOINT") {
+      guessX = parsed.data.x;
+      guessY = parsed.data.y;
       const evaluated = evaluateMapCalloutPinpoint(
         round.target,
         parsed.data.x,
@@ -520,6 +528,8 @@ export async function submitMapCalloutsAnswerAction(
       isCorrect = evaluated.hit;
       pointsEarned = evaluated.points;
       distance = evaluated.distance;
+      metersOff = evaluated.metersOff;
+      threshold = evaluated.threshold;
     } else {
       isCorrect = parsed.data.calloutId === round.target.id;
       pointsEarned = isCorrect
@@ -529,50 +539,75 @@ export async function submitMapCalloutsAnswerAction(
 
     let nextStatus: EndlessRunStatus = "IN_PROGRESS";
     let nextRoundsCleared = run.roundsCleared;
-    let nextScore = run.score;
+    const nextScore = run.score + pointsEarned;
     let nextBestCombo = run.bestCombo;
-    let nextState = { ...state };
+    const nextRecentCalloutIds = [
+      ...state.recentCalloutIds,
+      round.target.id,
+    ].slice(-MAP_CALLOUTS_RECENT_WINDOW);
     const now = new Date();
+    let heartRestored = false;
+    let nextHearts = state.heartsRemaining;
+    let nextCombo = state.combo;
+    let nextLastCleared = state.lastCleared;
 
     if (isCorrect) {
       nextRoundsCleared = run.roundsCleared + 1;
-      nextScore = run.score + pointsEarned;
       nextBestCombo = Math.max(run.bestCombo, nextComboIfHit);
-      const heartRestored =
+      nextCombo = nextComboIfHit;
+      heartRestored =
         nextRoundsCleared % MAP_CALLOUTS_HEART_MILESTONE === 0 &&
         state.heartsRemaining < MAP_CALLOUTS_MAX_HEARTS;
-
-      nextState = {
-        currentRound: state.currentRound + 1,
-        heartsRemaining: heartRestored
-          ? state.heartsRemaining + 1
-          : state.heartsRemaining,
-        combo: nextComboIfHit,
-        recentCalloutIds: [...state.recentCalloutIds, round.target.id].slice(
-          -MAP_CALLOUTS_RECENT_WINDOW,
-        ),
-        lastCleared: {
-          roundIndex: round.roundIndex,
-          mapName: round.target.mapName,
-          calloutName: round.target.name,
-          zone: round.target.zone,
-          pointsEarned,
-          distance,
-          heartRestored,
-        },
+      nextHearts = heartRestored
+        ? state.heartsRemaining + 1
+        : state.heartsRemaining;
+      nextLastCleared = {
+        roundIndex: round.roundIndex,
+        mapName: round.target.mapName,
+        calloutName: round.target.name,
+        zone: round.target.zone,
+        pointsEarned,
+        distance,
+        heartRestored,
       };
     } else {
-      const nextHearts = Math.max(0, state.heartsRemaining - 1);
-      nextState = {
-        ...state,
-        heartsRemaining: nextHearts,
-        combo: 0,
-        lastCleared: null,
-      };
+      nextHearts = Math.max(0, state.heartsRemaining - 1);
+      nextCombo = 0;
+      nextLastCleared = null;
       if (nextHearts === 0) {
         nextStatus = "FINISHED";
       }
     }
+
+    const nextLastGuess = {
+      roundIndex: round.roundIndex,
+      mapId: round.target.mapId,
+      mapName: round.target.mapName,
+      minimapPath: round.target.minimapPath,
+      hasAssetPlaceholder: !AVAILABLE_MINIMAP_IDS.has(round.target.mapId),
+      calloutName: round.target.name,
+      zone: round.target.zone,
+      guessX,
+      guessY,
+      targetX: round.target.x,
+      targetY: round.target.y,
+      distance: distance ?? 0,
+      metersOff,
+      threshold,
+      pointsEarned,
+      maxPoints: MAP_CALLOUTS_MAX_ROUND_POINTS,
+      hit: isCorrect,
+      heartRestored,
+    };
+
+    const nextState = {
+      currentRound: state.currentRound + 1,
+      heartsRemaining: nextHearts,
+      combo: nextCombo,
+      recentCalloutIds: nextRecentCalloutIds,
+      lastCleared: nextLastCleared,
+      lastGuess: nextLastGuess,
+    };
 
     await db
       .update(soloEndlessRun)

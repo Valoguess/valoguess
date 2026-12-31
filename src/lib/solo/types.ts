@@ -229,12 +229,34 @@ export interface MapCalloutClearedInfo {
   heartRestored: boolean;
 }
 
+export interface MapCalloutGuessReveal {
+  roundIndex: number;
+  mapId: string;
+  mapName: string;
+  minimapPath: string;
+  hasAssetPlaceholder: boolean;
+  calloutName: string;
+  zone: string;
+  guessX: number;
+  guessY: number;
+  targetX: number;
+  targetY: number;
+  distance: number;
+  metersOff: number;
+  threshold: number;
+  pointsEarned: number;
+  maxPoints: number;
+  hit: boolean;
+  heartRestored: boolean;
+}
+
 export interface MapCalloutsState {
   currentRound: number;
   heartsRemaining: number;
   combo: number;
   recentCalloutIds: string[];
   lastCleared: MapCalloutClearedInfo | null;
+  lastGuess: MapCalloutGuessReveal | null;
 }
 
 export interface MapCalloutsPublicView {
@@ -257,7 +279,9 @@ export interface MapCalloutsPublicView {
   targetZone: string | null;
   pinPosition: { x: number; y: number } | null;
   options: { id: string; name: string }[] | null;
+  maxRoundPoints: number;
   lastCleared: MapCalloutClearedInfo | null;
+  lastGuess: MapCalloutGuessReveal | null;
   failedRound: {
     roundIndex: number;
     mapName: string;

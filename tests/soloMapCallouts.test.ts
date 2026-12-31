@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { MAP_CALLOUTS_DATA, MAP_CALLOUTS_BY_MAP } from "@/lib/solo/mapCalloutsData";
 import {
+  AVAILABLE_MINIMAP_IDS,
+  MAP_CALLOUTS_MAP_SCALE_METERS,
+  MAP_CALLOUTS_MAX_ROUND_POINTS,
   createInitialMapCalloutsState,
   evaluateMapCalloutPinpoint,
   generateMapCalloutRound,
@@ -24,29 +27,56 @@ describe("Map Callout Pinpoint dataset & engine", () => {
     }
   });
 
-  it("evaluates pinpoint hits and redacts hidden answers while IN_PROGRESS", () => {
+  it("generates PINPOINT rounds on available minimaps and scores by closeness", () => {
     const state = createInitialMapCalloutsState();
     const pb = { bestScore: 0, bestRounds: 0, bestCombo: 0, totalRuns: 0 };
 
-    const pinpointRound = generateMapCalloutRound("map-seed", 0, []);
-    expect(pinpointRound.style).toBe("PINPOINT");
+    for (let i = 0; i < 6; i++) {
+      const round = generateMapCalloutRound("map-seed", i, []);
+      expect(round.style).toBe("PINPOINT");
+      expect(AVAILABLE_MINIMAP_IDS.has(round.target.mapId)).toBe(true);
+    }
+
+    const round = generateMapCalloutRound("map-seed", 0, []);
 
     const bullseye = evaluateMapCalloutPinpoint(
-      pinpointRound.target,
-      pinpointRound.target.x,
-      pinpointRound.target.y,
-      pinpointRound.difficulty,
+      round.target,
+      round.target.x,
+      round.target.y,
+      round.difficulty,
       1,
     );
     expect(bullseye.hit).toBe(true);
     expect(bullseye.distance).toBe(0);
-    expect(bullseye.points).toBeGreaterThan(100);
+    expect(bullseye.metersOff).toBe(0);
+    expect(bullseye.points).toBe(MAP_CALLOUTS_MAX_ROUND_POINTS);
+
+    const near = evaluateMapCalloutPinpoint(
+      round.target,
+      Math.min(0.99, round.target.x + 0.08),
+      round.target.y,
+      round.difficulty,
+      1,
+    );
+    const far = evaluateMapCalloutPinpoint(
+      round.target,
+      Math.min(0.99, round.target.x + 0.25),
+      round.target.y,
+      round.difficulty,
+      1,
+    );
+    expect(near.metersOff).toBeCloseTo(
+      near.distance * MAP_CALLOUTS_MAP_SCALE_METERS,
+      1,
+    );
+    expect(near.points).toBeGreaterThan(far.points);
+    expect(far.hit).toBe(false);
 
     const miss = evaluateMapCalloutPinpoint(
-      pinpointRound.target,
+      round.target,
       0.01,
       0.99,
-      pinpointRound.difficulty,
+      round.difficulty,
       1,
     );
     expect(miss.hit).toBe(false);
@@ -62,28 +92,10 @@ describe("Map Callout Pinpoint dataset & engine", () => {
       state,
       personalBest: pb,
     });
-    expect(activePinpoint.targetCalloutName).toBe(pinpointRound.target.name);
+    expect(activePinpoint.targetCalloutName).toBe(round.target.name);
+    expect(activePinpoint.maxRoundPoints).toBe(MAP_CALLOUTS_MAX_ROUND_POINTS);
     expect(activePinpoint.pinPosition).toBeNull();
+    expect(activePinpoint.lastGuess).toBeNull();
     expect(activePinpoint.failedRound).toBeNull();
-
-    const choiceRound = generateMapCalloutRound("map-seed", 1, []);
-    expect(choiceRound.style).toBe("CHOICE");
-    expect(choiceRound.options).toHaveLength(4);
-    expect(new Set(choiceRound.options.map((o) => o.id)).size).toBe(4);
-    expect(choiceRound.options.some((o) => o.id === choiceRound.target.id)).toBe(true);
-
-    const activeChoice = toMapCalloutsPublicView({
-      runId: "r1",
-      seed: "map-seed",
-      status: "IN_PROGRESS",
-      roundsCleared: 1,
-      score: 120,
-      bestCombo: 1,
-      state: { ...state, currentRound: 1 },
-      personalBest: pb,
-    });
-    expect(activeChoice.targetCalloutName).toBeNull();
-    expect(activeChoice.pinPosition).not.toBeNull();
-    expect(activeChoice.options).toHaveLength(4);
   });
 });

@@ -7,6 +7,7 @@ import type {
   EndlessPersonalBest,
   EndlessRunStatus,
   MapCalloutEntry,
+  MapCalloutGuessReveal,
   MapCalloutPlayStyle,
   MapCalloutsPublicView,
   MapCalloutsState,
@@ -15,8 +16,11 @@ import type {
 export const MAP_CALLOUTS_MAX_HEARTS = 3;
 export const MAP_CALLOUTS_HEART_MILESTONE = 10;
 export const MAP_CALLOUTS_RECENT_WINDOW = 20;
+export const MAP_CALLOUTS_MAX_ROUND_POINTS = 5000;
+export const MAP_CALLOUTS_MAP_SCALE_METERS = 120;
+export const MAP_CALLOUTS_BULLSEYE_RADIUS = 0.025;
 
-const AVAILABLE_MINIMAP_IDS = new Set([
+export const AVAILABLE_MINIMAP_IDS = new Set([
   "ascent",
   "bind",
   "breeze",
@@ -52,6 +56,54 @@ export function createInitialMapCalloutsState(): MapCalloutsState {
     combo: 0,
     recentCalloutIds: [],
     lastCleared: null,
+    lastGuess: null,
+  };
+}
+
+function parseLastGuess(raw: unknown): MapCalloutGuessReveal | null {
+  if (!raw || typeof raw !== "object") return null;
+  const g = raw as Record<string, unknown>;
+  if (
+    typeof g.roundIndex !== "number" ||
+    typeof g.mapId !== "string" ||
+    typeof g.mapName !== "string" ||
+    typeof g.minimapPath !== "string" ||
+    typeof g.hasAssetPlaceholder !== "boolean" ||
+    typeof g.calloutName !== "string" ||
+    typeof g.zone !== "string" ||
+    typeof g.guessX !== "number" ||
+    typeof g.guessY !== "number" ||
+    typeof g.targetX !== "number" ||
+    typeof g.targetY !== "number" ||
+    typeof g.distance !== "number" ||
+    typeof g.metersOff !== "number" ||
+    typeof g.threshold !== "number" ||
+    typeof g.pointsEarned !== "number" ||
+    typeof g.maxPoints !== "number" ||
+    typeof g.hit !== "boolean" ||
+    typeof g.heartRestored !== "boolean"
+  ) {
+    return null;
+  }
+  return {
+    roundIndex: g.roundIndex,
+    mapId: g.mapId,
+    mapName: g.mapName,
+    minimapPath: g.minimapPath,
+    hasAssetPlaceholder: g.hasAssetPlaceholder,
+    calloutName: g.calloutName,
+    zone: g.zone,
+    guessX: g.guessX,
+    guessY: g.guessY,
+    targetX: g.targetX,
+    targetY: g.targetY,
+    distance: g.distance,
+    metersOff: g.metersOff,
+    threshold: g.threshold,
+    pointsEarned: g.pointsEarned,
+    maxPoints: g.maxPoints,
+    hit: g.hit,
+    heartRestored: g.heartRestored,
   };
 }
 
@@ -109,6 +161,7 @@ export function parseMapCalloutsState(
     combo,
     recentCalloutIds,
     lastCleared,
+    lastGuess: parseLastGuess(raw?.lastGuess),
   };
 }
 
@@ -121,20 +174,25 @@ export function generateMapCalloutRound(
   const difficulty = getMapCalloutDifficulty(roundIndex);
   const recent = new Set(recentCalloutIds);
 
-  const preferred = MAP_CALLOUTS_DATA.filter(
+  const availableEntries = MAP_CALLOUTS_DATA.filter((entry) =>
+    AVAILABLE_MINIMAP_IDS.has(entry.mapId),
+  );
+  const sourcePool =
+    availableEntries.length > 0 ? availableEntries : MAP_CALLOUTS_DATA;
+
+  const preferred = sourcePool.filter(
     (entry) => entry.difficulty === difficulty && !recent.has(entry.id),
   );
-  const fallback = MAP_CALLOUTS_DATA.filter((entry) => !recent.has(entry.id));
+  const fallback = sourcePool.filter((entry) => !recent.has(entry.id));
   const pool =
     preferred.length > 0
       ? preferred
       : fallback.length > 0
         ? fallback
-        : MAP_CALLOUTS_DATA;
+        : sourcePool;
 
   const target = seededShuffle(pool, rng)[0]!;
-  const style: MapCalloutPlayStyle =
-    roundIndex % 2 === 0 ? "PINPOINT" : "CHOICE";
+  const style: MapCalloutPlayStyle = "PINPOINT";
 
   const sameMapOthers = seededShuffle(
     (MAP_CALLOUTS_BY_MAP.get(target.mapId) ?? []).filter(
@@ -166,27 +224,48 @@ export function evaluateMapCalloutPinpoint(
   y: number,
   difficulty: "easy" | "medium" | "hard",
   comboAfterCatch: number,
-): { hit: boolean; distance: number; points: number } {
-  const dx = x - target.x;
-  const dy = y - target.y;
-  const distance = Number(Math.sqrt(dx * dx + dy * dy).toFixed(4));
+): {
+  hit: boolean;
+  distance: number;
+  metersOff: number;
+  threshold: number;
+  points: number;
+} {
+  void comboAfterCatch;
+  const distance = Number(Math.hypot(x - target.x, y - target.y).toFixed(4));
+  const metersOff = Number((distance * MAP_CALLOUTS_MAP_SCALE_METERS).toFixed(1));
   const threshold =
     difficulty === "hard"
-      ? target.radius * 0.9
+      ? Math.max(target.radius * 1.15, 0.1)
       : difficulty === "medium"
-        ? target.radius * 1.1
-        : target.radius * 1.3;
+        ? Math.max(target.radius * 1.4, 0.12)
+        : Math.max(target.radius * 1.65, 0.14);
   const hit = distance <= threshold;
-  if (!hit) {
-    return { hit: false, distance, points: 0 };
+
+  let points = 0;
+  if (distance <= MAP_CALLOUTS_BULLSEYE_RADIUS) {
+    points = MAP_CALLOUTS_MAX_ROUND_POINTS;
+  } else if (distance >= 0.65) {
+    points = 0;
+  } else {
+    points = Math.max(
+      0,
+      Math.min(
+        MAP_CALLOUTS_MAX_ROUND_POINTS,
+        Math.round(
+          MAP_CALLOUTS_MAX_ROUND_POINTS *
+            Math.exp(-5.2 * (distance - MAP_CALLOUTS_BULLSEYE_RADIUS)),
+        ),
+      ),
+    );
   }
-  const precisionBonus = Math.max(0, Math.round((1 - distance / threshold) * 50));
-  const base = difficulty === "hard" ? 200 : difficulty === "medium" ? 150 : 100;
-  const mult = 1 + Math.min(Math.max(0, comboAfterCatch - 1), 4) * 0.25;
+
   return {
-    hit: true,
+    hit,
     distance,
-    points: Math.round((base + precisionBonus) * mult),
+    metersOff,
+    threshold,
+    points,
   };
 }
 
@@ -206,7 +285,7 @@ export function buildMapCalloutsShareText(
 ): string {
   return [
     `ValoGuess Map Callouts`,
-    `${roundsCleared} ${roundsCleared === 1 ? "callout" : "callouts"} nailed · ${score} pts`,
+    `${roundsCleared} ${roundsCleared === 1 ? "callout" : "callouts"} nailed · ${score.toLocaleString()} pts`,
     `Best combo: ${bestCombo}x`,
     `https://valoguess.fun/lobby?mode=solo`,
   ].join("\n");
@@ -256,24 +335,32 @@ export function toMapCalloutsPublicView(params: {
     mapName: round.target.mapName,
     minimapPath: round.target.minimapPath,
     hasAssetPlaceholder: !AVAILABLE_MINIMAP_IDS.has(round.target.mapId),
-    targetCalloutName: round.style === "PINPOINT" ? round.target.name : null,
-    targetZone: round.style === "PINPOINT" ? round.target.zone : null,
-    pinPosition:
-      round.style === "CHOICE"
-        ? { x: round.target.x, y: round.target.y }
-        : null,
-    options: round.style === "CHOICE" ? round.options : null,
+    targetCalloutName: round.target.name,
+    targetZone: round.difficulty === "easy" ? round.target.zone : null,
+    pinPosition: null,
+    options: null,
+    maxRoundPoints: MAP_CALLOUTS_MAX_ROUND_POINTS,
     lastCleared: state.lastCleared,
+    lastGuess: state.lastGuess,
     failedRound:
       status === "FINISHED"
-        ? {
-            roundIndex: round.roundIndex,
-            mapName: round.target.mapName,
-            calloutName: round.target.name,
-            zone: round.target.zone,
-            x: round.target.x,
-            y: round.target.y,
-          }
+        ? state.lastGuess
+          ? {
+              roundIndex: state.lastGuess.roundIndex,
+              mapName: state.lastGuess.mapName,
+              calloutName: state.lastGuess.calloutName,
+              zone: state.lastGuess.zone,
+              x: state.lastGuess.targetX,
+              y: state.lastGuess.targetY,
+            }
+          : {
+              roundIndex: round.roundIndex,
+              mapName: round.target.mapName,
+              calloutName: round.target.name,
+              zone: round.target.zone,
+              x: round.target.x,
+              y: round.target.y,
+            }
         : null,
     personalBest,
     isNewBest,
