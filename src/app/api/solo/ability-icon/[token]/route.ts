@@ -1,22 +1,31 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { resolveAbilityByIconToken } from "@/lib/solo/abilityIconToken";
 
+const iconCache = new Map<string, Uint8Array>();
+
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   context: { params: Promise<{ token: string }> },
 ) {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const { token } = await context.params;
   const entry = resolveAbilityByIconToken(token);
   if (!entry) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  const cacheKey = `${entry.agentId}:${entry.slot}`;
+  const cached = iconCache.get(cacheKey);
+  if (cached) {
+    return new NextResponse(Buffer.from(cached), {
+      status: 200,
+      headers: {
+        "Content-Type": "image/webp",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   }
 
   const filePath = path.join(
@@ -28,12 +37,14 @@ export async function GET(
   );
 
   try {
-    const bytes = await readFile(filePath);
-    return new NextResponse(bytes, {
+    const fileBuffer = await readFile(filePath);
+    const bytes = new Uint8Array(fileBuffer);
+    iconCache.set(cacheKey, bytes);
+    return new NextResponse(fileBuffer, {
       status: 200,
       headers: {
         "Content-Type": "image/webp",
-        "Cache-Control": "private, max-age=3600",
+        "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
       },
     });
