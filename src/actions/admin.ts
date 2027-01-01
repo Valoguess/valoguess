@@ -31,7 +31,9 @@ import {
   feedback,
 } from "@/db";
 import { sanitizeActionUrl } from "@/lib/notifications";
+import type { UserCareerStats } from "@/lib/stats/userStats";
 import { createUserNotification } from "@/services/notifications";
+import { getAdminUsersStatsMap, getUserCareerStats } from "@/services/userStats";
 import { redis } from "@/lib/redis";
 import { deleteImageByUrl } from "@/lib/cloudinary";
 import { logger } from "@/lib/logger";
@@ -121,6 +123,11 @@ export interface AdminAccountRow {
   emailVerified: boolean;
   authType: AdminAuthType;
   matchCount: number;
+  totalPlaytimeSec: number;
+  soloRuns: number;
+  dailyAttempts: number;
+  favoriteMode: string | null;
+  lastActiveAt: string | null;
   createdAt: string;
 }
 
@@ -438,20 +445,23 @@ async function loadAdminAccounts(
 
     const userIds = recentUsers.map((row) => row.id);
     const googleIds = new Set<string>();
+    const [accountRows, userStatsMap] =
+      userIds.length > 0
+        ? await Promise.all([
+            db
+              .select({
+                userId: account.userId,
+                providerId: account.providerId,
+              })
+              .from(account)
+              .where(inArray(account.userId, userIds)),
+            getAdminUsersStatsMap(userIds),
+          ])
+        : [[], new Map()];
 
-    if (userIds.length > 0) {
-      const accountRows = await db
-        .select({
-          userId: account.userId,
-          providerId: account.providerId,
-        })
-        .from(account)
-        .where(inArray(account.userId, userIds));
-
-      for (const acc of accountRows) {
-        if (acc.providerId === "google") {
-          googleIds.add(acc.userId);
-        }
+    for (const acc of accountRows) {
+      if (acc.providerId === "google") {
+        googleIds.add(acc.userId);
       }
     }
 
@@ -461,6 +471,7 @@ async function loadAdminAccounts(
         : googleIds.has(row.id)
           ? "google"
           : "email";
+      const statsSummary = userStatsMap.get(row.id);
 
       return {
         id: row.id,
@@ -470,6 +481,11 @@ async function loadAdminAccounts(
         emailVerified: row.emailVerified,
         authType,
         matchCount: Number(row.matchCount ?? 0),
+        totalPlaytimeSec: statsSummary?.totalPlaytimeSec ?? 0,
+        soloRuns: statsSummary?.soloRuns ?? 0,
+        dailyAttempts: statsSummary?.dailyAttempts ?? 0,
+        favoriteMode: statsSummary?.favoriteMode ?? null,
+        lastActiveAt: statsSummary?.lastActiveAt ?? null,
         createdAt: row.createdAt.toISOString(),
       };
     });
@@ -1349,5 +1365,34 @@ export async function markAllAdminFeedbackReadAction(): Promise<{
     unstable_rethrow(err);
     logger.error({ err }, "Failed to mark all feedback as read");
     return { success: false, error: "Failed to mark all feedback as read" };
+  }
+}
+
+export async function getAdminUserCareerStatsAction(
+  targetUserId: string,
+): Promise<{
+  success: boolean;
+  data?: UserCareerStats;
+  error?: string;
+}> {
+  if (!(await requireAdminSession())) {
+    return { success: false, error: "Forbidden" };
+  }
+
+  const parsed = z.string().trim().min(1).max(128).safeParse(targetUserId);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid user ID" };
+  }
+
+  try {
+    const stats = await getUserCareerStats(parsed.data);
+    if (!stats) {
+      return { success: false, error: "User not found" };
+    }
+    return { success: true, data: stats };
+  } catch (err) {
+    unstable_rethrow(err);
+    logger.error({ err, targetUserId: parsed.data }, "Admin user career stats query failed");
+    return { success: false, error: "Failed to load user stats" };
   }
 }
