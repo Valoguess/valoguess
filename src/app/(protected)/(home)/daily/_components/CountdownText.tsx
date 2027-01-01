@@ -32,9 +32,23 @@ export function CountdownText({ targetIso, className }: CountdownTextProps) {
       setLabel(formatRemaining(targetMs, Date.now()));
     };
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        update();
+      }
+    };
+
     update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        update();
+      }
+    }, 1000);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [targetIso]);
 
   return <span className={cn("font-mono tabular-nums", className)}>{label}</span>;

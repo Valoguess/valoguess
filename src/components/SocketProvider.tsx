@@ -139,7 +139,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     }, 30000);
 
     const clockSyncInterval = setInterval(() => {
-      if (!navigator.onLine) return;
+      if (!navigator.onLine || document.visibilityState === "hidden") return;
       syncServerClock(socket);
     }, 5 * 60 * 1000);
 
@@ -215,7 +215,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col items-center gap-4">
           <div className="relative flex items-center justify-center w-12 h-12">
             <Image
-              src="/logo.svg"
+              src="/logo.webp"
               alt="ValoGuess"
               width={40}
               height={40}

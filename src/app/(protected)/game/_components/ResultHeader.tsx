@@ -24,7 +24,7 @@ export function ResultHeader({ onBackToLobby }: ResultHeaderProps) {
 
       <div className="flex items-center gap-2 sm:gap-2.5">
         <div className="relative w-6 h-6 rounded-md bg-vg-card-frame p-0.5 shadow-[0_1px_0_rgba(0,0,0,0.25)]">
-          <Image src="/logo.svg" width={20} height={20} alt="ValoGuess" />
+          <Image src="/logo.webp" width={20} height={20} alt="ValoGuess" />
         </div>
         <span className="font-display text-sm font-black tracking-tight text-vg-ink">
           Match report

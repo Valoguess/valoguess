@@ -10,7 +10,7 @@ export function WelcomeHeader() {
       <Link href="/" className="flex items-center gap-3 group">
         <div className="relative w-9 h-9 flex items-center justify-center">
           <Image
-            src="/logo.svg"
+            src="/logo.webp"
             alt="ValoGuess Logo"
             fill
             className="object-contain transition-transform duration-200 group-hover:scale-105"

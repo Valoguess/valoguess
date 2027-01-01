@@ -11,7 +11,7 @@ export function PublicHeader() {
       >
         <div className="relative w-7 h-7 flex items-center justify-center rounded-md bg-vg-card-frame p-1 border border-vg-card-border">
           <Image
-            src="/logo.svg"
+            src="/logo.webp"
             alt="ValoGuess logo"
             fill
             priority

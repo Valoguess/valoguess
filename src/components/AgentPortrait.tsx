@@ -48,6 +48,7 @@ export function AgentPortrait({
       fill
       sizes={sizes}
       priority={priority}
+      decoding="async"
       draggable={draggable}
       onError={() => setFailedSrc(src)}
       className={className}

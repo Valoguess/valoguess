@@ -254,7 +254,7 @@ export function NotificationsBell() {
             >
               {meta.isBrand ? (
                 <Image
-                  src="/logo.svg"
+                  src="/logo.webp"
                   alt=""
                   width={16}
                   height={16}
@@ -442,7 +442,7 @@ export function NotificationsBell() {
                   <div className="h-full min-h-[260px] flex flex-col items-center justify-center text-center px-6 gap-4">
                     <div className="card-standee h-16 w-16 flex items-center justify-center -rotate-3">
                       <Image
-                        src="/logo.svg"
+                        src="/logo.webp"
                         alt="ValoGuess"
                         width={32}
                         height={32}
