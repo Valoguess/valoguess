@@ -178,7 +178,7 @@ export default function RootPage() {
             statsSlot={
               <Suspense
                 fallback={
-                  <div className="w-full max-w-[400px] mt-3 h-[56px] rounded-xl border border-vg-line bg-vg-surface/60 animate-pulse" />
+                  <div className="w-full max-w-[440px] mt-3 h-[56px] rounded-xl border border-vg-line bg-vg-surface/60 animate-pulse" />
                 }
               >
                 <HomeStatsStrip />

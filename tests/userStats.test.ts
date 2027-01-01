@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   LEGACY_SOLO_DURATION_CAP_SEC,
   SOLO_ACTIVE_DELTA_MAX_SEC,
+  SOLO_ENDLESS_QUALIFYING_ROUNDS,
   computeSoloActiveDeltaSec,
   estimateLegacyDurationSec,
+  formatCompactPlaytime,
   formatPlaytime,
   pickFavoriteMode,
 } from "@/lib/stats/userStats";
@@ -38,6 +40,16 @@ describe("userStats helpers", () => {
     expect(formatPlaytime(754)).toBe("12m");
     expect(formatPlaytime(3600)).toBe("1h 00m");
     expect(formatPlaytime(7500)).toBe("2h 05m");
+  });
+
+  it("formats compact playtime cleanly for large totals", () => {
+    expect(SOLO_ENDLESS_QUALIFYING_ROUNDS).toBe(3);
+    expect(formatCompactPlaytime(0)).toBe("0m");
+    expect(formatCompactPlaytime(45)).toBe("45s");
+    expect(formatCompactPlaytime(42 * 60)).toBe("42m");
+    expect(formatCompactPlaytime(14 * 3600 + 20 * 60)).toBe("14h 20m");
+    expect(formatCompactPlaytime(100 * 3600)).toBe("100h");
+    expect(formatCompactPlaytime(1250 * 3600 + 1800)).toBe("1,250h");
   });
 
   it("picks favorite mode by playtime, breaking ties by session count", () => {

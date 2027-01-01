@@ -1,6 +1,7 @@
 export const SOLO_ACTIVE_DELTA_MAX_SEC = 60;
 export const LEGACY_SOLO_DURATION_CAP_SEC = 900;
 export const MULTIPLAYER_DURATION_CAP_SEC = 7200;
+export const SOLO_ENDLESS_QUALIFYING_ROUNDS = 3;
 
 export type UserStatsModeKey =
   | "GUESS_AGENT"
@@ -122,6 +123,18 @@ export function formatPlaytime(seconds: number): string {
   const hours = Math.floor(totalMin / 60);
   const mins = totalMin % 60;
   return `${hours}h ${String(mins).padStart(2, "0")}m`;
+}
+
+export function formatCompactPlaytime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return "0m";
+  }
+  const totalSec = Math.floor(seconds);
+  if (totalSec >= 100 * 3600) {
+    const hours = Math.floor(totalSec / 3600);
+    return `${hours.toLocaleString("en-US")}h`;
+  }
+  return formatPlaytime(totalSec);
 }
 
 export function pickFavoriteMode(
