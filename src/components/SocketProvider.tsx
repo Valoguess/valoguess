@@ -27,6 +27,7 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isInitialSyncDone, setIsInitialSyncDone] = useState(false);
+  const [isSplashMounted, setIsSplashMounted] = useState(true);
   const [reconnectState, setReconnectState] = useState<
     null | "offline" | "restarting" | "reconnecting"
   >(null);
@@ -42,10 +43,19 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const timeout = setTimeout(() => {
       setIsInitialSyncDone(true);
-    }, 1200);
+    }, 900);
 
     return () => clearTimeout(timeout);
   }, []);
+
+  useEffect(() => {
+    if (!isInitialSyncDone) return;
+    const timeout = setTimeout(() => {
+      setIsSplashMounted(false);
+    }, 220);
+
+    return () => clearTimeout(timeout);
+  }, [isInitialSyncDone]);
 
   useEffect(() => {
     const onPartySync = (data: any) => {
@@ -210,29 +220,33 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const splashContent = (
+    <div className="flex flex-col items-center gap-4">
+      <div className="relative flex items-center justify-center w-12 h-12">
+        <Image
+          src={withAssetVersion("/logo.webp")}
+          alt="ValoGuess"
+          width={40}
+          height={40}
+          priority
+          className="animate-pulse object-contain"
+        />
+      </div>
+      <div className="flex flex-col items-center text-center space-y-1">
+        <span className="font-valorant text-xs sm:text-sm font-extrabold text-vg-ink tracking-[0.25em] uppercase">
+          Initializing ValoGuess
+        </span>
+        <span className="text-xs font-mono text-vg-ink-muted uppercase tracking-widest">
+          Connecting to server...
+        </span>
+      </div>
+    </div>
+  );
+
   if (pathname.startsWith("/p/") && !isInitialSyncDone) {
     return (
       <main className="min-h-screen w-full bg-tabletop flex flex-col items-center justify-center text-vg-ink select-none font-body">
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative flex items-center justify-center w-12 h-12">
-            <Image
-              src={withAssetVersion("/logo.webp")}
-              alt="ValoGuess"
-              width={40}
-              height={40}
-              priority
-              className="animate-pulse object-contain"
-            />
-          </div>
-          <div className="flex flex-col items-center text-center space-y-1">
-            <span className="font-valorant text-xs sm:text-sm font-extrabold text-vg-ink tracking-[0.25em] uppercase">
-              Initializing ValoGuess
-            </span>
-            <span className="text-xs font-mono text-vg-ink-muted uppercase tracking-widest">
-              Connecting to server...
-            </span>
-          </div>
-        </div>
+        {splashContent}
       </main>
     );
   }
@@ -240,6 +254,16 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
+      {isSplashMounted && (
+        <div
+          aria-hidden={isInitialSyncDone}
+          className={`fixed inset-0 z-[110] bg-tabletop flex flex-col items-center justify-center text-vg-ink select-none font-body transition-opacity duration-200 ${
+            isInitialSyncDone ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        >
+          {splashContent}
+        </div>
+      )}
       {reconnectState && (
         <div
           className="fixed inset-0 z-[100] bg-vg-canvas/80 backdrop-blur-sm flex items-center justify-center p-4 select-none"
