@@ -176,7 +176,7 @@ export async function getUserCareerStats(
     db
       .select({ count: count() })
       .from(gameAward)
-      .where(eq(gameAward.userId, userId)),
+      .where(eq(gameAward.recipientUserId, userId)),
 
     db
       .select({
