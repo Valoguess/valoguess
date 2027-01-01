@@ -9,7 +9,15 @@ export interface MapViewportState {
 
 export const MIN_MAP_ZOOM = 1;
 export const MAX_MAP_ZOOM = 4;
-export const MAP_ZOOM_STEP = 0.5;
+export const MAP_ZOOM_STEP = 0.2;
+
+export function getWheelZoomDelta(deltaY: number): number {
+  if (deltaY === 0) return 0;
+  return (
+    Math.sign(-deltaY) *
+    Math.min(MAP_ZOOM_STEP, Math.max(0.08, Math.abs(deltaY) * 0.0015))
+  );
+}
 
 export const INITIAL_MAP_VIEWPORT: MapViewportState = {
   zoom: 1,

@@ -15,7 +15,9 @@ import {
 } from "@/lib/solo/mapCallouts";
 import {
   INITIAL_MAP_VIEWPORT,
+  MAP_ZOOM_STEP,
   getMapRotationDeg,
+  getWheelZoomDelta,
   mapToRotated,
   rotatedToMap,
   viewportToMapCoords,
@@ -178,5 +180,13 @@ describe("Map Callout Pinpoint dataset & engine", () => {
     const corner = zoomViewportAtPoint(INITIAL_MAP_VIEWPORT, 3, 0, 0);
     expect(corner.tx).toBe(0);
     expect(corner.ty).toBe(0);
+  });
+
+  it("uses 0.2x button steps and proportional wheel zoom deltas", () => {
+    expect(MAP_ZOOM_STEP).toBe(0.2);
+    expect(getWheelZoomDelta(0)).toBe(0);
+    expect(getWheelZoomDelta(-20)).toBeCloseTo(0.08, 4);
+    expect(getWheelZoomDelta(-100)).toBeCloseTo(0.15, 4);
+    expect(getWheelZoomDelta(400)).toBeCloseTo(-0.2, 4);
   });
 });

@@ -36,6 +36,7 @@ import {
   type MapViewportState,
   clampViewportPan,
   getMapRotationDeg,
+  getWheelZoomDelta,
   mapToRotated,
   viewportToMapCoords,
   zoomViewportAtPoint,
@@ -218,7 +219,8 @@ function InteractiveTacticalMap({
       if (rect.width === 0 || rect.height === 0) return;
       const vx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
       const vy = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-      const delta = event.deltaY < 0 ? MAP_ZOOM_STEP : -MAP_ZOOM_STEP;
+      const delta = getWheelZoomDelta(event.deltaY);
+      if (delta === 0) return;
       onViewportChange((prev) =>
         zoomViewportAtPoint(prev, prev.zoom + delta, vx, vy),
       );
