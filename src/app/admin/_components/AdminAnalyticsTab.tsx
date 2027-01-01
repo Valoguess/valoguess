@@ -4,13 +4,16 @@ import { useState } from "react";
 import {
   Activity,
   Camera,
+  Clock,
   Gamepad2,
   LayoutGrid,
   Repeat,
+  Swords,
   UserCheck,
   Users,
 } from "lucide-react";
-import type { AdminAnalyticsData } from "@/actions/admin";
+import type { AdminAnalyticsData, AdminSoloModeTotals } from "@/actions/admin";
+import { formatCompactPlaytime, formatPlaytime } from "@/lib/stats/userStats";
 import { cn } from "@/lib/utils";
 
 interface AdminAnalyticsTabProps {
@@ -20,6 +23,16 @@ interface AdminAnalyticsTabProps {
 }
 
 type ModeWindow = "all" | "7d";
+type ModeGroup = "party" | "solo";
+
+const EMPTY_SOLO_TOTALS: AdminSoloModeTotals = {
+  mapCallouts: 0,
+  abilityBlitz: 0,
+  killOrTag: 0,
+  imposterEndless: 0,
+  dailyCasefile: 0,
+  dailyImposter: 0,
+};
 
 function formatDayLabel(isoDay: string): string {
   const date = new Date(`${isoDay}T00:00:00Z`);
@@ -81,17 +94,18 @@ export function AdminAnalyticsTab({
 }: AdminAnalyticsTabProps) {
   const [screenshotMode, setScreenshotMode] = useState(false);
   const [modeWindow, setModeWindow] = useState<ModeWindow>("all");
+  const [modeGroup, setModeGroup] = useState<ModeGroup>("party");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const summary = data?.summary;
   const daily = data?.daily ?? [];
 
-  const allTimeModeTotals = summary?.modeTotals ?? {
+  const allTimePartyTotals = summary?.modeTotals ?? {
     guessAgent: 0,
     thirdWheel: 0,
     callouts: 0,
   };
-  const weekModeTotals = daily.reduce(
+  const weekPartyTotals = daily.reduce(
     (acc, row) => ({
       guessAgent: acc.guessAgent + row.guessAgent,
       thirdWheel: acc.thirdWheel + row.thirdWheel,
@@ -100,41 +114,120 @@ export function AdminAnalyticsTab({
     { guessAgent: 0, thirdWheel: 0, callouts: 0 },
   );
 
-  const activeModeTotals =
-    modeWindow === "all" ? allTimeModeTotals : weekModeTotals;
-  const activeModeSum =
-    activeModeTotals.guessAgent +
-    activeModeTotals.thirdWheel +
-    activeModeTotals.callouts;
-  const allTimeModeSum =
-    allTimeModeTotals.guessAgent +
-    allTimeModeTotals.thirdWheel +
-    allTimeModeTotals.callouts;
+  const allTimeSoloTotals = summary?.soloModeTotals ?? EMPTY_SOLO_TOTALS;
+  const weekSoloTotals = daily.reduce<AdminSoloModeTotals>(
+    (acc, row) => ({
+      mapCallouts: acc.mapCallouts + row.soloModes.mapCallouts,
+      abilityBlitz: acc.abilityBlitz + row.soloModes.abilityBlitz,
+      killOrTag: acc.killOrTag + row.soloModes.killOrTag,
+      imposterEndless: acc.imposterEndless + row.soloModes.imposterEndless,
+      dailyCasefile: acc.dailyCasefile + row.soloModes.dailyCasefile,
+      dailyImposter: acc.dailyImposter + row.soloModes.dailyImposter,
+    }),
+    { ...EMPTY_SOLO_TOTALS },
+  );
 
-  const modeRows = [
+  const activePartyTotals =
+    modeWindow === "all" ? allTimePartyTotals : weekPartyTotals;
+  const activeSoloTotals =
+    modeWindow === "all" ? allTimeSoloTotals : weekSoloTotals;
+
+  const partyModeRows = [
     {
       label: "Guess the Agent",
-      count: activeModeTotals.guessAgent,
-      allTimeCount: allTimeModeTotals.guessAgent,
+      count: activePartyTotals.guessAgent,
+      allTimeCount: allTimePartyTotals.guessAgent,
       barClass: "bg-vg-mint",
       dotClass: "bg-vg-mint",
       textClass: "text-vg-mint",
     },
     {
       label: "Third Wheel",
-      count: activeModeTotals.thirdWheel,
-      allTimeCount: allTimeModeTotals.thirdWheel,
+      count: activePartyTotals.thirdWheel,
+      allTimeCount: allTimePartyTotals.thirdWheel,
       barClass: "bg-vg-brass",
       dotClass: "bg-vg-brass",
       textClass: "text-vg-brass",
     },
     {
       label: "Callouts",
-      count: activeModeTotals.callouts,
-      allTimeCount: allTimeModeTotals.callouts,
+      count: activePartyTotals.callouts,
+      allTimeCount: allTimePartyTotals.callouts,
       barClass: "bg-vg-defense",
       dotClass: "bg-vg-defense",
       textClass: "text-vg-defense",
+    },
+  ];
+
+  const soloModeRows = [
+    {
+      label: "Map Callouts",
+      count: activeSoloTotals.mapCallouts,
+      barClass: "bg-vg-mint",
+      dotClass: "bg-vg-mint",
+      textClass: "text-vg-mint",
+    },
+    {
+      label: "Ability Blitz",
+      count: activeSoloTotals.abilityBlitz,
+      barClass: "bg-vg-brass",
+      dotClass: "bg-vg-brass",
+      textClass: "text-vg-brass",
+    },
+    {
+      label: "Kill or Tag?",
+      count: activeSoloTotals.killOrTag,
+      barClass: "bg-vg-accent",
+      dotClass: "bg-vg-accent",
+      textClass: "text-vg-accent",
+    },
+    {
+      label: "Imposter Endless",
+      count: activeSoloTotals.imposterEndless,
+      barClass: "bg-vg-defense",
+      dotClass: "bg-vg-defense",
+      textClass: "text-vg-defense",
+    },
+    {
+      label: "Daily Casefile",
+      count: activeSoloTotals.dailyCasefile,
+      barClass: "bg-vg-ink-soft",
+      dotClass: "bg-vg-ink-soft",
+      textClass: "text-vg-ink",
+    },
+    {
+      label: "Daily Imposter",
+      count: activeSoloTotals.dailyImposter,
+      barClass: "bg-vg-ink-muted",
+      dotClass: "bg-vg-ink-muted",
+      textClass: "text-vg-ink-soft",
+    },
+  ];
+
+  const activeModeRows = modeGroup === "party" ? partyModeRows : soloModeRows;
+  const activeModeSum = activeModeRows.reduce((sum, row) => sum + row.count, 0);
+
+  const totalGamesAllTime = summary?.totalGames ?? 0;
+  const screenshotTiles = [
+    {
+      label: "Guess the Agent",
+      count: allTimePartyTotals.guessAgent,
+      dotClass: "bg-vg-mint",
+    },
+    {
+      label: "Third Wheel",
+      count: allTimePartyTotals.thirdWheel,
+      dotClass: "bg-vg-brass",
+    },
+    {
+      label: "Callouts",
+      count: allTimePartyTotals.callouts,
+      dotClass: "bg-vg-defense",
+    },
+    {
+      label: "Solo Modes",
+      count: summary?.totalSoloGames ?? 0,
+      dotClass: "bg-vg-accent",
     },
   ];
 
@@ -150,23 +243,37 @@ export function AdminAnalyticsTab({
         }
     : { text: "—", className: "text-vg-ink-muted" };
 
-  const matchesMeta = summary
-    ? summary.matches7d > 0
+  const gamesMeta = summary
+    ? summary.games7d > 0
       ? {
-          text: `+${summary.matches7d.toLocaleString()} this week`,
+          text: `+${summary.games7d.toLocaleString()} this week`,
           className: "text-vg-accent",
         }
       : {
-          text: `${summary.returningPlayers.toLocaleString()} returning players`,
+          text: `${summary.totalMatches.toLocaleString()} party · ${summary.totalSoloGames.toLocaleString()} solo`,
+          className: "text-vg-ink-muted",
+        }
+    : { text: "—", className: "text-vg-ink-muted" };
+
+  const playtimeMeta = summary
+    ? summary.playtime7dSec > 0
+      ? {
+          text: `+${formatCompactPlaytime(summary.playtime7dSec)} this week`,
+          className: "text-vg-brass",
+        }
+      : {
+          text: `Solo ${formatCompactPlaytime(summary.soloPlaytimeSec)} · Party ${formatCompactPlaytime(summary.partyPlaytimeSec)}`,
           className: "text-vg-ink-muted",
         }
     : { text: "—", className: "text-vg-ink-muted" };
 
   const maxYValue = Math.max(
     1,
-    ...daily.map((d) => Math.max(d.matches, d.activePlayers)),
+    ...daily.map((d) => Math.max(d.totalGames, d.activePlayers)),
   );
-  const hasChartData = daily.some((d) => d.matches > 0 || d.activePlayers > 0);
+  const hasChartData = daily.some(
+    (d) => d.totalGames > 0 || d.activePlayers > 0,
+  );
   const yCeiling = hasChartData ? Math.max(4, Math.ceil(maxYValue / 2) * 2) : 4;
 
   const svgWidth = 680;
@@ -185,15 +292,15 @@ export function AdminAnalyticsTab({
   };
   const yFor = (val: number) => plotBottom - (val / yCeiling) * plotH;
 
-  const matchesPoints = daily
-    .map((row, i) => `${xFor(i)},${yFor(row.matches)}`)
+  const gamesPoints = daily
+    .map((row, i) => `${xFor(i)},${yFor(row.totalGames)}`)
     .join(" ");
   const activePoints = daily
     .map((row, i) => `${xFor(i)},${yFor(row.activePlayers)}`)
     .join(" ");
   const areaPoints =
     daily.length > 0
-      ? `${xFor(0)},${plotBottom} ${matchesPoints} ${xFor(daily.length - 1)},${plotBottom}`
+      ? `${xFor(0)},${plotBottom} ${gamesPoints} ${xFor(daily.length - 1)},${plotBottom}`
       : "";
 
   const hoveredRow =
@@ -250,7 +357,7 @@ export function AdminAnalyticsTab({
 
       {screenshotMode ? (
         <div className="py-4 space-y-3">
-          <section className="board-tray bg-vg-surface p-7 sm:p-9 mx-auto max-w-2xl">
+          <section className="board-tray bg-vg-surface p-7 sm:p-9 mx-auto max-w-3xl">
             <div className="flex items-center justify-between gap-3 pb-6 border-b border-vg-line">
               <div className="flex items-center gap-2.5">
                 <span className="h-2.5 w-2.5 rounded-[2px] bg-vg-accent shrink-0" />
@@ -263,12 +370,12 @@ export function AdminAnalyticsTab({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-0 py-7 border-b border-vg-line">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 py-7 border-b border-vg-line">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <span className="text-xs font-medium text-vg-ink-muted">
                   Players
                 </span>
-                <span className="font-display text-5xl sm:text-6xl font-black tracking-tight text-vg-ink tabular-nums leading-none">
+                <span className="font-display text-4xl sm:text-5xl font-black tracking-tight text-vg-ink tabular-nums leading-none">
                   {summary ? summary.totalUsers.toLocaleString() : "—"}
                 </span>
                 <span
@@ -281,29 +388,46 @@ export function AdminAnalyticsTab({
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1.5 min-w-0 sm:pl-8 sm:border-l sm:border-vg-line">
+              <div className="flex flex-col gap-1.5 min-w-0 sm:px-7 sm:border-l sm:border-vg-line">
                 <span className="text-xs font-medium text-vg-ink-muted">
-                  Matches Played
+                  Games Played
                 </span>
-                <span className="font-display text-5xl sm:text-6xl font-black tracking-tight text-vg-ink tabular-nums leading-none">
-                  {summary ? summary.totalMatches.toLocaleString() : "—"}
+                <span className="font-display text-4xl sm:text-5xl font-black tracking-tight text-vg-ink tabular-nums leading-none">
+                  {summary ? summary.totalGames.toLocaleString() : "—"}
                 </span>
                 <span
                   className={cn(
                     "font-mono text-xs font-medium tabular-nums pt-1",
-                    matchesMeta.className,
+                    gamesMeta.className,
                   )}
                 >
-                  {matchesMeta.text}
+                  {gamesMeta.text}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0 sm:pl-7 sm:border-l sm:border-vg-line">
+                <span className="text-xs font-medium text-vg-ink-muted">
+                  Total Playtime
+                </span>
+                <span className="font-display text-4xl sm:text-5xl font-black tracking-tight text-vg-ink tabular-nums leading-none">
+                  {summary ? formatCompactPlaytime(summary.totalPlaytimeSec) : "—"}
+                </span>
+                <span
+                  className={cn(
+                    "font-mono text-xs font-medium tabular-nums pt-1",
+                    playtimeMeta.className,
+                  )}
+                >
+                  {playtimeMeta.text}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-6 border-b border-vg-line">
-              {modeRows.map((mode) => {
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-6 border-b border-vg-line">
+              {screenshotTiles.map((mode) => {
                 const pct =
-                  allTimeModeSum > 0
-                    ? Math.round((mode.allTimeCount / allTimeModeSum) * 100)
+                  totalGamesAllTime > 0
+                    ? Math.round((mode.count / totalGamesAllTime) * 100)
                     : 0;
                 return (
                   <div
@@ -320,10 +444,10 @@ export function AdminAnalyticsTab({
                       <span className="truncate">{mode.label}</span>
                     </div>
                     <span className="font-mono text-2xl font-bold text-vg-ink tabular-nums leading-none">
-                      {summary ? mode.allTimeCount.toLocaleString() : "—"}
+                      {summary ? mode.count.toLocaleString() : "—"}
                     </span>
                     <span className="font-mono text-[11px] text-vg-ink-muted tabular-nums">
-                      {summary ? `${pct}% of matches` : "—"}
+                      {summary ? `${pct}% of games` : "—"}
                     </span>
                   </div>
                 );
@@ -352,7 +476,7 @@ export function AdminAnalyticsTab({
         </div>
       ) : (
         <div className="space-y-5">
-          <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <KpiCard
               icon={<Users className="h-4 w-4 text-vg-mint" />}
               label="Total Players"
@@ -366,14 +490,42 @@ export function AdminAnalyticsTab({
             />
             <KpiCard
               icon={<Gamepad2 className="h-4 w-4 text-vg-accent" />}
-              label="Total Matches"
-              value={summary ? summary.totalMatches.toLocaleString() : "—"}
+              label="Games Played"
+              value={summary ? summary.totalGames.toLocaleString() : "—"}
               sub={
-                summary && summary.matches7d > 0
-                  ? `+${summary.matches7d.toLocaleString()} 7d`
+                summary && summary.games7d > 0
+                  ? `+${summary.games7d.toLocaleString()} 7d`
                   : undefined
               }
               subClass="text-vg-accent"
+            />
+            <KpiCard
+              icon={<Clock className="h-4 w-4 text-vg-brass" />}
+              label="Total Playtime"
+              value={
+                summary ? formatCompactPlaytime(summary.totalPlaytimeSec) : "—"
+              }
+              sub={
+                summary && summary.playtime7dSec > 0
+                  ? `+${formatCompactPlaytime(summary.playtime7dSec)} 7d`
+                  : undefined
+              }
+              subClass="text-vg-brass"
+            />
+            <KpiCard
+              icon={<Swords className="h-4 w-4 text-vg-defense" />}
+              label="Party / Solo"
+              value={
+                summary
+                  ? `${summary.totalMatches.toLocaleString()} / ${summary.totalSoloGames.toLocaleString()}`
+                  : "—"
+              }
+              sub={
+                summary
+                  ? `Solo ${formatCompactPlaytime(summary.soloPlaytimeSec)}`
+                  : undefined
+              }
+              subClass="text-vg-ink-muted"
             />
             <KpiCard
               icon={<Activity className="h-4 w-4 text-vg-mint" />}
@@ -402,7 +554,7 @@ export function AdminAnalyticsTab({
               value={summary ? `${summary.signedUpConversionPct}%` : "—"}
               sub={
                 summary
-                  ? `${summary.avgMatchesPerActivePlayer7d} avg/7d`
+                  ? `${summary.avgGamesPerActivePlayer7d} avg/7d`
                   : undefined
               }
               subClass="text-vg-ink-muted"
@@ -418,7 +570,7 @@ export function AdminAnalyticsTab({
                 <div className="flex items-center gap-4 text-[11px] font-medium text-vg-ink-muted">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-vg-accent" />
-                    Matches
+                    Games
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-vg-defense" />
@@ -433,13 +585,14 @@ export function AdminAnalyticsTab({
                     <strong className="text-vg-ink font-semibold">
                       {formatDayLabel(hoveredRow.day)}
                     </strong>{" "}
-                    · {hoveredRow.matches} matches ({hoveredRow.guessAgent}{" "}
-                    Guess Agent · {hoveredRow.thirdWheel} Third Wheel ·{" "}
-                    {hoveredRow.callouts} Callouts) · {hoveredRow.activePlayers}{" "}
-                    active · {hoveredRow.signups} signups
+                    · {hoveredRow.totalGames} games ({hoveredRow.matches} party
+                    · {hoveredRow.soloGames} solo) ·{" "}
+                    {formatPlaytime(hoveredRow.playtimeSec)} ·{" "}
+                    {hoveredRow.activePlayers} active · {hoveredRow.signups}{" "}
+                    signups
                   </span>
                 ) : (
-                  <span>Hover a day to inspect match and player counts</span>
+                  <span>Hover a day to inspect games, playtime, and active players</span>
                 )}
               </div>
 
@@ -453,7 +606,7 @@ export function AdminAnalyticsTab({
                     viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                     className="w-full h-auto block"
                     role="img"
-                    aria-label="7-day line graph showing matches played and active players"
+                    aria-label="7-day line graph showing games played and active players"
                     onMouseLeave={() => setHoveredIdx(null)}
                   >
                     <line
@@ -545,7 +698,7 @@ export function AdminAnalyticsTab({
                     />
 
                     <polyline
-                      points={matchesPoints}
+                      points={gamesPoints}
                       fill="none"
                       stroke="var(--vg-accent)"
                       strokeWidth={2.5}
@@ -570,7 +723,7 @@ export function AdminAnalyticsTab({
                           />
                           <circle
                             cx={cx}
-                            cy={yFor(row.matches)}
+                            cy={yFor(row.totalGames)}
                             r={isHovered ? 5.5 : 4}
                             fill="var(--vg-accent)"
                             stroke="var(--vg-surface)"
@@ -609,40 +762,69 @@ export function AdminAnalyticsTab({
 
             <div className="lg:col-span-4 board-tray p-5 flex flex-col justify-between gap-5">
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-vg-ink">
                     Mode Split
                   </h3>
-                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-vg-well border border-vg-line">
-                    <button
-                      type="button"
-                      onClick={() => setModeWindow("all")}
-                      className={cn(
-                        "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
-                        modeWindow === "all"
-                          ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
-                          : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
-                      )}
-                    >
-                      All-time
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setModeWindow("7d")}
-                      className={cn(
-                        "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
-                        modeWindow === "7d"
-                          ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
-                          : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
-                      )}
-                    >
-                      7d
-                    </button>
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-vg-well border border-vg-line">
+                      <button
+                        type="button"
+                        onClick={() => setModeGroup("party")}
+                        className={cn(
+                          "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
+                          modeGroup === "party"
+                            ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
+                            : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+                        )}
+                      >
+                        Party
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setModeGroup("solo")}
+                        className={cn(
+                          "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
+                          modeGroup === "solo"
+                            ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
+                            : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+                        )}
+                      >
+                        Solo
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-vg-well border border-vg-line">
+                      <button
+                        type="button"
+                        onClick={() => setModeWindow("all")}
+                        className={cn(
+                          "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
+                          modeWindow === "all"
+                            ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
+                            : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+                        )}
+                      >
+                        All-time
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setModeWindow("7d")}
+                        className={cn(
+                          "px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer",
+                          modeWindow === "7d"
+                            ? "bg-vg-surface text-vg-ink border border-vg-line-strong"
+                            : "text-vg-ink-muted hover:text-vg-ink border border-transparent",
+                        )}
+                      >
+                        7d
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  {modeRows.map((mode) => {
+                <div className="space-y-3.5">
+                  {activeModeRows.map((mode) => {
                     const pct =
                       activeModeSum > 0
                         ? Math.round((mode.count / activeModeSum) * 100)
@@ -685,9 +867,19 @@ export function AdminAnalyticsTab({
 
               <div className="pt-4 border-t border-vg-line space-y-2 text-xs">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-vg-ink-muted">Matches / Active (7d)</span>
+                  <span className="text-vg-ink-muted">
+                    Playtime (Party / Solo)
+                  </span>
                   <span className="font-mono font-bold text-vg-ink tabular-nums">
-                    {summary ? summary.avgMatchesPerActivePlayer7d : "—"}
+                    {summary
+                      ? `${formatCompactPlaytime(summary.partyPlaytimeSec)} / ${formatCompactPlaytime(summary.soloPlaytimeSec)}`
+                      : "—"}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-vg-ink-muted">Games / Active (7d)</span>
+                  <span className="font-mono font-bold text-vg-ink tabular-nums">
+                    {summary ? summary.avgGamesPerActivePlayer7d : "—"}
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
@@ -722,14 +914,16 @@ export function AdminAnalyticsTab({
                     <th className="px-4 py-2.5 text-right">Guess Agent</th>
                     <th className="px-4 py-2.5 text-right">Third Wheel</th>
                     <th className="px-4 py-2.5 text-right">Callouts</th>
+                    <th className="px-4 py-2.5 text-right">Solo</th>
                     <th className="px-4 py-2.5 text-right">Total</th>
+                    <th className="px-4 py-2.5 text-right">Playtime</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-vg-line">
                   {daily.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={7}
+                        colSpan={9}
                         className="px-4 py-8 text-center text-vg-ink-muted font-mono"
                       >
                         No activity data yet
@@ -759,8 +953,14 @@ export function AdminAnalyticsTab({
                         <td className="px-4 py-2.5 text-right font-mono text-vg-defense tabular-nums whitespace-nowrap">
                           {row.callouts}
                         </td>
+                        <td className="px-4 py-2.5 text-right font-mono text-vg-accent tabular-nums whitespace-nowrap">
+                          {row.soloGames}
+                        </td>
                         <td className="px-4 py-2.5 text-right font-mono font-bold text-vg-ink tabular-nums whitespace-nowrap">
-                          {row.matches}
+                          {row.totalGames}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono text-vg-ink-soft tabular-nums whitespace-nowrap">
+                          {formatPlaytime(row.playtimeSec)}
                         </td>
                       </tr>
                     ))

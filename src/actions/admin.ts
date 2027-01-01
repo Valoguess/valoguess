@@ -29,9 +29,16 @@ import {
   gamePlayer,
   gameAward,
   feedback,
+  soloDailyAttempt,
+  soloEndlessRun,
 } from "@/db";
 import { sanitizeActionUrl } from "@/lib/notifications";
-import type { UserCareerStats } from "@/lib/stats/userStats";
+import {
+  LEGACY_SOLO_DURATION_CAP_SEC,
+  MULTIPLAYER_DURATION_CAP_SEC,
+  SOLO_ENDLESS_QUALIFYING_ROUNDS,
+  type UserCareerStats,
+} from "@/lib/stats/userStats";
 import { createUserNotification } from "@/services/notifications";
 import { getAdminUsersStatsMap, getUserCareerStats } from "@/services/userStats";
 import { redis } from "@/lib/redis";
@@ -168,13 +175,26 @@ export interface AdminMatchesData {
   matches: AdminMatchRow[];
 }
 
+export interface AdminSoloModeTotals {
+  mapCallouts: number;
+  abilityBlitz: number;
+  killOrTag: number;
+  imposterEndless: number;
+  dailyCasefile: number;
+  dailyImposter: number;
+}
+
 export interface AdminDailyMetric {
   day: string;
   signups: number;
   matches: number;
+  soloGames: number;
+  totalGames: number;
+  playtimeSec: number;
   guessAgent: number;
   thirdWheel: number;
   callouts: number;
+  soloModes: AdminSoloModeTotals;
   activePlayers: number;
 }
 
@@ -182,7 +202,11 @@ export interface AdminAnalyticsData {
   summary: {
     totalUsers: number;
     totalMatches: number;
+    totalSoloGames: number;
+    totalGames: number;
     matches7d: number;
+    soloGames7d: number;
+    games7d: number;
     signups7d: number;
     dau24h: number;
     wau7d: number;
@@ -190,11 +214,17 @@ export interface AdminAnalyticsData {
     totalActivePlayers: number;
     signedUpConversionPct: number;
     avgMatchesPerActivePlayer7d: number;
+    avgGamesPerActivePlayer7d: number;
+    totalPlaytimeSec: number;
+    partyPlaytimeSec: number;
+    soloPlaytimeSec: number;
+    playtime7dSec: number;
     modeTotals: {
       guessAgent: number;
       thirdWheel: number;
       callouts: number;
     };
+    soloModeTotals: AdminSoloModeTotals;
   };
   daily: AdminDailyMetric[];
 }
@@ -722,25 +752,85 @@ async function loadAdminAnalytics(): Promise<{
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 6),
     );
 
+    const mpDurationExpr = sql<number>`
+      CASE
+        WHEN ${game.startedAt} IS NOT NULL AND ${game.endedAt} IS NOT NULL
+        THEN LEAST(GREATEST(EXTRACT(EPOCH FROM (${game.endedAt} - ${game.startedAt})), 0), ${MULTIPLAYER_DURATION_CAP_SEC})
+        ELSE 0
+      END
+    `;
+
+    const endlessDurationExpr = sql<number>`
+      CASE
+        WHEN ${soloEndlessRun.activeSeconds} > 0
+        THEN ${soloEndlessRun.activeSeconds}
+        ELSE LEAST(GREATEST(EXTRACT(EPOCH FROM (COALESCE(${soloEndlessRun.completedAt}, ${soloEndlessRun.updatedAt}) - ${soloEndlessRun.startedAt})), 0), ${LEGACY_SOLO_DURATION_CAP_SEC})
+      END
+    `;
+
+    const dailyDurationExpr = sql<number>`
+      CASE
+        WHEN ${soloDailyAttempt.activeSeconds} > 0
+        THEN ${soloDailyAttempt.activeSeconds}
+        ELSE LEAST(GREATEST(EXTRACT(EPOCH FROM (COALESCE(${soloDailyAttempt.completedAt}, ${soloDailyAttempt.updatedAt}) - ${soloDailyAttempt.startedAt})), 0), ${LEGACY_SOLO_DURATION_CAP_SEC})
+      END
+    `;
+
+    const endlessActivityAt = sql`COALESCE(${soloEndlessRun.completedAt}, ${soloEndlessRun.updatedAt})`;
+    const endlessQualifying = sql`(${soloEndlessRun.status} = 'FINISHED' OR ${soloEndlessRun.roundsCleared} >= ${SOLO_ENDLESS_QUALIFYING_ROUNDS})`;
+
+    const dailyActivityAt = sql`COALESCE(${soloDailyAttempt.completedAt}, ${soloDailyAttempt.updatedAt})`;
+    const dailyQualifying = sql`(${soloDailyAttempt.status} != 'IN_PROGRESS')`;
+
     const [
       activeStatsRows,
       returningRows,
       userStatsRows,
       gameStatsRows,
+      partyPlaytimeRows,
+      endlessStatsRows,
+      dailySoloStatsRows,
       dailySignupsRows,
       dailyMatchesRows,
+      dailyPartyPlaytimeRows,
+      dailyEndlessRows,
+      dailySoloAttemptRows,
       dailyActiveRows,
     ] = await Promise.all([
-      db
-        .select({
-          dau24h: sql<number>`count(distinct ${gamePlayer.userId}) filter (where ${gamePlayer.createdAt} >= ${dayAgo})`,
-          wau7d: sql<number>`count(distinct ${gamePlayer.userId}) filter (where ${gamePlayer.createdAt} >= ${weekAgo})`,
-          totalActive: sql<number>`count(distinct ${gamePlayer.userId})`,
-        })
-        .from(gamePlayer),
-      db.execute(
-        sql`SELECT count(*)::int AS value FROM (SELECT user_id FROM game_player GROUP BY user_id HAVING count(DISTINCT DATE_TRUNC('day', created_at AT TIME ZONE 'UTC')) >= 2) t`,
-      ),
+      db.execute(sql`
+        WITH all_activity AS (
+          SELECT user_id, created_at AS activity_at FROM game_player
+          UNION ALL
+          SELECT user_id, COALESCE(completed_at, updated_at) AS activity_at FROM solo_endless_run
+          WHERE rounds_cleared > 0 OR status = 'FINISHED' OR active_seconds > 0
+          UNION ALL
+          SELECT user_id, COALESCE(completed_at, updated_at) AS activity_at FROM solo_daily_attempt
+          WHERE attempts_used > 0 OR status != 'IN_PROGRESS' OR active_seconds > 0
+        )
+        SELECT
+          COUNT(DISTINCT user_id) FILTER (WHERE activity_at >= ${dayAgo})::int AS dau24h,
+          COUNT(DISTINCT user_id) FILTER (WHERE activity_at >= ${weekAgo})::int AS wau7d,
+          COUNT(DISTINCT user_id)::int AS total_active
+        FROM all_activity
+      `),
+      db.execute(sql`
+        WITH all_activity AS (
+          SELECT user_id, created_at AS activity_at FROM game_player
+          UNION ALL
+          SELECT user_id, COALESCE(completed_at, updated_at) AS activity_at FROM solo_endless_run
+          WHERE rounds_cleared > 0 OR status = 'FINISHED' OR active_seconds > 0
+          UNION ALL
+          SELECT user_id, COALESCE(completed_at, updated_at) AS activity_at FROM solo_daily_attempt
+          WHERE attempts_used > 0 OR status != 'IN_PROGRESS' OR active_seconds > 0
+        )
+        SELECT COUNT(*)::int AS value
+        FROM (
+          SELECT user_id
+          FROM all_activity
+          GROUP BY user_id
+          HAVING COUNT(DISTINCT DATE_TRUNC('day', activity_at AT TIME ZONE 'UTC')) >= 2
+        ) t
+      `),
       db
         .select({
           totalUsers: count(),
@@ -757,6 +847,35 @@ async function loadAdminAnalytics(): Promise<{
           callouts: sql<number>`count(*) filter (where ${game.mode} = 'CALLOUTS')`,
         })
         .from(game),
+      db
+        .select({
+          totalPlaytimeSec: sql<number>`COALESCE(SUM(${mpDurationExpr}), 0)`,
+          playtime7dSec: sql<number>`COALESCE(SUM(${mpDurationExpr}) FILTER (WHERE ${game.createdAt} >= ${weekAgo}), 0)`,
+        })
+        .from(gamePlayer)
+        .innerJoin(game, eq(gamePlayer.gameId, game.id)),
+      db
+        .select({
+          totalQualifying: sql<number>`COUNT(*) FILTER (WHERE ${endlessQualifying})`,
+          qualifying7d: sql<number>`COUNT(*) FILTER (WHERE ${endlessQualifying} AND ${endlessActivityAt} >= ${weekAgo})`,
+          mapCallouts: sql<number>`COUNT(*) FILTER (WHERE ${endlessQualifying} AND ${soloEndlessRun.mode} = 'MAP_CALLOUTS')`,
+          abilityBlitz: sql<number>`COUNT(*) FILTER (WHERE ${endlessQualifying} AND ${soloEndlessRun.mode} = 'ABILITY_BLITZ')`,
+          killOrTag: sql<number>`COUNT(*) FILTER (WHERE ${endlessQualifying} AND ${soloEndlessRun.mode} = 'KILL_OR_TAG')`,
+          imposterEndless: sql<number>`COUNT(*) FILTER (WHERE ${endlessQualifying} AND ${soloEndlessRun.mode} = 'IMPOSTER_ENDLESS')`,
+          totalPlaytimeSec: sql<number>`COALESCE(SUM(${endlessDurationExpr}), 0)`,
+          playtime7dSec: sql<number>`COALESCE(SUM(${endlessDurationExpr}) FILTER (WHERE ${endlessActivityAt} >= ${weekAgo}), 0)`,
+        })
+        .from(soloEndlessRun),
+      db
+        .select({
+          totalQualifying: sql<number>`COUNT(*) FILTER (WHERE ${dailyQualifying})`,
+          qualifying7d: sql<number>`COUNT(*) FILTER (WHERE ${dailyQualifying} AND ${dailyActivityAt} >= ${weekAgo})`,
+          dailyCasefile: sql<number>`COUNT(*) FILTER (WHERE ${dailyQualifying} AND ${soloDailyAttempt.mode} = 'DAILY_CASEFILE')`,
+          dailyImposter: sql<number>`COUNT(*) FILTER (WHERE ${dailyQualifying} AND ${soloDailyAttempt.mode} = 'DAILY_IMPOSTER')`,
+          totalPlaytimeSec: sql<number>`COALESCE(SUM(${dailyDurationExpr}), 0)`,
+          playtime7dSec: sql<number>`COALESCE(SUM(${dailyDurationExpr}) FILTER (WHERE ${dailyActivityAt} >= ${weekAgo}), 0)`,
+        })
+        .from(soloDailyAttempt),
       db
         .select({
           day: sql<string>`to_char(DATE_TRUNC('day', ${user.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
@@ -776,19 +895,71 @@ async function loadAdminAnalytics(): Promise<{
         .groupBy(sql`1, ${game.mode}`),
       db
         .select({
-          day: sql<string>`to_char(DATE_TRUNC('day', ${gamePlayer.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
-          value: sql<number>`count(distinct ${gamePlayer.userId})`,
+          day: sql<string>`to_char(DATE_TRUNC('day', ${game.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
+          playtimeSec: sql<number>`COALESCE(SUM(${mpDurationExpr}), 0)`,
         })
         .from(gamePlayer)
-        .where(gte(gamePlayer.createdAt, sevenDaysStart))
+        .innerJoin(game, eq(gamePlayer.gameId, game.id))
+        .where(gte(game.createdAt, sevenDaysStart))
         .groupBy(sql`1`),
+      db
+        .select({
+          day: sql<string>`to_char(DATE_TRUNC('day', ${endlessActivityAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
+          mode: soloEndlessRun.mode,
+          qualifying: sql<number>`COUNT(*) FILTER (WHERE ${endlessQualifying})`,
+          playtimeSec: sql<number>`COALESCE(SUM(${endlessDurationExpr}), 0)`,
+        })
+        .from(soloEndlessRun)
+        .where(sql`${endlessActivityAt} >= ${sevenDaysStart}`)
+        .groupBy(sql`1, ${soloEndlessRun.mode}`),
+      db
+        .select({
+          day: sql<string>`to_char(DATE_TRUNC('day', ${dailyActivityAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`,
+          mode: soloDailyAttempt.mode,
+          qualifying: sql<number>`COUNT(*) FILTER (WHERE ${dailyQualifying})`,
+          playtimeSec: sql<number>`COALESCE(SUM(${dailyDurationExpr}), 0)`,
+        })
+        .from(soloDailyAttempt)
+        .where(sql`${dailyActivityAt} >= ${sevenDaysStart}`)
+        .groupBy(sql`1, ${soloDailyAttempt.mode}`),
+      db.execute(sql`
+        WITH all_activity AS (
+          SELECT user_id, created_at AS activity_at FROM game_player
+          UNION ALL
+          SELECT user_id, COALESCE(completed_at, updated_at) AS activity_at FROM solo_endless_run
+          WHERE rounds_cleared > 0 OR status = 'FINISHED' OR active_seconds > 0
+          UNION ALL
+          SELECT user_id, COALESCE(completed_at, updated_at) AS activity_at FROM solo_daily_attempt
+          WHERE attempts_used > 0 OR status != 'IN_PROGRESS' OR active_seconds > 0
+        )
+        SELECT
+          to_char(DATE_TRUNC('day', activity_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day,
+          COUNT(DISTINCT user_id)::int AS value
+        FROM all_activity
+        WHERE activity_at >= ${sevenDaysStart}
+        GROUP BY 1
+      `),
     ]);
 
-    const dau24h = Number(activeStatsRows[0]?.dau24h ?? 0);
-    const wau7d = Number(activeStatsRows[0]?.wau7d ?? 0);
-    const totalActivePlayers = Number(activeStatsRows[0]?.totalActive ?? 0);
-    const returningRaw = (returningRows as unknown as { rows?: Array<{ value: number }> }).rows;
+    const activeRaw = (
+      activeStatsRows as unknown as {
+        rows?: Array<{ dau24h: number; wau7d: number; total_active: number }>;
+      }
+    ).rows;
+    const dau24h = Number(activeRaw?.[0]?.dau24h ?? 0);
+    const wau7d = Number(activeRaw?.[0]?.wau7d ?? 0);
+    const totalActivePlayers = Number(activeRaw?.[0]?.total_active ?? 0);
+    const returningRaw = (
+      returningRows as unknown as { rows?: Array<{ value: number }> }
+    ).rows;
     const returningPlayers = Number(returningRaw?.[0]?.value ?? 0);
+    const dailyActiveRaw =
+      (
+        dailyActiveRows as unknown as {
+          rows?: Array<{ day: string; value: number }>;
+        }
+      ).rows ?? [];
+
     const totalUsers = Number(userStatsRows[0]?.totalUsers ?? 0);
     const signedUpUsers = Number(userStatsRows[0]?.signedUpUsers ?? 0);
     const signups7d = Number(userStatsRows[0]?.signups7d ?? 0);
@@ -801,10 +972,47 @@ async function loadAdminAnalytics(): Promise<{
       callouts: Number(gameStatsRows[0]?.callouts ?? 0),
     };
 
+    const endlessQualifyingTotal = Number(endlessStatsRows[0]?.totalQualifying ?? 0);
+    const endlessQualifying7d = Number(endlessStatsRows[0]?.qualifying7d ?? 0);
+    const dailyQualifyingTotal = Number(dailySoloStatsRows[0]?.totalQualifying ?? 0);
+    const dailyQualifying7d = Number(dailySoloStatsRows[0]?.qualifying7d ?? 0);
+    const totalSoloGames = endlessQualifyingTotal + dailyQualifyingTotal;
+    const soloGames7d = endlessQualifying7d + dailyQualifying7d;
+    const totalGames = totalMatches + totalSoloGames;
+    const games7d = matches7d + soloGames7d;
+
+    const soloModeTotals: AdminSoloModeTotals = {
+      mapCallouts: Number(endlessStatsRows[0]?.mapCallouts ?? 0),
+      abilityBlitz: Number(endlessStatsRows[0]?.abilityBlitz ?? 0),
+      killOrTag: Number(endlessStatsRows[0]?.killOrTag ?? 0),
+      imposterEndless: Number(endlessStatsRows[0]?.imposterEndless ?? 0),
+      dailyCasefile: Number(dailySoloStatsRows[0]?.dailyCasefile ?? 0),
+      dailyImposter: Number(dailySoloStatsRows[0]?.dailyImposter ?? 0),
+    };
+
+    const partyPlaytimeSec = Math.round(
+      Number(partyPlaytimeRows[0]?.totalPlaytimeSec ?? 0),
+    );
+    const partyPlaytime7dSec = Math.round(
+      Number(partyPlaytimeRows[0]?.playtime7dSec ?? 0),
+    );
+    const soloPlaytimeSec = Math.round(
+      Number(endlessStatsRows[0]?.totalPlaytimeSec ?? 0) +
+        Number(dailySoloStatsRows[0]?.totalPlaytimeSec ?? 0),
+    );
+    const soloPlaytime7dSec = Math.round(
+      Number(endlessStatsRows[0]?.playtime7dSec ?? 0) +
+        Number(dailySoloStatsRows[0]?.playtime7dSec ?? 0),
+    );
+    const totalPlaytimeSec = partyPlaytimeSec + soloPlaytimeSec;
+    const playtime7dSec = partyPlaytime7dSec + soloPlaytime7dSec;
+
     const signedUpConversionPct =
       totalUsers > 0 ? Math.round((signedUpUsers / totalUsers) * 100) : 0;
     const avgMatchesPerActivePlayer7d =
       wau7d > 0 ? Number((matches7d / wau7d).toFixed(1)) : 0;
+    const avgGamesPerActivePlayer7d =
+      wau7d > 0 ? Number((games7d / wau7d).toFixed(1)) : 0;
 
     const dailyMap = new Map<string, AdminDailyMetric>();
     for (let i = 6; i >= 0; i--) {
@@ -816,9 +1024,20 @@ async function loadAdminAnalytics(): Promise<{
         day: key,
         signups: 0,
         matches: 0,
+        soloGames: 0,
+        totalGames: 0,
+        playtimeSec: 0,
         guessAgent: 0,
         thirdWheel: 0,
         callouts: 0,
+        soloModes: {
+          mapCallouts: 0,
+          abilityBlitz: 0,
+          killOrTag: 0,
+          imposterEndless: 0,
+          dailyCasefile: 0,
+          dailyImposter: 0,
+        },
         activePlayers: 0,
       });
     }
@@ -833,12 +1052,44 @@ async function loadAdminAnalytics(): Promise<{
       if (!bucket) continue;
       const value = Number(row.value ?? 0);
       bucket.matches += value;
+      bucket.totalGames += value;
       if (row.mode === "GUESS_AGENT") bucket.guessAgent += value;
       if (row.mode === "THIRD_WHEEL") bucket.thirdWheel += value;
       if (row.mode === "CALLOUTS") bucket.callouts += value;
     }
 
-    for (const row of dailyActiveRows) {
+    for (const row of dailyPartyPlaytimeRows) {
+      const bucket = dailyMap.get(row.day);
+      if (bucket) {
+        bucket.playtimeSec += Math.round(Number(row.playtimeSec ?? 0));
+      }
+    }
+
+    for (const row of dailyEndlessRows) {
+      const bucket = dailyMap.get(row.day);
+      if (!bucket) continue;
+      const qualifying = Number(row.qualifying ?? 0);
+      bucket.soloGames += qualifying;
+      bucket.totalGames += qualifying;
+      bucket.playtimeSec += Math.round(Number(row.playtimeSec ?? 0));
+      if (row.mode === "MAP_CALLOUTS") bucket.soloModes.mapCallouts += qualifying;
+      if (row.mode === "ABILITY_BLITZ") bucket.soloModes.abilityBlitz += qualifying;
+      if (row.mode === "KILL_OR_TAG") bucket.soloModes.killOrTag += qualifying;
+      if (row.mode === "IMPOSTER_ENDLESS") bucket.soloModes.imposterEndless += qualifying;
+    }
+
+    for (const row of dailySoloAttemptRows) {
+      const bucket = dailyMap.get(row.day);
+      if (!bucket) continue;
+      const qualifying = Number(row.qualifying ?? 0);
+      bucket.soloGames += qualifying;
+      bucket.totalGames += qualifying;
+      bucket.playtimeSec += Math.round(Number(row.playtimeSec ?? 0));
+      if (row.mode === "DAILY_CASEFILE") bucket.soloModes.dailyCasefile += qualifying;
+      if (row.mode === "DAILY_IMPOSTER") bucket.soloModes.dailyImposter += qualifying;
+    }
+
+    for (const row of dailyActiveRaw) {
       const bucket = dailyMap.get(row.day);
       if (bucket) bucket.activePlayers = Number(row.value ?? 0);
     }
@@ -849,7 +1100,11 @@ async function loadAdminAnalytics(): Promise<{
         summary: {
           totalUsers,
           totalMatches,
+          totalSoloGames,
+          totalGames,
           matches7d,
+          soloGames7d,
+          games7d,
           signups7d,
           dau24h,
           wau7d,
@@ -857,7 +1112,13 @@ async function loadAdminAnalytics(): Promise<{
           totalActivePlayers,
           signedUpConversionPct,
           avgMatchesPerActivePlayer7d,
+          avgGamesPerActivePlayer7d,
+          totalPlaytimeSec,
+          partyPlaytimeSec,
+          soloPlaytimeSec,
+          playtime7dSec,
           modeTotals,
+          soloModeTotals,
         },
         daily: Array.from(dailyMap.values()),
       },
