@@ -36,10 +36,21 @@ const DIFFICULTY_LABELS: Record<"easy" | "medium" | "hard", string> = {
   hard: "Hard",
 };
 
-export function EndlessImposterClient() {
-  const [view, setView] = useState<EndlessImposterPublicView | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface EndlessImposterClientProps {
+  initialData?: EndlessImposterPublicView;
+  initialError?: string;
+}
+
+export function EndlessImposterClient({
+  initialData,
+  initialError,
+}: EndlessImposterClientProps = {}) {
+  const hasInitialState = initialData !== undefined || initialError !== undefined;
+  const [view, setView] = useState<EndlessImposterPublicView | null>(
+    initialData ?? null,
+  );
+  const [isLoading, setIsLoading] = useState(!hasInitialState);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [pendingAgentId, setPendingAgentId] = useState<string | null>(null);
   const [isRestarting, setIsRestarting] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
@@ -58,8 +69,9 @@ export function EndlessImposterClient() {
   }, []);
 
   useEffect(() => {
+    if (hasInitialState) return;
     void loadRun();
-  }, [loadRun]);
+  }, [hasInitialState, loadRun]);
 
   const handlePick = async (agentId: string) => {
     if (!view || pendingAgentId || isRestarting || view.status !== "IN_PROGRESS") {

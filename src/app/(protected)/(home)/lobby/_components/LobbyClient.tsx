@@ -15,8 +15,23 @@ import { InviteFriendsDialog } from "./InviteFriendsDialog";
 import { JoinPartyDialog } from "./JoinPartyDialog";
 import { useHomeContext } from "../../_components/HomeContext";
 import { setPartyMode } from "@/socket/emitter";
+import type {
+  EndlessPersonalBest,
+  EndlessSoloMode,
+  SoloDailyHub,
+} from "@/lib/solo/types";
 
-export function LobbyClient() {
+interface LobbyClientProps {
+  initialSoloHub?: SoloDailyHub | null;
+  initialEndlessPbs?: Record<EndlessSoloMode, EndlessPersonalBest> | null;
+  initialSoloHubError?: string | null;
+}
+
+export function LobbyClient({
+  initialSoloHub,
+  initialEndlessPbs,
+  initialSoloHubError,
+}: LobbyClientProps = {}) {
   const { user } = useAuthStore();
   const searchParams = useSearchParams();
   const queryMode = searchParams.get("mode")?.toLowerCase();
@@ -148,7 +163,12 @@ export function LobbyClient() {
       />
 
       {effectiveMode === "SOLO_DAILY" ? (
-        <SoloLobbyStage savedUsername={savedUsername} />
+        <SoloLobbyStage
+          savedUsername={savedUsername}
+          initialHub={initialSoloHub}
+          initialEndlessPbs={initialEndlessPbs}
+          initialHubError={initialSoloHubError}
+        />
       ) : effectiveMode === "THIRD_WHEEL" ? (
         <div className="relative z-10 flex-1 flex items-center justify-center w-full lg:min-h-0 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-3 lg:overflow-y-auto">
           <ThirdWheelLobbyTray

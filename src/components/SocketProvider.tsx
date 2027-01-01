@@ -7,6 +7,7 @@ import { RefreshCw, WifiOff } from "lucide-react";
 import { socket, connectSocket, disconnectSocket } from "@/socket";
 import { syncServerClock } from "@/socket/clock";
 import { ServerEvents } from "@/socket/events";
+import { withAssetVersion } from "@/lib/assetUrl";
 import {
   handlePartySync,
   handlePartyChatSync,
@@ -209,13 +210,13 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  if (!isInitialSyncDone) {
+  if (pathname.startsWith("/p/") && !isInitialSyncDone) {
     return (
       <main className="min-h-screen w-full bg-tabletop flex flex-col items-center justify-center text-vg-ink select-none font-body">
         <div className="flex flex-col items-center gap-4">
           <div className="relative flex items-center justify-center w-12 h-12">
             <Image
-              src="/logo.webp"
+              src={withAssetVersion("/logo.webp")}
               alt="ValoGuess"
               width={40}
               height={40}

@@ -43,10 +43,21 @@ interface LastClearedBanner {
   imposterName: string;
 }
 
-export function DailyImposterClient() {
-  const [view, setView] = useState<ImposterPublicView | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface DailyImposterClientProps {
+  initialData?: ImposterPublicView;
+  initialError?: string;
+}
+
+export function DailyImposterClient({
+  initialData,
+  initialError,
+}: DailyImposterClientProps = {}) {
+  const hasInitialState = initialData !== undefined || initialError !== undefined;
+  const [view, setView] = useState<ImposterPublicView | null>(
+    initialData ?? null,
+  );
+  const [isLoading, setIsLoading] = useState(!hasInitialState);
+  const [error, setError] = useState<string | null>(initialError ?? null);
 
   const [pendingAgentId, setPendingAgentId] = useState<string | null>(null);
   const [lastClearedBanner, setLastClearedBanner] =
@@ -67,8 +78,9 @@ export function DailyImposterClient() {
   }, []);
 
   useEffect(() => {
+    if (hasInitialState) return;
     void loadImposter();
-  }, [loadImposter]);
+  }, [hasInitialState, loadImposter]);
 
   const handlePick = async (agentId: string) => {
     if (!view || pendingAgentId || view.status !== "IN_PROGRESS") return;

@@ -44,10 +44,21 @@ const SLOT_LABELS: Record<"C" | "Q" | "E" | "X", string> = {
   X: "Ultimate · X",
 };
 
-export function AbilityBlitzClient() {
-  const [view, setView] = useState<AbilityBlitzPublicView | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface AbilityBlitzClientProps {
+  initialData?: AbilityBlitzPublicView;
+  initialError?: string;
+}
+
+export function AbilityBlitzClient({
+  initialData,
+  initialError,
+}: AbilityBlitzClientProps = {}) {
+  const hasInitialState = initialData !== undefined || initialError !== undefined;
+  const [view, setView] = useState<AbilityBlitzPublicView | null>(
+    initialData ?? null,
+  );
+  const [isLoading, setIsLoading] = useState(!hasInitialState);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [pendingAgentId, setPendingAgentId] = useState<string | null>(null);
   const [isRestarting, setIsRestarting] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
@@ -68,8 +79,9 @@ export function AbilityBlitzClient() {
   }, []);
 
   useEffect(() => {
+    if (hasInitialState) return;
     void loadRun();
-  }, [loadRun]);
+  }, [hasInitialState, loadRun]);
 
   useEffect(() => {
     setIconFailed(false);
@@ -389,6 +401,8 @@ export function AbilityBlitzClient() {
                 <img
                   src={view.iconPath}
                   alt="Ability icon"
+                  loading="eager"
+                  fetchPriority="high"
                   draggable={false}
                   className="h-full w-full object-contain select-none"
                   onError={() => setIconFailed(true)}

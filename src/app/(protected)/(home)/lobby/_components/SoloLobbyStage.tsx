@@ -35,6 +35,9 @@ type SoloTrayTab = "daily" | "endless";
 
 interface SoloLobbyStageProps {
   savedUsername: string;
+  initialHub?: SoloDailyHub | null;
+  initialEndlessPbs?: Record<EndlessSoloMode, EndlessPersonalBest> | null;
+  initialHubError?: string | null;
 }
 
 const EMPTY_PB: EndlessPersonalBest = {
@@ -140,16 +143,30 @@ function getCombinedStatusPill(
   };
 }
 
-export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
+export function SoloLobbyStage({
+  savedUsername,
+  initialHub,
+  initialEndlessPbs,
+  initialHubError,
+}: SoloLobbyStageProps) {
   const { user } = useAuthStore();
-  const [hub, setHub] = useState<SoloDailyHub | null>(null);
-  const [endlessPbs, setEndlessPbs] =
-    useState<Record<EndlessSoloMode, EndlessPersonalBest>>(EMPTY_ALL_PBS);
-  const [isLoadingHub, setIsLoadingHub] = useState(true);
-  const [hubError, setHubError] = useState<string | null>(null);
+  const hasPreloaded = initialHub !== undefined || initialHubError !== undefined;
+  const [hub, setHub] = useState<SoloDailyHub | null>(initialHub ?? null);
+  const [endlessPbs, setEndlessPbs] = useState<
+    Record<EndlessSoloMode, EndlessPersonalBest>
+  >(initialEndlessPbs ?? EMPTY_ALL_PBS);
+  const [isLoadingHub, setIsLoadingHub] = useState(!hasPreloaded);
+  const [hubError, setHubError] = useState<string | null>(
+    initialHubError ?? null,
+  );
   const [trayTab, setTrayTab] = useState<SoloTrayTab>("endless");
-  const [selectedDailyMode, setSelectedDailyMode] =
-    useState<SoloMode>("DAILY_CASEFILE");
+  const [selectedDailyMode, setSelectedDailyMode] = useState<SoloMode>(() =>
+    initialHub &&
+    initialHub.casefile.status !== "IN_PROGRESS" &&
+    initialHub.imposter.status === "IN_PROGRESS"
+      ? "DAILY_IMPOSTER"
+      : "DAILY_CASEFILE",
+  );
   const [selectedEndlessMode, setSelectedEndlessMode] =
     useState<EndlessSoloMode>("IMPOSTER_ENDLESS");
 
@@ -179,8 +196,9 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
   }, []);
 
   useEffect(() => {
+    if (hasPreloaded) return;
     void loadHub();
-  }, [loadHub]);
+  }, [hasPreloaded, loadHub]);
 
   const myBanner = getPlayerBanner(user?.banner);
   const myName = user?.name || savedUsername || "AGENT";

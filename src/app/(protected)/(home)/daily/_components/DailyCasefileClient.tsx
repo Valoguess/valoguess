@@ -41,10 +41,21 @@ function capitalize(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }
 
-export function DailyCasefileClient() {
-  const [view, setView] = useState<CasefilePublicView | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface DailyCasefileClientProps {
+  initialData?: CasefilePublicView;
+  initialError?: string;
+}
+
+export function DailyCasefileClient({
+  initialData,
+  initialError,
+}: DailyCasefileClientProps = {}) {
+  const hasInitialState = initialData !== undefined || initialError !== undefined;
+  const [view, setView] = useState<CasefilePublicView | null>(
+    initialData ?? null,
+  );
+  const [isLoading, setIsLoading] = useState(!hasInitialState);
+  const [error, setError] = useState<string | null>(initialError ?? null);
 
   const [eliminated, setEliminated] = useState<Set<string>>(new Set());
   const [selectedRole, setSelectedRole] = useState<Role | "ALL">("ALL");
@@ -67,22 +78,31 @@ export function DailyCasefileClient() {
       return;
     }
     setView(res.data);
-    try {
-      const raw = window.sessionStorage.getItem(`vg-casefile-out-${res.data.dateKey}`);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setEliminated(new Set(parsed.filter((item): item is string => typeof item === "string")));
-        }
-      }
-    } catch {
-    }
     setIsLoading(false);
   }, []);
 
   useEffect(() => {
+    if (hasInitialState) return;
     void loadCasefile();
-  }, [loadCasefile]);
+  }, [hasInitialState, loadCasefile]);
+
+  useEffect(() => {
+    if (!view?.dateKey) return;
+    try {
+      const raw = window.sessionStorage.getItem(`vg-casefile-out-${view.dateKey}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setEliminated(
+            new Set(
+              parsed.filter((item): item is string => typeof item === "string"),
+            ),
+          );
+        }
+      }
+    } catch {
+    }
+  }, [view?.dateKey]);
 
   const persistEliminated = useCallback(
     (next: Set<string>) => {

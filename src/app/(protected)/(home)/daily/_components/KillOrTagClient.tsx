@@ -26,6 +26,7 @@ import {
 } from "@/actions/soloEndless";
 import { getEndlessComboMultiplier } from "@/lib/solo/combo";
 import type { KillOrTagAnswer, KillOrTagPublicView } from "@/lib/solo/types";
+import { withAssetVersion } from "@/lib/assetUrl";
 import { cn } from "@/lib/utils";
 
 const DIFFICULTY_STYLES: Record<"easy" | "medium" | "hard", string> = {
@@ -76,10 +77,21 @@ function StatTile({
   );
 }
 
-export function KillOrTagClient() {
-  const [view, setView] = useState<KillOrTagPublicView | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface KillOrTagClientProps {
+  initialData?: KillOrTagPublicView;
+  initialError?: string;
+}
+
+export function KillOrTagClient({
+  initialData,
+  initialError,
+}: KillOrTagClientProps = {}) {
+  const hasInitialState = initialData !== undefined || initialError !== undefined;
+  const [view, setView] = useState<KillOrTagPublicView | null>(
+    initialData ?? null,
+  );
+  const [isLoading, setIsLoading] = useState(!hasInitialState);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [pendingAnswer, setPendingAnswer] = useState<KillOrTagAnswer | null>(
     null,
   );
@@ -102,8 +114,9 @@ export function KillOrTagClient() {
   }, []);
 
   useEffect(() => {
+    if (hasInitialState) return;
     void loadRun();
-  }, [loadRun]);
+  }, [hasInitialState, loadRun]);
 
   const weaponName =
     view?.kind === "DAMAGE" && typeof view.meta.weapon === "string"
@@ -493,8 +506,10 @@ export function KillOrTagClient() {
                     </div>
                   ) : (
                     <img
-                      src={getWeaponIconPath(weaponName)}
+                      src={withAssetVersion(getWeaponIconPath(weaponName))}
                       alt={weaponName}
+                      loading="eager"
+                      fetchPriority="high"
                       draggable={false}
                       className="max-h-20 w-auto object-contain select-none"
                       onError={() => setWeaponFailed(true)}

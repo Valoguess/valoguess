@@ -45,6 +45,7 @@ import type {
   MapCalloutGuessReveal,
   MapCalloutsPublicView,
 } from "@/lib/solo/types";
+import { withAssetVersion } from "@/lib/assetUrl";
 import { cn } from "@/lib/utils";
 
 const DIFFICULTY_STYLES: Record<"easy" | "medium" | "hard", string> = {
@@ -353,8 +354,10 @@ function InteractiveTacticalMap({
             <MinimapPlaceholder mapName={mapName} />
           ) : (
             <img
-              src={minimapPath}
+              src={withAssetVersion(minimapPath)}
               alt={`${mapName} minimap`}
+              loading="eager"
+              fetchPriority="high"
               draggable={false}
               className="h-full w-full object-contain select-none pointer-events-none transition-transform duration-200"
               style={{ transform: `rotate(${rotationDeg}deg)` }}
@@ -512,11 +515,22 @@ function InteractiveTacticalMap({
   );
 }
 
-export function MapCalloutsClient() {
-  const [view, setView] = useState<MapCalloutsPublicView | null>(null);
+interface MapCalloutsClientProps {
+  initialData?: MapCalloutsPublicView;
+  initialError?: string;
+}
+
+export function MapCalloutsClient({
+  initialData,
+  initialError,
+}: MapCalloutsClientProps = {}) {
+  const hasInitialState = initialData !== undefined || initialError !== undefined;
+  const [view, setView] = useState<MapCalloutsPublicView | null>(
+    initialData ?? null,
+  );
   const [reveal, setReveal] = useState<MapCalloutGuessReveal | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(!hasInitialState);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [selectedPin, setSelectedPin] = useState<{ x: number; y: number } | null>(
     null,
   );
@@ -543,8 +557,17 @@ export function MapCalloutsClient() {
   }, []);
 
   useEffect(() => {
+    if (hasInitialState) return;
     void loadRun();
-  }, [loadRun]);
+  }, [hasInitialState, loadRun]);
+
+  useEffect(() => {
+    if (!reveal || !view?.minimapPath || view.minimapPath === reveal.minimapPath) {
+      return;
+    }
+    const img = new window.Image();
+    img.src = withAssetVersion(view.minimapPath);
+  }, [reveal, view?.minimapPath]);
 
   const handleLockPin = useCallback(async () => {
     if (
