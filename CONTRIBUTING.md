@@ -8,7 +8,8 @@ Thanks for helping improve **ValoGuess**! Contributions of all sizes are welcome
 
 - **Bug fixes:** layout issues, broken interactions, edge cases in lobby or gameplay.
 - **Mobile & accessibility polish:** touch target sizing, keyboard navigation, contrast in dark and light themes.
-- **UI & visuals:** Callouts card visuals, Guess the Agent board polish, landing pages.
+- **UI & visuals:** Solo game modes (`src/app/(protected)/(home)/daily/`), Callouts card visuals, Guess the Agent & Third Wheel board polish, and public SEO landing pages.
+- **Solo datasets & engines:** refine Map Callouts coordinates, Ability Blitz entries, Kill or Tag? damage scenarios, or Imposter traits inside `src/lib/solo/`.
 - **Ideas & feedback:** open an issue to discuss bigger features or new VALORANT party game modes before starting work.
 
 ## Local Setup
@@ -33,7 +34,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Guidelines
 
-- **TypeScript:** keep types strict and make sure `pnpm exec tsc --noEmit` exits cleanly.
+- **TypeScript & tests:** keep types strict and make sure `pnpm exec tsc --noEmit && pnpm test` exits cleanly.
 - **Styling & themes:** use the existing `vg-*` Tailwind theme tokens so both **dark mode** (default) and **light mode** stay readable.
 - **Mobile first:** test changes at both phone (~390px) and desktop widths when editing UI components.
 - **Privacy:** never commit `.env` files, API keys, or secrets. Keep party codes hidden by default in UI changes.
@@ -43,8 +44,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 1. Fork the repository and create a branch from `main` (e.g. `fix/mobile-lobby` or `feat/callouts-ui`).
 2. Make your changes with clear, concise commit messages.
-3. Verify types pass:
+3. Verify types and tests pass:
    ```bash
-   pnpm exec tsc --noEmit
+   pnpm exec tsc --noEmit && pnpm test
    ```
 4. Open a pull request against `main` describing what changed and why. Include screenshots for UI updates (both dark/light or mobile/desktop if relevant).
