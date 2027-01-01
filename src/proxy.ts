@@ -5,6 +5,12 @@ import { logger } from "./lib/logger";
 const authRoutes = ["/login", "/signup", "/register"];
 const publicRoutes = new Set([
   "/",
+  "/solo",
+  "/map-callouts",
+  "/ability-blitz",
+  "/kill-or-tag",
+  "/imposter",
+  "/casefile",
   "/guess-agent",
   "/third-wheel",
   "/callouts",
@@ -32,12 +38,18 @@ export async function proxy(request: NextRequest) {
   if (path === "/play-third-wheel") {
     return NextResponse.redirect(new URL("/third-wheel", request.url), 308);
   }
+  if (path === "/valorant-geoguessr") {
+    return NextResponse.redirect(new URL("/map-callouts", request.url), 308);
+  }
   if (path.startsWith("/join/")) {
     const rawCode = path.slice("/join/".length);
     return NextResponse.redirect(new URL(`/r/${rawCode}`, request.url), 308);
   }
 
-  const isPublicRoute = publicRoutes.has(path);
+  const isPublicRoute =
+    publicRoutes.has(path) ||
+    path.endsWith("/opengraph-image") ||
+    path.endsWith("/twitter-image");
 
   if (isPublicRoute && path !== "/") {
     return NextResponse.next();

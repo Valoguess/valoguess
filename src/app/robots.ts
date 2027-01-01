@@ -7,6 +7,12 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: [
           "/",
+          "/solo",
+          "/map-callouts",
+          "/ability-blitz",
+          "/kill-or-tag",
+          "/imposter",
+          "/casefile",
           "/guess-agent",
           "/third-wheel",
           "/callouts",
@@ -18,6 +24,8 @@ export default function robots(): MetadataRoute.Robots {
           "/twitter-image",
         ],
         disallow: [
+          "/daily",
+          "/daily/",
           "/lobby",
           "/lobby/",
           "/leaderboard",
