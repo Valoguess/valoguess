@@ -4,6 +4,14 @@ import type {
   UserStatsModeKey,
 } from "./userStats";
 
+export const PLAYTIME_BAR_COLORS = [
+  "#E8454E",
+  "#8A92A0",
+  "#68707E",
+  "#4F5663",
+  "#3B404B",
+] as const;
+
 export interface ModeMetaEntry {
   label: string;
   shortLabel: string;
@@ -12,8 +20,6 @@ export interface ModeMetaEntry {
   sessionUnit: string;
   sessionUnitPlural: string;
   href: string;
-  dotColor: string;
-  badgeClass: string;
 }
 
 export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
@@ -25,8 +31,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "run",
     sessionUnitPlural: "runs",
     href: "/daily/callouts",
-    dotColor: "#34C796",
-    badgeClass: "bg-vg-mint-bg text-vg-mint border-vg-mint/30",
   },
   ABILITY_BLITZ: {
     label: "Ability Blitz",
@@ -36,8 +40,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "run",
     sessionUnitPlural: "runs",
     href: "/daily/abilities",
-    dotColor: "#E5A93C",
-    badgeClass: "bg-vg-brass/15 text-vg-brass border-vg-brass/35",
   },
   KILL_OR_TAG: {
     label: "Kill or Tag?",
@@ -47,8 +49,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "run",
     sessionUnitPlural: "runs",
     href: "/daily/kill-or-tag",
-    dotColor: "#E8454E",
-    badgeClass: "bg-vg-accent/15 text-vg-accent border-vg-accent/35",
   },
   IMPOSTER_ENDLESS: {
     label: "Imposter",
@@ -58,8 +58,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "run",
     sessionUnitPlural: "runs",
     href: "/daily/endless",
-    dotColor: "#F59E0B",
-    badgeClass: "bg-vg-brass/15 text-vg-brass border-vg-brass/35",
   },
   DAILY_CASEFILE: {
     label: "Daily Casefile",
@@ -69,8 +67,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "day",
     sessionUnitPlural: "days",
     href: "/daily/casefile",
-    dotColor: "#10B981",
-    badgeClass: "bg-vg-mint-bg text-vg-mint border-vg-mint/30",
   },
   DAILY_IMPOSTER: {
     label: "Daily Imposter",
@@ -80,8 +76,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "day",
     sessionUnitPlural: "days",
     href: "/daily/imposter",
-    dotColor: "#D97706",
-    badgeClass: "bg-vg-brass/15 text-vg-brass border-vg-brass/35",
   },
   GUESS_AGENT: {
     label: "Guess the Agent",
@@ -91,8 +85,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "match",
     sessionUnitPlural: "matches",
     href: "/lobby?mode=guess-agent",
-    dotColor: "#60A5FA",
-    badgeClass: "bg-vg-defense-bg text-vg-defense border-vg-defense/30",
   },
   THIRD_WHEEL: {
     label: "Third Wheel",
@@ -102,8 +94,6 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "match",
     sessionUnitPlural: "matches",
     href: "/lobby?mode=third-wheel",
-    dotColor: "#A78BFA",
-    badgeClass: "bg-[#7D6FD6]/15 text-[#A78BFA] border-[#7D6FD6]/35",
   },
   CALLOUTS: {
     label: "Team Callouts",
@@ -113,10 +103,15 @@ export const MODE_META: Record<UserStatsModeKey, ModeMetaEntry> = {
     sessionUnit: "match",
     sessionUnitPlural: "matches",
     href: "/lobby?mode=callouts",
-    dotColor: "#3B82F6",
-    badgeClass: "bg-vg-defense-bg text-vg-defense border-vg-defense/30",
   },
 };
+
+export function getPlaytimeRankColor(index: number): string {
+  return (
+    PLAYTIME_BAR_COLORS[Math.min(index, PLAYTIME_BAR_COLORS.length - 1)] ??
+    "#3B404B"
+  );
+}
 
 export function formatSessionCount(
   mode: UserStatsModeKey,
@@ -124,6 +119,14 @@ export function formatSessionCount(
 ): string {
   const meta = MODE_META[mode];
   return `${count} ${count === 1 ? meta.sessionUnit : meta.sessionUnitPlural}`;
+}
+
+export function formatModeSecondaryMeta(entry: ModeStatEntry): string {
+  const meta = MODE_META[entry.mode];
+  if (entry.sessions === 0) {
+    return meta.categoryLabel;
+  }
+  return `${meta.categoryLabel} · ${formatSessionCount(entry.mode, entry.sessions)}`;
 }
 
 export function formatModePrimaryRecord(entry: ModeStatEntry): string {

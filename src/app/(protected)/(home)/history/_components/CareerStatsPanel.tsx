@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  ChevronRight,
   Clock,
   Flame,
   Shield,
@@ -16,21 +17,17 @@ import { cn } from "@/lib/utils";
 import {
   MODE_META,
   formatModePrimaryRecord,
-  formatSessionCount,
+  formatModeSecondaryMeta,
+  getPlaytimeRankColor,
 } from "@/lib/stats/modeMeta";
-import {
-  formatPlaytime,
-  type UserCareerStats,
-  type UserStatsModeCategory,
-} from "@/lib/stats/userStats";
+import { formatPlaytime, type UserCareerStats } from "@/lib/stats/userStats";
 
-type CategoryFilter = "all" | UserStatsModeCategory;
+type LedgerFilter = "all" | "solo" | "party";
 
-const CATEGORY_FILTERS: Array<{ id: CategoryFilter; label: string }> = [
-  { id: "all", label: "All Modes" },
-  { id: "endless", label: "Endless" },
-  { id: "daily", label: "Daily" },
-  { id: "multiplayer", label: "Party" },
+const LEDGER_FILTERS: Array<{ id: LedgerFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "solo", label: "Solo" },
+  { id: "party", label: "Party" },
 ];
 
 interface CareerStatsPanelProps {
@@ -46,33 +43,47 @@ export function CareerStatsPanel({
   error,
   onRetry,
 }: CareerStatsPanelProps) {
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
+  const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>("all");
 
-  const sortedModes = useMemo(() => {
-    if (!stats) return [];
-    const filtered =
-      categoryFilter === "all"
-        ? stats.modes
-        : stats.modes.filter((m) => m.category === categoryFilter);
-
-    return [...filtered].sort((a, b) => {
-      if (a.sessions > 0 && b.sessions === 0) return -1;
-      if (a.sessions === 0 && b.sessions > 0) return 1;
-      if (b.playtimeSec !== a.playtimeSec) return b.playtimeSec - a.playtimeSec;
-      if (b.sessions !== a.sessions) return b.sessions - a.sessions;
-      return MODE_META[a.mode].label.localeCompare(MODE_META[b.mode].label);
+  const { playedModes, unplayedModes } = useMemo(() => {
+    if (!stats) return { playedModes: [], unplayedModes: [] };
+    const filtered = stats.modes.filter((m) => {
+      if (ledgerFilter === "all") return true;
+      if (ledgerFilter === "party") return m.category === "multiplayer";
+      return m.category === "endless" || m.category === "daily";
     });
-  }, [stats, categoryFilter]);
+
+    const played = filtered
+      .filter((m) => m.sessions > 0)
+      .sort((a, b) => {
+        if (b.playtimeSec !== a.playtimeSec) return b.playtimeSec - a.playtimeSec;
+        if (b.sessions !== a.sessions) return b.sessions - a.sessions;
+        return MODE_META[a.mode].label.localeCompare(MODE_META[b.mode].label);
+      });
+
+    const unplayed = filtered
+      .filter((m) => m.sessions === 0)
+      .sort((a, b) =>
+        MODE_META[a.mode].label.localeCompare(MODE_META[b.mode].label),
+      );
+
+    return { playedModes: played, unplayedModes: unplayed };
+  }, [stats, ledgerFilter]);
 
   const playtimeSegments = useMemo(() => {
     if (!stats || stats.overview.totalPlaytimeSec <= 0) return [];
     const total = stats.overview.totalPlaytimeSec;
     return stats.modes
       .filter((m) => m.playtimeSec > 0)
-      .sort((a, b) => b.playtimeSec - a.playtimeSec)
-      .map((m) => ({
+      .sort((a, b) => {
+        if (b.playtimeSec !== a.playtimeSec) return b.playtimeSec - a.playtimeSec;
+        if (b.sessions !== a.sessions) return b.sessions - a.sessions;
+        return MODE_META[a.mode].label.localeCompare(MODE_META[b.mode].label);
+      })
+      .map((m, index) => ({
         mode: m.mode,
         meta: MODE_META[m.mode],
+        color: getPlaytimeRankColor(index),
         playtimeSec: m.playtimeSec,
         pct: Math.max(1, Math.round((m.playtimeSec / total) * 100)),
         rawPct: (m.playtimeSec / total) * 100,
@@ -86,29 +97,32 @@ export function CareerStatsPanel({
       .reduce((max, m) => Math.max(max, m.bestStreak), 0);
   }, [stats]);
 
+  const totalPlaytimeSec = stats?.overview.totalPlaytimeSec ?? 0;
+
   if (isLoading) {
     return (
       <div className="space-y-4">
         <div className="board-tray p-5 space-y-3">
           <div className="h-4 w-36 rounded bg-vg-surface-alt animate-pulse" />
-          <div className="h-3 w-full rounded-full bg-vg-well animate-pulse" />
+          <div className="h-2.5 w-full rounded-full bg-vg-well animate-pulse" />
           <div className="flex gap-4">
             <div className="h-3 w-24 rounded bg-vg-surface-alt animate-pulse" />
             <div className="h-3 w-28 rounded bg-vg-surface-alt animate-pulse" />
-            <div className="h-3 w-20 rounded bg-vg-surface-alt animate-pulse" />
           </div>
         </div>
         <div className="board-tray overflow-hidden">
-          <div className="p-4 border-b border-vg-line flex items-center justify-between">
-            <div className="h-4 w-32 rounded bg-vg-surface-alt animate-pulse" />
-            <div className="h-7 w-52 rounded-lg bg-vg-well animate-pulse" />
+          <div className="px-4 py-3.5 border-b border-vg-line flex items-center justify-between">
+            <div className="h-4 w-24 rounded bg-vg-surface-alt animate-pulse" />
+            <div className="h-7 w-40 rounded-lg bg-vg-well animate-pulse" />
           </div>
           <div className="divide-y divide-vg-line">
-            {Array.from({ length: 5 }).map((_, idx) => (
-              <div key={idx} className="px-4 py-3.5 flex items-center justify-between gap-4">
-                <div className="h-4 w-36 rounded bg-vg-surface-alt animate-pulse" />
-                <div className="h-4 w-16 rounded bg-vg-well animate-pulse" />
-                <div className="h-4 w-28 rounded bg-vg-surface-alt animate-pulse hidden sm:block" />
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div key={idx} className="px-4 py-4 flex items-center justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="h-4 w-32 rounded bg-vg-surface-alt animate-pulse" />
+                  <div className="h-3 w-24 rounded bg-vg-well animate-pulse" />
+                </div>
+                <div className="h-4 w-20 rounded bg-vg-surface-alt animate-pulse" />
               </div>
             ))}
           </div>
@@ -176,20 +190,20 @@ export function CareerStatsPanel({
           </div>
         </div>
       ) : (
-        <section className="board-tray p-4 sm:p-5 space-y-3.5">
+        <section className="board-tray p-4 sm:p-5 space-y-3">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-sm font-semibold text-vg-ink">
               Playtime by mode
             </h2>
             <span className="font-mono text-sm font-bold text-vg-ink tabular-nums">
-              {formatPlaytime(stats.overview.totalPlaytimeSec)}
+              {formatPlaytime(totalPlaytimeSec)}
             </span>
           </div>
 
           {playtimeSegments.length > 0 ? (
             <>
               <div
-                className="h-2.5 w-full rounded-full overflow-hidden flex bg-vg-well border border-vg-line"
+                className="h-2 w-full rounded-full overflow-hidden flex bg-vg-well"
                 role="img"
                 aria-label="Playtime distribution across game modes"
               >
@@ -198,7 +212,7 @@ export function CareerStatsPanel({
                     key={seg.mode}
                     style={{
                       width: `${Math.max(2, seg.rawPct)}%`,
-                      backgroundColor: seg.meta.dotColor,
+                      backgroundColor: seg.color,
                     }}
                     title={`${seg.meta.label}: ${formatPlaytime(seg.playtimeSec)} (${seg.pct}%)`}
                     className="h-full first:rounded-l-full last:rounded-r-full transition-all"
@@ -206,12 +220,12 @@ export function CareerStatsPanel({
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
                 {playtimeSegments.map((seg) => (
-                  <div key={seg.mode} className="inline-flex items-center gap-1.5">
+                  <div key={seg.mode} className="inline-flex items-center gap-2">
                     <span
-                      className="h-2 w-2 rounded-full shrink-0"
-                      style={{ backgroundColor: seg.meta.dotColor }}
+                      className="h-2 w-2 rounded-[2px] shrink-0"
+                      style={{ backgroundColor: seg.color }}
                     />
                     <span className="text-vg-ink-soft font-medium">
                       {seg.meta.label}
@@ -235,7 +249,7 @@ export function CareerStatsPanel({
         <section className="board-tray overflow-hidden">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-vg-line">
             <div className="px-4 py-3.5 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-defense shrink-0">
+              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-ink-muted shrink-0">
                 <Users className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -256,7 +270,7 @@ export function CareerStatsPanel({
             </div>
 
             <div className="px-4 py-3.5 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-accent shrink-0">
+              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-ink-muted shrink-0">
                 <Timer className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -272,7 +286,7 @@ export function CareerStatsPanel({
             </div>
 
             <div className="px-4 py-3.5 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-brass shrink-0">
+              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-ink-muted shrink-0">
                 <Award className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -286,7 +300,7 @@ export function CareerStatsPanel({
             </div>
 
             <div className="px-4 py-3.5 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-mint shrink-0">
+              <div className="h-9 w-9 rounded-lg bg-vg-well border border-vg-line flex items-center justify-center text-vg-ink-muted shrink-0">
                 <Flame className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -303,20 +317,20 @@ export function CareerStatsPanel({
       )}
 
       <section className="board-tray overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-vg-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-4 py-3.5 border-b border-vg-line flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-vg-ink">
-            Mode breakdown
+            Modes
           </h2>
 
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-vg-well border border-vg-line w-fit max-w-full overflow-x-auto">
-            {CATEGORY_FILTERS.map((filter) => (
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-vg-well border border-vg-line">
+            {LEDGER_FILTERS.map((filter) => (
               <button
                 key={filter.id}
                 type="button"
-                onClick={() => setCategoryFilter(filter.id)}
+                onClick={() => setLedgerFilter(filter.id)}
                 className={cn(
                   "px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer whitespace-nowrap",
-                  categoryFilter === filter.id
+                  ledgerFilter === filter.id
                     ? "bg-vg-surface border border-vg-line-strong text-vg-ink shadow-xs"
                     : "border border-transparent text-vg-ink-muted hover:text-vg-ink",
                 )}
@@ -327,121 +341,87 @@ export function CareerStatsPanel({
           </div>
         </div>
 
-        <div className="hidden sm:block overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-vg-rail/70 border-b border-vg-line text-vg-ink-muted font-medium">
-              <tr>
-                <th className="px-4 py-2.5">Mode</th>
-                <th className="px-4 py-2.5 text-right">Playtime</th>
-                <th className="px-4 py-2.5 text-right">Sessions</th>
-                <th className="px-4 py-2.5">Best / record</th>
-                <th className="px-4 py-2.5 text-right">Play</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-vg-line">
-              {sortedModes.map((entry) => {
-                const meta = MODE_META[entry.mode];
-                const played = entry.sessions > 0;
-                return (
-                  <tr
-                    key={entry.mode}
-                    className={cn(
-                      "transition",
-                      played ? "hover:bg-vg-surface-alt/40" : "opacity-65 hover:opacity-100",
-                    )}
-                  >
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: meta.dotColor }}
-                        />
-                        <span className="font-semibold text-sm text-vg-ink">
-                          {meta.label}
-                        </span>
-                        <span
-                          className={cn(
-                            "px-1.5 py-0.5 rounded border text-[10px] font-semibold leading-none",
-                            meta.badgeClass,
-                          )}
-                        >
-                          {meta.categoryLabel}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold text-vg-ink tabular-nums whitespace-nowrap">
-                      {played ? formatPlaytime(entry.playtimeSec) : "—"}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-vg-ink-soft tabular-nums whitespace-nowrap">
-                      {played ? formatSessionCount(entry.mode, entry.sessions) : "0"}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-vg-ink-soft tabular-nums whitespace-nowrap">
-                      {formatModePrimaryRecord(entry)}
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <Link
-                        href={meta.href}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-vg-ink-muted hover:text-vg-accent transition"
-                        aria-label={`Play ${meta.label}`}
-                      >
-                        <span>{played ? "Play" : "Try"}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        {playedModes.length === 0 ? (
+          <div className="px-4 py-6 text-sm text-vg-ink-muted">
+            {ledgerFilter === "party"
+              ? "No party matches played yet."
+              : ledgerFilter === "solo"
+                ? "No solo modes played yet."
+                : "No modes played yet."}
+          </div>
+        ) : (
+          <div className="divide-y divide-vg-line">
+            {playedModes.map((entry, index) => {
+              const meta = MODE_META[entry.mode];
+              const sharePct =
+                totalPlaytimeSec > 0
+                  ? Math.max(2, Math.round((entry.playtimeSec / totalPlaytimeSec) * 100))
+                  : 0;
+              return (
+                <Link
+                  key={entry.mode}
+                  href={meta.href}
+                  className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-vg-surface-alt/45 transition group"
+                >
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <span className="text-sm sm:text-[15px] font-semibold text-vg-ink">
+                        {meta.label}
+                      </span>
+                      <span className="text-xs text-vg-ink-muted">
+                        {formatModeSecondaryMeta(entry)}
+                      </span>
+                    </div>
 
-        <div className="sm:hidden divide-y divide-vg-line">
-          {sortedModes.map((entry) => {
-            const meta = MODE_META[entry.mode];
-            const played = entry.sessions > 0;
-            return (
-              <Link
-                key={entry.mode}
-                href={meta.href}
-                className={cn(
-                  "px-4 py-3 flex items-center justify-between gap-3 transition hover:bg-vg-surface-alt/40",
-                  !played && "opacity-70",
-                )}
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-2 w-2 rounded-full shrink-0"
-                      style={{ backgroundColor: meta.dotColor }}
-                    />
-                    <span className="text-sm font-semibold text-vg-ink truncate">
-                      {meta.label}
-                    </span>
-                    <span
-                      className={cn(
-                        "px-1.5 py-0.5 rounded border text-[10px] font-semibold leading-none shrink-0",
-                        meta.badgeClass,
-                      )}
-                    >
-                      {meta.categoryLabel}
-                    </span>
+                    <div className="h-1 w-full max-w-xs rounded-full overflow-hidden bg-vg-well">
+                      <div
+                        style={{
+                          width: `${sharePct}%`,
+                          backgroundColor:
+                            index === 0 ? "#E8454E" : "var(--vg-ink-muted)",
+                          opacity: index === 0 ? 1 : 0.45,
+                        }}
+                        className="h-full rounded-full"
+                      />
+                    </div>
                   </div>
-                  <div className="text-xs font-mono text-vg-ink-muted tabular-nums truncate">
-                    {formatModePrimaryRecord(entry)}
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="text-right space-y-0.5">
+                      <div className="font-mono text-xs sm:text-sm font-bold text-vg-ink tabular-nums whitespace-nowrap">
+                        {formatModePrimaryRecord(entry)}
+                      </div>
+                      <div className="font-mono text-[11px] text-vg-ink-muted tabular-nums whitespace-nowrap">
+                        {formatPlaytime(entry.playtimeSec)}
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-vg-ink-muted group-hover:text-vg-ink group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
-                </div>
-                <div className="text-right shrink-0 space-y-0.5">
-                  <div className="font-mono text-xs font-bold text-vg-ink tabular-nums">
-                    {played ? formatPlaytime(entry.playtimeSec) : "Try"}
-                  </div>
-                  <div className="font-mono text-[11px] text-vg-ink-muted tabular-nums">
-                    {played ? formatSessionCount(entry.mode, entry.sessions) : "0 played"}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+        {unplayedModes.length > 0 && (
+          <div className="px-4 py-3 border-t border-vg-line bg-vg-rail/45 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-vg-ink-muted mr-1">
+              Not played yet
+            </span>
+            {unplayedModes.map((entry) => {
+              const meta = MODE_META[entry.mode];
+              return (
+                <Link
+                  key={entry.mode}
+                  href={meta.href}
+                  className="px-2.5 py-1 rounded-md border border-vg-line bg-vg-surface hover:border-vg-line-strong text-xs font-medium text-vg-ink-soft hover:text-vg-ink transition whitespace-nowrap"
+                >
+                  {meta.label}
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

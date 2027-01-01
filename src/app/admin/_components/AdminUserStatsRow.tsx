@@ -2,7 +2,6 @@
 
 import { Fragment } from "react";
 import { Award, Clock, Flame, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
 import {
   MODE_META,
   formatModePrimaryRecord,
@@ -50,7 +49,7 @@ export function AdminUserStatsRow({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
               <span className="inline-flex items-center gap-1.5 text-vg-ink font-semibold">
-                <Clock className="h-3.5 w-3.5 text-vg-mint" />
+                <Clock className="h-3.5 w-3.5 text-vg-ink-muted" />
                 <span>Total</span>
                 <span className="font-mono tabular-nums">
                   {formatPlaytime(stats.overview.totalPlaytimeSec)}
@@ -66,20 +65,20 @@ export function AdminUserStatsRow({
                 {stats.overview.multiplayerWinRatePct}%)
               </span>
               {stats.overview.activeDailyStreak > 0 && (
-                <span className="inline-flex items-center gap-1 font-mono text-vg-brass tabular-nums">
-                  <Flame className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 font-mono text-vg-ink-soft tabular-nums">
+                  <Flame className="h-3.5 w-3.5 text-vg-ink-muted" />
                   <span>{stats.overview.activeDailyStreak}d streak</span>
                 </span>
               )}
               {stats.highlights.awardsCount > 0 && (
                 <span className="inline-flex items-center gap-1 font-mono text-vg-ink-soft tabular-nums">
-                  <Award className="h-3.5 w-3.5 text-vg-brass" />
+                  <Award className="h-3.5 w-3.5 text-vg-ink-muted" />
                   <span>{stats.highlights.awardsCount} awards</span>
                 </span>
               )}
               {stats.highlights.topRival && (
                 <span className="inline-flex items-center gap-1 text-vg-ink-soft">
-                  <Users className="h-3.5 w-3.5 text-vg-defense" />
+                  <Users className="h-3.5 w-3.5 text-vg-ink-muted" />
                   <span>
                     Top rival: {stats.highlights.topRival.name} (
                     {stats.highlights.topRival.wins}–
@@ -114,24 +113,11 @@ export function AdminUserStatsRow({
                         return (
                           <Fragment key={entry.mode}>
                             <tr>
-                              <td className="px-3 py-1.5 whitespace-nowrap">
-                                <span className="inline-flex items-center gap-1.5 font-semibold text-vg-ink">
-                                  <span
-                                    className="h-2 w-2 rounded-full shrink-0"
-                                    style={{ backgroundColor: meta.dotColor }}
-                                  />
-                                  <span>{meta.label}</span>
-                                </span>
+                              <td className="px-3 py-1.5 whitespace-nowrap font-semibold text-vg-ink">
+                                {meta.label}
                               </td>
-                              <td className="px-3 py-1.5 whitespace-nowrap">
-                                <span
-                                  className={cn(
-                                    "px-1.5 py-0.5 rounded border text-[9px] font-semibold leading-none",
-                                    meta.badgeClass,
-                                  )}
-                                >
-                                  {meta.categoryLabel}
-                                </span>
+                              <td className="px-3 py-1.5 whitespace-nowrap text-vg-ink-muted">
+                                {meta.categoryLabel}
                               </td>
                               <td className="px-3 py-1.5 text-right font-mono font-semibold text-vg-ink tabular-nums whitespace-nowrap">
                                 {formatPlaytime(entry.playtimeSec)}
