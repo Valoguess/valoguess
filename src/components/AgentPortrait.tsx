@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { withAssetVersion } from "@/lib/assetUrl";
 
 interface AgentPortraitProps {
   src: string;
@@ -23,8 +24,9 @@ export function AgentPortrait({
   className,
   fallbackClassName,
 }: AgentPortraitProps) {
+  const versionedSrc = withAssetVersion(src);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const failed = failedSrc === src;
+  const failed = failedSrc === versionedSrc;
 
   if (failed) {
     return (
@@ -43,14 +45,14 @@ export function AgentPortrait({
 
   return (
     <Image
-      src={src}
+      src={versionedSrc}
       alt={alt}
       fill
       sizes={sizes}
       priority={priority}
-      decoding="async"
+      loading={priority ? undefined : "eager"}
       draggable={draggable}
-      onError={() => setFailedSrc(src)}
+      onError={() => setFailedSrc(versionedSrc)}
       className={className}
     />
   );

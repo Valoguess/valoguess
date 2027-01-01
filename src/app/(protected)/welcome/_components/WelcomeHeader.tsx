@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { withAssetVersion } from "@/lib/assetUrl";
 
 export function WelcomeHeader() {
   return (
@@ -10,7 +11,7 @@ export function WelcomeHeader() {
       <Link href="/" className="flex items-center gap-3 group">
         <div className="relative w-9 h-9 flex items-center justify-center">
           <Image
-            src="/logo.webp"
+            src={withAssetVersion("/logo.webp")}
             alt="ValoGuess Logo"
             fill
             className="object-contain transition-transform duration-200 group-hover:scale-105"

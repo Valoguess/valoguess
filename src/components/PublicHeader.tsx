@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { withAssetVersion } from "@/lib/assetUrl";
 
 export function PublicHeader() {
   return (
@@ -11,7 +12,7 @@ export function PublicHeader() {
       >
         <div className="relative w-7 h-7 flex items-center justify-center rounded-md bg-vg-card-frame p-1 border border-vg-card-border">
           <Image
-            src="/logo.webp"
+            src={withAssetVersion("/logo.webp")}
             alt="ValoGuess logo"
             fill
             priority

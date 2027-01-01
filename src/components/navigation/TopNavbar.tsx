@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { withAssetVersion } from "@/lib/assetUrl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -108,7 +109,7 @@ export function TopNavbar({
           >
             <div className="relative w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-md bg-vg-card-frame p-1 shadow-[0_2px_0_rgba(0,0,0,0.25)]">
               <Image
-                src="/logo.webp"
+                src={withAssetVersion("/logo.webp")}
                 alt="ValoGuess Logo"
                 fill
                 className="object-contain p-0.5 transition-transform group-hover:scale-105"

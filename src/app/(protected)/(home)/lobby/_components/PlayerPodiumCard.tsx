@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AgentPortrait } from "@/components/AgentPortrait";
+import { withAssetVersion } from "@/lib/assetUrl";
 
 interface PlayerPodiumCardProps {
   isVacant?: boolean;
@@ -209,8 +210,9 @@ export function PlayerPodiumCard({
         )}
         {(bannerWidePath || bannerCardPath || bannerPath) && (
           <img
-            src={bannerWidePath || bannerCardPath || bannerPath}
+            src={withAssetVersion(bannerWidePath || bannerCardPath || bannerPath || "")}
             alt={name}
+            loading="eager"
             className="sm:hidden h-full w-full object-cover object-center"
           />
         )}
@@ -254,8 +256,9 @@ export function PlayerPodiumCard({
           <div className="flex items-center gap-2 min-w-0 flex-1">
             {(avatarUrl || bannerCardPath) && (
               <img
-                src={avatarUrl || bannerCardPath}
+                src={withAssetVersion(avatarUrl || bannerCardPath || "")}
                 alt={name}
+                loading="eager"
                 className={cn(
                   "h-10 w-10 sm:h-8 sm:w-8 rounded-lg object-cover border border-vg-card-border shrink-0 bg-vg-well",
                   !avatarUrl && "sm:hidden",

@@ -8,6 +8,7 @@ import {
 } from "@/types/callouts";
 import { getCalloutsWordAsset } from "@/consts/calloutsAssets";
 import { cn } from "@/lib/utils";
+import { withAssetVersion } from "@/lib/assetUrl";
 
 interface CalloutsBoardProps {
   cards: CalloutsCardDTO[];
@@ -118,10 +119,9 @@ export function CalloutsBoard({
               {asset?.kind === "map" && (
                 <>
                   <img
-                    src={asset.src}
+                    src={withAssetVersion(asset.src)}
                     alt=""
                     aria-hidden="true"
-                    loading="lazy"
                     className={cn(
                       "absolute inset-0 w-full h-full object-cover pointer-events-none",
                       isRevealed
@@ -176,10 +176,9 @@ export function CalloutsBoard({
               <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full my-auto py-0.5 pointer-events-none">
                 {asset?.kind === "agent" && (
                   <img
-                    src={asset.src}
+                    src={withAssetVersion(asset.src)}
                     alt=""
                     aria-hidden="true"
-                    loading="lazy"
                     className={cn(
                       "h-6 w-6 sm:h-7 sm:w-7 rounded-md object-cover object-top border border-vg-card-border/60 shrink-0 pointer-events-none",
                       isRevealed && "opacity-75 grayscale-[30%]",
@@ -188,10 +187,9 @@ export function CalloutsBoard({
                 )}
                 {asset?.kind === "weapon" && (
                   <img
-                    src={asset.src}
+                    src={withAssetVersion(asset.src)}
                     alt=""
                     aria-hidden="true"
-                    loading="lazy"
                     className={cn(
                       "h-4 sm:h-5 w-auto max-w-[78%] object-contain pointer-events-none",
                       monoIconClass,
@@ -200,10 +198,9 @@ export function CalloutsBoard({
                 )}
                 {asset?.kind === "ability" && (
                   <img
-                    src={asset.src}
+                    src={withAssetVersion(asset.src)}
                     alt=""
                     aria-hidden="true"
-                    loading="lazy"
                     className={cn(
                       "h-5 w-5 sm:h-6 sm:w-6 object-contain pointer-events-none",
                       monoIconClass,

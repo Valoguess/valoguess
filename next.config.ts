@@ -81,6 +81,11 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
     qualities: [75, 90, 100],
+    localPatterns: [
+      {
+        pathname: "/**",
+      },
+    ],
     remotePatterns: [
       {
         protocol: "https",
