@@ -10,6 +10,7 @@ import { attempt } from "@/lib/rateLimit";
 import { logger } from "@/lib/logger";
 import { AGENT_BY_ID } from "@/lib/solo/agentTraits";
 import { getAbilityIconUrl } from "@/lib/solo/abilityIconToken";
+import { computeSoloActiveDeltaSec } from "@/lib/stats/userStats";
 import {
   ENDLESS_HEART_MILESTONE,
   ENDLESS_IMPOSTER_MAX_HEARTS,
@@ -335,6 +336,8 @@ export async function submitEndlessImposterPickAction(agentId: string): Promise<
           roundsCleared: nextRoundsCleared,
           score: nextScore,
           bestCombo: nextBestCombo,
+          activeSeconds:
+            run.activeSeconds + computeSoloActiveDeltaSec(run.updatedAt, now),
           state: nextState as unknown as Record<string, unknown>,
           ...(nextStatus === "FINISHED" ? { completedAt: now } : {}),
         })
@@ -666,6 +669,8 @@ export async function submitMapCalloutsAnswerAction(
           roundsCleared: nextRoundsCleared,
           score: nextScore,
           bestCombo: nextBestCombo,
+          activeSeconds:
+            run.activeSeconds + computeSoloActiveDeltaSec(run.updatedAt, now),
           state: nextState as unknown as Record<string, unknown>,
           ...(nextStatus === "FINISHED" ? { completedAt: now } : {}),
         })
@@ -934,6 +939,8 @@ export async function submitAbilityBlitzPickAction(agentId: string): Promise<{
           roundsCleared: nextRoundsCleared,
           score: nextScore,
           bestCombo: nextBestCombo,
+          activeSeconds:
+            run.activeSeconds + computeSoloActiveDeltaSec(run.updatedAt, now),
           state: nextState as unknown as Record<string, unknown>,
           ...(nextStatus === "FINISHED" ? { completedAt: now } : {}),
         })
@@ -1200,6 +1207,8 @@ export async function submitKillOrTagAnswerAction(
           roundsCleared: nextRoundsCleared,
           score: nextScore,
           bestCombo: nextBestCombo,
+          activeSeconds:
+            run.activeSeconds + computeSoloActiveDeltaSec(run.updatedAt, now),
           state: nextState as unknown as Record<string, unknown>,
           ...(nextStatus === "FINISHED" ? { completedAt: now } : {}),
         })

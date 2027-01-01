@@ -38,6 +38,7 @@ export const soloDailyAttempt = pgTable(
     status: soloAttemptStatusEnum("status").default("IN_PROGRESS").notNull(),
     score: integer("score").default(0).notNull(),
     attemptsUsed: integer("attempts_used").default(0).notNull(),
+    activeSeconds: integer("active_seconds").default(0).notNull(),
     state: jsonb("state").$type<Record<string, unknown>>().notNull(),
     startedAt: timestamp("started_at").defaultNow().notNull(),
     completedAt: timestamp("completed_at"),

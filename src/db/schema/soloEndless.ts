@@ -26,6 +26,7 @@ export const soloEndlessRun = pgTable(
     roundsCleared: integer("rounds_cleared").default(0).notNull(),
     score: integer("score").default(0).notNull(),
     bestCombo: integer("best_combo").default(0).notNull(),
+    activeSeconds: integer("active_seconds").default(0).notNull(),
     state: jsonb("state").$type<Record<string, unknown>>().notNull(),
     startedAt: timestamp("started_at").defaultNow().notNull(),
     completedAt: timestamp("completed_at"),

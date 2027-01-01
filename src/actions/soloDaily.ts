@@ -10,6 +10,7 @@ import { db, soloDailyAttempt } from "@/db";
 import { attempt } from "@/lib/rateLimit";
 import { logger } from "@/lib/logger";
 import { AGENT_BY_ID, evaluateSoloTrait } from "@/lib/solo/agentTraits";
+import { computeSoloActiveDeltaSec } from "@/lib/stats/userStats";
 import {
   CASEFILE_MAX_GUESSES,
   CASEFILE_MAX_QUESTIONS,
@@ -269,6 +270,8 @@ export async function askCasefileQuestionAction(questionId: string): Promise<{
         .update(soloDailyAttempt)
         .set({
           attemptsUsed: nextState.asked.length,
+          activeSeconds:
+            row.activeSeconds + computeSoloActiveDeltaSec(row.updatedAt, now),
           state: nextState as unknown as Record<string, unknown>,
         })
         .where(eq(soloDailyAttempt.id, row.id));
@@ -377,6 +380,8 @@ export async function submitCasefileGuessAction(agentId: string): Promise<{
           status: nextStatus,
           score,
           attemptsUsed: state.asked.length,
+          activeSeconds:
+            row.activeSeconds + computeSoloActiveDeltaSec(row.updatedAt, now),
           state: nextState as unknown as Record<string, unknown>,
           completedAt: now,
         })
@@ -574,6 +579,8 @@ export async function submitImposterPickAction(agentId: string): Promise<{
           status: nextStatus,
           score,
           attemptsUsed,
+          activeSeconds:
+            row.activeSeconds + computeSoloActiveDeltaSec(row.updatedAt, now),
           state: nextState as unknown as Record<string, unknown>,
           ...(nextStatus !== "IN_PROGRESS" ? { completedAt: now } : {}),
         })
