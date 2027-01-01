@@ -26,7 +26,19 @@ const FAQ_ITEMS = [
   },
   {
     q: "What game modes are available?",
-    a: "ValoGuess ships three real-time modes: Guess the Agent (1v1 deduction across all 30 VALORANT agents with preset or freeform questions), Third Wheel (Beta, 3-player mode where one player drops custom hints or preset clues to stump the other two with Stump & Split scoring), and Callouts (4–10 player Attack vs Defense 5×5 word deduction with 245+ words, visuals, and server-masked IGL keycards).",
+    a: "ValoGuess ships 5 Solo modes for queue downtime — Map Callouts (GeoGuessr-style pinpoint across 13 maps / 273 callouts), Ability Blitz (icon-to-agent quiz), Kill or Tag? (Patch 9.10+ damage and economy math), Imposter (Daily & Endless odd-one-out), and Daily Casefile (4-clue deduction puzzle) — plus 3 real-time multiplayer modes: Guess the Agent (1v1), Third Wheel (Beta, 3p), and Callouts (4–10p 5×5 word deduction).",
+  },
+  {
+    q: "Is there a GeoGuessr for VALORANT?",
+    a: "Yes. Map Callouts lets you drop pins on official Riot minimaps across all 13 maps (Ascent, Bind, Haven, Split, Icebox, Breeze, Fracture, Pearl, Lotus, Sunset, Abyss, Corrode, and Summit) with Attack/Defend flip, 4× zoom, and 0–5,000 closeness scoring.",
+  },
+  {
+    q: "When do Daily solo puzzles reset?",
+    a: "Daily Casefile and Daily Imposter reset globally at 00:00 UTC with the same server-salted puzzle for every player.",
+  },
+  {
+    q: "Why do guests see a rank preview on the leaderboard?",
+    a: "Because anyone can spin up guest sessions instantly, guests aren't permanently listed on the public leaderboard — instead they see a preview card and table row showing where they would rank if they sign in to save their runs.",
   },
   {
     q: "How does Callouts prevent peeking or cheating?",

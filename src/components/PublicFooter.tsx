@@ -30,6 +30,24 @@ export function PublicFooter() {
           aria-label="Footer navigation"
           className="flex flex-wrap items-center gap-x-4 gap-y-2"
         >
+          <Link href="/solo" className="hover:text-vg-ink transition">
+            Solo
+          </Link>
+          <Link href="/map-callouts" className="hover:text-vg-ink transition">
+            Map Callouts
+          </Link>
+          <Link href="/ability-blitz" className="hover:text-vg-ink transition">
+            Ability Blitz
+          </Link>
+          <Link href="/kill-or-tag" className="hover:text-vg-ink transition">
+            Kill or Tag?
+          </Link>
+          <Link href="/imposter" className="hover:text-vg-ink transition">
+            Imposter
+          </Link>
+          <Link href="/casefile" className="hover:text-vg-ink transition">
+            Casefile
+          </Link>
           <Link href="/guess-agent" className="hover:text-vg-ink transition">
             Guess the Agent
           </Link>

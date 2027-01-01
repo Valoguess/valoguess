@@ -26,6 +26,12 @@ export function PublicHeader() {
       <div className="flex items-center gap-2 shrink-0">
         <ThemeToggle />
         <Link
+          href="/solo"
+          className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-display font-bold text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface transition"
+        >
+          Solo
+        </Link>
+        <Link
           href="/faq"
           className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-display font-bold text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface transition"
         >

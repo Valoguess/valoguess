@@ -1,7 +1,18 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Disc3, Lock, Skull } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Crosshair,
+  Disc3,
+  Lock,
+  MapPin,
+  Search,
+  Skull,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AgentPortrait } from "@/components/AgentPortrait";
 import { PublicFooter } from "@/components/PublicFooter";
@@ -40,6 +51,49 @@ const PREVIEW_CALLOUTS = [
     style:
       "bg-[#111316] border-[#E8454E] text-[#FAF7F0] shadow-[0_2px_0_#000000]",
     isSpike: true,
+  },
+];
+
+const SOLO_MODE_LINKS = [
+  {
+    href: "/map-callouts",
+    title: "Map Callouts",
+    badge: "13 Maps",
+    text: "GeoGuessr-style pinpoint across 273 official Riot callouts.",
+    icon: MapPin,
+    tone: "text-vg-mint",
+  },
+  {
+    href: "/ability-blitz",
+    title: "Ability Blitz",
+    badge: "Endless",
+    text: "Match C, Q, E, and X ability icons to the right agent.",
+    icon: Sparkles,
+    tone: "text-vg-brass",
+  },
+  {
+    href: "/kill-or-tag",
+    title: "Kill or Tag?",
+    badge: "9.10+ Math",
+    text: "Rapid-fire weapon damage and economy checks.",
+    icon: Crosshair,
+    tone: "text-vg-accent",
+  },
+  {
+    href: "/imposter",
+    title: "Imposter",
+    badge: "Daily & Endless",
+    text: "Three agents share a trait — spot the odd one out.",
+    icon: Users,
+    tone: "text-vg-brass",
+  },
+  {
+    href: "/casefile",
+    title: "Daily Casefile",
+    badge: "00:00 UTC",
+    text: "4 yes/no clue questions, 1 final agent guess.",
+    icon: Search,
+    tone: "text-vg-mint",
   },
 ];
 
@@ -137,9 +191,46 @@ export default function RootPage() {
           id="modes"
           className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-12 sm:space-y-16 border-t border-vg-line"
         >
-          <h2 className="font-display text-2xl sm:text-4xl font-black tracking-[-0.02em] text-vg-ink">
-            Three games, one table.
-          </h2>
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 className="font-display text-2xl sm:text-4xl font-black tracking-[-0.02em] text-vg-ink">
+                Solo &amp; party games, one table.
+              </h2>
+              <Link
+                href="/solo"
+                className="inline-flex items-center gap-1.5 text-sm font-display font-bold text-vg-mint hover:underline underline-offset-4"
+              >
+                <span>Browse all Solo modes</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {SOLO_MODE_LINKS.map((mode) => {
+                const Icon = mode.icon;
+                return (
+                  <Link
+                    key={mode.href}
+                    href={mode.href}
+                    className="board-tray p-4 flex flex-col gap-2 hover:border-vg-line-strong transition group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <Icon className={`h-4 w-4 ${mode.tone}`} />
+                      <span className="font-mono text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-vg-well border border-vg-line text-vg-ink-muted whitespace-nowrap">
+                        {mode.badge}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-sm font-black text-vg-ink group-hover:text-vg-accent transition">
+                      {mode.title}
+                    </h3>
+                    <p className="text-[11px] text-vg-ink-muted leading-snug">
+                      {mode.text}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1.05fr] gap-8 items-center">
             <div className="flex flex-col items-start gap-4">

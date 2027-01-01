@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "ValoGuess — VALORANT Guess the Agent, Third Wheel & Callouts";
+export const alt =
+  "ValoGuess — Free VALORANT Solo & Multiplayer Browser Games";
 export const size = {
   width: 1200,
   height: 630,
@@ -119,8 +120,8 @@ export default function OpenGraphImage() {
                 paddingTop: 6,
               }}
             >
-              <span>1v1 Guess the Agent</span>
-              <span>3p Third Wheel · 4–10p Callouts</span>
+              <span>Solo Map Callouts · Ability Blitz · Kill or Tag?</span>
+              <span>1v1 Guess the Agent · 3p Third Wheel · 4–10p Callouts</span>
             </div>
           </div>
 

@@ -2,7 +2,16 @@
 
 > Free, real-time multiplayer VALORANT party games in your browser at https://valoguess.fun. Create a private table, share a link, and jump straight in as a guest with no sign-up required.
 
-## Game Modes
+## Solo Game Modes (1 Player, No Sign-Up)
+
+- [Solo Hub](https://valoguess.fun/solo): Play single-player VALORANT browser games built for queue downtime and solo warmups.
+- [Map Callouts (GeoGuessr for VALORANT)](https://valoguess.fun/map-callouts): Drop pins on 273 official Riot callouts across all 13 maps (Ascent, Bind, Haven, Split, Icebox, Breeze, Fracture, Pearl, Lotus, Sunset, Abyss, Corrode, Summit) with Attack/Defend flip, 4× zoom, and 0–5,000 closeness scoring.
+- [Ability Blitz](https://valoguess.fun/ability-blitz): Endless ability icon quiz across C, Q, E, and X slots with escalating combo multipliers and an HMAC-signed opaque icon proxy.
+- [Kill or Tag?](https://valoguess.fun/kill-or-tag): Rapid-fire Patch 9.10+ weapon damage falloff and economy math quiz with instant formula breakdowns after every round.
+- [Imposter (Daily & Endless)](https://valoguess.fun/imposter): Three agents share a hidden trait — spot the odd one out in Endless 3-heart mode or today's shared 5-round Daily lineup.
+- [Daily Casefile](https://valoguess.fun/casefile): Ask 4 yes/no clue questions and crack today's secret VALORANT agent in 1 final guess (resets at 00:00 UTC).
+
+## Multiplayer Game Modes
 
 - [Guess the Agent (1v1)](https://valoguess.fun/guess-agent): A real-time VALORANT take on Guess Who? across all 30 agents, featuring Easy, Balanced, and Hard preset question decks, Freeform mode for voice chat, configurable turn timers, live series scoring, and instant rematches.
 - [Third Wheel (3 players, Beta)](https://valoguess.fun/third-wheel): A 3-player rotating deduction game for trios where the Third Wheel picks a secret VALORANT agent and drops custom hints or preset clues with YES, NO, and HINT tags to stump both guessers, featuring Stump & Split scoring and server-redacted fair play.
@@ -20,6 +29,12 @@
 ## Pages
 
 - [Home & Quick Play](https://valoguess.fun/): Start or join a table instantly.
+- [Solo Hub](https://valoguess.fun/solo): Browse all 5 single-player VALORANT modes.
+- [Map Callouts](https://valoguess.fun/map-callouts): GeoGuessr-style VALORANT minimap callouts quiz.
+- [Ability Blitz](https://valoguess.fun/ability-blitz): Endless ability icon quiz.
+- [Kill or Tag?](https://valoguess.fun/kill-or-tag): Damage falloff and economy math quiz.
+- [Imposter](https://valoguess.fun/imposter): Daily & Endless odd-one-out agent puzzle.
+- [Daily Casefile](https://valoguess.fun/casefile): Daily 4-clue deduction puzzle.
 - [Guess the Agent](https://valoguess.fun/guess-agent): 1v1 mode rules, features, and quick launch.
 - [Third Wheel (Beta)](https://valoguess.fun/third-wheel): 3-player custom-clue mode rules, scoring, and quick launch.
 - [Callouts](https://valoguess.fun/callouts): 4–10 player team mode rules, features, and quick launch.
