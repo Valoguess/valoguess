@@ -430,7 +430,13 @@ export function SoloLobbyStage({ savedUsername }: SoloLobbyStageProps) {
                       </div>
 
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold whitespace-nowrap shrink-0 bg-vg-surface border border-vg-line text-vg-ink-soft tabular-nums">
-                        {pb.bestRounds > 0 ? `PB ${pb.bestRounds}r` : "New"}
+                        {item.mode === "MAP_CALLOUTS"
+                          ? pb.bestScore > 0
+                            ? `PB ${pb.bestScore.toLocaleString()}`
+                            : "New"
+                          : pb.bestRounds > 0
+                            ? `PB ${pb.bestRounds}r`
+                            : "New"}
                       </span>
                     </button>
                   );
