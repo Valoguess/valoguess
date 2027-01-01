@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  BarChart3,
   CheckCircle2,
   Clock,
   Gamepad2,
@@ -22,16 +23,20 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   deleteAdminAccountAction,
+  getAdminUserCareerStatsAction,
   type AdminAccountsData,
   type AdminAccountsQuery,
   type AdminAuthType,
   type AdminDateRangeQuery,
 } from "@/actions/admin";
+import { MODE_META } from "@/lib/stats/modeMeta";
+import { formatPlaytime, type UserCareerStats } from "@/lib/stats/userStats";
 import { AdminDateRangeBar } from "./AdminDateRangeBar";
 import {
   AdminSendMessageModal,
   type AdminMessageRecipient,
 } from "./AdminSendMessageModal";
+import { AdminUserStatsRow } from "./AdminUserStatsRow";
 
 interface AdminAccountsTabProps {
   adminEmail: string;
@@ -89,6 +94,56 @@ export function AdminAccountsTab({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [messageRecipient, setMessageRecipient] =
     useState<AdminMessageRecipient | null>(null);
+  const [localSortBy, setLocalSortBy] = useState<"playtime" | null>(null);
+  const [localSortDir, setLocalSortDir] = useState<"asc" | "desc">("desc");
+  const [expandedUserId, setExpandedUserId] = useState<string | null>(null);
+  const [userStatsCache, setUserStatsCache] = useState<
+    Record<string, UserCareerStats>
+  >({});
+  const [userStatsLoadingId, setUserStatsLoadingId] = useState<string | null>(
+    null,
+  );
+  const [userStatsErrors, setUserStatsErrors] = useState<Record<string, string>>(
+    {},
+  );
+
+  const loadUserStats = async (userId: string) => {
+    setUserStatsLoadingId(userId);
+    setUserStatsErrors((prev) => {
+      const next = { ...prev };
+      delete next[userId];
+      return next;
+    });
+    try {
+      const res = await getAdminUserCareerStatsAction(userId);
+      if (res.success && res.data) {
+        setUserStatsCache((prev) => ({ ...prev, [userId]: res.data! }));
+      } else {
+        setUserStatsErrors((prev) => ({
+          ...prev,
+          [userId]: res.error || "Failed to load user stats",
+        }));
+      }
+    } catch {
+      setUserStatsErrors((prev) => ({
+        ...prev,
+        [userId]: "Failed to load user stats",
+      }));
+    } finally {
+      setUserStatsLoadingId((current) => (current === userId ? null : current));
+    }
+  };
+
+  const toggleUserStats = (userId: string) => {
+    if (expandedUserId === userId) {
+      setExpandedUserId(null);
+      return;
+    }
+    setExpandedUserId(userId);
+    if (!userStatsCache[userId]) {
+      void loadUserStats(userId);
+    }
+  };
 
   const handleConfirmDelete = async (id: string) => {
     setDeletingId(id);
@@ -113,8 +168,18 @@ export function AdminAccountsTab({
   const dateRange: AdminDateRangeQuery = query.dateRange ?? { preset: "lifetime" };
 
   const toggleSort = (column: "joined" | "matches") => {
+    setLocalSortBy(null);
     const nextDir = sortBy === column ? (sortDir === "desc" ? "asc" : "desc") : "desc";
     onQueryChange({ ...query, sortBy: column, sortDir: nextDir });
+  };
+
+  const togglePlaytimeSort = () => {
+    if (localSortBy === "playtime") {
+      setLocalSortDir((prev) => (prev === "desc" ? "asc" : "desc"));
+      return;
+    }
+    setLocalSortBy("playtime");
+    setLocalSortDir("desc");
   };
 
   const filteredAccounts = useMemo(() => {
@@ -122,8 +187,9 @@ export function AdminAccountsTab({
     const q = search.trim().toLowerCase();
     const filtered = rows.filter((row) => {
       if (filter !== "all" && row.authType !== filter) return false;
-      if (playedFilter === "played" && row.matchCount < 1) return false;
-      if (playedFilter === "unplayed" && row.matchCount > 0) return false;
+      const totalActivity = row.matchCount + row.soloRuns + row.dailyAttempts;
+      if (playedFilter === "played" && totalActivity < 1) return false;
+      if (playedFilter === "unplayed" && totalActivity > 0) return false;
       if (!q) return true;
       return (
         row.name.toLowerCase().includes(q) ||
@@ -134,13 +200,29 @@ export function AdminAccountsTab({
     });
 
     return [...filtered].sort((a, b) => {
+      if (localSortBy === "playtime") {
+        const mul = localSortDir === "asc" ? 1 : -1;
+        return (
+          (a.totalPlaytimeSec - b.totalPlaytimeSec) * mul ||
+          b.createdAt.localeCompare(a.createdAt)
+        );
+      }
       const mul = sortDir === "asc" ? 1 : -1;
       if (sortBy === "matches") {
         return (a.matchCount - b.matchCount) * mul || b.createdAt.localeCompare(a.createdAt);
       }
       return a.createdAt.localeCompare(b.createdAt) * mul;
     });
-  }, [data?.accounts, filter, playedFilter, search, sortBy, sortDir]);
+  }, [
+    data?.accounts,
+    filter,
+    playedFilter,
+    search,
+    sortBy,
+    sortDir,
+    localSortBy,
+    localSortDir,
+  ]);
 
   const stats = data?.stats;
   const playedPct =
@@ -305,7 +387,32 @@ export function AdminAccountsTab({
                 <th
                   className="px-4 py-2.5"
                   aria-sort={
-                    sortBy === "matches"
+                    localSortBy === "playtime"
+                      ? localSortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={togglePlaytimeSort}
+                    className={cn(
+                      "inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer hover:text-vg-ink transition",
+                      localSortBy === "playtime" && "text-vg-ink",
+                    )}
+                  >
+                    <span>Playtime</span>
+                    <SortIcon
+                      active={localSortBy === "playtime"}
+                      dir={localSortDir}
+                    />
+                  </button>
+                </th>
+                <th
+                  className="px-4 py-2.5"
+                  aria-sort={
+                    localSortBy === null && sortBy === "matches"
                       ? sortDir === "asc"
                         ? "ascending"
                         : "descending"
@@ -317,17 +424,20 @@ export function AdminAccountsTab({
                     onClick={() => toggleSort("matches")}
                     className={cn(
                       "inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer hover:text-vg-ink transition",
-                      sortBy === "matches" && "text-vg-ink",
+                      localSortBy === null && sortBy === "matches" && "text-vg-ink",
                     )}
                   >
-                    <span>Matches</span>
-                    <SortIcon active={sortBy === "matches"} dir={sortDir} />
+                    <span>Activity</span>
+                    <SortIcon
+                      active={localSortBy === null && sortBy === "matches"}
+                      dir={sortDir}
+                    />
                   </button>
                 </th>
                 <th
                   className="px-4 py-2.5"
                   aria-sort={
-                    sortBy === "joined"
+                    localSortBy === null && sortBy === "joined"
                       ? sortDir === "asc"
                         ? "ascending"
                         : "descending"
@@ -339,11 +449,14 @@ export function AdminAccountsTab({
                     onClick={() => toggleSort("joined")}
                     className={cn(
                       "inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer hover:text-vg-ink transition",
-                      sortBy === "joined" && "text-vg-ink",
+                      localSortBy === null && sortBy === "joined" && "text-vg-ink",
                     )}
                   >
                     <span>Joined</span>
-                    <SortIcon active={sortBy === "joined"} dir={sortDir} />
+                    <SortIcon
+                      active={localSortBy === null && sortBy === "joined"}
+                      dir={sortDir}
+                    />
                   </button>
                 </th>
                 <th className="px-4 py-2.5 text-right">Actions</th>
@@ -352,7 +465,7 @@ export function AdminAccountsTab({
             <tbody className="divide-y divide-vg-line">
               {filteredAccounts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-vg-ink-muted font-mono">
+                  <td colSpan={9} className="px-4 py-8 text-center text-vg-ink-muted font-mono">
                     No accounts match this filter
                   </td>
                 </tr>
@@ -363,9 +476,21 @@ export function AdminAccountsTab({
                     acc.email.toLowerCase() !== adminEmail.toLowerCase();
                   const isConfirming = confirmingId === acc.id;
                   const isDeleting = deletingId === acc.id;
+                  const isExpanded = expandedUserId === acc.id;
+                  const soloTotal = acc.soloRuns + acc.dailyAttempts;
+                  const favLabel =
+                    acc.favoriteMode && acc.favoriteMode in MODE_META
+                      ? MODE_META[acc.favoriteMode as keyof typeof MODE_META].shortLabel
+                      : null;
 
                   return (
-                  <tr key={acc.id} className="hover:bg-vg-surface-alt/40 transition">
+                  <Fragment key={acc.id}>
+                  <tr
+                    className={cn(
+                      "hover:bg-vg-surface-alt/40 transition",
+                      isExpanded && "bg-vg-surface-alt/50",
+                    )}
+                  >
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <AuthBadge authType={acc.authType} />
                     </td>
@@ -396,8 +521,23 @@ export function AdminAccountsTab({
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 font-mono font-bold text-vg-ink tabular-nums whitespace-nowrap">
-                      {acc.matchCount}
+                    <td className="px-4 py-2.5 whitespace-nowrap">
+                      <div className="font-mono font-bold text-vg-ink tabular-nums">
+                        {formatPlaytime(acc.totalPlaytimeSec)}
+                      </div>
+                      {favLabel && (
+                        <div className="text-[10px] text-vg-ink-muted">
+                          {favLabel}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono text-vg-ink tabular-nums whitespace-nowrap">
+                      <div className="font-bold">{acc.matchCount} party</div>
+                      {soloTotal > 0 && (
+                        <div className="text-[10px] text-vg-ink-muted">
+                          {soloTotal} solo
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-2.5 font-mono text-vg-ink-muted whitespace-nowrap">
                       {formatJoined(acc.createdAt)}
@@ -430,6 +570,21 @@ export function AdminAccountsTab({
                           <>
                             <button
                               type="button"
+                              onClick={() => toggleUserStats(acc.id)}
+                              aria-expanded={isExpanded}
+                              className={cn(
+                                "inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition",
+                                isExpanded
+                                  ? "border-vg-mint/60 bg-vg-mint-bg text-vg-mint"
+                                  : "border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink hover:border-vg-mint/50",
+                              )}
+                              title={`View playtime & mode stats for ${acc.name}`}
+                            >
+                              <BarChart3 className="h-3 w-3" />
+                              <span>Stats</span>
+                            </button>
+                            <button
+                              type="button"
                               onClick={() =>
                                 setMessageRecipient({
                                   userId: acc.id,
@@ -458,6 +613,17 @@ export function AdminAccountsTab({
                       </div>
                     </td>
                   </tr>
+                  {isExpanded && (
+                    <AdminUserStatsRow
+                      colSpan={9}
+                      userName={acc.name}
+                      stats={userStatsCache[acc.id] ?? null}
+                      isLoading={userStatsLoadingId === acc.id}
+                      error={userStatsErrors[acc.id] ?? null}
+                      onRetry={() => void loadUserStats(acc.id)}
+                    />
+                  )}
+                  </Fragment>
                   );
                 })
               )}
