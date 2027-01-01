@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { Menu } from "@base-ui/react/menu";
 import {
   ArrowDown,
   ArrowUp,
@@ -13,6 +14,7 @@ import {
   Globe,
   Loader2,
   Mail,
+  MoreHorizontal,
   Search,
   Send,
   Trash2,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   deleteAdminAccountAction,
   getAdminUserCareerStatsAction,
@@ -36,7 +39,10 @@ import {
   AdminSendMessageModal,
   type AdminMessageRecipient,
 } from "./AdminSendMessageModal";
-import { AdminUserStatsRow } from "./AdminUserStatsRow";
+import {
+  AdminUserStatsDialog,
+  type AdminStatsTarget,
+} from "./AdminUserStatsDialog";
 
 interface AdminAccountsTabProps {
   adminEmail: string;
@@ -90,13 +96,19 @@ export function AdminAccountsTab({
   const [filter, setFilter] = useState<AuthFilter>("all");
   const [playedFilter, setPlayedFilter] = useState<PlayedFilter>("all");
   const [search, setSearch] = useState("");
-  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+    username: string;
+  } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [messageRecipient, setMessageRecipient] =
     useState<AdminMessageRecipient | null>(null);
   const [localSortBy, setLocalSortBy] = useState<"playtime" | null>(null);
   const [localSortDir, setLocalSortDir] = useState<"asc" | "desc">("desc");
-  const [expandedUserId, setExpandedUserId] = useState<string | null>(null);
+  const [statsAccount, setStatsAccount] = useState<AdminStatsTarget | null>(
+    null,
+  );
   const [userStatsCache, setUserStatsCache] = useState<
     Record<string, UserCareerStats>
   >({});
@@ -134,14 +146,10 @@ export function AdminAccountsTab({
     }
   };
 
-  const toggleUserStats = (userId: string) => {
-    if (expandedUserId === userId) {
-      setExpandedUserId(null);
-      return;
-    }
-    setExpandedUserId(userId);
-    if (!userStatsCache[userId]) {
-      void loadUserStats(userId);
+  const openUserStats = (account: AdminStatsTarget) => {
+    setStatsAccount(account);
+    if (!userStatsCache[account.id]) {
+      void loadUserStats(account.id);
     }
   };
 
@@ -154,7 +162,10 @@ export function AdminAccountsTab({
         return;
       }
       toast.success("Account deleted");
-      setConfirmingId(null);
+      setDeleteTarget(null);
+      if (statsAccount?.id === id) {
+        setStatsAccount(null);
+      }
       onAccountDeleted();
     } catch {
       toast.error("Failed to delete account");
@@ -474,9 +485,7 @@ export function AdminAccountsTab({
                   const canDelete =
                     acc.matchCount === 0 &&
                     acc.email.toLowerCase() !== adminEmail.toLowerCase();
-                  const isConfirming = confirmingId === acc.id;
-                  const isDeleting = deletingId === acc.id;
-                  const isExpanded = expandedUserId === acc.id;
+                  const isStatsOpen = statsAccount?.id === acc.id;
                   const soloTotal = acc.soloRuns + acc.dailyAttempts;
                   const favLabel =
                     acc.favoriteMode && acc.favoriteMode in MODE_META
@@ -484,11 +493,11 @@ export function AdminAccountsTab({
                       : null;
 
                   return (
-                  <Fragment key={acc.id}>
                   <tr
+                    key={acc.id}
                     className={cn(
                       "hover:bg-vg-surface-alt/40 transition",
-                      isExpanded && "bg-vg-surface-alt/50",
+                      isStatsOpen && "bg-vg-surface-alt/50",
                     )}
                   >
                     <td className="px-4 py-2.5 whitespace-nowrap">
@@ -543,87 +552,68 @@ export function AdminAccountsTab({
                       {formatJoined(acc.createdAt)}
                     </td>
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        {isConfirming ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isDeleting}
-                              onClick={() => void handleConfirmDelete(acc.id)}
-                              className="px-2.5 py-1 rounded-md bg-vg-accent text-[#FAF7F0] text-[10px] font-display font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer hover:brightness-105 disabled:opacity-50"
-                            >
-                              {isDeleting && (
-                                <Loader2 className="h-3 w-3 animate-spin" />
-                              )}
-                              <span>Confirm</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isDeleting}
-                              onClick={() => setConfirmingId(null)}
-                              className="px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => toggleUserStats(acc.id)}
-                              aria-expanded={isExpanded}
-                              className={cn(
-                                "inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition",
-                                isExpanded
-                                  ? "border-vg-mint/60 bg-vg-mint-bg text-vg-mint"
-                                  : "border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink hover:border-vg-mint/50",
-                              )}
-                              title={`View playtime & mode stats for ${acc.name}`}
-                            >
-                              <BarChart3 className="h-3 w-3" />
-                              <span>Stats</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setMessageRecipient({
-                                  userId: acc.id,
-                                  userName: acc.name,
-                                })
-                              }
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-ink hover:border-vg-brass/60 text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition"
-                              title={`Send notification to ${acc.name}`}
-                            >
-                              <Send className="h-3 w-3" />
-                              <span>Message</span>
-                            </button>
-                            {canDelete && (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmingId(acc.id)}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-vg-line bg-vg-well text-vg-ink-muted hover:text-vg-accent hover:border-vg-accent/50 text-[10px] font-display font-bold uppercase tracking-wider cursor-pointer transition"
-                                title="Delete 0-match account"
+                      <Menu.Root>
+                        <Menu.Trigger
+                          aria-label={`Actions for ${acc.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-vg-ink-muted hover:text-vg-ink hover:bg-vg-surface-alt hover:border-vg-line data-[popup-open]:bg-vg-surface-alt data-[popup-open]:border-vg-line data-[popup-open]:text-vg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vg-accent transition cursor-pointer"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Menu.Trigger>
+                        <Menu.Portal>
+                          <Menu.Positioner align="end" sideOffset={6} className="z-50">
+                            <Menu.Popup className="min-w-[168px] rounded-xl border border-vg-line-strong bg-vg-surface p-1.5 text-vg-ink shadow-xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+                              <Menu.Item
+                                onClick={() =>
+                                  openUserStats({
+                                    id: acc.id,
+                                    name: acc.name,
+                                    username: acc.username,
+                                    email: acc.email,
+                                    authType: acc.authType,
+                                    createdAt: acc.createdAt,
+                                  })
+                                }
+                                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-vg-ink outline-none select-none cursor-pointer data-[highlighted]:bg-vg-surface-alt transition-colors"
                               >
-                                <Trash2 className="h-3 w-3" />
-                                <span>Delete</span>
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
+                                <BarChart3 className="h-3.5 w-3.5 text-vg-ink-muted shrink-0" />
+                                <span>View stats</span>
+                              </Menu.Item>
+                              <Menu.Item
+                                onClick={() =>
+                                  setMessageRecipient({
+                                    userId: acc.id,
+                                    userName: acc.name,
+                                  })
+                                }
+                                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-vg-ink outline-none select-none cursor-pointer data-[highlighted]:bg-vg-surface-alt transition-colors"
+                              >
+                                <Send className="h-3.5 w-3.5 text-vg-ink-muted shrink-0" />
+                                <span>Send message</span>
+                              </Menu.Item>
+                              {canDelete && (
+                                <>
+                                  <Menu.Separator className="my-1 h-px bg-vg-line" />
+                                  <Menu.Item
+                                    onClick={() =>
+                                      setDeleteTarget({
+                                        id: acc.id,
+                                        name: acc.name,
+                                        username: acc.username,
+                                      })
+                                    }
+                                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-vg-accent outline-none select-none cursor-pointer data-[highlighted]:bg-vg-accent/12 transition-colors"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                                    <span>Delete account</span>
+                                  </Menu.Item>
+                                </>
+                              )}
+                            </Menu.Popup>
+                          </Menu.Positioner>
+                        </Menu.Portal>
+                      </Menu.Root>
                     </td>
                   </tr>
-                  {isExpanded && (
-                    <AdminUserStatsRow
-                      colSpan={9}
-                      userName={acc.name}
-                      stats={userStatsCache[acc.id] ?? null}
-                      isLoading={userStatsLoadingId === acc.id}
-                      error={userStatsErrors[acc.id] ?? null}
-                      onRetry={() => void loadUserStats(acc.id)}
-                    />
-                  )}
-                  </Fragment>
                   );
                 })
               )}
@@ -631,6 +621,63 @@ export function AdminAccountsTab({
           </table>
         </div>
       </section>
+
+      <AdminUserStatsDialog
+        account={statsAccount}
+        stats={statsAccount ? (userStatsCache[statsAccount.id] ?? null) : null}
+        isLoading={Boolean(statsAccount && userStatsLoadingId === statsAccount.id)}
+        error={statsAccount ? (userStatsErrors[statsAccount.id] ?? null) : null}
+        onClose={() => setStatsAccount(null)}
+        onRefresh={(userId) => void loadUserStats(userId)}
+        onMessage={(account) => {
+          setStatsAccount(null);
+          setMessageRecipient({
+            userId: account.id,
+            userName: account.name,
+          });
+        }}
+      />
+
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open && !deletingId) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent className="board-tray text-vg-ink sm:max-w-md w-[calc(100vw-2rem)] p-5 shadow-2xl">
+          <DialogTitle className="font-display text-lg font-extrabold tracking-tight text-vg-ink pr-8">
+            Delete account
+          </DialogTitle>
+          <p className="text-xs text-vg-ink-muted leading-relaxed -mt-1">
+            Permanently delete{" "}
+            <span className="font-semibold text-vg-ink">{deleteTarget?.name}</span>{" "}
+            <span className="font-mono text-vg-ink-soft">
+              (@{deleteTarget?.username})
+            </span>{" "}
+            and all associated sessions? This only applies to 0-match accounts and
+            cannot be undone.
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              disabled={Boolean(deletingId)}
+              onClick={() => setDeleteTarget(null)}
+              className="token-btn-surface h-9 px-4 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={!deleteTarget || Boolean(deletingId)}
+              onClick={() => deleteTarget && void handleConfirmDelete(deleteTarget.id)}
+              className="token-btn-red h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              {deletingId && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>Delete account</span>
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AdminSendMessageModal
         recipient={messageRecipient}
