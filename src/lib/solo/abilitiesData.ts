@@ -57,10 +57,10 @@ const RAW_ABILITIES: Record<string, RawAbility[]> = {
     { slot: "X", name: "Convergent Paths", shortHint: "Afterimage beam ult", difficulty: "hard" },
   ],
   hush: [
-    { slot: "C", name: "Static Veil", shortHint: "Sound-dampening screen", difficulty: "hard" },
-    { slot: "Q", name: "Cipher Pulse", shortHint: "Disruptive shock dart", difficulty: "hard" },
-    { slot: "E", name: "Ghost Step", shortHint: "Silent lunge reposition", difficulty: "hard" },
-    { slot: "X", name: "Dead Air", shortHint: "Audio-blackout zone ult", difficulty: "hard" },
+    { slot: "C", name: "Flow", shortHint: "Anchor dash propel", difficulty: "hard" },
+    { slot: "Q", name: "Flashbulb", shortHint: "Crosshair-guided flash orb", difficulty: "hard" },
+    { slot: "E", name: "Displacement", shortHint: "Crosshair-guided displace orb", difficulty: "hard" },
+    { slot: "X", name: "Suspension", shortHint: "Steerable levitation ult", difficulty: "hard" },
   ],
   sova: [
     { slot: "C", name: "Owl Drone", shortHint: "Piloted tag-dart drone", difficulty: "easy" },
@@ -141,10 +141,10 @@ const RAW_ABILITIES: Record<string, RawAbility[]> = {
     { slot: "X", name: "Not Dead Yet", shortHint: "Self-revive butterfly ult", difficulty: "easy" },
   ],
   miks: [
-    { slot: "C", name: "Amplifier", shortHint: "Echo utility relay", difficulty: "hard" },
-    { slot: "Q", name: "Shatter", shortHint: "Concussive pulse charge", difficulty: "hard" },
-    { slot: "E", name: "Soundwall", shortHint: "Acoustic vision barrier", difficulty: "hard" },
-    { slot: "X", name: "Resonance", shortHint: "Shockwave arena ult", difficulty: "hard" },
+    { slot: "C", name: "M-pulse", shortHint: "Toggleable concuss or heal orb", difficulty: "hard" },
+    { slot: "Q", name: "Harmonize", shortHint: "Ally & self stim + haste buff", difficulty: "hard" },
+    { slot: "E", name: "Waveform", shortHint: "Tactical map smoke placement", difficulty: "hard" },
+    { slot: "X", name: "Bassquake", shortHint: "Deafening knockback wave ult", difficulty: "hard" },
   ],
   killjoy: [
     { slot: "C", name: "Nanoswarm", shortHint: "Remote hidden bot molly", difficulty: "easy" },
@@ -183,10 +183,10 @@ const RAW_ABILITIES: Record<string, RawAbility[]> = {
     { slot: "X", name: "Steel Garden", shortHint: "Primary-weapon jam ult", difficulty: "hard" },
   ],
   veto: [
-    { slot: "C", name: "Crossout", shortHint: "Anti-utility tether trap", difficulty: "hard" },
-    { slot: "Q", name: "Interceptor", shortHint: "Destroys incoming utility", difficulty: "hard" },
-    { slot: "E", name: "Chokehold", shortHint: "Lockdown zone barrier", difficulty: "hard" },
-    { slot: "X", name: "Null Zone", shortHint: "Utility-negation field ult", difficulty: "hard" },
+    { slot: "C", name: "Crosscut", shortHint: "Placeable teleport anchor", difficulty: "hard" },
+    { slot: "Q", name: "Chokehold", shortHint: "Stealthed deafening trap", difficulty: "hard" },
+    { slot: "E", name: "Interceptor", shortHint: "Destroys incoming enemy utility", difficulty: "hard" },
+    { slot: "X", name: "Evolution", shortHint: "Stim, heal & debuff immunity ult", difficulty: "hard" },
   ],
 };
 
